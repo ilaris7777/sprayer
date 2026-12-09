@@ -100,12 +100,20 @@ export class View {
     ctx.clearRect(0, 0, this.cv.width, this.cv.height);
     ctx.setTransform(k, 0, 0, k, 0, 0);
     const { W, H } = app.eng;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#000'; ctx.fillRect(v.ox, v.oy, W * v.s, H * v.s);
-    ctx.restore();
-    ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(this.comp, v.ox, v.oy, W * v.s, H * v.s);
+    // only the part of the wall that is on screen: at high zoom the whole wall is tens of thousands of px wide
+    const vw = this.cssW, vh = this.cssH, pad = 60;
+    const rx0 = Math.max(v.ox, -pad), ry0 = Math.max(v.oy, -pad), rx1 = Math.min(v.ox + W * v.s, vw + pad), ry1 = Math.min(v.oy + H * v.s, vh + pad);
+    if (rx1 > rx0 && ry1 > ry0) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#000'; ctx.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+      ctx.restore();
+      // source rectangle in whole wall pixels, so the destination stays screen-sized
+      const sx0 = Math.max(0, Math.floor((Math.max(v.ox, 0) - v.ox) / v.s)), sy0 = Math.max(0, Math.floor((Math.max(v.oy, 0) - v.oy) / v.s));
+      const sx1 = Math.min(W, Math.ceil((Math.min(v.ox + W * v.s, vw) - v.ox) / v.s) + 1), sy1 = Math.min(H, Math.ceil((Math.min(v.oy + H * v.s, vh) - v.oy) / v.s) + 1);
+      ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = v.s < 1 ? 'high' : 'low';
+      if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(this.comp, sx0, sy0, sx1 - sx0, sy1 - sy0, v.ox + sx0 * v.s, v.oy + sy0 * v.s, (sx1 - sx0) * v.s, (sy1 - sy0) * v.s);
+    }
     this.drawLesson(ctx, now);
     this.drawBattle(ctx);
     this.drawMaskUI(ctx, now);
