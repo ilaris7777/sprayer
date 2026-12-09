@@ -136,7 +136,8 @@ export class View {
       if (m.type !== 'tape') ctx.closePath();
       ctx.stroke(); ctx.setLineDash([]);
       for (const h of this.handles(m)) {
-        ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, Math.PI * 2);
+        ctx.beginPath();
+        if (h.kind === 'corner') ctx.rect(h.x - 6, h.y - 6, 12, 12); else ctx.arc(h.x, h.y, h.kind === 'edge' ? 5 : 7, 0, Math.PI * 2);
         ctx.fillStyle = h.kind === 'rot' ? '#ff2d95' : '#fff'; ctx.fill();
         ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
       }
@@ -148,6 +149,20 @@ export class View {
       const pts = d.pts.map(([x, y]) => this.P(x, y));
       ctx.save(); ctx.strokeStyle = TAPE; ctx.lineWidth = d.wCm * app.eng.ppc * app.view.s; ctx.lineCap = 'butt';
       ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+    }
+    // card being drawn corner to corner
+    if (d && d.kind === 'newCard' && d.m) {
+      const pts = app.outline(d.m).map(([x, y]) => this.P(x, y));
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = CARD;
+      ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#ff2d95'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      const [lx, ly] = pts[2];
+      this.tag(ctx, `${Math.round(d.m.wCm * 10) / 10} × ${Math.round(d.m.hCm * 10) / 10} cm`.replace(/\./g, ','), lx + 10, ly + 18, true);
+      ctx.restore();
+    }
+    if (d && (d.kind === 'corner' || d.kind === 'edge')) {
+      const [lx, ly] = this.P(app.cursor.px, app.cursor.py);
+      this.tag(ctx, `${Math.round(d.m.wCm * 10) / 10} × ${Math.round(d.m.hCm * 10) / 10} cm`.replace(/\./g, ','), lx + 14, ly + 26, true);
     }
     if (d && app.snapHit) this.drawSnap(ctx, app.snapHit);
     // placement ghost for card / stencil
@@ -291,7 +306,13 @@ export class View {
     const mx = (ax + bx) / 2, my = (ay + by) / 2;
     const [cx, cy] = this.P(m.x, m.y);
     const dx = mx - cx, dy = my - cy, l = Math.hypot(dx, dy) || 1;
-    return [{ kind: 'rot', x: mx + dx / l * 26, y: my + dy / l * 26 }];
+    const out = [{ kind: 'rot', x: mx + dx / l * 26, y: my + dy / l * 26 }];
+    if (m.type === 'card') {
+      // corners and edge middles: drag to stretch the card, the opposite side stays put
+      pts.forEach(([x, y], i) => out.push({ kind: 'corner', i, x, y }));
+      pts.forEach(([x, y], i) => { const [x2, y2] = pts[(i + 1) % 4]; out.push({ kind: 'edge', i, x: (x + x2) / 2, y: (y + y2) / 2 }); });
+    }
+    return out;
   }
   drawPeels(ctx, now) {
     const app = this.app;

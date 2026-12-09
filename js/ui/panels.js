@@ -23,7 +23,7 @@ const LINE_TAG = { matte: 'M', gloss: 'K', chrome: 'KR', neon: 'N', candy: 'C' }
 const TOOL_HINT = {
   spray: 'Spray: vasen painike suihkuttaa · rulla etäisyys · W/S kesken vedon · A+hiiri kallistus · Shift+klikkaus suora veto',
   tape: 'Teippi: vedä teippi seinään · Shift lukitsee 15° · jatka vetämällä teipin päästä · P irrottaa',
-  card: 'Pahvi: klikkaa paikalleen · raahaa siirtää · Shift+rulla kääntää · Alt+rulla etäisyys seinästä',
+  card: 'Pahvi: vedä nurkasta nurkkaan (snap) tai klikkaa 70 × 50 · nurkka- ja reunakahvat venyttävät · raahaa siirtää · Shift+rulla kääntää · Alt = ei snappia',
   stencil: 'Sapluuna: klikkaa paikalleen · Shift+rulla kääntää · Ctrl+Alt+rulla koko · [ ] kerros · P irrottaa',
   roller: 'Tela: vedä rullaten · yksi veto peittää · D kastaa maaliin · rulla tai Q/E vaihtaa leveyttä · väri paletista',
   brush: 'Sivellin: outlinet ja tekstit · D kastaa maaliin · rulla tai Q/E vaihtaa kokoa · piirtopöydän paine = leveys',

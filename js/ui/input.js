@@ -75,6 +75,14 @@ export function bindInput(app, view, actions) {
     if (hh) {
       if (app.locked.has(hh.m.id)) return app.toast('Maski on lukittu');
       const extend = hh.hd.kind === 'pt' && e.ctrlKey && (hh.hd.i === 0 || hh.hd.i === hh.m.pts.length - 1);
+      if (hh.hd.kind === 'corner' || hh.hd.kind === 'edge') {
+        app.beginMaskEdit('Venytä pahvia');
+        const pts = app.outline(hh.m), i = hh.hd.i;
+        // the opposite corner / edge middle stays where it is
+        const O = hh.hd.kind === 'corner' ? pts[(i + 2) % 4] : (() => { const a = pts[(i + 2) % 4], b = pts[(i + 3) % 4]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; })();
+        app.drag = { kind: hh.hd.kind, m: hh.m, i, O };
+        return;
+      }
       app.beginMaskEdit(extend ? 'Jatka teippiä' : hh.hd.kind === 'rot' ? 'Käännä' : 'Siirrä');
       if (extend) { if (hh.hd.i === 0) hh.m.pts.unshift([px, py]); else hh.m.pts.push([px, py]); app.drag = { kind: 'pt', m: hh.m, i: hh.hd.i === 0 ? 0 : hh.m.pts.length - 1 }; }
       else app.drag = hh.hd.kind === 'rot' ? { kind: 'rot', m: hh.m, a0: Math.atan2(py - hh.m.y, px - hh.m.x) - hh.m.rot } : { kind: 'pt', m: hh.m, i: hh.hd.i };
@@ -90,6 +98,12 @@ export function bindInput(app, view, actions) {
     if (app.tool === 'tape') {
       const s0 = snapPoint(app, px, py); const p0 = s0 ? [s0.x, s0.y] : [px, py];
       app.drag = { kind: 'newTape', pts: [p0, [...p0]], wCm: app.tapeW || 5 }; return;
+    }
+    if (app.tool === 'card') {
+      // press and drag = draw the card from corner to corner; a plain click places a 70 × 50 card
+      const s0 = snapPoint(app, px, py);
+      app.drag = { kind: 'newCard', a: s0 ? [s0.x, s0.y] : [px, py], click: [px, py], sx, sy, m: null };
+      return;
     }
     if (app.tool === 'card' || app.tool === 'stencil') {
       if (app.tool === 'stencil' && !app.stencils.get(app.curStencil)) return app.toast('Valitse sapluuna paneelista');
@@ -140,6 +154,14 @@ export function bindInput(app, view, actions) {
         let p = [px, py]; app.snapHit = null;
         if (o) [p, app.snapHit] = snapEnd(px, py, o[0], o[1], e.shiftKey, d.m.id);
         d.m.pts[d.i] = p; app.rebuildMasks();
+      } else if (d.kind === 'newCard') {
+        if (!d.m && Math.hypot(sx - d.sx, sy - d.sy) < 6) return;
+        const s1 = snapPoint(app, px, py); app.snapHit = s1;
+        d.m = cardFromCorners(d.a, s1 ? [s1.x, s1.y] : [px, py], app.ghostRot || 0, app.eng.ppc);
+      } else if (d.kind === 'corner' || d.kind === 'edge') {
+        const s1 = snapPoint(app, px, py, { exclude: d.m.id }); app.snapHit = s1;
+        stretchCard(d, s1 ? [s1.x, s1.y] : [px, py], app.eng.ppc);
+        app.rebuildMasks();
       } else if (d.kind === 'rot') {
         let a = Math.atan2(py - d.m.y, px - d.m.x) - d.a0;
         a = snapAngle(app, a, e.shiftKey);
@@ -158,6 +180,15 @@ export function bindInput(app, view, actions) {
       const [[x0, y0], [x1, y1]] = d.pts;
       if (Math.hypot(x1 - x0, y1 - y0) > app.eng.ppc * 1) app.addMask({ type: 'tape', pts: d.pts, wCm: d.wCm });
     }
+    if (d && d.kind === 'newCard') {
+      if (d.m && d.m.wCm >= 3 && d.m.hCm >= 3) app.addMask(d.m);
+      else {
+        const m = { type: 'card', x: d.click[0], y: d.click[1], rot: app.ghostRot || 0, wCm: 70, hCm: 50, liftCm: 0.6 };
+        const b = snapMove(app, m); if (b) { m.x += b.dx; m.y += b.dy; }
+        app.addMask(m);
+      }
+    }
+    if (d && (d.kind === 'corner' || d.kind === 'edge')) app.emit('masks');
     if (d && d.kind === 'move' && !d.started) app.emit('masks');
     if (e.button === 2) {
       const el = document.elementFromPoint(e.clientX, e.clientY);
@@ -273,4 +304,30 @@ export function bindInput(app, view, actions) {
   });
   window.addEventListener('blur', () => { app.tiltAdj = null; app.keys.clear(); setShaking(false); if (app.press != null) app.endStroke(performance.now()); });
   void DIST_MIN; void DIST_MAX;
+}
+
+// A card spanning two opposite corners (paint px), turned by rot.
+function cardFromCorners(a, b, rot, ppc) {
+  const c = Math.cos(rot), sn = Math.sin(rot), dx = b[0] - a[0], dy = b[1] - a[1];
+  const lu = dx * c + dy * sn, lv = -dx * sn + dy * c;
+  return { type: 'card', x: a[0] + (c * lu - sn * lv) / 2, y: a[1] + (sn * lu + c * lv) / 2, rot, wCm: Math.abs(lu) / ppc, hCm: Math.abs(lv) / ppc, liftCm: 0.6 };
+}
+// Stretch a card by a corner or an edge; the opposite corner / edge (d.O) stays fixed.
+function stretchCard(d, p, ppc) {
+  const m = d.m, c = Math.cos(m.rot), sn = Math.sin(m.rot), MIN = 3 * ppc;
+  const dx = p[0] - d.O[0], dy = p[1] - d.O[1];
+  let lu = dx * c + dy * sn, lv = -dx * sn + dy * c;
+  if (d.kind === 'corner') {
+    const su = lu < 0 ? -1 : 1, sv = lv < 0 ? -1 : 1;
+    lu = su * Math.max(MIN, Math.abs(lu)); lv = sv * Math.max(MIN, Math.abs(lv));
+    m.x = d.O[0] + (c * lu - sn * lv) / 2; m.y = d.O[1] + (sn * lu + c * lv) / 2;
+    m.wCm = Math.abs(lu) / ppc; m.hCm = Math.abs(lv) / ppc;
+  } else {
+    // edges 0 top, 1 right, 2 bottom, 3 left: only that side moves
+    const alongU = d.i === 1 || d.i === 3, side = d.i === 1 || d.i === 2 ? 1 : -1;
+    const L = Math.max(MIN, (alongU ? lu : lv) * side);
+    const ax = alongU ? c : -sn, ay = alongU ? sn : c;
+    m.x = d.O[0] + ax * side * L / 2; m.y = d.O[1] + ay * side * L / 2;
+    if (alongU) m.wCm = L / ppc; else m.hCm = L / ppc;
+  }
 }
