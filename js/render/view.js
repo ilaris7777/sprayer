@@ -189,12 +189,31 @@ export class View {
     if (!L || !L.view) return;
     const g = L.view, ppc = app.eng.ppc, v = app.view, k = ppc * v.s;
     const P = (x, y) => [v.ox + x * k, v.oy + y * k];
-    ctx.save();
-    if (L.ghost && L.p.images?.[L.phase]) {
-      const [x, y] = P(g.region.x, g.region.y);
-      ctx.globalAlpha = 0.5; ctx.drawImage(L.p.images[L.phase], x, y, g.region.w * k, g.region.h * k); ctx.globalAlpha = 1;
+    // the guides (tint, dashed lines, dots, labels) only change with the phase or the view:
+    // draw them once into a screen-sized layer and reuse it every frame
+    const img = L.ghost ? L.p.images?.[L.phase] : null, showG = L.guides && !app.demo;
+    const key = [L.phase, !!img, showG, v.s, v.ox, v.oy, this.cv.width, this.cv.height, this.k].join('|');
+    if (img || showG) {
+      let C = this.lcache;
+      if (!C || C.g !== g || C.img !== img || C.key !== key) {
+        if (!C) C = this.lcache = { cv: document.createElement('canvas') };
+        if (C.cv.width !== this.cv.width || C.cv.height !== this.cv.height) { C.cv.width = this.cv.width; C.cv.height = this.cv.height; }
+        const c2 = C.cv.getContext('2d');
+        c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, C.cv.width, C.cv.height); c2.setTransform(this.k, 0, 0, this.k, 0, 0);
+        this.drawLessonGuides(c2, L, g, P, k, img, showG);
+        C.g = g; C.img = img; C.key = key;
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(C.cv, 0, 0); ctx.restore();
     }
-    if (L.guides && !app.demo) {
+    this.drawLessonHand(ctx, v, k);
+  }
+  drawLessonGuides(ctx, L, g, P, k, img, showG) {
+    ctx.save();
+    if (img) {
+      const [x, y] = P(g.region.x, g.region.y);
+      ctx.globalAlpha = 0.5; ctx.drawImage(img, x, y, g.region.w * k, g.region.h * k); ctx.globalAlpha = 1;
+    }
+    if (showG) {
       const [x, y] = P(g.region.x, g.region.y);
       // region frame
       ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.strokeRect(x, y, g.region.w * k, g.region.h * k);
@@ -221,8 +240,14 @@ export class View {
       }
       for (const t of g.labels) { const [X, Y] = P(t.x, t.y); this.tag(ctx, t.text, X, Y, false); }
     }
+    ctx.restore();
+  }
+  drawLessonHand(ctx, v, k) {
+    const app = this.app;
     // the model's virtual hand
     const d = app.demo && app.demo.pos;
+    if (!d) return;
+    ctx.save();
     if (d) {
       const X = v.ox + d.x * v.s, Y = v.oy + d.y * v.s, R = Math.max(4, ((d.wet ? d.wet.w : d.cap.maxW) * 0.5) * k * (d.wet ? 1 : 0.6));
       if (!d.wet && d.tilt > 0.02) {
