@@ -15,6 +15,7 @@ const fmt = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
 // with island warnings and automatic bridges like a real cut stencil.
 export function createEditor(app, actions) {
   const dlg = $('#dlgEditor'), cv = $('#edCanvas'), ctx = cv.getContext('2d');
+  let base = null, baseVer = 1; // cached sheet image (layers + islands), redrawn only when cuts change
   let st = null, k = 3, drawing = null, poly = null, hover = null, islands = [], ruler = null, alt = false, stampLast = null, patSeed = 1;
   buildOpts();
 
@@ -46,6 +47,7 @@ export function createEditor(app, actions) {
   }
   const layer = () => st.layers[st.cur];
   function syncTools() {
+    baseVer++;
     document.querySelectorAll('[data-et]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.et === st.tool));
     document.querySelectorAll('#edMode [data-mode]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mode === st.mode));
     $('#edLayers').replaceChildren(...st.layers.map((_, i) => h('button', { 'aria-pressed': i === st.cur, text: `${i + 1}`, title: `Kerros ${i + 1}`, onclick: () => { st.cur = i; poly = null; syncTools(); render(); } })));
@@ -110,7 +112,7 @@ export function createEditor(app, actions) {
     commitMany(rulerPolys(pts, closed));
     render();
   }
-  function stampAt(p) { fillPolygon(layer(), placeShape(opt.shape, p[0], p[1], opt.size * GRID, opt.rot), st.mode); stampLast = p; }
+  function stampAt(p) { baseVer++; fillPolygon(layer(), placeShape(opt.shape, p[0], p[1], opt.size * GRID, opt.rot), st.mode); stampLast = p; }
   function patternFill(a, b) {
     const L = layer(), tmp = { w: L.w, h: L.h, cut: new Uint8Array(L.w * L.h) };
     for (const poly of patternShapes(a[0], a[1], b[0], b[1], { ...opt, size: opt.size * GRID }, patSeed)) fillPolygon(tmp, poly, 1);
@@ -121,13 +123,20 @@ export function createEditor(app, actions) {
   }
   function render() {
     const L = layer(), W = L.w * k, H = L.h * k;
+    const key = `${baseVer}|${st.cur}|${st.layers.length}|${L.w}x${L.h}`;
+    if (!base || base.key !== key) {
+      // other layers ghosted for registration, current layer, islands highlighted: at 1 px per cell
+      if (!base || base.cv.width !== L.w || base.cv.height !== L.h) base = { cv: Object.assign(document.createElement('canvas'), { width: L.w, height: L.h }) };
+      const bx = base.cv.getContext('2d');
+      const img = bx.createImageData(L.w, L.h), d = img.data;
+      st.layers.forEach((O, i) => { if (i !== st.cur && O.w === L.w && O.h === L.h) paintLayer(d, O, 120, 200, 255, 0.18); });
+      paintLayer(d, L, 0xb5, 0x8a, 0x5a, 1);
+      for (const comp of islands) for (const i of comp) { const o = i * 4; d[o] = 255; d[o + 1] = 225; d[o + 2] = 77; d[o + 3] = 230; }
+      bx.putImageData(img, 0, 0);
+      base.key = key;
+    }
     ctx.clearRect(0, 0, W, H);
-    // other layers ghosted for registration
-    st.layers.forEach((O, i) => { if (i !== st.cur) drawLayer(O, 'rgba(120,200,255,0.18)'); });
-    drawLayer(L, '#b58a5a');
-    // islands highlighted
-    ctx.fillStyle = 'rgba(255,225,77,0.85)';
-    for (const comp of islands) for (const i of comp) ctx.fillRect((i % L.w) * k, ((i / L.w) | 0) * k, k + 0.5, k + 0.5);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(base.cv, 0, 0, W, H);
     // registration marks
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
     for (const [x, y] of [[12, 12], [W - 12, 12], [12, H - 12], [W - 12, H - 12]]) { ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.stroke(); }
@@ -179,14 +188,16 @@ export function createEditor(app, actions) {
     ctx.fillStyle = '#ddd'; ctx.font = '600 12px "Barlow Condensed", sans-serif';
     ctx.fillText(`${st.wCm} × ${st.hCm} cm · kerros ${st.cur + 1}/${st.layers.length}${alt ? ' · vapaa (Alt)' : ''}`, 26, H - 8);
   }
-  function drawLayer(L, color) {
-    const c = document.createElement('canvas'); c.width = L.w; c.height = L.h;
-    const x = c.getContext('2d'), img = x.createImageData(L.w, L.h);
-    const m = color.match(/\d+(\.\d+)?/g) || []; const hex = color.startsWith('#') ? color : null;
-    const [r, g, b, a] = hex ? [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 1] : m.map(Number);
-    for (let i = 0; i < L.cut.length; i++) if (!L.cut[i]) { const o = i * 4; const t = ((i * 7) % 5) * 3; img.data[o] = r - t; img.data[o + 1] = g - t; img.data[o + 2] = b - t; img.data[o + 3] = a * 255; }
-    x.putImageData(img, 0, 0);
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, L.w * k, L.h * k);
+  // Source-over of one layer's card (uncut cells) into RGBA d, with a little cardboard speckle.
+  function paintLayer(d, L, r, g, b, a) {
+    const cut = L.cut;
+    for (let i = 0; i < cut.length; i++) {
+      if (cut[i]) continue;
+      const o = i * 4, t = ((i * 7) % 5) * 3;
+      const da = d[o + 3] / 255, oa = a + da * (1 - a);
+      if (oa <= 0) continue;
+      d[o] = ((r - t) * a + d[o] * da * (1 - a)) / oa; d[o + 1] = ((g - t) * a + d[o + 1] * da * (1 - a)) / oa; d[o + 2] = ((b - t) * a + d[o + 2] * da * (1 - a)) / oa; d[o + 3] = oa * 255;
+    }
   }
   function previewPts() {
     if (st.tool === 'poly' && poly) return hover ? [...poly, hover] : poly;

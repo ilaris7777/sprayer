@@ -148,12 +148,12 @@ export function bindInput(app, view, actions) {
         const b = snapMove(app, d.m);
         d.snapD = b ? [b.dx, b.dy] : null; app.snapHit = b ? b.s : null;
         if (b) shift(d.m, b.dx, b.dy);
-        app.rebuildMasks();
+        app.rebuildMasks(true);
       } else if (d.kind === 'pt') {
         const o = d.m.pts[d.i === 0 ? 1 : d.i - 1];
         let p = [px, py]; app.snapHit = null;
         if (o) [p, app.snapHit] = snapEnd(px, py, o[0], o[1], e.shiftKey, d.m.id);
-        d.m.pts[d.i] = p; app.rebuildMasks();
+        d.m.pts[d.i] = p; app.rebuildMasks(true);
       } else if (d.kind === 'newCard') {
         if (!d.m && Math.hypot(sx - d.sx, sy - d.sy) < 6) return;
         const s1 = snapPoint(app, px, py); app.snapHit = s1;
@@ -161,11 +161,11 @@ export function bindInput(app, view, actions) {
       } else if (d.kind === 'corner' || d.kind === 'edge') {
         const s1 = snapPoint(app, px, py, { exclude: d.m.id }); app.snapHit = s1;
         stretchCard(d, s1 ? [s1.x, s1.y] : [px, py], app.eng.ppc);
-        app.rebuildMasks();
+        app.rebuildMasks(true);
       } else if (d.kind === 'rot') {
         let a = Math.atan2(py - d.m.y, px - d.m.x) - d.a0;
         a = snapAngle(app, a, e.shiftKey);
-        d.m.rot = a; app.rebuildMasks();
+        d.m.rot = a; app.rebuildMasks(true);
       }
       return;
     }
@@ -189,7 +189,7 @@ export function bindInput(app, view, actions) {
       }
     }
     if (d && (d.kind === 'corner' || d.kind === 'edge')) app.emit('masks');
-    if (d && d.kind === 'move' && !d.started) app.emit('masks');
+    if (d && (d.kind === 'move' || d.kind === 'pt' || d.kind === 'rot')) app.emit('masks');
     if (e.button === 2) {
       const el = document.elementFromPoint(e.clientX, e.clientY);
       if (el && el.closest('#radial button') && performance.now() - (app.radialT || 0) > 250) el.click();

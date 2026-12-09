@@ -10,7 +10,7 @@ import { pasteOnWall } from './tools/paste.js';
 import { PALETTE, COLOR_BY_ID, paintTypeFor } from './data/palette.js';
 import { SURFACE_BY_ID, bakeWall } from './surfaces/index.js';
 import { compositeRegion } from './render/compositor.js';
-import { rasterizeMasks, newMaskId, maskOutline, hitMask } from './tools/masks.js';
+import { rasterizeMasks, newMaskId, maskOutline, hitMask, forgetStencilRasters } from './tools/masks.js';
 import { presetStencils, encodeLayer, decodeLayer } from './tools/stencil-grid.js';
 import { mulberry32 } from './shared/random.js';
 import { StrokeLog } from './judging/strokelog.js';
@@ -440,11 +440,18 @@ export class App {
 
   // ---- masks ----
   maskKinds() { const v = this.masks.filter((m) => !this.hidden.has(m.id)).map((m) => m.type || m.kind || 'mask'); return v.length ? [...new Set(v)] : null; }
-  rebuildMasks() {
+  // quiet = during a drag: no panel refresh (the drag's end emits 'masks').
+  // full = also wipe masks written straight into the buffer (lesson demo tape).
+  rebuildMasks(quiet = false, full = false) {
     if (!this.eng) return;
+    if (full) this.maskRaster = null;
     const visible = this.masks.filter((m) => !this.hidden.has(m.id));
-    this.maskBoxes = rasterizeMasks(this.eng, visible, this.stencils);
-    this.fullRedraw = true; this.emit('masks');
+    const prev = this.maskRaster && this.maskRaster.eng === this.eng ? this.maskRaster : null;
+    const { boxes, region } = rasterizeMasks(this.eng, visible, this.stencils, prev);
+    this.maskBoxes = boxes; this.maskRaster = { eng: this.eng, boxes };
+    if (!region) this.fullRedraw = true;
+    else if (region.x1 >= region.x0) this.eng.markDirty(region.x0 - 6, region.y0 - 6, region.x1 + 6, region.y1 + 6);
+    if (!quiet) this.emit('masks');
   }
   addMask(m) {
     this.history.begin(m.type === 'tape' ? 'Teippi' : m.type === 'card' ? 'Pahvi' : 'Sapluuna', this.getState());
@@ -487,7 +494,7 @@ export class App {
     const list = [...this.stencils.values()].filter((s) => !s.preset).map((s) => ({ id: s.id, name: s.name, wCm: s.wCm, hCm: s.hCm, layers: s.layers.map(encodeLayer) }));
     if (!save('stencils', 1, list)) this.toast('Sapluunan tallennus selaimeen epäonnistui');
   }
-  putStencil(s) { this.stencils.set(s.id, s); this.saveUserStencils(); this.rebuildMasks(); this.emit('stencils'); }
+  putStencil(s) { forgetStencilRasters(); this.maskRaster = null; this.stencils.set(s.id, s); this.saveUserStencils(); this.rebuildMasks(); this.emit('stencils'); }
   deleteStencil(id) {
     this.stencils.delete(id); this.saveUserStencils();
     if (this.masks.some((m) => m.sid === id)) { this.masks = this.masks.filter((m) => m.sid !== id); this.rebuildMasks(); }

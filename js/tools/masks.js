@@ -55,44 +55,108 @@ function drawShape(ctx, m, ppc, stencils, widthScale = 1) {
   }
 }
 
-// Rebuild eng.mask / eng.mat from the mask list. Returns bbox per mask id.
-export function rasterizeMasks(eng, masks, stencils) {
+// Per-mask raster cache: final alpha (blur and tape bleed applied) keyed by the mask's geometry,
+// so dragging one card does not re-rasterise every other mask.
+const rcache = new Map();
+const RC_MAX = 96;
+let stencilGen = 1;
+export function forgetStencilRasters() { stencilGen++; rcache.clear(); }
+// Cards and stencils are cached without their position (moved in whole pixels); tape depends
+// on the wall under it (joint bleed), so its key holds the points.
+function maskSig(m) {
+  const r = (v) => Math.round(v * 100) / 100;
+  if (m.type === 'tape') return `t|${r(m.wCm)}|${m.pts.map(([x, y]) => r(x) + ',' + r(y)).join(';')}`;
+  if (m.type === 'card') return `c|${r(m.rot)}|${r(m.wCm)}|${r(m.hCm)}|${r(m.liftCm || 0)}`;
+  return `s${stencilGen}|${m.sid}|${m.layer}|${r(m.rot)}|${r(m.scale)}|${r(m.liftCm || 0)}`;
+}
+function rasterOne(eng, m, stencils) {
   const { W, H, ppc } = eng;
-  eng.mask.fill(0); eng.mat.fill(0);
-  const boxes = new Map();
+  const free = m.type !== 'tape'; // position-free: raster around (0,0), not clipped to the wall
+  if (free) m = { ...m, x: 0, y: 0 };
   const height = eng.wall.height, bleed = eng.wall.params.bleed;
-  for (const m of masks) {
-    const soft = m.type === 'tape' ? 0 : (m.liftCm || 0) * ppc * 0.9;
-    const pad = (m.type === 'tape' ? m.wCm * ppc : 0) + soft * 2 + 2;
-    const bb = bboxOf(maskOutline(m, ppc, stencils), pad);
-    const x0 = Math.max(0, bb.x0), y0 = Math.max(0, bb.y0), x1 = Math.min(W - 1, bb.x1), y1 = Math.min(H - 1, bb.y1);
-    const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    if (w <= 0 || h <= 0) continue;
-    boxes.set(m.id, { x0, y0, x1, y1 });
-    const cv = new OffscreenCanvas(w, h);
-    const ctx = cv.getContext('2d', { willReadFrequently: true });
-    ctx.translate(-x0, -y0);
-    if (soft > 0.3) ctx.filter = `blur(${soft.toFixed(1)}px)`;
-    drawShape(ctx, m, ppc, stencils);
-    const A = ctx.getImageData(0, 0, w, h).data;
-    let inner = null;
-    if (m.type === 'tape' && bleed > 0) {
-      const cv2 = new OffscreenCanvas(w, h); const c2 = cv2.getContext('2d', { willReadFrequently: true });
-      c2.translate(-x0, -y0);
-      drawShape(c2, { ...m, wCm: Math.max(0.2, m.wCm - 1.2) }, ppc, stencils);
-      inner = c2.getImageData(0, 0, w, h).data;
+  const soft = m.type === 'tape' ? 0 : (m.liftCm || 0) * ppc * 0.9;
+  const pad = (m.type === 'tape' ? m.wCm * ppc : 0) + soft * 2 + 2;
+  const bb = bboxOf(maskOutline(m, ppc, stencils), pad);
+  const x0 = free ? bb.x0 : Math.max(0, bb.x0), y0 = free ? bb.y0 : Math.max(0, bb.y0);
+  const x1 = free ? bb.x1 : Math.min(W - 1, bb.x1), y1 = free ? bb.y1 : Math.min(H - 1, bb.y1);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  if (w <= 0 || h <= 0 || w * h > 4e7) return null;
+  const cv = new OffscreenCanvas(w, h);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.translate(-x0, -y0);
+  if (soft > 0.3) ctx.filter = `blur(${soft.toFixed(1)}px)`;
+  drawShape(ctx, m, ppc, stencils);
+  const A = ctx.getImageData(0, 0, w, h).data;
+  let inner = null;
+  if (m.type === 'tape' && bleed > 0) {
+    const cv2 = new OffscreenCanvas(w, h); const c2 = cv2.getContext('2d', { willReadFrequently: true });
+    c2.translate(-x0, -y0);
+    drawShape(c2, { ...m, wCm: Math.max(0.2, m.wCm - 1.2) }, ppc, stencils);
+    inner = c2.getImageData(0, 0, w, h).data;
+  }
+  const a8 = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x;
+    let a = A[k * 4 + 3];
+    if (!a) continue;
+    // paint creeps under tape along deep joints near its edges
+    if (inner && inner[k * 4 + 3] < 128 && height[(y0 + y) * W + x0 + x] < 0.45) a = a * (1 - bleed);
+    a8[k] = a;
+  }
+  return { x0, y0, x1, y1, w, h, a8 };
+}
+// Placed raster: cached alpha + where it sits on the wall (clipped box x0..y1, source origin sx/sy).
+function rasterOf(eng, m, stencils) {
+  const key = maskSig(m);
+  let r = rcache.get(key);
+  if (r && r.eng === eng) { rcache.delete(key); rcache.set(key, r); }
+  else {
+    r = rasterOne(eng, m, stencils); if (!r) return null;
+    r.eng = eng; rcache.set(key, r);
+    while (rcache.size > RC_MAX) rcache.delete(rcache.keys().next().value);
+  }
+  const ox = m.type === 'tape' ? 0 : Math.round(m.x), oy = m.type === 'tape' ? 0 : Math.round(m.y);
+  const sx = r.x0 + ox, sy = r.y0 + oy;
+  const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(eng.W - 1, sx + r.w - 1), y1 = Math.min(eng.H - 1, sy + r.h - 1);
+  if (x0 > x1 || y0 > y1) return null;
+  return { x0, y0, x1, y1, sx, sy, w: r.w, a8: r.a8, key: key + '@' + ox + ',' + oy };
+}
+
+// Rebuild eng.mask / eng.mat from the mask list. Returns bbox per mask id and the
+// changed region (null = everything). Only the area of masks that changed is cleared and redone.
+export function rasterizeMasks(eng, masks, stencils, prev = null) {
+  const { W, H } = eng;
+  const rs = masks.map((m) => [m, rasterOf(eng, m, stencils)]);
+  const boxes = new Map();
+  for (const [m, r] of rs) if (r) boxes.set(m.id, { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, key: r.key });
+  let reg = null;
+  if (prev && prev.eng === eng) {
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    const add = (b) => { if (b.x0 < x0) x0 = b.x0; if (b.y0 < y0) y0 = b.y0; if (b.x1 > x1) x1 = b.x1; if (b.y1 > y1) y1 = b.y1; };
+    const ids = Object.create(null);
+    prev.boxes.forEach((b, id) => { ids[id] = 1; const nb = boxes.get(id); if (!nb || nb.key !== b.key) { add(b); if (nb) add(nb); } });
+    boxes.forEach((b, id) => { if (!ids[id]) add(b); });
+    const order = [...boxes.keys()].join(), porder = [...prev.boxes.keys()].join();
+    if (order !== porder && porder.length && order.length) { // reordered: redo the union of all
+      boxes.forEach(add); prev.boxes.forEach(add);
     }
-    const id = MAT_ID[m.type];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let a = A[(y * w + x) * 4 + 3];
-      if (!a) continue;
-      const i = (y0 + y) * W + x0 + x;
-      // paint creeps under tape along deep joints near its edges
-      if (inner && inner[(y * w + x) * 4 + 3] < 128 && height[i] < 0.45) a = a * (1 - bleed);
-      if (a > eng.mask[i]) { eng.mask[i] = a; eng.mat[i] = id; }
+    if (x1 < 0) return { boxes, region: { x0: 0, y0: 0, x1: -1, y1: -1 } };
+    reg = { x0, y0, x1, y1 };
+  }
+  const R = reg || { x0: 0, y0: 0, x1: W - 1, y1: H - 1 };
+  if (!reg) { eng.mask.fill(0); eng.mat.fill(0); }
+  else for (let y = R.y0; y <= R.y1; y++) { eng.mask.fill(0, y * W + R.x0, y * W + R.x1 + 1); eng.mat.fill(0, y * W + R.x0, y * W + R.x1 + 1); }
+  for (const [m, r] of rs) {
+    if (!r) continue;
+    const ax0 = Math.max(r.x0, R.x0), ay0 = Math.max(r.y0, R.y0), ax1 = Math.min(r.x1, R.x1), ay1 = Math.min(r.y1, R.y1);
+    if (ax0 > ax1 || ay0 > ay1) continue;
+    const id = MAT_ID[m.type], a8 = r.a8, mask = eng.mask, mat = eng.mat;
+    for (let y = ay0; y <= ay1; y++) {
+      let k = (y - r.sy) * r.w + ax0 - r.sx, i = y * W + ax0;
+      for (let x = ax0; x <= ax1; x++, k++, i++) { const a = a8[k]; if (a > mask[i]) { mask[i] = a; mat[i] = id; } }
     }
   }
-  return boxes;
+  return { boxes, region: reg };
 }
 
 export function pointInPoly(px, py, pts) {

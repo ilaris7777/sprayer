@@ -260,7 +260,7 @@ export function createLearn(app, view, actions) {
     if (!cur) return;
     if (w && w.stroke && cur.shakeAtFirst === undefined) cur.shakeAtFirst = w.stroke.shake;
     if (w === 'demoEnd') {
-      cur.demoDone = true; app.rebuildMasks(); renderCard();
+      cur.demoDone = true; app.rebuildMasks(false, true); renderCard();
       if (cur.demoAuto) { const c = cur, k = c.phase; cur.demoAuto = false; setTimeout(() => { if (cur === c && c.phase === k && c.demoDone && !app.demo) { clearDemo(); app.toast('Sinun vuorosi – tee sama itse', 2200); } }, 1600); }
     }
     if (w === 'belt') markCans();
@@ -405,7 +405,7 @@ export function createLearn(app, view, actions) {
     c.auto = true;
     if (app.demo || c.demoDone) { stopDemo(); clearDemo(); } c.shakeAtFirst = 1; app.eng.now += 30;
     paintNow(app.eng, phaseStrokes(c.p, c.phase), c.p.B.cans, { settle: 600, log: app.slog });
-    app.rebuildMasks();
+    app.rebuildMasks(false, true);
     if (c.p.B.phases[c.phase].checks.some((k) => k.type === 'peeled')) app.peelAll();
     app.fullRedraw = true;
     const r = compute(); c.scores[c.phase] = r.score; return r;
