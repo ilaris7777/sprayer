@@ -42,10 +42,18 @@ export class PaintEngine {
     this.history = null; // TileHistory hook
     this.resetDirty();
   }
-  resetDirty() { this.dx0 = Infinity; this.dy0 = Infinity; this.dx1 = -1; this.dy1 = -1; }
+  // Dirty tracking: a bounding box (simple users) plus 32 px tiles, so far-apart
+  // changes (a run on the left, the brush on the right) don't recomposite everything between.
+  resetDirty() {
+    this.dx0 = Infinity; this.dy0 = Infinity; this.dx1 = -1; this.dy1 = -1;
+    if (!this.tiles) { this.tw = Math.ceil(this.W / 32); this.th_ = Math.ceil(this.H / 32); this.tiles = new Uint8Array(this.tw * this.th_); }
+    else this.tiles.fill(0);
+  }
   markDirty(x0, y0, x1, y1) {
     if (x0 < this.dx0) this.dx0 = x0; if (y0 < this.dy0) this.dy0 = y0;
     if (x1 > this.dx1) this.dx1 = x1; if (y1 > this.dy1) this.dy1 = y1;
+    const tx0 = Math.max(0, x0 >> 5), ty0 = Math.max(0, y0 >> 5), tx1 = Math.min(this.tw - 1, x1 >> 5), ty1 = Math.min(this.th_ - 1, y1 >> 5);
+    for (let ty = ty0; ty <= ty1; ty++) this.tiles.fill(1, ty * this.tw + tx0, ty * this.tw + tx1 + 1);
   }
   takeDirty() {
     if (this.dx1 < 0) return null;
@@ -53,6 +61,25 @@ export class PaintEngine {
     r.w = Math.min(this.W - 1, this.dx1) - r.x + 1; r.h = Math.min(this.H - 1, this.dy1) - r.y + 1;
     this.resetDirty();
     return r.w > 0 && r.h > 0 ? r : null;
+  }
+  // Dirty areas as rectangles: runs of dirty tiles per tile row, merged with the row below when they match.
+  takeDirtyRects() {
+    if (this.dx1 < 0) return [];
+    const tw = this.tw, T = this.tiles, out = [], open = new Map();
+    for (let ty = 0; ty < this.th_; ty++) {
+      const next = new Map();
+      for (let tx = 0; tx < tw; tx++) {
+        if (!T[ty * tw + tx]) continue;
+        let e = tx; while (e + 1 < tw && T[ty * tw + e + 1]) e++;
+        const key = tx * 65536 + e, prev = open.get(key);
+        if (prev) { prev.h += 32; next.set(key, prev); open.delete(key); } else { const r = { x: tx * 32, y: ty * 32, w: (e - tx + 1) * 32, h: 32 }; out.push(r); next.set(key, r); }
+        tx = e;
+      }
+      open.clear(); for (const [k, v] of next) open.set(k, v);
+    }
+    for (const r of out) { r.w = Math.min(r.w, this.W - r.x); r.h = Math.min(r.h, this.H - r.y); }
+    this.resetDirty();
+    return out;
   }
 
   wetAt(c) {

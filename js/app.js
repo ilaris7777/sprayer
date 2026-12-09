@@ -496,10 +496,9 @@ export class App {
       ctx.putImageData(img, 0, 0);
       return true;
     }
-    const r = eng.takeDirty();
-    if (!r) return false;
-    compositeRegion(eng, img.data, r.x, r.y, r.w, r.h);
-    ctx.putImageData(img, 0, 0, r.x, r.y, r.w, r.h);
+    const rects = eng.takeDirtyRects();
+    if (!rects.length) return false;
+    for (const r of rects) { compositeRegion(eng, img.data, r.x, r.y, r.w, r.h); ctx.putImageData(img, 0, 0, r.x, r.y, r.w, r.h); }
     return true;
   }
   exportImage() {
