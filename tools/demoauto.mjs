@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await page.goto('http://127.0.0.1:8765/index.html?studio&demo');
+await page.waitForFunction(() => window.__app && window.__app.eng);
+await page.evaluate(() => window.__app.learn.start('t-flare'));
+await page.waitForFunction(() => window.__app.demo, null, { timeout: 20000 });
+await page.waitForTimeout(1800);
+await page.screenshot({ path: '/tmp/shots/demoauto.png' });
+await page.waitForFunction(() => !window.__app.demo, null, { timeout: 60000 });
+await page.waitForTimeout(2500);
+const r = await page.evaluate(() => ({ hist: window.__app.history.undoStack.length, done: window.__app.lesson?.demoDone, toast: document.querySelector('#toast, .toast')?.textContent }));
+console.log(JSON.stringify(r), errs);
+await browser.close();
