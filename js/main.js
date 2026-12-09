@@ -105,14 +105,18 @@ view.resize();
 new ResizeObserver(() => { view.resize(); if (app.eng) view.clampPan(); }).observe($('#stage'));
 $('#fps').hidden = !app.settings.showFps;
 
-let frames = 0, fpsT = performance.now(), lvlT = 0;
+let frames = 0, fpsT = performance.now(), lvlT = 0, simMs = 0, drawMs = 0, worst = 0, lastNow = 0;
 loop = startLoop({
-  tick: (dt, t) => app.tick(dt, t),
+  tick: (dt, t) => { const t0 = performance.now(); app.tick(dt, t); simMs += performance.now() - t0; },
   getCap: () => app.settings.fpsCap,
   draw: (now) => {
+    const t0 = performance.now();
     view.draw(now);
+    drawMs += performance.now() - t0;
+    if (lastNow) worst = Math.max(worst, now - lastNow); lastNow = now;
     frames++;
-    if (now - fpsT > 500) { if (app.settings.showFps) $('#fps').textContent = `${Math.round(frames * 1000 / (now - fpsT))} fps · ${loop.displayHz} Hz`; frames = 0; fpsT = now; }
+    // fps counter (Asetukset): also where the frame time goes, so lag can be pinned down
+    if (now - fpsT > 500) { if (app.settings.showFps) $('#fps').textContent = `${Math.round(frames * 1000 / (now - fpsT))} fps · ${loop.displayHz} Hz · simulaatio ${(simMs / frames).toFixed(1)} ms · piirto ${(drawMs / frames).toFixed(1)} ms · pisin ${Math.round(worst)} ms`; frames = 0; fpsT = now; simMs = 0; drawMs = 0; worst = 0; }
     if (now - lvlT > 120 && app.eng) { lvlT = now; refreshLevels(app); }
   },
 });

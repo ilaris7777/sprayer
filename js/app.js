@@ -171,6 +171,14 @@ export class App {
     const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
     try { return t.toDataURL('image/jpeg', q); } catch { return null; }
   }
+  // Same picture without blocking a stroke: the wall is copied now (small, fast) and encoded
+  // off the main thread; done(url) runs when the JPEG is ready.
+  thumbLater(done, w = 224, h = 112, q = 0.7) {
+    const c = this.viewer && this.viewer.comp; if (!c) return;
+    const t = document.createElement('canvas'); t.width = w; t.height = h;
+    const x = t.getContext('2d'); x.imageSmoothingQuality = 'medium'; x.drawImage(c, 0, 0, w, h);
+    t.toBlob((b) => { if (b) done(URL.createObjectURL(b)); }, 'image/jpeg', q);
+  }
   // k = number of steps that should be applied (0 = empty wall)
   jumpHistory(k) {
     if (this.battle) return this.toast('Battlessa ei voi kumota – kuten oikealla seinällä');

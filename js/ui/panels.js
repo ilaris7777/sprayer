@@ -97,10 +97,12 @@ function renderHistory(app) {
   // the step below the newest is finished: its picture is the wall as it is now
   const top = hs.undoStack[hs.undoStack.length - 1];
   const prev = hs.undoStack[hs.undoStack.length - 2];
-  if (prev && !prev.thumb && !hs.redoStack.length) prev.thumb = app.thumb(); // wall right before the new step
-  if (!app.emptyThumb && hs.undoStack.length === 1 && !hs.redoStack.length) app.emptyThumb = app.thumb();
+  // thumbnails are encoded asynchronously so starting a stroke never waits for a JPEG
+  const visible = () => !$('#panel [data-pane=hist]').hidden;
+  if (prev && !prev.thumb && !prev.thumbing && !hs.redoStack.length) { prev.thumbing = true; app.thumbLater((u) => { prev.thumb = u; if (visible()) renderHistory(app); }); } // wall right before the new step
+  if (!app.emptyThumb && !app.emptyThumbing && hs.undoStack.length === 1 && !hs.redoStack.length) { app.emptyThumbing = true; app.thumbLater((u) => { app.emptyThumb = u; }); }
   clearTimeout(thumbT);
-  if (top && !top.thumb) thumbT = setTimeout(() => { if (!top.thumb) { top.thumb = app.thumb(); renderHistory(app); } }, 900);
+  if (top && !top.thumb) thumbT = setTimeout(() => { if (!top.thumb && !top.thumbing) { top.thumbing = true; app.thumbLater((u) => { top.thumb = u; if (visible()) renderHistory(app); }); } }, 900);
   if ($('#panel [data-pane=hist]').hidden) return;
   const n = hs.undoStack.length;
   const row = (e, k, future) => {
