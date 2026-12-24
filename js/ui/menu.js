@@ -207,6 +207,7 @@ export function createMenu(app, view, actions) {
       try { const lv = app.lastVerdict; const v = lv && lv.key === verdictKey(app) ? lv.v : await judgeWall(app); if (!v.refused) verdict = { total: v.total, title: v.title, criteria: v.criteria, judges: v.judges.map(({ id, name, score, comment }) => ({ id, name, score, comment })), sig: v.sig }; } catch { /* judged later */ }
       await gallery.add({ verdict, id: newWorkId(), title, tag, wall: app.settings.wall, seed: app.settings.wallSeed, wallLabel: app.wall?.label, created: Date.now(), stats: serialStats(app.stats), thumb: app.thumb(640, 320, 0.82), png, w: app.eng.W, h: app.eng.H });
       app.toast(`"${title}" tallennettu blackbookiin`);
+      app.emit({ gallerySaved: { title, verdict } });
     } catch (e) {
       app.toast('Tallennus epäonnistui – selaimen tila voi olla täynnä');
     }

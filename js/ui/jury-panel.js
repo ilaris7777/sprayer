@@ -14,6 +14,7 @@ export async function judgeWall(app, { salt = 0 } = {}) {
   const M = measure(app.eng, app.slog.active);
   const v = verdict(M, { previous, salt });
   app.lastVerdict = { key: verdictKey(app), v };
+  app.emit({ verdict: v });
   return v;
 }
 export const verdictKey = (app) => `${app.history?.undoStack.length ?? 0}:${app.slog.n}:${app.eng?.dripCount ?? 0}`;

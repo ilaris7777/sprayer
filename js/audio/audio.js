@@ -210,6 +210,8 @@ export function createAudio(app) {
 
   return {
     unlock, applyVolumes, nextTrack,
+    // short UI sound through the sfx bus (volume and on/off follow the settings): fx((ctx, out) => { ... })
+    fx(build) { if (!ctx || ctx.state !== 'running' || !S().sfxOn) return false; try { build(ctx, sfxBus); return true; } catch { return false; } },
     get trackName() { return TRACKS[trackI].name; },
     get trackNo() { return trackI + 1; },
     get running() { return !!ctx && ctx.state === 'running'; },
