@@ -197,6 +197,7 @@ const CHECKS = {
     const lum = ck.zones.map((k) => { const z = Z[k]; let s = 0, n = 0; for (let i = 0; i < z.m.length; i++) if (z.m[i] && C.cls[i] !== -1) { n++; s += C.lum[i]; } return n > z.n * 0.5 ? s / n : null; });
     if (lum.some((v) => v == null)) return { s: 0, msg: 'Kaikkia ruutuja ei ole maalattu' };
     let ok = 0; for (let k = 1; k < lum.length; k++) if (lum[k] < lum[k - 1] - 4) ok++;
+    if (ck.label) return { s: ok / (lum.length - 1), msg: `${ck.label}: ${ok + 1}/${lum.length}${ok < lum.length - 1 ? ` – ${ck.hint || 'sävyt eivät porrastu'}` : ''}` };
     return { s: ok / (lum.length - 1), msg: `Kerrokset syvenevät ${ok + 1}/${lum.length} ruudussa${ok < lum.length - 1 ? ' – lisää yksi kerros per ruutu' : ''}` };
   },
   speed(C, ck, Z, ctx) {
