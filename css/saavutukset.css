@@ -1,0 +1,96 @@
+/* Saavutukset: sticker wall, statistics page and the unlock toast (js/progress/). */
+#achv { background: #141416 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  padding: 26px clamp(18px, 4vw, 56px) 48px; opacity: 0; transition: opacity .25s ease; }
+#achv.in { opacity: 1; }
+#achv .achTabs { min-width: 220px; }
+.achBody.swap > * { animation: achRise .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes achRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---- top: ring + latest ---- */
+.achTop { display: flex; gap: 28px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.achRing { --p: 0; width: 132px; height: 132px; border-radius: 50%; display: grid; place-content: center; text-align: center; flex: none;
+  background: radial-gradient(closest-side, #18181b 78%, transparent 79% 100%), conic-gradient(var(--pink) calc(var(--p) * 1%), #2c2c31 0); box-shadow: 0 10px 24px #0008; }
+.achRing b { font: 30px/1 var(--f-tag); color: var(--ink); }
+.achRing small { font: 600 14px var(--f-ui); color: var(--mute); margin-top: 4px; }
+.achLatest h3 { margin: 0 0 8px; font: 600 18px var(--f-ui); color: var(--tape); letter-spacing: .5px; }
+.achStrip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 64px; }
+.achStrip p { max-width: 520px; margin: 0; }
+.achMini canvas { width: 64px; height: 64px; display: block; filter: drop-shadow(0 3px 4px #0007); transition: transform .15s; }
+.achMini:hover canvas { transform: rotate(-6deg) scale(1.08); }
+
+/* ---- category chips ---- */
+.achChips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 22px; }
+.achChip { display: inline-flex; gap: 8px; align-items: baseline; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #1d1d21; cursor: pointer; font: 600 15px var(--f-ui); color: var(--ink); transition: border-color .15s, background .15s; }
+.achChip small { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.achChip:hover { border-color: #fff4; }
+.achChip.on { background: var(--pink); border-color: var(--pink); color: #fff; }
+.achChip.on small { color: #ffe0ef; }
+
+/* ---- achievement cards ---- */
+.achCat { margin-bottom: 26px; }
+.achCatT { margin: 0 0 12px; font: 26px/1 var(--f-tag); color: var(--ach); -webkit-text-stroke: 1.5px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #000; transform: rotate(-1deg); display: inline-block; }
+.achGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.achCard { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px 10px 8px; border-radius: 10px;
+  background: linear-gradient(180deg, #1f1f24, #19191d); border: 1px solid #2e2e35; animation: achRise .4s cubic-bezier(.2, .8, .2, 1) both; transition: transform .15s, border-color .15s; }
+.achCard:hover { transform: translateY(-2px); border-color: #fff2; }
+.achCard.on { border-color: color-mix(in srgb, var(--ach) 45%, #2e2e35); box-shadow: inset 0 0 0 1px #0000, 0 6px 16px #0006; }
+.achCard:not(.on) .achBadge { opacity: .55; }
+.achBadge canvas { width: 92px; height: 92px; display: block; }
+.achCard.on .achBadge canvas { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ach) 25%, transparent)); }
+.achTx b { display: block; font: 600 20px/1.1 var(--f-ui); color: var(--ink); }
+.achCard:not(.on) .achTx b { color: #cfccc4; }
+.achCard.secret .achTx b { color: var(--mute); font-style: italic; }
+.achTx p { margin: 3px 0 4px; font-size: 14px; color: var(--mute); line-height: 1.3; }
+.achDate { font: 600 13px var(--f-ui); color: var(--ach); }
+.achBar { height: 6px; border-radius: 3px; background: #2c2c32; overflow: hidden; margin-top: 4px; }
+.achBar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--ach) 70%, #000), var(--ach)); }
+.achProg { font: 600 13px var(--f-ui); color: var(--mute); font-variant-numeric: tabular-nums; }
+
+/* ---- statistics ---- */
+.achTiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.achTile { padding: 14px 16px; border-radius: 10px; background: linear-gradient(180deg, #202025, #19191d); border: 1px solid #2e2e35; display: grid; gap: 2px; }
+.achTile small { font: 600 14px var(--f-ui); color: var(--mute); }
+.achTile b { font: 700 36px/1.05 var(--f-ui); letter-spacing: .3px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.achTile span { font: 500 14px var(--f-ui); }
+.achCharts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 16px; }
+.achCard2 { padding: 16px 18px; border-radius: 10px; background: #1b1b1f; border: 1px solid #2e2e35; }
+.achCard2 h3 { margin: 0; font: 600 20px var(--f-ui); color: var(--ink); }
+.achCard2 p { margin: 2px 0 10px; }
+.achChart { display: block; }
+.achEmpty { padding: 28px 10px; text-align: center; color: var(--mute); border: 1px dashed #fff2; border-radius: 8px; font: 600 16px var(--f-ui); }
+.achTip { position: fixed; z-index: 60; pointer-events: none; padding: 5px 10px; border-radius: 6px; background: #000d; border: 1px solid #fff2; font: 600 14px var(--f-ui); color: var(--ink); white-space: nowrap; }
+#achv { position: fixed; }
+
+/* ---- unlock toast ---- */
+.achToasts { position: fixed; right: 22px; top: 70px; z-index: 200; display: grid; gap: 10px; pointer-events: none; }
+.achToast { --ach: #ff2d95; pointer-events: auto; position: relative; overflow: hidden; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center;
+  width: 380px; padding: 12px 18px 12px 10px; border: 0; border-radius: 12px; text-align: left; cursor: pointer; color: var(--ink);
+  background: linear-gradient(135deg, #232328, #151518); box-shadow: 0 18px 40px #000b, inset 0 0 0 1px #ffffff14, inset 4px 0 0 var(--ach);
+  transform: translateX(120%) rotate(4deg); opacity: 0; transition: transform .5s cubic-bezier(.16, 1.2, .3, 1), opacity .3s; }
+.achToast.in { transform: none; opacity: 1; }
+.achToast.out { transform: translateX(30px) scale(.96); opacity: 0; transition: transform .35s ease-in, opacity .35s ease-in; }
+.achToast::before { content: ""; position: absolute; top: -8px; left: 22px; width: 64px; height: 20px; background: #e2d09ecc; transform: rotate(-6deg); box-shadow: 0 1px 2px #0005; z-index: 2; }
+.achTBadge { width: 84px; height: 84px; display: grid; place-items: center; position: relative; z-index: 1; }
+.achTBadge canvas { width: 84px; height: 84px; display: block; opacity: 0; filter: drop-shadow(0 6px 8px #000a); }
+.achToast.in .achTBadge canvas { animation: achSlap .55s .18s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes achSlap {
+  0% { opacity: 0; transform: scale(2.6) rotate(-28deg) translateY(-14px); filter: drop-shadow(0 30px 18px #0006); }
+  55% { opacity: 1; transform: scale(.9) rotate(4deg); filter: drop-shadow(0 2px 2px #000c); }
+  75% { transform: scale(1.06) rotate(-2deg); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 6px 8px #000a); }
+}
+.achTMore { font: 30px/1 var(--f-tag); color: var(--pink); background: #f7f4ec; border-radius: 50%; transform: rotate(-8deg); box-shadow: 0 6px 10px #000a; }
+.achTText { display: grid; gap: 1px; position: relative; z-index: 1; }
+.achTKick { font: 700 12px var(--f-ui); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ach); }
+.achTText b { font: 22px/1.05 var(--f-tag); color: #f4f1ea; -webkit-text-stroke: 1px #000; paint-order: stroke fill; text-shadow: 2px 2px 0 #000; }
+.achTText small { font: 500 14px/1.25 var(--f-body); color: var(--mute); }
+.achTSweep { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, #ffffff22 45%, transparent 60%); transform: translateX(-110%); pointer-events: none; }
+.achToast.in .achTSweep { animation: achSweep 1.1s .6s ease-out both; }
+@keyframes achSweep { to { transform: translateX(110%); } }
+.achToast:hover { box-shadow: 0 18px 40px #000b, inset 0 0 0 1px #ffffff30, inset 4px 0 0 var(--ach); }
+
+@media (prefers-reduced-motion: reduce) {
+  .achToast, .achToast.out { transition: opacity .2s; transform: none; }
+  .achToast.in .achTBadge canvas, .achToast.in .achTSweep, .achCard, .achBody.swap > * { animation: none; opacity: 1; }
+  .achTBadge canvas { opacity: 1; }
+}
