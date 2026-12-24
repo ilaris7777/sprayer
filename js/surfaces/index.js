@@ -8,6 +8,9 @@ import { wood } from './wood.js';
 import { render } from './render.js';
 import { blocks } from './blocks.js';
 import { tower } from './tower.js';
+import { kaappi } from './kaappi.js';
+import { ratapiha } from './ratapiha.js';
+import { yotiili } from './yotiili.js';
 import { makeNoise } from '../shared/noise.js';
 
 // Box blur (two passes ~ gaussian) of a float field, radius in px.
@@ -32,7 +35,7 @@ function blur(src, W, H, r) {
 }
 
 // One surface = one file + one line here.
-export const SURFACES = [buff, underpass, brick, blocks, render, wood, shutter, container, wagon, tower];
+export const SURFACES = [buff, underpass, brick, blocks, render, wood, shutter, container, wagon, tower, kaappi, ratapiha, yotiili];
 export const SURFACE_BY_ID = Object.fromEntries(SURFACES.map((s) => [s.id, s]));
 
 // Light from the upper left. Bakes lit albedo, per-pixel shade and specular so
@@ -58,6 +61,8 @@ export function bakeWall(surface, W, H, ppc, seed) {
   const nS = Math.max(4, Math.min(26, Math.round(hc * 1.6 * ppc)));
   const { noise, fbm } = makeNoise((seed ^ 0x51a7e) >>> 0);
   const Wc = W / ppc, Hc = H / ppc, metal = params.metal ? 1 : 0;
+  // optional night tint: glow 0..255 blends params.night's cool (3..5) toward warm (0..2) light; the compositor tints paint the same way
+  const glow = g.glow && params.night ? g.glow : null, nt = params.night;
   for (let y = 0; y < H; y++) {
     const y0 = y > 0 ? y - 1 : y, y1 = y < H - 1 ? y + 1 : y, yc = y / ppc;
     for (let x = 0; x < W; x++) {
@@ -92,6 +97,7 @@ export function bakeWall(surface, W, H, ppc, seed) {
       const gnd = yc > Hc * 0.8 ? (yc - Hc * 0.8) / (Hc * 0.2) : 0;
       const damp = gnd * gnd * (0.1 + 0.16 * noise(xc * 0.06 + 5, 2.5)) * (metal ? 0.5 : 1);
       const kk = s * m * tone * (1 - damp);
+      if (glow) { const t = glow[i] / 255; lit[o] = albedo[o] * kk * (nt[3] + (nt[0] - nt[3]) * t); lit[o + 1] = albedo[o + 1] * kk * (nt[4] + (nt[1] - nt[4]) * t); lit[o + 2] = albedo[o + 2] * kk * (nt[5] + (nt[2] - nt[5]) * t); continue; }
       lit[o] = albedo[o] * kk * (1 + warm); lit[o + 1] = albedo[o + 1] * kk; lit[o + 2] = albedo[o + 2] * kk * (1 - warm);
     }
   }
@@ -104,5 +110,5 @@ export function bakeWall(surface, W, H, ppc, seed) {
     const hf = (lum(i) - avg) / 255 + (height[i] - (height[i - 1] + height[i + 1] + height[i - W] + height[i + W]) * 0.25) * 0.8;
     grain[i] = 1 + Math.max(-0.22, Math.min(0.22, hf * 0.9));
   }
-  return { W, H, ppc, height, shade, spec, lit, grain, hot: g.hot || new Uint8Array(W * H), params, id: surface.id, seed, label: g.label || surface.name };
+  return { W, H, ppc, height, shade, spec, lit, grain, hot: g.hot || new Uint8Array(W * H), glow, params, id: surface.id, seed, label: g.label || surface.name };
 }

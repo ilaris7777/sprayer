@@ -26,6 +26,7 @@ export function compositeRegion(eng, out, x0, y0, w, h, { masks = true } = {}) {
   const { W, rgba, fin, ov, mask, mat } = eng;
   const wall = eng.wall;
   const lit = wall.lit, shade = wall.shade, spec = wall.spec, ppc = wall.ppc, grain = wall.grain;
+  const glow = wall.glow, nt = wall.params && wall.params.night; // night walls: paint takes the lamp's warm/cool tint too
   const H = eng.H, sh = Math.max(2, Math.round(ppc * 0.5)), sh2 = sh * (W + 1);
   const th = eng.th, N = W * H, rd = Math.max(1, Math.round(ppc / 4)), rdW = rd * W, rc = Math.max(2, Math.round(ppc * 0.6)), rcW = rc * W;
   const { col: Lc, row: Lr } = lightOf(W, H);
@@ -68,6 +69,7 @@ export function compositeRegion(eng, out, x0, y0, w, h, { masks = true } = {}) {
           }
           case 3: { const k = 0.88 + 0.22 * s; pr = pr * k + 8; pg = pg * k + 8; pb = pb * k + 8; break; }
         }
+        if (glow && nt) { const t = glow[i] / 255; pr *= nt[3] + (nt[0] - nt[3]) * t; pg *= nt[4] + (nt[1] - nt[4]) * t; pb *= nt[5] + (nt[2] - nt[5]) * t; }
         r += (pr - r) * a + hi; g += (pg - g) * a + hi; b += (pb - b) * a + hi;
       }
       if (masks) {
