@@ -17,7 +17,8 @@ await page.goto(base);
 await page.waitForFunction(() => window.__app && window.__app.eng && window.__app.fx, null, { timeout: 180000 });
 await page.evaluate(async () => {
   const { addMenuItem, MENU_EXT } = await import('./js/ui/menu-ext.js');
-  const have = new Set(MENU_EXT.map((m) => m.go));
+  // stand-ins only for entries that are not registered yet (by id or title: the real ones may use other ids)
+  const have = new Set(MENU_EXT.flatMap((m) => [m.go, m.title]));
   const items = [
     { go: 'ura', title: 'Ura', sub: 'Urapolku: seinästä seinään, kadulta hall of fameen', badge: 'Luku 2', order: 1 },
     { go: 'jam', title: 'Jam', sub: 'Kolmesta viiteen writeriä samalla seinällä', order: 10 },
@@ -28,7 +29,7 @@ await page.evaluate(async () => {
     { go: 'saav', title: 'Saavutukset', sub: 'Merkit ja ennätykset', order: 21 },
     { go: 'writerit', title: 'Writerit', sub: 'Tutustu kilpakumppaneihin', order: 22 },
   ];
-  for (const m of items) if (!have.has(m.go)) addMenuItem({ ...m, keepMenu: true, open: () => {} });
+  for (const m of items) if (!have.has(m.go) && !have.has(m.title) && !(m.go === 'ura' && have.has('Urapolku'))) addMenuItem({ ...m, keepMenu: true, open: () => {} });
 });
 await page.waitForTimeout(2200);
 await page.mouse.move(5, 5);
