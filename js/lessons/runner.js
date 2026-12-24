@@ -430,6 +430,7 @@ export function createLearn(app, view, actions) {
     dlg.replaceChildren(box);
     dlg.returnValue = '';
     dlg.showModal(); next.focus();
+    app.emit({ celebrate: { kind: 'phase', dlg, stars: res.stars, score: res.score } }); // presentation only (js/fx/celebrate.js)
   }
   dlg.addEventListener('close', async () => {
     const c = cur; if (!c) return;
@@ -460,6 +461,7 @@ export function createLearn(app, view, actions) {
     const list = el('button', 'btn ghost', 'Tehtävälistaan'); list.value = 'list';
     btns.append(save1, list, again, nx); box.append(btns);
     dlgF.replaceChildren(box); dlgF.returnValue = ''; dlgF.showModal(); nx.focus();
+    app.emit({ celebrate: { kind: 'lesson', dlg: dlgF, stars, score: total } }); // presentation only (js/fx/celebrate.js)
   }
   const dlgF = $('#dlgFinal');
   dlgF.addEventListener('close', () => {

@@ -60,6 +60,7 @@ export function createJuryPanel(app, actions) {
     timers.push(setTimeout(() => {
       big.textContent = fmtScore(v.total); tt.textContent = v.title; ln.textContent = v.line; total.classList.add('on');
       for (const r of crit.children) { r.querySelector('i').style.setProperty('--v', `${r.dataset.v * 10}%`); r.querySelector('b').textContent = fmtScore(+r.dataset.v); }
+      app.emit({ celebrate: { kind: 'jury', dlg, el: total, score: v.total } }); // presentation only (js/fx/celebrate.js)
     }, 450 + v.judges.length * 520 + 200));
   }
   $('#jClose').onclick = () => dlg.close();

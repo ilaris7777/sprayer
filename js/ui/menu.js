@@ -5,7 +5,7 @@ import { SURFACE_BY_ID, SURFACES, bakeWall } from '../surfaces/index.js';
 import { CAP_BY_ID } from '../data/caps.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { $ } from './panels.js';
-import { MENU_EXT, bindMenuExt } from './menu-ext.js';
+import { MENU_EXT, bindMenuExt, menuGroup, menuGroups } from './menu-ext.js';
 
 // Main menu (throw-ups on a hall of fame wall), the blackbook gallery and the
 // save-to-gallery dialog.
@@ -67,12 +67,17 @@ export function createMenu(app, view, actions) {
   bindMenuExt(() => {
     const nav = menu.querySelector('.throws');
     nav.querySelectorAll('[data-ext]').forEach((b) => b.remove());
+    const groups = menuGroups(nav); // hero / main / more rows (menu-ext.js)
     MENU_EXT.forEach((m, i) => {
       const b = document.createElement('button'); b.className = `throw t${(i % 4) + 1} ext`; b.dataset.go = m.go; b.dataset.ext = '1';
       const t = document.createElement('span'); t.className = 'tw'; t.textContent = m.title;
       const sm = document.createElement('small'); sm.textContent = m.sub || '';
-      b.append(t, sm); nav.append(b);
+      b.append(t, sm);
+      if (m.badge) { const bd = document.createElement('i'); bd.className = 'mbadge'; bd.textContent = m.badge; b.append(bd); }
+      groups[menuGroup(m)].append(b);
     });
+    // title length and stagger index for css/polish.css (font fit, spray-in order)
+    nav.querySelectorAll('.throw').forEach((b, i) => { b.style.setProperty('--i', i); b.style.setProperty('--n', Math.max(4, b.querySelector('.tw')?.textContent.length || 6)); });
   });
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) go(b.dataset.go); });
 
