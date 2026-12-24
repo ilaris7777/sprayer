@@ -165,6 +165,7 @@ export function createBattle(app, view, actions) {
     hist.push({ rival: b.w.id, res: resK, me: sP, them: sR, style: b.plan.style, at: Date.now() });
     if (hist.length > 300) hist = hist.slice(-300);
     save('battles', 1, hist);
+    app.emit({ battleDone: { rival: b.w.id, res: resK, me: sP, them: sR, dq, style: b.plan.style } }); // career listens
     const snap = snapshot(app.eng);
     renderResult({ b, vP, vR, sP, sR, resK, dq, imgP: crop(snap, HALF_P, app.eng.ppc), imgR: crop(snap, HALF_R, app.eng.ppc) });
   }
@@ -202,7 +203,7 @@ export function createBattle(app, view, actions) {
   $('#btStart').onclick = start;
   $('#btCancel').onclick = () => dlg.close();
   $('#btDone').onclick = async () => { if (app.battle && await actions.confirm('Lopeta battle?', 'Työsi menee tuomaristolle nyt. Vastustaja maalaa työnsä loppuun.', 'Tuomaristolle')) finish(false); };
-  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; } };
+  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; app.emit({ battleDone: { rival: b.w.id, res: 'loss', quit: true } }); } };
   $('#brAgain').onclick = () => { res.close(); openPicker(); };
   $('#brSave').onclick = () => { res.close(); actions.saveWork(); };
   $('#brClose').onclick = () => res.close();

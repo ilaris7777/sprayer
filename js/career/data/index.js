@@ -1,0 +1,4 @@
+// Career content. Each chapter file registers its missions on import.
+// Builders: add one import line per new file (keep one per line to merge cleanly).
+import './chapters.js';
+import './chapter1.js';

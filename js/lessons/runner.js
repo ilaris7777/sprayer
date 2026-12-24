@@ -448,6 +448,7 @@ export function createLearn(app, view, actions) {
     const hist = [...(old.hist || []), total].slice(-10);
     progress[c.les.id] = { stars: Math.max(old.stars || 0, stars), best: Math.max(old.best || 0, total), at: Date.now(), hist };
     save('lessons', 1, progress);
+    const ev = { lessonDone: { id: c.les.id, total, stars, scores: c.scores.slice() } }; app.emit(ev); if (ev.handled) return; // career exams take the result
     const box = el('form', ''); box.method = 'dialog';
     const big = el('div', 'rbig'); big.append(starEl(stars), el('b', 'rscore', String(total)));
     box.append(el('h2', '', `${c.les.title} valmis`), big, el('p', 'muted', n > 1 ? `Vaiheiden keskiarvo. ${verdict(total)}` : verdict(total)));

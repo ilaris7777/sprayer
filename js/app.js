@@ -91,6 +91,7 @@ export class App {
   }
   dip() {
     if (!this.wetTool) return;
+    if (this.career?.dip) return this.career.dip(); // career: paint comes from own emulsion pots
     const r = this.wetRef(); r.load = 1; this.saveWet();
     this.toast(this.tool === 'roller' ? 'Tela kastettu ja rullattu ritilällä' : 'Sivellin kastettu', 1100); this.emit('belt');
   }
@@ -216,12 +217,14 @@ export class App {
   cycleCap(dir) {
     if (this.wetTool) return this.cycleWet(dir);
     if (isWet(this.can.capId)) return;
-    const i = CAPS.findIndex((c) => c.id === this.can.capId);
-    this.can.capId = CAPS[(i + dir + CAPS.length) % CAPS.length].id;
+    let i = CAPS.findIndex((c) => c.id === this.can.capId), g = CAPS.length;
+    do i = (i + dir + CAPS.length) % CAPS.length; while (this.career && !this.career.allowCap(CAPS[i].id, true) && --g > 0); // career: owned caps only
+    this.can.capId = CAPS[i].id;
     this.saveBelt(); this.emit('belt'); this.ghostT = performance.now();
   }
-  setCap(id) { this.can.capId = id; this.saveBelt(); this.emit('belt'); this.ghostT = performance.now(); }
+  setCap(id) { if (this.career && !this.career.allowCap(id)) return; this.can.capId = id; this.saveBelt(); this.emit('belt'); this.ghostT = performance.now(); }
   setColor(colorId) {
+    if (this.career?.setColor) return this.career.setColor(colorId); // career: colours come from the backpack
     if (this.wetTool) {
       const r = this.wetRef();
       if (r.slot) { this.toast('Tehtävässä käytetään annettua väriä'); return; }
@@ -237,8 +240,9 @@ export class App {
     if (col.type !== 'std') c.line = col.type; else if (!['matte', 'gloss'].includes(c.line)) c.line = 'matte';
     this.saveBelt(); this.emit('belt');
   }
-  setLine(line) { this.can.line = line; this.saveBelt(); this.emit('belt'); }
+  setLine(line) { if (this.career?.setLine) return this.career.setLine(line); this.can.line = line; this.saveBelt(); this.emit('belt'); }
   newCan() {
+    if (this.career?.newCan) return this.career.newCan(); // career: next can from the backpack, empty is gone
     const c = this.can;
     if (this.settings.realism === 'hardcore') {
       if (!(c.spares > 0)) return this.toast('Ei varapurkkeja tätä väriä. Hardcore-tilassa reppu on ainoa.');
