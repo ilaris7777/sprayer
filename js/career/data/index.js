@@ -2,3 +2,6 @@
 // Builders: add one import line per new file (keep one per line to merge cleanly).
 import './chapters.js';
 import './chapter1.js';
+import './chapter4.js';
+import './chapter5.js';
+import '../types/festari.js';

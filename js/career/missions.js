@@ -13,7 +13,7 @@ import { CRITERIA } from '../judging/jury.js';
 //   brief: 'one paragraph', intro: [[npcId|'', 'line'], ...], win: [...], lose: [...],
 //   requires: { missions: [ids], rank: 0, rep: 0, tools: [ids], flags: [keys], crew: bool },
 //   params: { ...type specific },
-//   constraints: { timeMin, maxColors, requireColors: [colorIds], minColors, onlyLines: ['matte'] },
+//   constraints: { timeMin, maxColors, requireColors: [colorIds], minColors, onlyLines: ['matte'], useTools: ['roller', 'brush'] },
 //   fee: 0, consumes: { hanskat: 1 },
 //   reward: { money, rep, items: [{ can: colorId, line, n } | { cap: id, n } | { tool: id, n } | { pot: colorId }], unlock: { districts, spots, chapter }, flags: { k: v }, lossRep },
 //   penalty: { money, rep },          // unfinished or aborted (default 25 % money, 30 % rep of the reward)
@@ -213,6 +213,8 @@ function checkConstraints(m, r, res) {
   if (c.maxColors && used.length > c.maxColors) fails.push(`Värejä ${used.length}, raja oli ${c.maxColors}.`);
   if (c.minColors && used.length < c.minColors) fails.push(`Värejä ${used.length}, vähintään ${c.minColors} pyydettiin.`);
   for (const id of c.requireColors || []) if (!used.includes(id)) fails.push(`Tilaajan väri ${COLOR_BY_ID[id]?.name || id} puuttuu.`);
+  const kinds = new Set((r.ctx.app.slog?.active || []).map((s) => s.kind)); // useTools: ['roller', 'brush'] for murals
+  for (const k of c.useTools || []) if (!kinds.has(k)) fails.push(k === 'roller' ? 'Brief vaati telapohjan, telaa ei käytetty.' : k === 'brush' ? 'Brief vaati sivellintyötä, sivellintä ei käytetty.' : `Väline ${k} jäi käyttämättä.`);
   if (res.verdict && m.params?.criteria) for (const [id, min] of Object.entries(m.params.criteria)) {
     const cr = res.verdict.criteria?.find((x) => x.id === id);
     if (cr && cr.score < min) fails.push(`${cr.name} ${cr.score.toFixed(1).replace('.', ',')}, tarvittiin ${String(min).replace('.', ',')}.`);
@@ -288,6 +290,7 @@ const jury = {
     if (c.maxColors) out.push(`Enintään ${c.maxColors} väriä`);
     if (c.minColors) out.push(`Vähintään ${c.minColors} väriä`);
     if (c.requireColors?.length) out.push(`Pakolliset värit: ${c.requireColors.map((id) => COLOR_BY_ID[id]?.name || id).join(', ')}`);
+    if (c.useTools?.length) out.push(`Käytä: ${c.useTools.map((k) => (k === 'roller' ? 'tela' : k === 'brush' ? 'sivellin' : k)).join(' ja ')}`);
     return out;
   },
   async start(ctx) {
