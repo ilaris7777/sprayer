@@ -58,6 +58,7 @@ export function createJam(app, view, actions) {
   if (!SURFACE_BY_ID[cfg.wall]) cfg.wall = 'buff';
   if (!Array.isArray(cfg.lineup) || cfg.lineup.length !== cfg.n || cfg.lineup.some((id) => !WRITER_BY_ID[id])) cfg.lineup = pickLineup(cfg.n, cfg.level);
   const saveCfg = () => save('jamCfg', 1, cfg);
+  const cfgSaved = cfg; // start() shadows cfg with the run's own settings
   let timer = null, lastWarn = 0;
   const perf = { ticks: 0, ms: 0, worst: 0 };
 
@@ -156,26 +157,29 @@ export function createJam(app, view, actions) {
   }
 
   // ---------- running ----------
-  async function loadLongWall(wallId, W) {
+  async function loadLongWall(wallId, W, seed) {
     // the jam wall is longer than the studio wall: for the bake only, then back
     const keepW = WALL_CM.w, keepQ = app.settings.quality;
     let q = keepQ;
     const order = Object.keys(QUALITY);
     while (q && QUALITY[q].ppc ** 2 * W * WALL_H > MAX_PX && order.indexOf(q) > 0) q = order[order.indexOf(q) - 1];
     WALL_CM.w = W; app.settings.quality = q;
-    try { return await actions.changeWall(wallId, true); }
+    try { return await actions.changeWall(wallId, true, false, seed); }
     finally { WALL_CM.w = keepW; app.settings.quality = keepQ; saveSettings(app.settings); }
   }
 
+  // opts.ext (career hook): { onEnd(result) } and the run's own settings (wall, lineup, limit, theme, seed)
+  // are used for this jam only; the free-mode setup (cfg) stays as the player left it
   async function start(opts = {}) {
-    Object.assign(cfg, opts);
+    const ext = opts.ext || null;
+    const cfg = ext ? { ...cfgSaved, ...opts } : Object.assign(cfgSaved, opts);
     if (app.battle) { app.toast('Battle on kesken: lopeta tai luovuta se ensin', 2600); return false; }
     if (app.jam) return false;
     const writers = cfg.lineup.map((id) => WRITER_BY_ID[id]).filter(Boolean);
     if (dlg.open) dlg.close();
     if (app.lesson) app.learn.quit(false);
     const geo = jamSlots(writers.length);
-    const ok = await loadLongWall(cfg.wall, geo.W);
+    const ok = await loadLongWall(cfg.wall, geo.W, cfg.seed);
     if (!ok) return false;
     actions.closeMenu();
     const limitS = cfg.limit * 60, theme = cleanTheme(cfg.theme);
@@ -183,14 +187,14 @@ export function createJam(app, view, actions) {
     let wi = 0;
     geo.slots.forEach((slot, i) => {
       if (i === geo.me) return;
-      const w = writers[wi++], seed = (Math.random() * 2 ** 31) >>> 0;
+      const w = writers[wi++], seed = cfg.seed != null ? (cfg.seed * 7919 + i * 104729) >>> 0 : (Math.random() * 2 ** 31) >>> 0;
       const plan = planFor(w, { half: slot, limitS, seed, word: theme || undefined });
       const log = new StrokeLog();
       const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: 0.04 + (1 - w.skill) * 0.25 });
       // writers drop in a little apart, like at a real jam
       rivals.push({ w, slot, i, plan, log, player, acc: 0, late: 1 + i * 1.3 + Math.random() * 2 });
     });
-    app.jam = { geo, rivals, theme, wall: cfg.wall, limitS, limitMin: cfg.limit, t: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, me: geo.slots[geo.me] };
+    app.jam = { geo, rivals, theme, wall: cfg.wall, limitS, limitMin: cfg.limit, t: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, me: geo.slots[geo.me], ext };
     app.slog.reset();
     perf.ticks = 0; perf.ms = 0; perf.worst = 0;
     buildBar();
@@ -257,6 +261,7 @@ export function createJam(app, view, actions) {
     hist.push({ at: Date.now(), wall: j.wall, n: j.rivals.length, of: j.rivals.length + 1, limit: j.limitMin, theme: j.theme, place: j.rivals.length, me: 0, quit: true, dq: false, field: [] });
     save('jams', 1, hist.slice(-200));
     end();
+    try { j.ext?.onEnd?.({ quit: true, place: j.rivals.length, of: j.rivals.length + 1, score: 0 }); } catch (e) { console.error(e); }
   }
   function end() { clearInterval(timer); bar.hidden = true; wait.hidden = true; app.jam = null; app.fullRedraw = true; }
 
@@ -326,6 +331,7 @@ export function createJam(app, view, actions) {
     wait.hidden = true;
     app.jam = null; app.fullRedraw = true;
     renderResult({ j, rank, meE, place, tr, snap });
+    try { j.ext?.onEnd?.({ place, of: entries.length, score: meE.score, dq: meE.dq, verdict: meE.v, winner: rank[0].me ? 'me' : rank[0].r.w.id, rank: rank.map((e) => ({ who: e.me ? 'me' : e.r.w.id, score: e.score })) }); } catch (e) { console.error(e); }
     return { place, rank: rank.map((e) => ({ who: e.me ? 'me' : e.r.w.id, score: e.score, refused: !!e.v.refused })) };
   }
 
@@ -402,7 +408,8 @@ export function createJam(app, view, actions) {
     const close = el('button', 'btn ghost', 'Sulje'); close.type = 'button'; close.id = 'jamResClose'; close.onclick = () => res.close();
     const sv = el('button', 'btn', 'Tallenna galleriaan'); sv.type = 'button'; sv.onclick = () => { res.close(); actions.saveWork(); };
     const again = el('button', 'btn accent', 'Uusi jam'); again.type = 'button'; again.onclick = () => { res.close(); openSetup(); };
-    foot.append(close, sv, again);
+    foot.append(close, sv);
+    if (!j.ext) foot.append(again);
     res.append(head, pano, list, foot);
     if (!res.open) res.showModal();
   }
@@ -431,5 +438,5 @@ export function createJam(app, view, actions) {
     ctx.restore();
   }
 
-  return { open: openSetup, start, finish, draw, focusMine, focusAll, cfg, perf, _hist: () => hist };
+  return { open: openSetup, start, finish, quit: quitJam, draw, focusMine, focusAll, cfg, perf, _hist: () => hist };
 }
