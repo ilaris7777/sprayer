@@ -7,6 +7,7 @@ import { SURFACE_BY_ID } from '../surfaces/index.js';
 import { fmtScore } from '../judging/jury.js';
 import { HALF_P } from './battle.js';
 import { load, save } from '../shared/storage.js';
+import { unlock as achUnlock, progress as achProgress } from '../progress/achievements.js';
 
 // Päivän battle and Tyylibattle, both on top of the 1v1 battle (battle.js).
 // Päivän battle: one matchup per calendar day, seeded by the date only, so
@@ -103,6 +104,8 @@ export function createDaily(app, view, actions) {
   data.days ||= {}; data.practice ||= {};
   let styleHist = load('styleBattles', 1, []);
   const saveData = () => save('daily', 1, data);
+  // achievements: catch up on ranked days played before they existed (silent)
+  if (Object.values(data.days).some((d) => d.done && !d.quit)) { achUnlock('paivan_haaste', { silent: true }); achProgress('joka_paiva', Math.max(data.best || 0, streakOf(data.days)), { silent: true }); }
   let tpl = null, tplOn = true;
 
   // ---------- dialogs (built here, styled by css/paivan.css) ----------
@@ -171,7 +174,7 @@ export function createDaily(app, view, actions) {
     o.onQuit = () => { if (ranked) record(m.key, { me: 0, them: 0, res: 'loss', quit: true, done: true }); endCommon(); };
     o.onResult = (r) => {
       endCommon();
-      if (ranked) record(m.key, { me: r.sP, them: r.sR, res: r.resK, dq: !!r.dq, done: true });
+      if (ranked) { record(m.key, { me: r.sP, them: r.sR, res: r.resK, dq: !!r.dq, done: true }); achUnlock('paivan_haaste'); achProgress('joka_paiva', streak()); }
       else if (r.sP > (data.practice[m.key] || 0)) { data.practice = { [m.key]: r.sP }; saveData(); }
       resultNote(ranked ? 'daily' : 'practice', m, r);
     };

@@ -19,7 +19,7 @@ export default {
     app.blackbook = { book, ref };
     actions.openBlackbook = (task) => book.open(task);
     app.openSketch = (id) => ref.openViewer(id); // gallery cards of kind 'luonnos' open here
-    addMenuItem({ go: 'luonnoskirja', title: 'Luonnoskirja', sub: 'Blackbook-tehtävät: luonnostele ennen seinää', order: 30, open: () => book.open() });
+    addMenuItem({ go: 'luonnoskirja', title: 'Luonnoskirja', sub: 'Luonnostele paperille ennen seinää', order: 30, open: () => book.open() });
     setTimeout(() => ref.restore(), 800);
   },
 };

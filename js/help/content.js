@@ -6,6 +6,17 @@ import { PAINTS } from '../data/paints.js';
 import { WET } from '../data/wettools.js';
 import { MENU_EXT } from '../ui/menu-ext.js';
 
+// Short descriptions of the feature modes in the main menu (by menu id); other entries use their menu subtitle.
+const MODE_TEXT = {
+  ura: 'Toysta kingiksi tehtävä kerrallaan. Ansaitse rahaa, osta kaupasta purkkeja ja nouse uralla tasolta toiselle.',
+  paivan: 'Sama vastustaja, seinä, tyyli ja sana kaikille tänään. Yksi pisteytetty yritys päivässä, sen jälkeen voit harjoitella. Pelaa joka päivä, niin putki kasvaa.',
+  tyylibattle: 'Valitse tyyli ja sana. Kirjainpohja on valmiina seinällä, ja tuomarit katsovat ilmettä enemmän kuin kirjainten rakennetta.',
+  jam: 'Pitkä seinä, sinä ja 2–4 writeriä yhtä aikaa, jokaisella oma slotti. Pysy omalla alueellasi, tuomaristo arvioi kaikki.',
+  turnaus: 'Kahdeksan writerin pudotuspeli: puolivälierä, välierä ja finaali. Joka kierroksella uusi seinä, uusi tyyli ja vähemmän aikaa. Pärjäämällä saat tittelit.',
+  luonnoskirja: 'Luonnostele kirjaimet ja tyylit ensin paperille. Tehtävät opettavat, mitä kannattaa miettiä ennen seinää.',
+  saavutukset: 'Tarrat, tilastot ja ennätykset. Uusi tarra ilmoittaa itsestään heti, kun avaat sen.',
+};
+
 export function helpSections() {
   return [
     {
@@ -142,8 +153,9 @@ export function helpSections() {
           { t: 'Opetus', d: 'Oppipolku ja tyylikoulu. Malli maalataan eteesi, apuviivat näyttävät suunnan ja arvio kertoo tähdet.' },
           { t: 'Battle', d: 'Kaksinkamppailu tekoälywriteriä vastaan samalla seinällä. Voitto avaa seuraavan vastustajan.' },
           { t: 'Tuomaristo', d: 'Yläpalkin Tuomaristo arvioi vapaan maalauksen: viisi tuomaria, jokaisella oma maku.' },
+          { t: 'Aikakuvaus', d: 'Yläpalkin Aikakuvaus toistaa maalauksen vedosta vetoon nopeutettuna. Sen voi tallentaa videoksi.' },
         ] },
-        { t: 'Lisää', cards: () => MENU_EXT.map((m) => ({ t: m.title, d: m.sub || '' })) },
+        { t: 'Kisat, ura ja muut', cards: () => MENU_EXT.map((m) => ({ t: m.title, d: MODE_TEXT[m.go] || m.sub || '' })) },
       ],
     },
     {

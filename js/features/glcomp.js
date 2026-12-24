@@ -7,12 +7,18 @@ import { compositeRegion } from '../render/compositor.js';
 
 const MODES = [['auto', 'Automaattinen'], ['on', 'Päällä'], ['off', 'Pois']];
 
-export function selfTest(gc) {
-  const eng = testEngine(), cpu = new Uint8ClampedArray(eng.W * eng.H * 4);
+function selfTest1(gc, night) {
+  const eng = testEngine(160, 96, 6, night), cpu = new Uint8ClampedArray(eng.W * eng.H * 4);
   compositeRegion(eng, cpu, 0, 0, eng.W, eng.H);
   gc.composite(eng, null);
   const d = diffStats(cpu, gc.read());
   gc.invalidateWall();
+  return d;
+}
+// the day wall and a night wall (warm/cool lamp tint on the paint)
+export function selfTest(gc) {
+  const a = selfTest1(gc, false), b = selfTest1(gc, true);
+  const d = { mean: Math.max(a.mean, b.mean), max: Math.max(a.max, b.max), big: Math.max(a.big, b.big) };
   return { ...d, ok: d.mean < 2 && d.big < 0.01 };
 }
 

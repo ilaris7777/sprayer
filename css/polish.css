@@ -23,7 +23,14 @@
 #menu .throws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #menu .mgrp:empty { display: none; }
 #menu .mgrp.main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 30px; }
-#menu .mgrp.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 26px; position: relative; padding-top: 18px; margin-top: 4px; }
+/* the three core modes on the first row, the competition modes (4th item on) four to a narrower row */
+#menu .mgrp.main { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+/* titles of a row share a baseline box, so one- and two-line subtitles start level */
+#menu .mgrp.main > .throw { grid-template-rows: calc(var(--fs, 64px) * 1.08) auto; }
+#menu .mgrp.main > .throw .tw { align-self: end; justify-self: start; }
+#menu .mgrp.main > .throw { grid-column: span 4; }
+#menu .mgrp.main > .throw:nth-child(n+4) { grid-column: span 3; --fs: 54px; }
+#menu .mgrp.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 26px; position: relative; padding-top: 18px; margin-top: 12px; }
 #menu .mgrp.more::before { content: "Lisää"; position: absolute; left: 4px; top: -6px; font: 700 13px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: #2a2418; background: var(--tape); padding: 2px 10px; rotate: -1.5deg; box-shadow: 0 2px 4px #0006; }
 #menu .mgrp.more::after { content: ""; position: absolute; left: 76px; right: 0; top: 4px; height: 1px; background: linear-gradient(90deg, #ffffff40, #fff0); }
 
@@ -44,6 +51,7 @@
 
 /* hero: the career entry, a full-width piece with a tape badge */
 #menu .mgrp.hero { display: grid; }
+#menu .mgrp.main .throw .tw { font-size: min(var(--fs, 64px), calc(140cqi / var(--n, 6))); }
 #menu .mgrp.hero .throw { --c: #f4f1ea; --fs: 92px; width: 100%; grid-template-columns: auto 1fr; align-items: end; column-gap: 26px; padding: 14px 26px 16px 22px; border-radius: 4px;
   background: linear-gradient(100deg, #ff2d9538 0%, #ff2d9512 38%, #0000 70%), linear-gradient(#0d0d10b3, #0d0d1066); box-shadow: inset 5px 0 0 var(--pink), 0 14px 34px #0007; }
 #menu .mgrp.hero .throw .tw { font-size: min(92px, calc(70cqi / var(--n, 4))); text-shadow: 6px 6px 0 var(--pink), 11px 11px 0 #111; transform: rotate(-2deg); }
@@ -181,3 +189,6 @@
   animation: fxSplat .6s var(--ease-pop) .5s both; }
 @keyframes fxSplat { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .fx-cel .rscore::before { animation: none; } }
+
+/* stencil editor: long segment labels (Koon liukuma: säteittäinen) take the room they need */
+.edtools .seg.mini button { flex: 1 1 auto; white-space: nowrap; }

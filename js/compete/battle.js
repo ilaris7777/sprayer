@@ -208,6 +208,8 @@ export function createBattle(app, view, actions) {
     const next = WRITERS.findIndex((w) => w.id === b.w.id) + 1;
     if (resK === 'win' && WRITERS[next] && hist.filter((h) => h.rival === b.w.id && h.res === 'win').length === 1) cm.append(el('p', 'bunlock', `Uusi vastustaja avattu: ${WRITERS[next].name} (${RANKS[WRITERS[next].rank]})`));
     body.append(head, cols, cm);
+    // a mode with its own screen (daily, style battle) goes back there instead of the battle picker
+    $('#brAgain').textContent = lastOpts.againLabel || (lastOpts.again ? 'Takaisin' : 'Uusi battle');
     if (!res.open) res.showModal();
   }
 

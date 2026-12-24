@@ -9,9 +9,10 @@ void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2
 
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D; precision highp sampler2D;
-uniform usampler2D uRgba, uOv, uLit, uFin, uMask, uMat;
+uniform usampler2D uRgba, uOv, uLit, uFin, uMask, uMat, uGlow;
 uniform sampler2D uTh, uShade, uSpec, uGrain;
-uniform int uW, uH, uRc, uSh, uMasks, uGrainOn;
+uniform int uW, uH, uRc, uSh, uMasks, uGrainOn, uNightOn;
+uniform vec3 uNtWarm, uNtCool; // night walls: params.night[0..2] warm, [3..5] cool
 uniform float uPpc;
 out vec4 o;
 const float FILM_SPEC[7] = float[7](0.35, 1.5, 2.2, 0.3, 1.7, 0.15, 0.0);
@@ -54,6 +55,8 @@ void main() {
       float env = tt < 0.52 ? 1.22 - tt * 0.55 : 0.5 + (tt - 0.52) * 0.75;
       pc = pc * env * sqrt(s) + texelFetch(uSpec, p, 0).r * 260.0;
     } else if (f == 3) pc = pc * (0.88 + 0.22 * s) + 8.0;
+    // night walls: paint takes the lamp's warm/cool tint too, as in compositeRegion
+    if (uNightOn == 1) pc *= mix(uNtCool, uNtWarm, float(texelFetch(uGlow, p, 0).r) / 255.0);
     c += (pc - c) * a + hi;
   }
   if (uMasks == 1) {
@@ -109,7 +112,7 @@ export class GLCompositor {
     this.prog = pr; gl.useProgram(pr);
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     this.loc = {};
-    for (const n of ['uW', 'uH', 'uRc', 'uSh', 'uMasks', 'uGrainOn', 'uPpc']) this.loc[n] = gl.getUniformLocation(pr, n);
+    for (const n of ['uW', 'uH', 'uRc', 'uSh', 'uMasks', 'uGrainOn', 'uPpc', 'uNightOn', 'uNtWarm', 'uNtCool']) this.loc[n] = gl.getUniformLocation(pr, n);
     // texture unit, internal format, format, type, components
     const I = gl.R8UI, F = gl.R32F;
     this.T = {
@@ -117,6 +120,7 @@ export class GLCompositor {
       uLit: [2, gl.RGB8UI, gl.RGB_INTEGER, gl.UNSIGNED_BYTE], uFin: [3, I, gl.RED_INTEGER, gl.UNSIGNED_BYTE],
       uMask: [4, I, gl.RED_INTEGER, gl.UNSIGNED_BYTE], uMat: [5, I, gl.RED_INTEGER, gl.UNSIGNED_BYTE],
       uTh: [6, F, gl.RED, gl.FLOAT], uShade: [7, F, gl.RED, gl.FLOAT], uSpec: [8, F, gl.RED, gl.FLOAT], uGrain: [9, F, gl.RED, gl.FLOAT],
+      uGlow: [10, I, gl.RED_INTEGER, gl.UNSIGNED_BYTE],
     };
     for (const n in this.T) gl.uniform1i(gl.getUniformLocation(pr, n), this.T[n][0]);
     this.tex = {}; this.key = null;
@@ -127,6 +131,7 @@ export class GLCompositor {
   // (re)allocate textures for this engine and upload everything
   setup(eng) {
     const gl = this.gl, { W, H } = eng, wall = eng.wall;
+    const nt = wall.params && wall.params.night, night = !!(wall.glow && nt);
     if (W > this.maxSize || H > this.maxSize) throw new Error('seinä on liian iso tekstuuriksi');
     this.canvas.width = W; this.canvas.height = H;
     gl.viewport(0, 0, W, H);
@@ -137,7 +142,7 @@ export class GLCompositor {
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const big = n !== 'uGrain' || wall.grain;
+      const big = n === 'uGrain' ? !!wall.grain : n === 'uGlow' ? !!night : true;
       gl.texStorage2D(gl.TEXTURE_2D, 1, ifmt, big ? W : 1, big ? H : 1);
       this.tex[n] = t;
     }
@@ -145,6 +150,8 @@ export class GLCompositor {
     gl.uniform1i(this.loc.uW, W); gl.uniform1i(this.loc.uH, H);
     gl.uniform1i(this.loc.uRc, Math.max(2, Math.round(ppc * 0.6))); gl.uniform1i(this.loc.uSh, Math.max(2, Math.round(ppc * 0.5)));
     gl.uniform1i(this.loc.uGrainOn, wall.grain ? 1 : 0); gl.uniform1f(this.loc.uPpc, ppc);
+    gl.uniform1i(this.loc.uNightOn, night ? 1 : 0);
+    if (night) { gl.uniform3f(this.loc.uNtWarm, nt[0], nt[1], nt[2]); gl.uniform3f(this.loc.uNtCool, nt[3], nt[4], nt[5]); }
     this.margin = Math.max(2, Math.round(ppc * 0.6), Math.round(ppc * 0.5)) + 1;
     this.key = { eng, wall, W, H, rgba: eng.rgba, th: eng.th, mask: eng.mask };
     this.uploadWall(eng);
@@ -166,6 +173,7 @@ export class GLCompositor {
     this.begin(W);
     this.sub('uLit', u8(w.lit), 0, 0, W, H); this.sub('uShade', w.shade, 0, 0, W, H); this.sub('uSpec', w.spec, 0, 0, W, H);
     if (w.grain) this.sub('uGrain', w.grain, 0, 0, W, H);
+    if (w.glow && w.params && w.params.night) this.sub('uGlow', u8(w.glow), 0, 0, W, H);
     this.end();
   }
   // the paint buffers of one rectangle
@@ -215,7 +223,7 @@ export class GLCompositor {
 }
 
 // A small synthetic engine that touches every branch of the shader: all finishes, film ridges, grain, all mask materials.
-export function testEngine(W = 160, H = 96, ppc = 6) {
+export function testEngine(W = 160, H = 96, ppc = 6, night = false) {
   const N = W * H, rnd = ((s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296))(12345);
   const lit = new Uint8ClampedArray(N * 3), shade = new Float32Array(N), spec = new Float32Array(N), grain = new Float32Array(N);
   const rgba = new Uint8ClampedArray(N * 4), ov = new Uint8ClampedArray(N * 4), fin = new Uint8Array(N), th = new Float32Array(N), mask = new Uint8Array(N), mat = new Uint8Array(N);
@@ -234,7 +242,10 @@ export function testEngine(W = 160, H = 96, ppc = 6) {
       if (rnd() < 0.5) { ov[i * 4] = 250; ov[i * 4 + 1] = 40; ov[i * 4 + 2] = 120; ov[i * 4 + 3] = 30 + 200 * rnd(); }
     }
   }
-  return { W, H, ppc, rgba, ov, fin, th, mask, mat, wall: { W, H, ppc, lit, shade, spec, grain } };
+  const wall = { W, H, ppc, lit, shade, spec, grain };
+  // night: a lamp-pool glow gradient and a warm/cool tint (as surfaces/yotiili.js)
+  if (night) { const glow = new Uint8Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) glow[y * W + x] = Math.max(0, 255 - Math.hypot(x - W * 0.3, y - H * 0.2) * 3.2); wall.glow = glow; wall.params = { night: [1.18, 1.02, 0.78, 0.62, 0.74, 1.05] }; }
+  return { W, H, ppc, rgba, ov, fin, th, mask, mat, wall };
 }
 
 export function diffStats(a, b) {

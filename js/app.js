@@ -333,6 +333,8 @@ export class App {
     if (this.press == null) return;
     if (!this.auto) this.release = t;
     const p = this.samples[this.samples.length - 1];
+    // hold the can where it was let go: the sim runs a little behind, and moves after the release must not paint
+    if (!this.auto && p && p.t < t) this.samples.push({ t, x: p.x, y: p.y });
     if (p) this.lastEnd = { x: p.x, y: p.y };
   }
   get spraying() { return this.press != null && (this.release == null || performance.now() < this.release); }

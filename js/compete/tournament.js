@@ -3,6 +3,7 @@ import { SURFACES, SURFACE_BY_ID } from '../surfaces/index.js';
 import { BY_ID, STYLES, styleWord } from '../lessons/catalog.js';
 import { fmtScore } from '../judging/jury.js';
 import { load, save } from '../shared/storage.js';
+import { unlock as achUnlock } from '../progress/achievements.js';
 
 // Turnaus toy → king: an 8-player knockout (quarterfinal, semifinal, final)
 // of 1v1 battles against the fictional AI writers. Each round has its own
@@ -43,6 +44,7 @@ function award(reached, final) {
   if (reached >= 2) give('tour-final');
   if (reached >= 3) { give('tour-champ'); d.champs++; d.trophies.push({ at: now, ...final }); if (d.champs >= 3) give('tour-champ3'); }
   save(TKEY, VER, d);
+  if (d.titles['tour-champ']) achUnlock('turnausmestari');
   for (const id of fresh) { try { window.dispatchEvent(new CustomEvent('sprayer:title', { detail: { id, ...TITLES[id] } })); } catch { /* ignore */ } }
   return fresh;
 }
@@ -79,6 +81,7 @@ function simulate(m) {
 
 export function createTournament(app, view, actions) {
   let S = load(KEY, VER, null);
+  if (getTitleData().titles['tour-champ']) achUnlock('turnausmestari', { silent: true }); // titles won before achievements
   const persist = () => save(KEY, VER, S);
   const myTag = () => { try { return styleWord(app.settings.writer) || 'MINÄ'; } catch { return 'MINÄ'; } };
   const nameOf = (id) => (id === 'me' ? 'Sinä' : WRITER_BY_ID[id]?.name || '?');

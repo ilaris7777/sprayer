@@ -57,8 +57,19 @@ export function createTracker(app) {
   }
   const day = () => { const k = dayKey(); return (S.days[k] ||= { ml: 0, s: 0, n: 0 }); };
 
-  // path length in cm; a jump of over 12 cm between samples is a lifted can, not paint
-  function strokeLen(r) { let L = 0; const p = r.pts; for (let k = 1; k < p.length; k++) { const d = Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); if (d < 12) L += d; } return L; }
+  // longest unbroken path in cm. The run breaks where the can could not have travelled with paint:
+  // faster than any hand sprays (> 15 m/s: a lifted can, or the sim catching up with the move to the
+  // next stroke) or a pause of over 0.3 s, so quick strokes in a row never add up. A long step at hand
+  // speed (a slow frame) is still paint.
+  function strokeLen(r) {
+    const p = r.pts; let L = 0, best = 0;
+    for (let k = 1; k < p.length; k++) {
+      const d = Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]), dt = p[k][2] - p[k - 1][2];
+      if (dt > 0.3 || (d > 2 && d > 1500 * Math.max(dt, 1e-3))) { L = 0; continue; }
+      L += d; if (L > best) best = L;
+    }
+    return best;
+  }
   function scanLog() {
     const log = app.slog; if (!log) return;
     const list = log.list, n = Math.min(log.n, list.length);

@@ -8,6 +8,7 @@ import { load, save } from '../shared/storage.js';
 import { SURFACES, SURFACE_BY_ID } from '../surfaces/index.js';
 import { WALL_CM, QUALITY, saveSettings } from '../shared/settings.js';
 import { judgeHalf } from './battle.js';
+import { unlock as achUnlock } from '../progress/achievements.js';
 
 // Jam: one long legal wall, the player and 2–4 AI writers paint at the same
 // time, each in their own slot. Generalises battle.js (one AI on half the
@@ -50,6 +51,9 @@ const placeName = (i) => `${i + 1}.`;
 
 export function createJam(app, view, actions) {
   let hist = load('jams', 1, []);
+  // achievements: catch up on jams played before they existed (silent)
+  if (hist.some((h) => !h.quit)) achUnlock('jamikarpanen', { silent: true });
+  if (hist.some((h) => !h.quit && h.place === 0 && !h.dq && h.me > 0)) achUnlock('jamin_kingi', { silent: true });
   const cfg = Object.assign({ wall: 'buff', n: 3, limit: 10, theme: '', level: 'kova', lineup: null }, load('jamCfg', 1, {}));
   if (!SURFACE_BY_ID[cfg.wall]) cfg.wall = 'buff';
   if (!Array.isArray(cfg.lineup) || cfg.lineup.length !== cfg.n || cfg.lineup.some((id) => !WRITER_BY_ID[id])) cfg.lineup = pickLineup(cfg.n, cfg.level);
@@ -317,6 +321,7 @@ export function createJam(app, view, actions) {
       field: rank.map((e) => ({ id: e.me ? 'me' : e.r.w.id, s: e.score })) });
     hist = hist.slice(-200);
     save('jams', 1, hist);
+    achUnlock('jamikarpanen'); if (place === 0 && !meE.dq && meE.score > 0) achUnlock('jamin_kingi');
     const snap = snapshot(eng);
     wait.hidden = true;
     app.jam = null; app.fullRedraw = true;

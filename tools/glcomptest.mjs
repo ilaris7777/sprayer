@@ -1,5 +1,6 @@
 // WebGL2 compositor test: paints a wall (real strokes, tape, plus patches of every finish and mask material),
 // compares the GPU canvas with the CPU compositeRegion (mean and max per-channel difference), times both,
+// then the same on the night wall (yotiili: warm/cool lamp tint on the paint, GPU forced on),
 // then checks the Asetukset option and the fallback on a lost context.
 // Usage: node glcomptest.mjs [port|url] [outdir]
 import { chromium } from 'playwright';
@@ -102,6 +103,42 @@ if (st0.on) {
   console.log(`timing (${t.renderer}): full wall CPU ${t.cpuFull.toFixed(1)} ms, GPU ${t.gpuFull.toFixed(1)} ms; 256x256 rect CPU ${t.cpuRect.toFixed(2)} ms, GPU ${t.gpuRect.toFixed(2)} ms (GPU incl. upload + sync)`);
 }
 
+// night wall (yotiili): the warm/cool lamp tint must match on the GPU too
+let night = null;
+if (st0.on) {
+  const nw = await page.evaluate(async () => { const ok = await __app.actions.changeWall('yotiili', true, true, 4242); return { ok, wall: __app.eng.wall.id, glow: !!__app.eng.wall.glow, night: !!(__app.eng.wall.params && __app.eng.wall.params.night), on: __app.gpu.on }; });
+  console.log('night wall:', JSON.stringify(nw));
+  await page.waitForTimeout(400);
+  await page.keyboard.press('KeyB'); await page.keyboard.press('Digit3');
+  await stroke([[0.1, 0.3], [0.9, 0.35], [0.1, 0.5], [0.9, 0.6]], 1600);
+  // every finish across the lamp pool (warm) and the dark edge (cool)
+  await page.evaluate(() => {
+    const e = __app.eng, W = e.W, H = e.H, bw = Math.round(W / 14), y0 = Math.round(H * 0.1), bh = Math.round(H * 0.8);
+    for (let f = 0; f < 7; f++) for (let y = y0; y < y0 + bh; y++) for (let x = f * 2 * bw; x < (f * 2 + 1) * bw; x++) {
+      const i = y * W + x;
+      e.rgba[i * 4] = 200 - f * 20; e.rgba[i * 4 + 1] = 90 + f * 20; e.rgba[i * 4 + 2] = 120 + ((y - y0) % 100); e.rgba[i * 4 + 3] = 255;
+      e.fin[i] = f; e.th[i] = (x >> 3) % 3 === 0 ? 4 : 0.8;
+    }
+    e.markDirty(0, y0, W, y0 + bh);
+  });
+  await page.waitForTimeout(600);
+  const ninc = await cmp();
+  await page.evaluate(() => { __app.fullRedraw = true; }); await page.waitForTimeout(300);
+  const nfull = await cmp();
+  // the tint really applies: paint under the lamp is warmer than paint in the dark
+  const tint = await page.evaluate(() => {
+    const e = __app.eng, g = e.wall.glow; let hw = 0, hc = 0, rw = 0, rc = 0, bw = 0, bc = 0;
+    const px = __app.gpu.gc.read();
+    for (let i = 0; i < e.W * e.H; i++) if (e.rgba[i * 4 + 3] === 255 && e.fin[i] === 0) { if (g[i] > 200) { hw++; rw += px[i * 4]; bw += px[i * 4 + 2]; } else if (g[i] < 30) { hc++; rc += px[i * 4]; bc += px[i * 4 + 2]; } }
+    return { warmRB: hw ? rw / Math.max(1, bw) : null, coolRB: hc ? rc / Math.max(1, bc) : null, warmPx: hw, coolPx: hc };
+  });
+  console.log(`night incremental: mean ${ninc.mean.toFixed(3)} (painted ${ninc.paintedMean.toFixed(3)}), max ${ninc.max}; full: mean ${nfull.mean.toFixed(3)} (painted ${nfull.paintedMean.toFixed(3)}), max ${nfull.max}, >8: ${(nfull.big * 100).toFixed(3)} %`);
+  console.log('night tint (R/B of matte paint, warm pool vs dark):', JSON.stringify(tint));
+  await page.screenshot({ path: out + '/1b-gpu-night.png' });
+  night = nw.ok && nw.glow && nw.night && nw.on && ninc.mean < 2 && nfull.mean < 2 && nfull.paintedMean < 2 && (tint.warmRB == null || tint.coolRB == null || tint.warmRB > tint.coolRB);
+  console.log('night wall', night ? 'OK' : 'FAIL');
+}
+
 // Asetukset: the option exists and switches the path live
 await page.evaluate(() => document.getElementById('dlgSettings').showModal());
 await page.waitForTimeout(200);
@@ -135,7 +172,7 @@ if (autoS.on) {
 }
 await page.screenshot({ path: out + '/3-end.png' });
 console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
-const pass = st0.on && full.mean < 2 && inc.mean < 2 && !offS.on && autoS.on && lost && !lost.on && lost.backOn && !errors.length;
+const pass = st0.on && night && full.mean < 2 && inc.mean < 2 && !offS.on && autoS.on && lost && !lost.on && lost.backOn && !errors.length;
 console.log(pass ? 'PASS' : 'FAIL', 'screenshots in', out);
 await browser.close();
 process.exit(pass ? 0 : 1);

@@ -15,7 +15,9 @@ export default {
     const persist = () => save(KEY, VER, st);
     // automated browsers (other agents' tests) get no surprise overlays unless the URL asks: ?opastus
     const auto = !navigator.webdriver || new URLSearchParams(location.search).has('opastus');
-    const inStudio = () => app.eng && !app.overlay && !app.lesson && !app.battle && !document.querySelector('dialog[open]') && document.getElementById('loading')?.hidden !== false;
+    // a mode of its own runs (jam, tournament / daily / style battle, career mission, sketchbook): no tour, no hints
+    const inMode = () => !!(app.lesson || app.battle || app.jam || app.career || app.ura?.runner?.active || app.overlay === 'bbook' || app.overlay === 'learn');
+    const inStudio = () => app.eng && !app.overlay && !inMode() && !document.querySelector('dialog[open]') && document.getElementById('loading')?.hidden !== false;
 
     const tour = createTour(app, { onDone: (completed) => {
       st.tourDone = true; persist();
@@ -26,7 +28,7 @@ export default {
     const hints = createHints(app, {
       seen: (id) => !!st.hints[id],
       markSeen: (id) => { st.hints[id] = 1; persist(); },
-      allowed: () => auto && !tour.active() && !app.lesson && !app.battle,
+      allowed: () => auto && !tour.active() && !inMode(),
     });
 
     // the tour starts once, the first time the player is in the studio
