@@ -125,7 +125,8 @@ export function createMenu(app, view, actions) {
   }
   function renderGrid() {
     const sort = $('#gSort').value;
-    const list = [...items].sort(sort === 'old' ? (a, b) => a.created - b.created : sort === 'name' ? (a, b) => a.title.localeCompare(b.title, 'fi') : (a, b) => b.created - a.created);
+    const kind = gal.dataset.kind || ''; // gallery filter tab (blackbook feature): '', 'teos' or 'luonnos'
+    const list = [...items].filter((w) => !kind || (w.kind || 'teos') === kind).sort(sort === 'old' ? (a, b) => a.created - b.created : sort === 'name' ? (a, b) => a.title.localeCompare(b.title, 'fi') : (a, b) => b.created - a.created);
     $('#gCount').textContent = list.length ? `${list.length} teosta` : '';
     const grid = $('#gGrid');
     if (!list.length) {
@@ -138,10 +139,10 @@ export function createMenu(app, view, actions) {
       const img = document.createElement('img'); img.alt = ''; img.src = w.thumb || '';
       const t = document.createElement('b'); t.textContent = plain(w.title);
       const tag = document.createElement('span'); tag.className = 'gtag'; tag.textContent = plain(w.tag);
-      const sm = document.createElement('small'); sm.textContent = `${fmtDate(w.created)} · ${w.wallLabel || SURFACE_BY_ID[w.wall]?.name || ''}`;
+      const sm = document.createElement('small'); sm.textContent = `${fmtDate(w.created)} · ${w.kind === 'luonnos' ? `Luonnos${w.taskName ? ': ' + w.taskName : ''}` : w.wallLabel || SURFACE_BY_ID[w.wall]?.name || ''}`;
       b.append(img, t, tag, sm);
       if (w.verdict) { const sc = document.createElement('span'); sc.className = 'gscore'; sc.textContent = fmtScore(w.verdict.total); sc.title = `Tuomaristo: ${w.verdict.title}`; b.append(sc); }
-      b.onclick = () => openWork(w.id);
+      b.onclick = () => (w.kind === 'luonnos' && app.openSketch ? app.openSketch(w.id) : openWork(w.id));
       return b;
     }));
   }
@@ -218,7 +219,7 @@ export function createMenu(app, view, actions) {
     }
   });
 
-  return { showMenu, openGallery, openSpots, openSave, closeMenu: () => go('studio'), isOpen: () => !menu.hidden || !gal.hidden };
+  return { renderGallery: renderGrid, showMenu, openGallery, openSpots, openSave, closeMenu: () => go('studio'), isOpen: () => !menu.hidden || !gal.hidden };
 }
 
 function serialStats(st) { return { ...st, colors: [...st.colors], caps: [...st.caps] }; }

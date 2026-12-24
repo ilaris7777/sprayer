@@ -114,6 +114,7 @@ export class View {
       ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = v.s < 1 ? 'high' : 'low';
       if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(this.comp, sx0, sy0, sx1 - sx0, sy1 - sy0, v.ox + sx0 * v.s, v.oy + sy0 * v.s, (sx1 - sx0) * v.s, (sy1 - sy0) * v.s);
     }
+    if (this.extDraw) for (const f of this.extDraw) f(ctx, now); // feature overlays (e.g. blackbook sketch reference)
     this.drawLesson(ctx, now);
     this.drawBattle(ctx);
     this.drawMaskUI(ctx, now);
