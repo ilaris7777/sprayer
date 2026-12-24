@@ -134,6 +134,7 @@ export function createMap(canvas) {
       const [x, y] = toPx(d.x, d.y); ctx.save(); ctx.strokeStyle = d.id === state.sel ? '#ff2d95' : '#2b252080'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now / 60;
       ctx.beginPath(); ctx.ellipse(x, y, d.r * fit.s * 1.12, d.r * fit.s * 0.9, 0, 0, 7); ctx.stroke(); ctx.restore();
     }
+    if (state.extra) { try { state.extra(ctx, now, toPx); } catch (e) { console.error(e); } } // route lines and extra pins (career systems)
     // pins: { x, y, kind: 'open'|'done'|'story'|'finale', n }
     for (const p of state.pins) {
       const [x, y] = toPx(p.x, p.y);

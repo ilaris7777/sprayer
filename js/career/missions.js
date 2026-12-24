@@ -53,6 +53,7 @@ export function dailyPicks(pool, day = today()) {
 // status: hidden | locked | needs | open | done | cooldown
 export function missionStatus(m, career) {
   if (!MISSION_TYPES[m.type]) return { st: 'hidden', why: 'tyyppi puuttuu' };
+  if (m.visible && !m.visible(career)) return { st: 'hidden', why: '' }; // e.g. the broke-player gig
   const d = career.d, r = m.requires || {}, ms = career.ms(m.id);
   if (m.chapter > d.chapter) return { st: 'hidden', why: `luku ${m.chapter}` };
   if (m.daily && !dailyPicks(m.pool || 'paiva').includes(m.id)) return { st: 'hidden', why: 'ei tänään' };
@@ -87,7 +88,7 @@ export function createRunner(app, view, actions, ui, careerRef) {
   let run = null;
   const runner = {
     get active() { return run; },
-    async start(id) {
+    async start(id, opts = {}) { // opts: { pick: [inventory can ids], capPref: { colorId: capId } } from the brief's belt picker
       const career = careerRef(); const m = MISSION_BY_ID[id];
       if (!career || !m || run) return false;
       const h = MISSION_TYPES[m.type]; if (!h) return false;
@@ -100,7 +101,7 @@ export function createRunner(app, view, actions, ui, careerRef) {
       for (const [t, n] of Object.entries(m.consumes || {})) career.useTool(t, n);
       const replay = !!career.ms(m.id).done && !m.repeat && !m.daily;
       career.setMs(m.id, { st: 'running', tries: career.ms(m.id).tries + 1 });
-      run = { m, h, t0: performance.now(), elapsed: 0, replay, belt: null, ended: false, startColors: null };
+      run = { m, h, t0: performance.now(), elapsed: 0, replay, belt: null, ended: false, startColors: null, pick: opts.pick || null, capPref: opts.capPref || null };
       const ctx = run.ctx = {
         app, view, actions, career, m, p: m.params || {}, run, ui,
         done: (res) => runner.finish(res),

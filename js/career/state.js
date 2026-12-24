@@ -31,8 +31,12 @@ function emptyData(tag) {
   };
 }
 
+// systems that attach to every Career object (sponsors, ledger, achievements): onCareer(fn), fn(career)
+const CAREER_HOOKS = [];
+export function onCareer(fn) { CAREER_HOOKS.push(fn); if (current) { try { fn(current); } catch (e) { console.error(e); } } }
+
 export class Career {
-  constructor(data, slot) { this.d = data; this.slot = slot; this.fns = new Map(); }
+  constructor(data, slot) { this.d = data; this.slot = slot; this.fns = new Map(); for (const f of CAREER_HOOKS) { try { f(this); } catch (e) { console.error('career hook', e); } } }
   // ---- events ----
   on(ev, fn) { if (!this.fns.has(ev)) this.fns.set(ev, new Set()); this.fns.get(ev).add(fn); return () => this.fns.get(ev)?.delete(fn); }
   emit(ev, p = {}) { for (const fn of this.fns.get(ev) || []) { try { fn(p); } catch (e) { console.error('career', ev, e); } } for (const fn of this.fns.get('*') || []) { try { fn(ev, p); } catch (e) { console.error(e); } } }
@@ -118,7 +122,7 @@ export class Career {
     if (t.kind === 'gear' && this.hasTool(id)) return false;
     if (t.needs && !this.hasTool(t.needs)) return false;
     if (!this.spend(this.priceTool(id, n), t.name)) return false;
-    if (t.kind === 'pot') { for (let k = 0; k < n; k++) this.addPot(colorId || 'g7', t.qty); } else this.addTool(id, t.kind === 'gear' ? 1 : (t.qty || 1) * n);
+    if (t.kind === 'pot') { for (let k = 0; k < n; k++) this.addPot(colorId || 'g7', t.qty * (this.potMul || 1)); } else this.addTool(id, t.kind === 'gear' ? 1 : (t.qty || 1) * n);
     return true;
   }
   priceOfCan(colorId, line) { return canPrice(colorId, line); }
