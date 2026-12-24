@@ -23,7 +23,7 @@ const LINE_TAG = { matte: 'M', gloss: 'K', chrome: 'KR', neon: 'N', candy: 'C' }
 const TOOL_HINT = {
   spray: 'Spray: vasen painike suihkuttaa · rulla etäisyys · W/S kesken vedon · A+hiiri kallistus · Shift+klikkaus suora veto',
   tape: 'Teippi: vedä teippi seinään · Shift lukitsee 15° · jatka vetämällä teipin päästä · P irrottaa',
-  card: 'Pahvi: vedä nurkasta nurkkaan (snap) tai klikkaa 70 × 50 · nurkka- ja reunakahvat venyttävät · raahaa siirtää · Shift+rulla kääntää · Alt = ei snappia',
+  card: 'Pahvi: vedä nurkasta nurkkaan (snap) tai klikkaa 70 × 50 · nurkka- ja reunakahvat venyttävät · raahaa siirtää · Shift+rulla kääntää · Alt = ei snappia · Shift+C revitty reuna',
   stencil: 'Sapluuna: klikkaa paikalleen · Shift+rulla kääntää · Ctrl+Alt+rulla koko · [ ] kerros · P irrottaa',
   roller: 'Tela: vedä rullaten · yksi veto peittää · D kastaa maaliin · rulla tai Q/E vaihtaa leveyttä · väri paletista',
   brush: 'Sivellin: outlinet ja tekstit · D kastaa maaliin · rulla tai Q/E vaihtaa kokoa · piirtopöydän paine = leveys',
@@ -305,7 +305,8 @@ function renderMasks(app) {
       h('button', { text: 'Irrota', onclick: () => app.peel(m.id) }),
     ]);
   });
-  $('#maskList').replaceChildren(...(items.length ? items : [h('p', { class: 'muted small', text: 'Seinällä ei ole maskeja.' })]));
+  const torn = h('div', { class: 'row' }, [h('button', { class: 'btn ghost', 'aria-pressed': !!app.cardTorn, text: 'Revitty reuna (Shift+C)', title: 'Pahvi: rosoinen, revitty reuna pilviin ja vuoriin', onclick: () => app.toggleCardTorn() })]);
+  $('#maskList').replaceChildren(torn, ...(items.length ? items : [h('p', { class: 'muted small', text: 'Seinällä ei ole maskeja.' })]));
 }
 
 // ---- dialogs ----
