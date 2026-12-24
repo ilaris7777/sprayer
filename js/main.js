@@ -12,6 +12,7 @@ import { createPasteDialog } from './ui/paste-dialog.js';
 import { createLearn } from './lessons/runner.js';
 import { createJuryPanel } from './ui/jury-panel.js';
 import { createBattle } from './compete/battle.js';
+import { createViewpoint } from './ui/viewpoint.js';
 
 // Boot: build the studio, load the wall, run the 240 Hz simulation.
 const app = new App();
@@ -95,6 +96,7 @@ const jury = createJuryPanel(app, actions);
 actions.openJury = () => jury.open();
 $('#juryBtn').onclick = () => jury.open();
 app.jury = jury;
+app.viewpoint = createViewpoint(app);
 const battle = createBattle(app, view, actions);
 actions.openBattle = () => battle.open();
 app.battleUI = battle;
