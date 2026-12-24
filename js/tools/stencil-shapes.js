@@ -58,7 +58,18 @@ export function placeShape(id, cx, cy, size, rotDeg = 0, rng = Math.random) {
 }
 
 // Shapes tiling a rectangle (cells) for textures. pattern: grid | offset | random.
-// opt: { shape, size (cells), gap (× size), rot, jitter (random size and turn) }
+// opt: { shape, size (cells), gap (× size), rot, jitter (random size and turn),
+//        grad: size gradient like halftone dots: 'none' | 'v' (grows down) | 'h' (grows right) | 'r' (grows outward) }
+export const GRAD_MIN = 0.15;
+export function gradScale(grad, x, y, x0, y0, x1, y1) {
+  if (!grad || grad === 'none') return 1;
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  let t;
+  if (grad === 'v') t = (y - y0) / Math.max(1e-6, y1 - y0);
+  else if (grad === 'h') t = (x - x0) / Math.max(1e-6, x1 - x0);
+  else { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; t = Math.hypot((x - cx) / Math.max(1e-6, (x1 - x0) / 2), (y - cy) / Math.max(1e-6, (y1 - y0) / 2)) / Math.SQRT2; }
+  return GRAD_MIN + (1 - GRAD_MIN) * cl(t);
+}
 export function patternShapes(x0, y0, x1, y1, opt, seed = 1, max = 4000) {
   if (x1 < x0) [x0, x1] = [x1, x0];
   if (y1 < y0) [y0, y1] = [y1, y0];
@@ -66,7 +77,7 @@ export function patternShapes(x0, y0, x1, y1, opt, seed = 1, max = 4000) {
   const size = Math.max(1, opt.size), step = Math.max(size * 0.5, size * opt.gap);
   const put = (x, y) => {
     if (out.length >= max) return;
-    const sc = opt.jitter ? 0.55 + rng() * 0.8 : 1, rot = opt.rot + (opt.jitter ? Math.floor(rng() * 24) * 15 : 0);
+    const sc = (opt.jitter ? 0.55 + rng() * 0.8 : 1) * gradScale(opt.grad, x, y, x0, y0, x1, y1), rot = opt.rot + (opt.jitter ? Math.floor(rng() * 24) * 15 : 0);
     out.push(placeShape(opt.shape, x, y, size * sc, rot, rng));
   };
   if (opt.pattern === 'random') {

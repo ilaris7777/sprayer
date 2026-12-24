@@ -4,11 +4,12 @@ import { $, h } from './panels.js';
 import { SHAPES, placeShape, patternShapes, stripPolys, snapRulerPoint } from '../tools/stencil-shapes.js';
 
 // Knife options survive between visits to the table.
-const opt = { len: 5, ang: 15, width: 0, shape: 'circle', size: 10, rot: 0, gap: 1.6, pattern: 'grid', jitter: false };
+const opt = { len: 5, ang: 15, width: 0, shape: 'circle', size: 10, rot: 0, gap: 1.6, pattern: 'grid', jitter: false, grad: 'none' };
 const LENS = [[0, 'Vapaa'], [1, '1'], [2.5, '2,5'], [5, '5'], [10, '10'], [25, '25']];
 const ANGS = [[0, 'Vapaa'], [5, '5°'], [15, '15°'], [45, '45°']];
 const WIDTHS = [[0, 'Alue'], [2, '2'], [5, '5'], [10, '10'], [18, '18'], [25, '25']];
 const PATTERNS = [['grid', 'Ruudukko'], ['offset', 'Lomittain'], ['random', 'Satunnainen']];
+const GRADS = [['none', 'ei'], ['v', 'pysty'], ['h', 'vaaka'], ['r', 'säteittäinen']]; // halftone: dot size grows across the area
 const fmt = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 // Cutting table: draw the holes of a stencil with knife tools, 1–4 layers,
@@ -72,6 +73,7 @@ export function createEditor(app, actions) {
   }
   function buildOpts() {
     segBtns('#edLen', LENS, 'len'); segBtns('#edAng', ANGS, 'ang'); segBtns('#edWidth', WIDTHS, 'width'); segBtns('#edPat', PATTERNS, 'pattern', () => { patSeed++; });
+    if ($('#edGrad')) segBtns('#edGrad', GRADS, 'grad');
     const grid = $('#edShapes');
     grid.replaceChildren(...SHAPES.map((sh) => {
       const c = h('canvas', { width: 56, height: 56 }), x = c.getContext('2d');
@@ -89,7 +91,7 @@ export function createEditor(app, actions) {
     const t = st ? st.tool : 'free';
     const show = { ruler: t === 'ruler', snap: ['ruler', 'rect', 'ellipse', 'pattern'].includes(t), shape: t === 'stamp' || t === 'pattern', pat: t === 'pattern' };
     document.querySelectorAll('#dlgEditor [data-opt]').forEach((el) => { el.hidden = !el.dataset.opt.split(' ').some((o) => show[o]); });
-    for (const [id, key] of [['#edLen', 'len'], ['#edAng', 'ang'], ['#edWidth', 'width'], ['#edPat', 'pattern']]) $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v) === String(opt[key])));
+    for (const [id, key] of [['#edLen', 'len'], ['#edAng', 'ang'], ['#edWidth', 'width'], ['#edPat', 'pattern'], ['#edGrad', 'grad']]) if ($(id)) $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v) === String(opt[key])));
     document.querySelectorAll('#edShapes [data-shape]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.shape === opt.shape));
     for (const [id, key, f] of [['#edSize', 'size', (v) => `${fmt(v)} cm`], ['#edRot', 'rot', (v) => `${v}°`], ['#edGap', 'gap', (v) => `${fmt(v)} × koko`]]) { $(id).value = opt[key]; $(id + 'V').textContent = f(opt[key]); }
     $('#edJitter').checked = opt.jitter;
