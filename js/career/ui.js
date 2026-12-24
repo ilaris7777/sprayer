@@ -122,7 +122,7 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
   go.onclick = () => { d.close(); onStart(); };
   row.append(back, go); d.append(row);
   d.addEventListener('close', () => d.remove(), { once: true });
-  d.showModal(); go.focus();
+  d.showModal(); go.focus({ preventScroll: true }); d.scrollTop = 0; // a tall brief opens at its top, not scrolled to the start button
   return d;
 }
 
