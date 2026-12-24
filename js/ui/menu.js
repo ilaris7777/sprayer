@@ -155,6 +155,7 @@ export function createMenu(app, view, actions) {
     $('#wkTitle').textContent = plain(cur.title);
     $('#wkMeta').textContent = `${cur.tag ? plain(cur.tag) + ' · ' : ''}${fmtDate(cur.created)}${cur.verdict ? ` · Tuomaristo ${fmtScore(cur.verdict.total)} – ${cur.verdict.title}` : ''}`;
     fillStats($('#wkStats'), statRows(cur.stats || {}, cur.wall));
+    dlgW.dataset.work = cur.id; // aikakuvaus button
     dlgW.showModal();
   }
   $('#wkClose').onclick = () => dlgW.close();
@@ -205,7 +206,8 @@ export function createMenu(app, view, actions) {
       const png = await app.exportImage();
       let verdict = null;
       try { const lv = app.lastVerdict; const v = lv && lv.key === verdictKey(app) ? lv.v : await judgeWall(app); if (!v.refused) verdict = { total: v.total, title: v.title, criteria: v.criteria, judges: v.judges.map(({ id, name, score, comment }) => ({ id, name, score, comment })), sig: v.sig }; } catch { /* judged later */ }
-      await gallery.add({ verdict, id: newWorkId(), title, tag, wall: app.settings.wall, seed: app.settings.wallSeed, wallLabel: app.wall?.label, created: Date.now(), stats: serialStats(app.stats), thumb: app.thumb(640, 320, 0.82), png, w: app.eng.W, h: app.eng.H });
+      const tl = app.timelapsePack ? await app.timelapsePack().catch(() => null) : null; // aikakuvaus
+      await gallery.add({ verdict, tl, id: newWorkId(), title, tag, wall: app.settings.wall, seed: app.settings.wallSeed, wallLabel: app.wall?.label, created: Date.now(), stats: serialStats(app.stats), thumb: app.thumb(640, 320, 0.82), png, w: app.eng.W, h: app.eng.H });
       app.toast(`"${title}" tallennettu blackbookiin`);
     } catch (e) {
       app.toast('Tallennus epäonnistui – selaimen tila voi olla täynnä');

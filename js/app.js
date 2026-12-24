@@ -296,6 +296,7 @@ export class App {
       const col = COLOR_BY_ID[r.colorId] || PALETTE[0];
       this.wst = { tool: WET_BY_ID[r.id], rgb: hexToRgb(col.hex), load: r.load, along: this.eng.rng() * 500, ref: r };
       wetBegin(this.eng, this.wst);
+      this.slog.extra({ load: r.load, along: this.wst.along, mk: this.slog.maskRef(this.visibleMasks()) }); // timelapse
       this.stats.colors.add(r.colorId);
       const [x, y] = this.toPaint(sx, sy);
       this.auto = false; this.samples = [{ t, x, y }]; this.press = t; this.release = null; this.prevPos = null;
@@ -304,6 +305,7 @@ export class App {
     this.history.begin('Veto', this.getState());
     this.stats.strokes++;
     this.slog.begin({ kind: 'spray', cap: this.cap.id, color: this.can.colorId, fin: this.paintOf(this.can).finish ?? 0, masks: this.maskKinds(), tilt: this.penTilt ? Math.round(this.penTilt.a * 180 / Math.PI) : this.tiltDeg }, this.eng.dripCount);
+    this.slog.extra({ line: this.can.line, dial: this.cap.dialN, ang: this.angle, tdir: this.penTilt ? this.penTilt.dir : this.tiltDir, shake: Math.round(this.can.shake * 100) / 100, re: this.settings.realism, mk: this.slog.maskRef(this.visibleMasks()) }); // timelapse
     this.emit('history');
     this.eng.setContext(this.paintOf(this.can), this.settings.realism);
     const [x, y] = this.toPaint(sx, sy);
@@ -374,7 +376,7 @@ export class App {
         let flow = f.flow;
         if (this.pen != null && this.settings.penMode === 'flow') flow *= 0.25 + this.pen * 1.0;
         if (f.gas && !this.emptyWarned) { this.emptyWarned = true; this.emit({ toast: 'Purkki tyhjä – pelkkää kaasua. N ottaa uuden purkin.', ms: 3000 }); }
-        const ppc = eng.ppc; this.slog.point(p.x / ppc, p.y / ppc, eng.now, this.dist);
+        const ppc = eng.ppc; this.slog.point(p.x / ppc, p.y / ppc, eng.now, this.dist, flow, f.spit);
         if (f.spit) this.slog.spit(dt);
         if (flow > 0 || f.spit) {
           eng.sprayTick({ x0: prev.x, y0: prev.y, x1: p.x, y1: p.y, dt, dist: this.dist, cap, angle: this.angle, flow, spit: f.spit, tilt: this.penTilt ? this.penTilt.a : this.tiltDeg * Math.PI / 180, tiltDir: this.penTilt ? this.penTilt.dir : this.tiltDir, rgb: hexToRgb(this.colorOf(can).hex), paint, shake: can.shake });
@@ -416,15 +418,16 @@ export class App {
     this.history.begin('Tarra', this.getState());
     const rot = (this.ghostRot || 0) + (this.rng() - 0.5) * 0.14;
     const rec = slap(this.eng, st, px, py, rot);
-    this.slog.begin({ kind: 'sticker', x: px / this.eng.ppc, y: py / this.eng.ppc }, this.eng.dripCount); this.slog.end();
+    this.slog.begin({ kind: 'sticker', x: px / this.eng.ppc, y: py / this.eng.ppc }, this.eng.dripCount); this.slog.extra({ def: st, rot }); this.slog.end();
     if (rec) { this.stickers.push(rec); this.stats.strokes++; }
     this.emit('history');
   }
   pastePoster(px, py) {
     const p = this.pasteSrc; if (!p || !this.eng) return;
     this.history.begin('Wheat paste', this.getState());
-    this.slog.begin({ kind: 'paste', x: px / this.eng.ppc, y: py / this.eng.ppc, wCm: p.wCm, hCm: p.hCm, src: p.srcId || null }, this.eng.dripCount); this.slog.end();
-    const ok = pasteOnWall(this.eng, p.src, { ...p, px, py, rot: (this.ghostRot || 0) + (this.rng() - 0.5) * 0.03, rng: this.rng });
+    const rot = (this.ghostRot || 0) + (this.rng() - 0.5) * 0.03;
+    this.slog.begin({ kind: 'paste', x: px / this.eng.ppc, y: py / this.eng.ppc, wCm: p.wCm, hCm: p.hCm, src: p.srcId || null }, this.eng.dripCount); this.slog.extra({ po: { ...p, rot } }); this.slog.end();
+    const ok = pasteOnWall(this.eng, p.src, { ...p, px, py, rot, rng: this.rng });
     if (ok) this.stats.strokes++;
     this.emit('history');
   }
@@ -439,6 +442,7 @@ export class App {
   }
 
   // ---- masks ----
+  visibleMasks() { return this.masks.filter((m) => !this.hidden.has(m.id)); }
   maskKinds() { const v = this.masks.filter((m) => !this.hidden.has(m.id)).map((m) => m.type || m.kind || 'mask'); return v.length ? [...new Set(v)] : null; }
   // quiet = during a drag: no panel refresh (the drag's end emits 'masks').
   // full = also wipe masks written straight into the buffer (lesson demo tape).

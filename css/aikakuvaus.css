@@ -1,0 +1,41 @@
+/* Aikakuvaus (timelapse) dialog: js/timelapse/ui.js */
+.dlg.tl { width: min(1280px, 96vw); padding: 16px 18px 14px; overflow: hidden; }
+.dlg.tl[open] { animation: tlIn .28s cubic-bezier(.2, .8, .2, 1); }
+.dlg.tl[open]::backdrop { animation: tlFade .28s ease-out; }
+@keyframes tlIn { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes tlFade { from { opacity: 0; } }
+.tl .tlhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.tl .tlhead h2 { margin: 0 0 2px; }
+.tl .tlsub { font: 600 15px var(--f-ui); letter-spacing: .2px; }
+.tl .tlstage { position: relative; aspect-ratio: 2 / 1; width: min(100%, calc((100vh - 250px) * 2)); margin: 0 auto; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #232327 0%, #0d0d10 75%); box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px #0008; }
+.tl .tlcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: tlFade .5s ease-out; }
+.tl .tlload { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; font: 600 16px var(--f-ui); color: var(--mute); }
+.tl .tlstage.loading .tlload { display: grid; }
+.tl .tlload i { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff2; border-top-color: var(--pink); animation: sp .8s linear infinite; }
+.tl .tlhud { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; pointer-events: none; }
+.tl .tlhud span:not(:empty) { padding: 3px 9px; border-radius: 5px; background: #000a; backdrop-filter: blur(4px); font: 600 14px var(--f-ui); font-variant-numeric: tabular-nums; color: #fffd; }
+.tl .tlbadge { position: absolute; right: 12px; top: 10px; font: 22px var(--f-tag); color: var(--ink); text-shadow: 2px 2px 0 var(--pink), 3px 3px 0 #000; pointer-events: none; opacity: .9; }
+.tl .tlstage.loading .tlbadge { opacity: 0; }
+.tl .tlbadge.pop { animation: tlPop .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tlPop { from { transform: scale(1.5) rotate(-6deg); opacity: 0; } }
+.tl .tlbar { position: relative; height: 18px; margin: 10px 2px 6px; cursor: pointer; touch-action: none; }
+.tl .tlbar::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: var(--bg3); box-shadow: inset 0 0 0 1px var(--line); }
+.tl .tlfill { position: absolute; left: 0; top: 7px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #b01a66, var(--pink)); box-shadow: 0 0 10px #ff2d9566; }
+.tl .tlknob { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--pink), 0 2px 6px #000a; transition: transform .12s; }
+.tl .tlbar:hover .tlknob, .tl .tlbar:focus-visible .tlknob { transform: scale(1.2); }
+.tl .tlbar:focus-visible { outline: none; }
+.tl .tlctl { display: flex; align-items: center; gap: 8px; }
+.tl .tlctl.busy > :not(.tlest) { opacity: .45; pointer-events: none; }
+.tl .tlplay { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 2px 0 #8a1050; }
+.tl .tlplay svg { width: 18px; height: 18px; stroke: none; }
+.tl .tlspeeds { display: inline-flex; margin-left: 6px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--bg3); }
+.tl .tlsp { min-height: 34px; min-width: 50px; padding: 0 10px; border: 0; background: transparent; cursor: pointer; font: 600 15px var(--f-ui); color: var(--mute); transition: background .15s, color .15s; }
+.tl .tlsp + .tlsp { border-left: 1px solid var(--line); }
+.tl .tlsp:hover { color: var(--ink); }
+.tl .tlsp[aria-pressed=true] { background: var(--pink); color: #fff; }
+.tl .tlgap { flex: 1; }
+.tl .tlctl select { min-height: 34px; }
+.tl .tlexp { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--line); font: 600 15px var(--f-ui); animation: tlIn .25s ease-out; }
+.tl .tlexp[hidden] { display: none; }
+.tl .tlexpbar { flex: 1; height: 6px; border-radius: 3px; background: #0006; overflow: hidden; }
+.tl .tlexpbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b01a66, var(--pink)); transition: width .25s linear; }
