@@ -22,7 +22,8 @@ export function pickBelt(career, { slots = 6, prefer = [] } = {}) {
 }
 
 export function mountBelt(app, career, run, opts = {}) {
-  const inv = pickBelt(career, { slots: career.beltSlots, prefer: opts.prefer || [] });
+  const picked = (run.pick || []).map((id) => career.canById(id)).filter((c) => c && c.ml > 0.5).slice(0, career.beltSlots); // chosen in the brief
+  const inv = picked.length ? picked : pickBelt(career, { slots: career.beltSlots, prefer: opts.prefer || [] });
   const saved = { cans: app.cans, sel: app.sel, lock: app.beltLock, realism: app.settings.realism, wet: JSON.parse(JSON.stringify(app.wet)), savedBelt: app.savedBelt };
   const onBelt = () => new Set(app.cans.map((c) => c.invId));
   const sparesOf = (c) => career.cansOf(c.colorId, c.line).filter((x) => !onBelt().has(x.id)).length;
@@ -131,7 +132,7 @@ export function mountBelt(app, career, run, opts = {}) {
     },
   };
 }
-function defaultCap(career, ic) {
+export function defaultCap(career, ic) {
   // dark and light greys get a skinny for outlines when owned; the rest a fat when owned
   const fam = COLOR_BY_ID[ic.colorId]?.family;
   if (fam === 'Harmaat' && career.hasCap('skinny')) return 'skinny';

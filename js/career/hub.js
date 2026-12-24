@@ -2,6 +2,7 @@ import { el, dialog, portrait, playScene, openBrief, showResult, createHud, rewa
 import { createMap } from './map.js';
 import { openShop } from './shop.js';
 import { pickBelt } from './belt.js';
+import { beltPicker } from './beltpick.js';
 import { getCareer, loadCareer, newCareer, slotSummaries, deleteSlot, loadAll } from './state.js';
 import { createRunner, boardFor, chapterProgress, MISSION_TYPES, MISSION_BY_ID, missionStatus, setRankNamer, recoverInterrupted } from './missions.js';
 import { DISTRICTS, DISTRICT_BY_ID, CHAPTERS, chapterByN, NPCS, CITY, CREWS } from './world.js';
@@ -17,6 +18,7 @@ export function createHub(app, view, actions) {
   const root = el('section', 'ura-hub'); root.id = 'uraHub'; root.hidden = true;
   document.body.append(root);
   let filter = null, raf = 0, hover = null;
+  const renderHooks = []; // onRender(fn): fn(career, { board, side, root }) after the board is drawn
   const ui = {
     hud: null,
     result: (out) => showResult(out, getCareer(), { onClose: () => afterResult(out) }),
@@ -126,6 +128,7 @@ export function createHub(app, view, actions) {
       pins.set(key, p);
     }
     map.set({ pins: [...pins.values()] });
+    for (const f of renderHooks) { try { f(c, { board, side, root, map }); } catch (e) { console.error(e); } }
   }
   function renderRunning() {
     const r = runner.active; running.hidden = !r;
@@ -149,10 +152,11 @@ export function createHub(app, view, actions) {
     const c = getCareer(), m = MISSION_BY_ID[id]; if (!c || !m) return;
     if (runner.active) { app.toast('Toinen keikka on kesken'); return; }
     const s = missionStatus(m, c);
-    openBrief(m, c, s, { beltPreview: MISSION_TYPES[m.type].usesBelt ? beltPreview(m) : null, onStart: () => startMission(id) });
+    const bp = MISSION_TYPES[m.type].usesBelt && !m.noPaint ? beltPicker(c, m) : null;
+    openBrief(m, c, s, { beltPreview: bp ? bp.el : MISSION_TYPES[m.type].usesBelt ? beltPreview(m) : null, onStart: () => startMission(id, bp ? bp.value() : {}) });
   }
-  async function startMission(id) {
-    const ok = await runner.start(id);
+  async function startMission(id, opts) {
+    const ok = await runner.start(id, opts);
     if (!ok && !runner.active) render();
   }
   function afterResult(out) {
@@ -207,5 +211,5 @@ export function createHub(app, view, actions) {
   function hide() { root.classList.remove('on'); root.hidden = true; cancelAnimationFrame(raf); }
   document.addEventListener('keydown', (e) => { if (!root.hidden && e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); hide(); actions.showMenu(); } }, true);
 
-  return { open, hide, render, runner, ui, get visible() { return !root.hidden; }, startMission, openMission };
+  return { open, hide, render, runner, ui, get visible() { return !root.hidden; }, startMission, openMission, map, root, onRender: (f) => renderHooks.push(f) };
 }

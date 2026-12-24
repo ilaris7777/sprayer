@@ -416,6 +416,8 @@ export function createBook(app, actions, hooks = {}) {
   }
   return {
     open, close, loadSketch, isOpen: () => !!root && !root.hidden,
+    // career 'luonnos' missions: open a task on an empty spread
+    startFresh(taskId) { if (!root) build(); if (TASK_BY_ID[taskId]) task = TASK_BY_ID[taskId]; persist(); setupTask(); clearPage(false); open(); },
     // for tests and other features
     get state() { return { task: task.id, tool: tool.id, color: color.id, size, strokes: strokes.length, redo: redo.length, grade: grade && { score: grade.score, stars: grade.stars, done: grade.done, zones: grade.zones.length } }; },
     tasks: TASKS,

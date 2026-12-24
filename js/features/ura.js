@@ -6,6 +6,7 @@ import * as missions from '../career/missions.js';
 import * as world from '../career/world.js';
 import * as economy from '../career/economy.js';
 import '../career/data/index.js';
+import { initCareerD } from '../career/urad.js'; // builder D: mission types luonnos/kutsu/sopimus, belt picker, stats, polish
 
 export default {
   id: 'ura',
@@ -35,6 +36,7 @@ export default {
         snapshot: () => { const c = state.getCareer(); return c && { money: c.money, rep: c.rep, rank: c.rank, ml: c.totalMl(), cans: c.d.inv.cans.length, chapter: c.d.chapter, missions: { ...c.d.missions }, stats: { ...c.d.stats } }; },
       },
     };
+    app.ura.sys = initCareerD(app, hub, actions);
     addMenuItem({ go: 'ura', title: 'Urapolku', sub: 'Toysta kingiksi omilla purkeilla', order: 1, group: 'hero', open: () => hub.open() });
   },
 };
