@@ -207,6 +207,13 @@ const CHECKS = {
     const n = ctx.strokes; const s = n <= ck.max ? 1 : clamp01(1 - (n - ck.max) / (ck.max + 2));
     return { s, msg: `${n} vetoa (tavoite enintään ${ck.max})` };
   },
+  // exact stroke count (one-liner: 1). Uses the undo-aware stroke log when the runner gives it.
+  strokeCount(C, ck, Z, ctx) {
+    const n = Math.max(0, ctx.logStrokes ?? ctx.strokes ?? 0), lo = ck.min ?? ck.n ?? 1, hi = ck.max ?? ck.n ?? lo;
+    const off = n < lo ? lo - n : n > hi ? n - hi : 0, s = off === 0 ? 1 : n === 0 ? 0 : clamp01(1 - off / (hi + 1));
+    const want = lo === hi ? `${lo}` : `${lo}–${hi}`;
+    return { s, msg: off === 0 ? `${n} veto${n === 1 ? '' : 'a'}: juuri oikein` : `${n} vetoa (tavoite ${want})${n > hi ? ' – älä nosta purkkia kesken' : ''}` };
+  },
   shook(C, ck, Z, ctx) {
     const v = ctx.shakeAtFirst ?? 0;
     return { s: clamp01((v - 0.3) / 0.55), msg: v >= 0.8 ? 'Purkki ravistettu ennen ensimmäistä vetoa' : `Ravistus ${Math.round(v * 100)} % ennen ensimmäistä vetoa – pidä R pohjassa pidempään` };
@@ -267,4 +274,4 @@ export function grade(eng, ctx) {
   if (ctx.masks && ctx.L.checks.some((c) => c.type === 'peeled')) score = Math.min(score, 49);
   return { score, stars: starsFor(score), rows };
 }
-const NAMES = { cover: 'Peitto', clean: 'Siisteys', drips: 'Valumat', width: 'Viivan hallinta', taper: 'Flare', fade: 'Häivytys', even: 'Tasaisuus', edge: 'Reunan terävyys', tiltEdge: 'Kallistus', dots: 'Osumat', layers: 'Kerrokset', speed: 'Nopeus', strokes: 'Vedot', shook: 'Ravistus', peeled: 'Maskit' };
+const NAMES = { cover: 'Peitto', clean: 'Siisteys', drips: 'Valumat', width: 'Viivan hallinta', taper: 'Flare', fade: 'Häivytys', even: 'Tasaisuus', edge: 'Reunan terävyys', tiltEdge: 'Kallistus', dots: 'Osumat', layers: 'Kerrokset', speed: 'Nopeus', strokes: 'Vedot', strokeCount: 'Yksi veto', shook: 'Ravistus', peeled: 'Maskit' };

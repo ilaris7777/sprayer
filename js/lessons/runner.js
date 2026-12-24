@@ -239,7 +239,7 @@ export function createLearn(app, view, actions) {
       app.addMask({ type: 'stencil', sid: ph.place.sid, layer: ph.place.layer || 0, x: ph.place.x * ppc, y: ph.place.y * ppc, rot: 0, scale: 1, liftCm: 0 });
       app.curStencil = ph.place.sid; app.selMask = null; app.emit('masks');
     }
-    c.base = { drips: app.eng.dripCount, strokes: app.stats.strokes, sprayS: app.stats.sprayS, hist: app.history.undoStack.length };
+    c.base = { drips: app.eng.dripCount, strokes: app.stats.strokes, sprayS: app.stats.sprayS, hist: app.history.undoStack.length, logN: app.slog.n };
     c.shakeAtFirst = undefined;
     c.cans = B.cans; app.selectCan(firstCan(B.phases[k]));
     if (B.angle != null) app.angle = B.angle;
@@ -373,7 +373,7 @@ export function createLearn(app, view, actions) {
     stopDemo(); c.demoDone = false;
     app.jumpHistory(c.base.hist); app.history.redoStack.length = 0; app.eng.drips.length = 0; if (app.eng.channels) app.eng.channels.length = 0;
     for (const cn of app.cans) cn.refill();
-    c.base.drips = app.eng.dripCount; c.base.strokes = app.stats.strokes; c.base.sprayS = app.stats.sprayS; c.shakeAtFirst = undefined;
+    c.base.drips = app.eng.dripCount; c.base.strokes = app.stats.strokes; c.base.sprayS = app.stats.sprayS; c.base.logN = app.slog.n; c.shakeAtFirst = undefined;
     app.emit('history'); app.emit('belt'); renderCard();
   }
 
@@ -393,7 +393,7 @@ export function createLearn(app, view, actions) {
     const checks = ph.checks.map((ck) => (typeof ck.points === 'string' ? { ...ck, points: D[ck.points] || [] } : ck));
     const res = grade(app.eng, {
       L: { region: B.region, cans: B.cans, checks }, zones: c.G,
-      drips: app.eng.dripCount - c.base.drips, strokes: app.stats.strokes - c.base.strokes, sprayS: app.stats.sprayS - c.base.sprayS,
+      drips: app.eng.dripCount - c.base.drips, strokes: app.stats.strokes - c.base.strokes, sprayS: app.stats.sprayS - c.base.sprayS, logStrokes: app.slog.n - (c.base.logN ?? app.slog.n),
       shakeAtFirst: c.shakeAtFirst, masks: app.masks.length > 0, targets: c.targets,
     });
     if (app.stats.strokes - c.base.strokes === 0 && !checks.some((k) => k.type === 'shook') && !c.auto) { res.score = 0; res.stars = 0; }
