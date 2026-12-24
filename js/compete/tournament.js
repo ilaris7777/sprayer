@@ -52,14 +52,15 @@ const STYLE_POOL = [...new Set(WRITERS.flatMap((w) => w.styles))].filter((id) =>
 const styleName = (id) => (BY_ID[id] || STYLES.find((s) => s.id === id))?.title || id;
 const wallName = (id) => SURFACE_BY_ID[id]?.name || id;
 
-function newState() {
+// o (optional, career): { field: [7 writer ids, the first meets the player], walls: [3], styles: [3], limitsMin: [3] }
+function newState(o = {}) {
   const byskill = WRITERS.slice().sort((a, b) => a.skill - b.skill);
   // seven writers: one from the middle sits this one out
   const drop = 1 + Math.floor(Math.random() * (byskill.length - 2));
-  const w = byskill.filter((_, i) => i !== drop).map((x) => x.id);
+  const w = o.field?.length === 7 && o.field.every((id) => WRITER_BY_ID[id]) ? o.field : byskill.filter((_, i) => i !== drop).map((x) => x.id);
   const seats = ['me', w[0], w[1], w[2], w[3], w[4], w[5], w[6]];
   const walls = shuffle(SURFACES.map((s) => s.id)), styles = shuffle(STYLE_POOL);
-  const cfg = [0, 1, 2].map((r) => ({ wall: walls[r % walls.length], styleId: styles[r % styles.length], limitS: LIMITS_MIN[r] * 60 }));
+  const cfg = [0, 1, 2].map((r) => ({ wall: SURFACE_BY_ID[o.walls?.[r]] ? o.walls[r] : walls[r % walls.length], styleId: o.styles?.[r] || styles[r % styles.length], limitS: (o.limitsMin?.[r] || LIMITS_MIN[r]) * 60 }));
   const qf = [0, 2, 4, 6].map((i) => ({ a: seats[i], b: seats[i + 1], w: null }));
   return { v: 1, at: Date.now(), cfg, rounds: [qf, [], []], round: 0, out: false, done: false, champion: null, rematch: 0, fresh: [], awarded: false };
 }
@@ -79,8 +80,11 @@ function simulate(m) {
 
 export function createTournament(app, view, actions) {
   let S = load(KEY, VER, null);
-  const persist = () => save(KEY, VER, S);
-  const myTag = () => { try { return styleWord(app.settings.writer) || 'MINÄ'; } catch { return 'MINÄ'; } };
+  // career hook: ext = { title, sub, tag, titles, onEnd(result), onGiveUp() } runs a fresh bracket in memory;
+  // the player's own saved tournament (kept) comes back when it ends
+  let ext = null, kept = null;
+  const persist = () => { if (!ext) save(KEY, VER, S); };
+  const myTag = () => { try { return styleWord(ext?.tag || app.settings.writer) || 'MINÄ'; } catch { return 'MINÄ'; } };
   const nameOf = (id) => (id === 'me' ? 'Sinä' : WRITER_BY_ID[id]?.name || '?');
   const tagOf = (id) => (id === 'me' ? myTag() : WRITER_BY_ID[id]?.tag || '?');
   const colorOf = (id) => (id === 'me' ? '#ff2d95' : TAG_COLORS[WRITERS.findIndex((w) => w.id === id) % TAG_COLORS.length]);
@@ -116,7 +120,7 @@ export function createTournament(app, view, actions) {
     const roundWas = S.round;
     advance();
     let fresh = [];
-    if (S.done && !S.awarded) {
+    if (S.done && !S.awarded && (!ext || ext.titles)) {
       S.awarded = true;
       const f = S.rounds[2][0];
       fresh = award(reachedOf(), f && S.champion === 'me' ? { final: f.a === 'me' ? f.b : f.a, me: f.a === 'me' ? f.sa : f.sb, them: f.a === 'me' ? f.sb : f.sa } : null);
@@ -128,7 +132,7 @@ export function createTournament(app, view, actions) {
   // ---- bracket dialog ----
   const dlg = el('dialog', 'dlg tourn'); dlg.id = 'dlgTourn';
   document.body.append(dlg);
-  dlg.addEventListener('close', () => dlg.classList.remove('in'));
+  dlg.addEventListener('close', () => { dlg.classList.remove('in'); if (ext && S && (S.done || S.out)) setTimeout(() => endExt(false), 0); });
 
   function tagChip(id, cls = '') {
     const t = el('span', `tt ${cls}`, tagOf(id));
@@ -150,7 +154,7 @@ export function createTournament(app, view, actions) {
   function render() {
     dlg.replaceChildren();
     const head = el('div', 'thead');
-    const h = el('div', 'thtitle'); h.append(el('h2', '', 'Turnaus'), el('span', 'tsub', 'Toy → King'));
+    const h = el('div', 'thtitle'); h.append(el('h2', '', ext?.title || 'Turnaus'), el('span', 'tsub', ext?.sub || 'Toy → King'));
     head.append(h);
     if (!S) {
       const intro = el('div', 'tintro');
@@ -206,9 +210,14 @@ export function createTournament(app, view, actions) {
       tx.append(facts); l.append(tx); nx.append(l);
       dlg.append(nx);
     }
-    dlg.append(titlesRow(getTitles()));
+    if (!ext) dlg.append(titlesRow(getTitles()));
     const bts = [['Sulje', 'ghost', () => dlg.close()]];
-    if (S.done || S.out) bts.push(['Uusi turnaus', 'accent', () => { S = newState(); persist(); render(); }]);
+    if (ext && (S.done || S.out)) bts.splice(0, 1, ['Takaisin uralle', 'accent', () => dlg.close()]);
+    else if (ext) {
+      bts.unshift(['Keskeytä keikka', 'ghost danger', () => { dlg.close(); ext?.onGiveUp?.(); }]);
+      bts.push([S.round === 0 && !S.rounds[0].some((x) => x.w) && !S.rematch ? 'Battleen' : 'Seuraava battle', 'accent', play]);
+    }
+    else if (S.done || S.out) bts.push(['Uusi turnaus', 'accent', () => { S = newState(); persist(); render(); }]);
     else {
       bts.unshift(['Luovu turnauksesta', 'ghost danger', async () => { dlg.close(); if (await actions.confirm('Luovu turnauksesta?', 'Nykyinen kaavio poistuu. Saavutetut tittelit jäävät.', 'Luovu')) { S = null; persist(); } open(); }]);
       bts.push([S.round === 0 && !S.rounds[0].some((x) => x.w) && !S.rematch ? 'Battleen' : 'Seuraava battle', 'accent', play]);
@@ -291,10 +300,29 @@ export function createTournament(app, view, actions) {
     res.addEventListener('close', () => { if (again) again.hidden = false; setTimeout(after, 120); }, { once: true });
   }
 
-  function open() { S = load(KEY, VER, null); render(); }
+  function open() { if (!ext) S = load(KEY, VER, null); render(); }
+  // career: a fresh bracket that never touches the saved one. o: newState options + ext fields
+  function runExternal(o = {}) {
+    if (ext) endExt(true);
+    kept = S; ext = o; S = newState(o);
+    render();
+    return true;
+  }
+  // reached: 0 = out in the quarterfinal, 1 = semifinal, 2 = final, 3 = champion
+  function endExt(aborted = false) {
+    if (!ext) return null;
+    const e = ext, st = S, reached = reachedOf();
+    const mine = [];
+    for (const r of st.rounds) for (const m of r) if (m.w && (m.a === 'me' || m.b === 'me') && !m.quit) mine.push(m.a === 'me' ? m.sa : m.sb);
+    ext = null; S = kept; kept = null;
+    if (dlg.open) dlg.close();
+    const out = { reached, champion: st.champion, out: st.out, done: st.done, aborted, scores: mine, quit: st.rounds.some((r) => r.some((m) => m.quit)), rounds: st.rounds };
+    try { e.onEnd?.(out); } catch (err) { console.error(err); }
+    return out;
+  }
 
   return {
-    open, getTitles, getTrophies,
+    open, getTitles, getTrophies, runExternal, endExternal: (aborted = true) => endExt(aborted), get external() { return !!ext; },
     _debug: {
       state: () => S && JSON.parse(JSON.stringify(S)),
       // fast-forward the player's current match without painting

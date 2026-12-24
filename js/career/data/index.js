@@ -2,3 +2,10 @@
 // Builders: add one import line per new file (keep one per line to merge cleanly).
 import './chapters.js';
 import './chapter1.js';
+import '../types/jam.js';
+import '../types/turnaus.js';
+import '../types/paiva.js';
+import '../types/tyyli.js';
+import './chapter6.js';
+import './chapter7.js';
+import './daily.js';

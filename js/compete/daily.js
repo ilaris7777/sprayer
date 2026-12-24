@@ -123,7 +123,8 @@ export function createDaily(app, view, actions) {
     const b = app.battle, o = b?.opts;
     if (!o?.pv) { chip.hidden = true; return; }
     chip.hidden = false; chip.replaceChildren();
-    chip.append(el('span', `pvmode ${o.pv}`, o.pv === 'daily' ? 'Päivän battle' : o.pv === 'practice' ? 'Harjoitus' : 'Tyylibattle'),
+    chip.style.left = o.chip ? 'auto' : ''; chip.style.right = o.chip ? '12px' : ''; // career: the mission HUD sits bottom left
+    chip.append(el('span', `pvmode ${o.pv}`, o.chip || (o.pv === 'daily' ? 'Päivän battle' : o.pv === 'practice' ? 'Harjoitus' : 'Tyylibattle')),
       el('b', '', o.word), el('span', 'muted', o.styleTitle));
     if (tpl) { const t = el('button', 'btn small ghost', tplOn ? 'Kirjainpohja pois' : 'Kirjainpohja'); t.onclick = () => { tplOn = !tplOn; renderChip(); }; chip.append(t); }
   }
@@ -383,6 +384,25 @@ export function createDaily(app, view, actions) {
     await run(o);
   }
 
+  // ---------- career hook ----------
+  // A daily-style or style battle that leaves the free-mode records alone (no day used, no style history).
+  // kind 'daily' | 'style'; m: { writer, style, word, wall, wallSeed, seed, limitMin }; ext: { chip, onEnd(r) }.
+  // The player paints with the belt they have (the career mounts its own): no lesson cans here.
+  async function startExternal(kind, m, ext = {}) {
+    let t = null;
+    if (kind === 'style') { try { t = buildTemplate(m.style, m.word); } catch (e) { console.warn('template', m.style, e); } }
+    const styleTitle = BY_ID[m.style]?.title || m.style;
+    const stop = () => { tpl = null; chip.hidden = true; };
+    const o = {
+      mode: `career-${kind}`, pv: kind === 'style' ? 'style' : 'daily', chip: ext.chip, writer: { ...m.writer, styles: [m.style] }, word: m.word, styleTitle,
+      wall: m.wall, wallSeed: m.wallSeed, seed: m.seed, limitMin: m.limitMin, tpl: t, jury: kind === 'style' ? { mode: 'style' } : undefined,
+      onQuit: () => { stop(); try { ext.onEnd?.({ quit: true, res: 'loss', me: 0, them: 0 }); } catch (e) { console.error(e); } },
+      onResult: (r) => { stop(); try { ext.onEnd?.({ res: r.resK, me: r.sP, them: r.sR, dq: !!r.dq, verdict: r.vP }); } catch (e) { console.error(e); } },
+    };
+    tpl = t; tplOn = true;
+    return run(o);
+  }
+
   // ---------- menu entry text ----------
   function subText() {
     const m = today(), e = data.days[m.key], s = streak();
@@ -399,7 +419,7 @@ export function createDaily(app, view, actions) {
   setInterval(() => { if (dayKey() !== lastKey) { lastKey = dayKey(); refreshSub(); } }, 60000);
 
   return {
-    openDaily, openStyle, startDaily, startStyle, today, subText, streak, data: () => data,
+    openDaily, openStyle, startDaily, startStyle, startExternal, today, subText, streak, data: () => data,
     bindMenuItem(it) { menuItem = it; refreshSub(); },
   };
 }

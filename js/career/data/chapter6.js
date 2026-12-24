@@ -1,0 +1,163 @@
+import { registerMissions } from '../missions.js';
+import { registerNpc, registerSpot, SPOT_BY_ID } from '../world.js';
+
+// Chapter 6: Kuninkaanseinä (Vesitorninmäki). Three qualifier battles, the King's
+// tournament (type 'turnaus'), Halla turns ally, Raami's last advice, the final
+// battle against Tähkä and the water tower as the chapter finale.
+// Format: see chapter1.js and js/career/missions.js.
+
+registerNpc({ id: 'kerttu', name: 'Kerttu Vaara', role: 'Vesilaitoksen työnjohtaja', color: '#5fb3c8', bio: 'Pitää vesitornin avaimia. Antaa tornin kyljen vain sille, joka on ansainnut sen.' });
+if (!SPOT_BY_ID['vesitorni-pumppaamo']) registerSpot('vesitorni', { id: 'vesitorni-pumppaamo', name: 'Pumppaamon sähkökaapit', wall: 'kaappi', dx: 45, dy: 30, blurb: 'Vesilaitoksen kaapit tornin juurella. Kaupunki haluaa ne maalatuiksi.' });
+
+registerMissions([
+  {
+    id: 'c6-01', chapter: 6, type: 'exam', title: 'Tentti: wildstyle', giver: 'raami', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Tähkä maalaa wildstylea kuin muut kirjoittavat nimensä. Ennen kuin haastat hänet, sinun pitää lukea sitä.',
+    intro: [['raami', 'Mä nousin tänne mäelle viimeksi kakskymmentä vuotta sitten. Portaat on jyrkemmät kuin muistin.'], ['raami', 'Wildstyle ei ole sotkua. Se on kirjain, joka on oppinut tanssimaan. Runko ensin, nuolet vasta sitten.']],
+    win: [['raami', 'Nuolet lähtee kirjaimesta eikä tyhjästä. Nyt sä luet wildstylea.']],
+    lose: [['raami', 'Liikaa koristetta, liian vähän kirjainta. Piirrä runko niin kuin se olis block, ja riko se vasta sitten.']],
+    params: { lesson: 'p4-wild', minScore: 75 },
+    fee: 12, reward: { money: 60, rep: 40 }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'c6-02', chapter: 6, type: 'battle', title: 'Karsinta 1: Myrsky', giver: 'myrsky', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Kuninkaanturnaukseen pääsee kolmen karsintabattlen kautta. Ensimmäisenä vastaan tulee Myrsky, joka opetti sinulle wildstylen.',
+    intro: [['jonna', 'Kuninkaanturnauksen karsinnat on auki. Kolme voittoa ja sun nimi on kaaviossa.'], ['myrsky', 'Mä opetin sulle nuolet. Nyt mä näytän, mihin ne osoittaa.']],
+    win: [['myrsky', 'Ok. Oppilas ohitti opettajan. Tähkä ei anna yhtä helposti periksi.']],
+    lose: [['myrsky', 'Sä maalasit mun tyyliä paremmin kuin omaasi. Tuu takaisin omana itsenäs.']],
+    params: { rival: 'myrsky', limitMin: 12, mustWin: true },
+    estimateCans: [2, 4],
+    reward: { money: 220, rep: 70, lossRep: 10 }, penalty: { money: 40, rep: 20 },
+  },
+  {
+    id: 'c6-03', chapter: 6, type: 'exam', title: 'Tentti: täysi wildstyle', giver: 'raami', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Koko paketti: lukittuvat kirjaimet, nuolet, fill, 3D ja outline. Raami kellottaa.',
+    intro: [['raami', 'Tähkän finaalipiece on aina täysi wildstyle. Jos sä et osaa tehdä sitä itse, sä et osaa voittaa sitä.']],
+    win: [['raami', 'Tuo kesti kauemmin kuin mun ensimmäinen avioliitto, mutta näyttää paremmalta.']],
+    lose: [['raami', 'Kerrokset sekaisin. Fill, sitten 3D, sitten outline. Järjestys on puolet tyylistä.']],
+    requires: { missions: ['c6-01'] },
+    params: { lesson: 'p4-wildfull', minScore: 75 },
+    fee: 12, reward: { money: 80, rep: 50 }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'c6-04', chapter: 6, type: 'battle', title: 'Karsinta 2: Vorna', giver: 'vorna', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Vorna maalaa blockbustereita viivoittimen tarkkuudella. Tukimuurin alla on yleisöä enemmän kuin koskaan.',
+    intro: [['vorna', 'Sä oot hyvä kaarissa. Mä oon hyvä suorissa. Katsotaan, kumpi kestää viisitoista minuuttia.'], ['jonna', 'Toinen karsinta. Yleisö tuli portaille asti.']],
+    win: [['vorna', 'Suorat ei riittäneet. Vie tää kaavioon asti, ettei mun tappio mene hukkaan.']],
+    lose: [['vorna', 'Liian kiire. Blockbuster ei kaadu yhdellä vedolla.']],
+    requires: { missions: ['c6-02'] },
+    params: { rival: 'vorna', limitMin: 15, mustWin: true },
+    estimateCans: [2, 4],
+    reward: { money: 240, rep: 75, lossRep: 10 }, penalty: { money: 45, rep: 22 },
+  },
+  {
+    id: 'c6-05', chapter: 6, type: 'jury', title: 'Tukimuurin seinä', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Kerttu Vaara antaa tornin luvat vain writerille, jonka työn hän on nähnyt omin silmin. Tukimuuri on näytön paikka: iso piece, vähintään kolme väriä.',
+    intro: [['kerttu', 'Mä en ymmärrä graffitista mitään. Mutta mä ymmärrän, kun joku tekee työnsä hyvin.'], ['kerttu', 'Näytä mulle muurissa, että sä et sotke mun tornia.'], ['raami', 'Tämä on sun työhaastattelu. Laske purkit kahdesti.']],
+    win: [['kerttu', 'No niin. Tuon mä kehtaan näyttää johtoryhmälle. Luvat on mun pöydällä.']],
+    lose: [['kerttu', 'Ei vakuuttanut. Torni on kaupungin näkyvin paikka, siihen ei laiteta keskeneräistä.']],
+    requires: { missions: ['c6-03'] },
+    params: { wall: 'blocks', seed: 6605, minScore: 7.0, criteria: { muoto: 6.5, sommittelu: 6.0 }, theme: 'Iso piece omalla tagillasi. Wildstyle tai 3D, vähintään kolme väriä.' },
+    constraints: { timeMin: 20, minColors: 3 },
+    estimateCans: [6, 9], consumes: { hanskat: 1 },
+    reward: { money: 360, rep: 80, items: [{ cap: 'astrofat', n: 2 }] }, penalty: { money: 90, rep: 24 },
+  },
+  {
+    id: 'c6-06', chapter: 6, type: 'battle', title: 'Karsinta 3: Halla', giver: 'halla', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Viimeinen karsinta. Halla on odottanut tätä Ratavarren tunnelista asti. Kumpikaan ei sano sitä ääneen.',
+    intro: [['halla', 'Tunnelissa sä olit toy, joka tuhlas maalia. Satamassa sä olit kilpailija. Nyt sä oot ongelma.'], ['halla', 'Viisitoista minuuttia. Ei koristeita, ei anteeksipyyntöjä.'], ['', 'Portailla on hiljaista. Joku sammuttaa kaiuttimen.']],
+    win: [['halla', 'Mä en ole hävinnyt kenellekään kolmeen vuoteen.'], ['halla', 'Hyvä. Joku muu saa nyt kantaa tämän painon. Tuu huomenna tornin juurelle. Mulla on sulle jotain.']],
+    lose: [['halla', 'Vielä ei. Mutta sä olit lähempänä kuin kukaan.']],
+    requires: { missions: ['c6-04'] },
+    params: { rival: 'halla', limitMin: 15, mustWin: true },
+    estimateCans: [3, 5],
+    reward: { money: 280, rep: 85, lossRep: 12 }, penalty: { money: 50, rep: 25 },
+  },
+  {
+    id: 'c6-07', chapter: 6, type: 'tarina', title: 'Hallan muistikirja', giver: 'halla', district: 'vesitorni', spot: 'vesitorni-sailio',
+    brief: 'Halla odottaa tornin juurella. Hänellä on kulunut muistikirja, jota kukaan Kylmästä Sivusta ei ole nähnyt.',
+    params: {
+      goal: 'Kuuntele, mitä Halla tietää Tähkästä',
+      scene: [
+        ['', 'Aamu. Säiliön varjo ulottuu portaiden alapäähän asti. Halla istuu kaiteella kädet taskuissa.'],
+        ['halla', 'Mä hävisin Tähkälle kolme kertaa. Joka kerta mä kirjoitin ylös, mitä se teki.'],
+        ['halla', 'Se aloittaa aina vasemmasta alakulmasta ja fillaa ennen kuin piirtää rungon. Se luottaa käteensä niin paljon, ettei se tarvitse sketsiä.'],
+        ['halla', 'Sen 3D kääntyy aina oikealle alas. Aina. Jos sun valo tulee samasta suunnasta, sun piece näyttää sen kopiolta.'],
+        ['halla', 'Ja se hidastaa viimeisillä minuuteilla. Se haluaa, että outline on täydellinen. Siinä kohtaa sillä on vähiten aikaa korjata.'],
+        ['', 'Halla repäisee sivun irti ja ojentaa sen. Sivun kulmassa on Kylmän Sivun leima.'],
+        ['halla', 'Älä luule, että me ollaan kavereita. Mä vaan haluan nähdä, kun joku vihdoin kaataa sen.'],
+        ['halla', 'Ota tää kromi. Mä säästin sitä omaa finaaliani varten.'],
+      ],
+      after: 'Halla antoi muistiinpanonsa ja purkin kromia. Tiedät nyt, miten Tähkä maalaa.',
+    },
+    requires: { missions: ['c6-06'] },
+    reward: { money: 0, rep: 20, items: [{ can: 'm0', line: 'chrome', n: 1 }], flags: { hallaLiittolainen: true } },
+  },
+  {
+    // optional: shows up when the blackbook ('luonnos') handler is in the build
+    id: 'c6-08', chapter: 6, type: 'luonnos', title: 'Tornin luonnos', giver: 'raami', district: 'vesitorni', spot: 'vesitorni-sailio', optional: true,
+    brief: 'Säiliön kylki on kaareva, ja kirjaimet venyvät reunoilla. Luonnostele tornin piece blackbookiin ennen kuin nouset tikkaille.',
+    intro: [['raami', 'Kaareva pinta valehtelee. Piirrä kirjaimet vähän kapeammiksi reunoilta, niin ne näyttää alhaalta suorilta.']],
+    requires: { missions: ['c6-07'], tools: ['blackbook'] },
+    params: { pages: 2, minScore: 7, style: 'piece' },
+    reward: { money: 60, rep: 30 },
+  },
+  {
+    id: 'c6-09', chapter: 6, type: 'turnaus', title: 'Kuninkaanturnaus', giver: 'jonna', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Kahdeksan writeriä, kolme kierrosta, kolme seinää. Kaksi finalistia ansaitsee oikeuden haastaa kuninkaan, ja voittaja saa lisäksi palkintorahan.',
+    intro: [['jonna', 'Kaavio on arvottu. Puolivälierä tukimuurilla, välierä ratapihan aidalla ja finaali pumppaamon kaapeilla.'], ['jonna', 'Tähkä istuu katsomossa. Se ei maalaa tänään, se valitsee vastustajansa.'], ['raami', 'Älä tuhlaa kaikkea ensimmäiseen battleen. Purkit pitää riittää kolmeen.']],
+    win: [['jonna', 'Sä olet finaalissa ja koko mäki tietää sen. Tähkä nousi ylös ja lähti sanomatta mitään. Se tarkoittaa, että se pelkää.']],
+    lose: [['jonna', 'Kaavio ei armahda. Ensi kuussa uusi kaavio, ja sun paikka on jo varattu.']],
+    requires: { missions: ['c6-05', 'c6-06'] },
+    params: {
+      title: 'Kuninkaanturnaus', round: 2,
+      field: ['sumu', 'hiisi', 'rautio', 'virta', 'taiga', 'myrsky', 'vorna'],
+      walls: ['blocks', 'ratapiha', 'kaappi'], limitsMin: [8, 7, 6],
+      champBonus: { money: 150, rep: 40 },
+    },
+    estimateCans: [4, 8],
+    reward: { money: 520, rep: 120 }, penalty: { money: 80, rep: 30 },
+  },
+  {
+    id: 'c6-10', chapter: 6, type: 'tarina', title: 'Raamin viimeinen neuvo', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Ilta ennen kuninkaan battlea. Pajakoulun valot ovat vielä päällä.',
+    params: {
+      goal: 'Käy Pajakoululla ennen battlea',
+      scene: [
+        ['', 'Pajakoulun ovessa on uusi tarra. Siinä on sinun tagisi, Raamin käsialalla.'],
+        ['raami', 'Istu. Kahvi on yhtä pahaa kuin aina.'],
+        ['raami', 'Mä haastoin Tähkän kerran. Mä olin nopeampi, mä olin rohkeampi ja mä hävisin silti.'],
+        ['raami', 'Mä maalasin sitä vastaan. Mä katsoin koko ajan sen puolta seinää. Sä et tee sitä virhettä.'],
+        ['raami', 'Hallan paperit on hyvät. Mutta kun aika alkaa, unohda ne. Maalaa niin kuin maalaat Haaralan seinään lauantaiaamuna, kun kukaan ei katso.'],
+        ['raami', 'Ja yksi asia vielä. Kun sä voitat, sä et ole enää se, joka haastaa. Sä olet se, jota haastetaan. Se on raskaampaa.'],
+        ['', 'Raami sammuttaa kahvinkeittimen ja jättää valot päälle.'],
+      ],
+      after: 'Raami sanoi kaiken, mitä hänellä oli sanottavaa. Huomenna mäellä.',
+    },
+    requires: { missions: ['c6-09'] },
+    reward: { money: 0, rep: 25 },
+  },
+  {
+    id: 'c6-11', chapter: 6, type: 'battle', title: 'Kuninkaan haaste: Tähkä', giver: 'tahka', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Kolmekymmentä minuuttia, puolikas seinää kummallekin. Tähkä on maalannut vesitornin kolme kertaa. Neljäs kerta ratkeaa tänään.',
+    intro: [['tahka', 'Mä muistan sut Haaralan seinäpäivästä. Sä tärisit niin, että tikkaatkin tärisi.'], ['tahka', 'Nyt sä et täri. Hyvä. Mä en halua voittaa jotain, joka pelkää.'], ['halla', 'Vasen alakulma. Muista.'], ['jonna', 'Puoli kaupunkia on portailla. Aika alkaa kun Tähkä nostaa purkin.']],
+    win: [['', 'Tuomariston pisteet tulevat yksi kerrallaan. Portailla kukaan ei hengitä.'], ['tahka', 'Kolme kertaa mä maalasin sen tornin ja joka kerta mä ajattelin, että kukaan ei ikinä vie sitä multa.'], ['tahka', 'Mä olin väärässä. Se on hyvä tunne. Mene ja maalaa se.']],
+    lose: [['tahka', 'Lähellä. Lähempänä kuin kukaan Hallan jälkeen.'], ['tahka', 'Kruunu ei karkaa minnekään. Mä odotan.']],
+    requires: { missions: ['c6-10', 'c6-07'] },
+    params: { rival: 'tahka', limitMin: 30, mustWin: true },
+    estimateCans: [5, 8],
+    reward: { money: 650, rep: 160, lossRep: 15 }, penalty: { money: 80, rep: 40 },
+  },
+  {
+    id: 'c6-finale', chapter: 6, type: 'jury', title: 'Vesitornin kylki', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio', finale: true,
+    brief: 'Kaupungin korkein seinä. Kaareva teräs, tuuli ja koko Kivisatama katsomassa. Tikkaat ja hengityssuojain mukaan, vähintään neljä väriä ja aikaa puoli tuntia.',
+    intro: [['kerttu', 'Avaimet. Tikkaat on kiinnitetty, valjaat tarkistettu. Kolmekymmentä minuuttia, sitten säiliön huolto tarvitsee kylkensä takaisin.'], ['tahka', 'Mä toin sulle mun vanhat capit. Älä käytä niitä. Pidä ne muistona siitä, kuka oli täällä ennen sua.'], ['raami', 'Tästä ylhäältä näkyy Haarala. Vilkaise sinne kerran ja aloita.']],
+    win: [['', 'Kun laskeudut tikkailta, satamassa soi laivan torvi. Joku portailla alkaa taputtaa, sitten kaikki.'], ['kerttu', 'Tämä jää tähän, kunnes seuraava ansaitsee paikan. Onneksi olkoon, kuningas.'], ['raami', 'Mä sanoin Sannille kymmenen vuotta sitten, että joku Haaralasta vielä maalaa tuon tornin. Se nauroi mulle.'], ['halla', 'Hyvä piece. Älä totu tähän.']],
+    lose: [['kerttu', 'Tornin kylki ei hyväksy puolivalmista. Huolto antaa uuden vuoron ensi viikolla.'], ['raami', 'Korkeus jäykistää käden. Hengitä ja maalaa niin kuin maassa.']],
+    requires: { missions: ['c6-11'], rank: 5, tools: ['tikkaat', 'suojain'] },
+    params: { wall: 'tower', seed: 6612, minScore: 7.5, criteria: { sommittelu: 7.0, pinta: 6.5 }, theme: 'Elämäsi piece omalla tagillasi koko säiliön kylkeen. Vähintään neljä väriä.', startToast: 'Vesitornin kylki on sinun. Kolmekymmentä minuuttia, omat purkit, ei toista yritystä tänään.' },
+    constraints: { timeMin: 30, minColors: 4 },
+    estimateCans: [6, 10], consumes: { hanskat: 1 },
+    reward: { money: 900, rep: 220, items: [{ cap: 'saato', n: 1 }, { can: 'm1', line: 'chrome', n: 2 }], flags: { vesitorniKing: true } }, penalty: { money: 120, rep: 50 },
+  },
+]);
