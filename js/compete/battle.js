@@ -91,23 +91,25 @@ export function createBattle(app, view, actions) {
     if (!dlg.open) dlg.showModal();
   }
 
-  async function start() {
-    const w = WRITER_BY_ID[pickId] || WRITERS[0];
+  // opts (optional, for modes such as the tournament): { rivalId, wall, limitS, styleId, mode, onEnd(result) }
+  async function start(opts) {
+    const o = opts && !(opts instanceof Event) ? opts : {};
+    const w = WRITER_BY_ID[o.rivalId || pickId] || WRITERS[0];
     dlg.close();
     if (app.lesson) app.learn.quit(false);
-    const ok = await actions.changeWall('buff', true);
+    const ok = await actions.changeWall(o.wall || 'buff', true);
     if (!ok) return;
     actions.closeMenu();
-    const limitS = limitMin * 60, seed = (Math.random() * 2 ** 31) >>> 0;
-    const plan = planFor(w, { half: HALF_R, limitS, seed });
+    const limitS = o.limitS || limitMin * 60, seed = (Math.random() * 2 ** 31) >>> 0;
+    const plan = planFor(o.styleId ? { ...w, styles: [o.styleId] } : w, { half: HALF_R, limitS, seed });
     const log = new StrokeLog();
     const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: 0.04 + (1 - w.skill) * 0.25 });
-    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick };
+    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, mode: o.mode, onEnd: o.onEnd };
     app.slog.reset();
     bar.hidden = false; $('#btName').textContent = `vs ${w.name} (${w.tag})`; $('#btStyle').textContent = plan.style;
     clearInterval(timer); timer = setInterval(updateBar, 250); updateBar();
     app.fullRedraw = true;
-    app.toast(`Battle alkaa: ${w.name} maalaa oikealla. Aikaa ${limitMin} min.`, 3200);
+    app.toast(`Battle alkaa: ${w.name} maalaa oikealla. Aikaa ${Math.round(limitS / 60)} min.`, 3200);
   }
 
   function updateBar() {
@@ -162,11 +164,12 @@ export function createBattle(app, view, actions) {
     const dq = pts > 20 && over / pts > 0.06;
     const sP = vP.refused || dq ? 0 : vP.total, sR = vR.refused ? 0 : vR.total;
     const resK = Math.abs(sP - sR) < 0.05 ? 'draw' : sP > sR ? 'win' : 'loss';
-    hist.push({ rival: b.w.id, res: resK, me: sP, them: sR, style: b.plan.style, at: Date.now() });
+    hist.push({ rival: b.w.id, res: resK, me: sP, them: sR, style: b.plan.style, at: Date.now(), ...(b.mode ? { mode: b.mode } : {}) });
     if (hist.length > 300) hist = hist.slice(-300);
     save('battles', 1, hist);
     const snap = snapshot(app.eng);
     renderResult({ b, vP, vR, sP, sR, resK, dq, imgP: crop(snap, HALF_P, app.eng.ppc), imgR: crop(snap, HALF_R, app.eng.ppc) });
+    try { b.onEnd?.({ res: resK, me: sP, them: sR, dq, rival: b.w.id, style: b.plan.style }); } catch (e) { console.error(e); }
   }
 
   function side(title, v, score, img, sub) {
@@ -202,7 +205,7 @@ export function createBattle(app, view, actions) {
   $('#btStart').onclick = start;
   $('#btCancel').onclick = () => dlg.close();
   $('#btDone').onclick = async () => { if (app.battle && await actions.confirm('Lopeta battle?', 'Työsi menee tuomaristolle nyt. Vastustaja maalaa työnsä loppuun.', 'Tuomaristolle')) finish(false); };
-  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; } };
+  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; try { b.onEnd?.({ res: 'loss', me: 0, them: 0, quit: true, rival: b.w.id }); } catch (e) { console.error(e); } } };
   $('#brAgain').onclick = () => { res.close(); openPicker(); };
   $('#brSave').onclick = () => { res.close(); actions.saveWork(); };
   $('#brClose').onclick = () => res.close();
