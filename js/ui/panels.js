@@ -347,7 +347,11 @@ const HELP = [
   ['Maskit', [['Raahaa', 'siirrä'], ['Pinkki kahva', 'käännä'], ['Shift + rulla', 'käännä valittua'], ['Alt + rulla', 'pahvin / sapluunan etäisyys seinästä (reunan pehmeys)'], ['Ctrl + Alt + rulla', 'sapluunan koko'], ['[ ja ]', 'sapluunan kerros'], ['P', 'irrota valittu'], ['Shift + P', 'irrota kaikki'], ['Delete', 'poista valittu'], ['G', 'kohdistus päälle / pois (maskit, seinän saumat, ruudukko, kulmat)'], ['Alt vedon aikana', 'ohita kohdistus'], ['Shift + veto', 'teippi ja kääntö 15° askelin']]],
   ['Näkymä ja tiedosto', [['Ctrl + Z', 'kumoa'], ['Ctrl + Shift + Z / Ctrl + Y', 'tee uudelleen'], ['Ctrl + 0', 'sovita seinä'], ['Ctrl + 1', '100 %'], ['Keskipainike tai välilyönti + veto', 'siirrä näkymää'], ['Tab', 'piilota paneelit'], ['F', 'koko näyttö'], ['Ctrl + S', 'tallenna PNG'], ['F2', 'testaajan säätöpaneeli']]],
 ];
+// opastus feature (js/help/) installs the searchable help here; the old dialog stays as fallback
+let helpImpl = null;
+export function setHelpImpl(fn) { helpImpl = fn; }
 export function openHelp() {
+  if (helpImpl) return helpImpl();
   $('#helpBody').replaceChildren(...HELP.map(([t, rows]) => h('div', {}, [h('h3', { text: t }), h('dl', {}, rows.flatMap(([k, v]) => [h('dt', {}, h('kbd', { text: k })), h('dd', { text: v, style: 'margin:0' })]))])));
   $('#dlgHelp').showModal();
 }
