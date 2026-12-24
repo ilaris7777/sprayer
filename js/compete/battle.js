@@ -1,4 +1,4 @@
-import { WRITERS, WRITER_BY_ID, RANKS } from '../rivals/writers.js';
+import { WRITERS, WRITER_BY_ID, RANKS, isUnlocked } from '../rivals/writers.js';
 import { planFor } from '../rivals/plan.js';
 import { StrokePlayer } from '../lessons/painter.js';
 import { StrokeLog } from '../judging/strokelog.js';
@@ -67,7 +67,7 @@ export function createBattle(app, view, actions) {
   };
   const beaten = (id) => hist.some((h) => h.rival === id && h.res === 'win');
   // a writer opens when the one before it has been beaten once
-  const unlocked = (i) => i === 0 || beaten(WRITERS[i - 1].id) || new URLSearchParams(location.search).has('studio');
+  const unlocked = (i) => isUnlocked(i, beaten) || new URLSearchParams(location.search).has('studio');
 
   function openPicker() {
     const body = $('#btBody'); body.replaceChildren();

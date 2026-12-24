@@ -1,5 +1,5 @@
 import { STYLES, BY_ID } from '../lessons/catalog.js';
-import { rasterize } from '../lessons/shapes.js';
+import { rasterize, Sh } from '../lessons/shapes.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 
 // Turns a writer into a painting plan: picks a style that fits the time,
@@ -20,16 +20,27 @@ export function recolor(id, shift) {
   return COLOR_BY_ID[out] ? out : id;
 }
 
+// Styles an AI writer can't paint on the battle wall, with the reason.
+// Stencil sheets need the cutting table and placed stencils (B.stencils is
+// caught below too); the rest depend on a wall or a viewpoint of their own.
+export const PLAN_EXCLUDED = {
+  's-tiili': 'kirjaimet tehdään tiiliseinän omista tiilistä, battleseinä on buff',
+  's-anamorfinen': 'toimii vain vinosta katsottuna, suoraan katsottuna venynyt',
+  's-rasteri': 'tarvitsee leikatun rasterisapluunan',
+};
+
 function buildStyle(id, word) {
+  if (PLAN_EXCLUDED[id]) return null;
   const les = BY_ID[id] || STYLES.find((s) => s.id === id); if (!les) return null;
   const B = les.build({ word });
-  if (B.stencils) return null;
+  if (B.stencils || B.phases.some((ph) => ph.place)) return null;
   const Z = {}; for (const [k, sh] of Object.entries(B.shapes)) Z[k] = rasterize(sh, B.region, PLAN_PPC);
   const D = {}; for (const [k, v] of Object.entries(B.data || {})) D[k] = typeof v === 'function' ? v(Z) : v;
   const phases = [];
   if (B.prep) phases.push(B.prep(Z, D));
   for (const ph of B.phases) phases.push(ph.model(Z, D));
-  if (phases.flat().some((s) => s.mask || s.unmask)) return null;
+  // tape and torn card (model {mask: shape} ... {unmask: true}) are fine:
+  // planFor moves the mask shape with the strokes
   return { B, phases, title: les.title };
 }
 
@@ -63,11 +74,15 @@ export function planFor(writer, { half, limitS = 600, seed = 1, word } = {}) {
   const sk = writer.skill, shake = 1 - sk;
   // lower skill: the last finishing phases (highlights, second outline) get skipped sometimes
   const n = pick.phases.length;
-  const keep = pick.phases.map((_, i) => !(i >= n - 2 && i > 1 && R() < shake * 0.9));
+  // phases that put on or take off tape always stay, or the tape would be left on
+  const keep = pick.phases.map((ph, i) => ph.some((st) => st.mask || st.unmask) || !(i >= n - 2 && i > 1 && R() < shake * 0.9));
+  const mv = (shape) => Sh.move(Sh.scale(shape, s, rcx, rcy), cx - rcx, cy - rcy);
   const strokes = [];
   pick.phases.forEach((ph, pi) => {
     if (!keep[pi]) return;
     for (const st of ph) {
+      if (st.mask) { strokes.push({ mask: mv(st.mask) }); continue; }
+      if (st.unmask) { strokes.push({ unmask: true }); continue; }
       if (!st.pts) continue;
       // the hand: a steady offset per stroke plus a slow wobble along it
       const sh2 = shake * shake;
