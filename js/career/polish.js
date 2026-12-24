@@ -168,7 +168,7 @@ export function initPolish(app, hub) {
   let pending = null;
   const flush = () => {
     if (!pending) return;
-    if (document.querySelector('.ura-result[open], .urad-choice[open], .ura-scene[open]') || document.querySelector('.urad-cer')) { setTimeout(flush, 300); return; }
+    if (window.__app?.ura?.runner?.active || document.querySelector('.ura-result[open], .urad-choice[open], .ura-scene[open]') || document.querySelector('.urad-cer')) { setTimeout(flush, 300); return; } // never over the wall mid-job
     const p = pending; pending = null; ceremony(p.from, p.to, sfx);
   };
   onCareer((career) => {

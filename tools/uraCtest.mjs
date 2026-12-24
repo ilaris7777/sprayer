@@ -11,6 +11,8 @@ const out = process.argv[3] || '/tmp/shots-ura-c';
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+// rank-up ceremonies (tested in uraDtest) are dismissed so they do not cover the wall
+await page.addInitScript(() => { setInterval(() => document.querySelector('.urad-cer button')?.click(), 200); });
 page.setDefaultTimeout(60000);
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
