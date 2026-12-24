@@ -94,7 +94,7 @@ function criteria(M, ctx) {
   ];
   // flow
   C.flow = s.lines ? [
-    { k: 'slant', s: s.slantSD == null ? 6 : band(s.slantSD, [6, 10], [11, 8.5], [17, 6], [25, 3.5], [35, 1.5]), w: s.slantSD == null ? 0 : 2, v: s.slantSD == null ? 0 : Math.round(s.slantSD) },
+    { k: 'slant', s: s.slantSD == null ? 6 : band(s.slantSD, [6, 10], [11, 8.5], [17, 6], [25, 3.5], [35, 1.5]), w: s.slantSD == null || ctx.abstract ? 0 : 2, v: s.slantSD == null ? 0 : Math.round(s.slantSD) },
     { k: 'steady', s: band(s.speedCV, [0.2, 10], [0.35, 8], [0.55, 5.5], [0.8, 3], [1.2, 1.5]), w: 1.5 },
     { k: 'long', s: band(s.meanLen, [1.5, 1.5], [5, 4], [12, 7], [25, 9], [45, 10]), w: 1.5, v: Math.round(s.meanLen) },
     { k: 'still', s: band(s.stillShare, [0.04, 10], [0.12, 7.5], [0.25, 4.5], [0.45, 2]), w: 1 },
@@ -208,7 +208,8 @@ export const TITLES = [
   [0, 'Toy-taso', 'Kaikki aloittavat tästä. Tunneilla pääsee eteenpäin.'],
 ];
 
-// verdict(M, { previous: [sig] }) -> result for the jury panel and the gallery
+// verdict(M, { previous: [sig], abstract? }) -> result for the jury panel and the gallery.
+// abstract: true (opt-in) drops the letter slant from Flow: abstract work is not meant to read as letters.
 export function verdict(M, ctx = {}) {
   const m = M.img, s = M.st;
   if (m.empty) return { refused: true, reason: 'Seinä on tyhjä. Maalaa jotain, niin tuomaristo arvioi sen.' };
