@@ -458,6 +458,13 @@ export class App {
     m.id = newMaskId(); this.masks.push(m); this.selMask = m.id; this.rebuildMasks();
     return m;
   }
+  // 'Revitty reuna' (Shift+C): new cards get a torn edge; a selected card is torn / straightened too
+  toggleCardTorn() {
+    this.cardTorn = !this.cardTorn;
+    const m = this.selMask && this.maskById(this.selMask);
+    if (m && m.type === 'card') { this.beginMaskEdit('Revitty reuna'); m.torn = this.cardTorn ? 1 + Math.floor(Math.random() * 999) : 0; this.rebuildMasks(); } else this.emit('masks');
+    this.toast(this.cardTorn ? 'Revitty reuna: pahvin reuna on rosoinen kuin pilvi' : 'Suora pahvin reuna');
+  }
   maskById(id) { return this.masks.find((m) => m.id === id); }
   beginMaskEdit(label) { this.history.begin(label, this.getState()); }
   maskAt(px, py) {

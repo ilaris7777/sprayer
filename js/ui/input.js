@@ -181,11 +181,13 @@ export function bindInput(app, view, actions) {
       if (Math.hypot(x1 - x0, y1 - y0) > app.eng.ppc * 1) app.addMask({ type: 'tape', pts: d.pts, wCm: d.wCm });
     }
     if (d && d.kind === 'newCard') {
-      if (d.m && d.m.wCm >= 3 && d.m.hCm >= 3) app.addMask(d.m);
+      // 'Revitty reuna' on (Shift+C): each new card gets its own torn edge (torn = seed)
+      const tornOf = (m) => (app.cardTorn ? Object.assign(m, { torn: 1 + Math.floor(Math.random() * 999) }) : m);
+      if (d.m && d.m.wCm >= 3 && d.m.hCm >= 3) app.addMask(tornOf(d.m));
       else {
         const m = { type: 'card', x: d.click[0], y: d.click[1], rot: app.ghostRot || 0, wCm: 70, hCm: 50, liftCm: 0.6 };
         const b = snapMove(app, m); if (b) { m.x += b.dx; m.y += b.dy; }
-        app.addMask(m);
+        app.addMask(tornOf(m));
       }
     }
     if (d && (d.kind === 'corner' || d.kind === 'edge')) app.emit('masks');
@@ -257,6 +259,7 @@ export function bindInput(app, view, actions) {
     }
     if (/^Digit\d$/.test(k)) { const n = +k.slice(5); app.selectCan(n === 0 ? 9 : n - 1); return; }
     if (app.lesson && actions.lessonKey && actions.lessonKey(k)) { e.preventDefault(); return; }
+    if (k === 'KeyC' && e.shiftKey) { app.toggleCardTorn(); return; }
     if (TOOL_KEYS[k]) { actions.setTool(TOOL_KEYS[k]); return; }
     switch (k) {
       case 'Space': e.preventDefault(); app.keys.add('Space'); updateCursor(); break;

@@ -44,7 +44,9 @@ function drawShape(ctx, m, ppc, stencils, widthScale = 1) {
     ctx.beginPath(); m.pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
   } else if (m.type === 'card') {
     ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.rot);
-    ctx.fillRect(-m.wCm * ppc / 2, -m.hCm * ppc / 2, m.wCm * ppc, m.hCm * ppc); ctx.restore();
+    if (m.torn) { ctx.beginPath(); tornCardPts(m.wCm, m.hCm, m.torn).forEach(([x, y], k) => (k ? ctx.lineTo(x * ppc, y * ppc) : ctx.moveTo(x * ppc, y * ppc))); ctx.fill(); }
+    else ctx.fillRect(-m.wCm * ppc / 2, -m.hCm * ppc / 2, m.wCm * ppc, m.hCm * ppc);
+    ctx.restore();
   } else {
     const s = stencils.get(m.sid); if (!s) return;
     const L = s.layers[Math.min(m.layer, s.layers.length - 1)];
@@ -53,6 +55,31 @@ function drawShape(ctx, m, ppc, stencils, widthScale = 1) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(layerCanvas(L), -w / 2, -h / 2, w, h); ctx.restore();
   }
+}
+
+// Torn card edge: scalloped bumps plus fine fibre jitter, always inside the card's rectangle
+// (so hit tests and outlines stay rectangular). Points in cm around the card centre; torn = seed.
+export const tornAmp = (wCm, hCm) => Math.min(6, Math.min(wCm, hCm) * 0.16);
+export function tornCardPts(wCm, hCm, seed = 1) {
+  let r = (Math.round(seed) * 2654435761 + Math.round(wCm * 7) * 97 + Math.round(hCm * 13)) >>> 0;
+  const rnd = () => { r = (r + 0x6d2b79f5) >>> 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const amp = tornAmp(wCm, hCm), base = Math.max(3, Math.min(16, Math.min(wCm, hCm) * 0.32));
+  const out = [], cs = [[-wCm / 2, -hCm / 2], [wCm / 2, -hCm / 2], [wCm / 2, hCm / 2], [-wCm / 2, hCm / 2]];
+  for (let e = 0; e < 4; e++) {
+    const [ax, ay] = cs[e], [bx, by] = cs[(e + 1) % 4], L = Math.hypot(bx - ax, by - ay);
+    const ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux; // inward normal (clockwise in y-down)
+    let t = 0;
+    while (t < L) {
+      const len = Math.min(L - t, base * (0.6 + rnd() * 0.9)), depth = amp * (0.45 + rnd() * 0.55), n = Math.max(3, Math.ceil(len / 0.5));
+      for (let i = 0; i < n; i++) {
+        const u = i / n, s = t + u * len, edge = Math.min(s, L - s);
+        const d = Math.min(amp, (amp - depth * Math.sqrt(Math.sin(Math.PI * u))) + rnd() * 0.3 * amp * 0.25 + 0.15) * Math.min(1, edge / amp + 0.3);
+        out.push([ax + ux * s + nx * d, ay + uy * s + ny * d]);
+      }
+      t += len;
+    }
+  }
+  return out;
 }
 
 // Per-mask raster cache: final alpha (blur and tape bleed applied) keyed by the mask's geometry,
@@ -66,7 +93,7 @@ export function forgetStencilRasters() { stencilGen++; rcache.clear(); }
 function maskSig(m) {
   const r = (v) => Math.round(v * 100) / 100;
   if (m.type === 'tape') return `t|${r(m.wCm)}|${m.pts.map(([x, y]) => r(x) + ',' + r(y)).join(';')}`;
-  if (m.type === 'card') return `c|${r(m.rot)}|${r(m.wCm)}|${r(m.hCm)}|${r(m.liftCm || 0)}`;
+  if (m.type === 'card') return `c|${r(m.rot)}|${r(m.wCm)}|${r(m.hCm)}|${r(m.liftCm || 0)}|${m.torn || 0}`;
   return `s${stencilGen}|${m.sid}|${m.layer}|${r(m.rot)}|${r(m.scale)}|${r(m.liftCm || 0)}`;
 }
 function rasterOne(eng, m, stencils) {
