@@ -328,7 +328,7 @@ registerMissionType('battle', {
     const off = app.on((w) => { if (w && typeof w === 'object' && w.battleDone && !got) { got = w.battleDone; } });
     ctx.run.cleanup = () => { off(); if (again) again.hidden = false; };
     ctx.ui.hideHub?.();
-    await b.start();
+    await b.start(p.wall ? { wall: p.wall, wallSeed: p.seed } : undefined); // optional wall for the battle (params.wall, params.seed)
     if (!app.battle) { ctx.run.cleanup(); return ctx.cancel(); }
     ctx.mountBelt();
     ctx.run.battlePoll = setInterval(async () => {
