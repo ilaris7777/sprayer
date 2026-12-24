@@ -4,3 +4,6 @@ import './chapters.js';
 import './chapter1.js';
 import './chapter2.js';
 import './chapter3.js';
+import './chapter4.js';
+import './chapter5.js';
+import '../types/festari.js';
