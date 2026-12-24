@@ -208,7 +208,10 @@ export const TITLES = [
   [0, 'Toy-taso', 'Kaikki aloittavat tästä. Tunneilla pääsee eteenpäin.'],
 ];
 
-// verdict(M, { previous: [sig], abstract? }) -> result for the jury panel and the gallery.
+// mode: 'style' (opt-in, tyylibattle): the letters came from a ready template, so the
+// judges weigh visual impression and style over letter structure.
+const STYLE_W = { muoto: 0.35, flow: 0.6, tekniikka: 1, vari: 1.5, sommittelu: 1.3, omap: 1.4, pinta: 1 };
+// verdict(M, { previous: [sig], abstract?, mode? }) -> result for the jury panel and the gallery.
 // abstract: true (opt-in) drops the letter slant from Flow: abstract work is not meant to read as letters.
 export function verdict(M, ctx = {}) {
   const m = M.img, s = M.st;
@@ -216,7 +219,8 @@ export function verdict(M, ctx = {}) {
   if (m.areaCm2 < 120 || s.n < 2) return { refused: true, reason: 'Keskeneräistä ei arvioida. Jamissa keskeneräinen työ saa nolla pistettä.' };
   const crit = criteria(M, ctx);
   const R = rng(hashSig(m.sig) ^ (ctx.salt || 0));
-  const judges = JUDGES.map((J) => {
+  const judges = JUDGES.map((J0) => {
+    const J = ctx.mode === 'style' ? { ...J0, w: Object.fromEntries(CRITERIA.map((c) => [c.id, J0.w[c.id] * STYLE_W[c.id]])) } : J0;
     let sw = 0, sc = 0;
     for (const c of CRITERIA) { sc += crit[c.id].score * J.w[c.id]; sw += J.w[c.id]; }
     const score = clamp(Math.round((sc / sw + J.bias + (R() - 0.5) * 0.5) * 10) / 10);

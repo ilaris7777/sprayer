@@ -33,12 +33,12 @@ export function halfView(eng, h) {
   return { W, H, ppc, rgba, fin, dripCount: 0, wall: { lit, hot, params: wl.params } };
 }
 // jury verdict for one half: drips counted by where they started
-export function judgeHalf(eng, h, strokes, d0 = 0, salt = 0) {
+export function judgeHalf(eng, h, strokes, d0 = 0, salt = 0, jctx = {}) {
   const hv = halfView(eng, h);
   const M = measure(hv, strokes, { surfaceParams: eng.wall.params });
   const n = eng.dripXs.slice(d0).filter((x) => x >= h.x && x < h.x + h.w).length;
   if (!M.img.empty) { M.st.drips = n; M.st.dripsIntended = Math.min(M.st.dripsIntended || 0, n); }
-  return verdict(M, { salt });
+  return verdict(M, { ...jctx, salt });
 }
 function snapshot(eng) {
   const c = document.createElement('canvas'); c.width = eng.W; c.height = eng.H;
@@ -91,20 +91,25 @@ export function createBattle(app, view, actions) {
     if (!dlg.open) dlg.showModal();
   }
 
-  // opts (optional, for modes such as the tournament): { rivalId, wall, limitS, styleId, mode, onEnd(result) }
+  // o (optional): tournament { rivalId, wall, limitS, styleId, mode, onEnd(result) };
+  // daily.js { writer, word, wall, wallSeed, seed, limitMin, mode, jury, onResult, onQuit, again }
+  let lastOpts = {};
+  const OWN_HIST = (m) => m === 'daily' || m === 'daily-practice' || m === 'style'; // these keep their own history
   async function start(opts) {
     const o = opts && !(opts instanceof Event) ? opts : {};
-    const w = WRITER_BY_ID[o.rivalId || pickId] || WRITERS[0];
+    let w = o.writer || WRITER_BY_ID[o.rivalId || pickId] || WRITERS[0];
+    if (o.styleId) w = { ...w, styles: [o.styleId] };
     dlg.close();
     if (app.lesson) app.learn.quit(false);
-    const ok = await actions.changeWall(o.wall || 'buff', true);
+    const ok = await actions.changeWall(o.wall || 'buff', true, false, o.wallSeed);
     if (!ok) return;
     actions.closeMenu();
-    const limitS = o.limitS || limitMin * 60, seed = (Math.random() * 2 ** 31) >>> 0;
-    const plan = planFor(o.styleId ? { ...w, styles: [o.styleId] } : w, { half: HALF_R, limitS, seed });
+    lastOpts = o;
+    const limitS = o.limitS || (o.limitMin ?? limitMin) * 60, seed = o.seed ?? ((Math.random() * 2 ** 31) >>> 0);
+    const plan = planFor(w, { half: HALF_R, limitS, seed, word: o.word });
     const log = new StrokeLog();
     const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: 0.04 + (1 - w.skill) * 0.25 });
-    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, mode: o.mode, onEnd: o.onEnd };
+    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, opts: o, mode: o.mode, onEnd: o.onEnd };
     app.slog.reset();
     bar.hidden = false; $('#btName').textContent = `vs ${w.name} (${w.tag})`; $('#btStyle').textContent = plan.style;
     clearInterval(timer); timer = setInterval(updateBar, 250); updateBar();
@@ -152,7 +157,7 @@ export function createBattle(app, view, actions) {
     judge(b);
   }
 
-  function judgeSide(h, strokes, side) { return judgeHalf(app.eng, h, strokes, sideD0, side === 'L' ? 11 : 29); }
+  function judgeSide(h, strokes, side, jctx) { return judgeHalf(app.eng, h, strokes, sideD0, side === 'L' ? 11 : 29, jctx); }
   let sideD0 = 0;
   function judge(b) {
     sideD0 = b.d0;
@@ -160,16 +165,19 @@ export function createBattle(app, view, actions) {
     // street code: painting over the rival's half disqualifies
     let pts = 0, over = 0;
     for (const r of mine) for (const p of r.pts || []) { pts++; if (p[0] > 203) over++; }
-    const vP = judgeSide(HALF_P, mine, 'L'), vR = judgeSide(HALF_R, b.log.active, 'R');
+    const vP = judgeSide(HALF_P, mine, 'L', b.opts.jury), vR = judgeSide(HALF_R, b.log.active, 'R', b.opts.jury);
     const dq = pts > 20 && over / pts > 0.06;
     const sP = vP.refused || dq ? 0 : vP.total, sR = vR.refused ? 0 : vR.total;
     const resK = Math.abs(sP - sR) < 0.05 ? 'draw' : sP > sR ? 'win' : 'loss';
-    hist.push({ rival: b.w.id, res: resK, me: sP, them: sR, style: b.plan.style, at: Date.now(), ...(b.mode ? { mode: b.mode } : {}) });
-    if (hist.length > 300) hist = hist.slice(-300);
-    save('battles', 1, hist);
-    app.emit({ battleDone: { rival: b.w.id, res: resK, me: sP, them: sR, dq, style: b.plan.style } }); // career listens
+    if (!OWN_HIST(b.opts.mode)) {
+      hist.push({ rival: b.w.id, res: resK, me: sP, them: sR, style: b.plan.style, at: Date.now(), ...(b.mode ? { mode: b.mode } : {}) });
+      if (hist.length > 300) hist = hist.slice(-300);
+      save('battles', 1, hist);
+    }
+    app.emit({ battleDone: { rival: b.w.id, res: resK, me: sP, them: sR, dq, style: b.plan.style, mode: b.mode } }); // career + achievements listen
     const snap = snapshot(app.eng);
     renderResult({ b, vP, vR, sP, sR, resK, dq, imgP: crop(snap, HALF_P, app.eng.ppc), imgR: crop(snap, HALF_R, app.eng.ppc) });
+    b.opts.onResult?.({ b, vP, vR, sP, sR, resK, dq });
     try { b.onEnd?.({ res: resK, me: sP, them: sR, dq, rival: b.w.id, style: b.plan.style }); } catch (e) { console.error(e); }
   }
 
@@ -203,11 +211,11 @@ export function createBattle(app, view, actions) {
     if (!res.open) res.showModal();
   }
 
-  $('#btStart').onclick = start;
+  $('#btStart').onclick = () => start();
   $('#btCancel').onclick = () => dlg.close();
   $('#btDone').onclick = async () => { if (app.battle && await actions.confirm('Lopeta battle?', 'Työsi menee tuomaristolle nyt. Vastustaja maalaa työnsä loppuun.', 'Tuomaristolle')) finish(false); };
-  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; app.emit({ battleDone: { rival: b.w.id, res: 'loss', quit: true } }); try { b.onEnd?.({ res: 'loss', me: 0, them: 0, quit: true, rival: b.w.id }); } catch (e) { console.error(e); } } };
-  $('#brAgain').onclick = () => { res.close(); openPicker(); };
+  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; if (!OWN_HIST(b.opts.mode)) { hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); } clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; app.emit({ battleDone: { rival: b.w.id, res: 'loss', quit: true, mode: b.mode } }); b.opts.onQuit?.(b); try { b.onEnd?.({ res: 'loss', me: 0, them: 0, quit: true, rival: b.w.id }); } catch (e) { console.error(e); } } };
+  $('#brAgain').onclick = () => { res.close(); if (lastOpts.again) lastOpts.again(); else openPicker(); };
   $('#brSave').onclick = () => { res.close(); actions.saveWork(); };
   $('#brClose').onclick = () => res.close();
   return { open: openPicker, start, finish, _hist: () => hist, _setRival: (id) => { pickId = id; }, _setLimit: (m) => { limitMin = m; } };
