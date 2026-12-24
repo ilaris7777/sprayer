@@ -512,6 +512,7 @@ export class App {
   // ---- composite ----
   compositeDirty(ctx, img) {
     const eng = this.eng;
+    if (this.gpu && this.gpu.on) { const r = this.gpu.compositeDirty(this); if (r !== null) return r; } // [glcomp] WebGL2 compositor (features/glcomp.js); null = it failed, CPU path redraws
     if (this.fullRedraw) {
       this.fullRedraw = false; eng.resetDirty();
       compositeRegion(eng, img.data, 0, 0, eng.W, eng.H);
