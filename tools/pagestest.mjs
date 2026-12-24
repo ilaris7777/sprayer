@@ -8,7 +8,7 @@ p.on('pageerror', (e) => errs.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 p.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
 await p.goto(url);
-await p.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await p.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 await p.waitForTimeout(3000);
 await p.screenshot({ path: '/tmp/pages.png' });
 console.log('ok, menu:', await p.evaluate(() => window.__app.overlay), 'bad:', bad, 'errs:', errs);

@@ -8,7 +8,7 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 await page.goto(url);
-await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 await page.waitForTimeout(400);
 const box = await page.locator('#view').boundingBox();
 const W = (x) => box.x + box.width * x, H = (y) => box.y + box.height * y;

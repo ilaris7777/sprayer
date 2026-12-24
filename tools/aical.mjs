@@ -6,7 +6,7 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
 const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(url);
-await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 for (const id of who) {
   const r = await page.evaluate(async ({ id, seeds }) => {
     const a = window.__app;

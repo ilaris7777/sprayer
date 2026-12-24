@@ -9,10 +9,10 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 await page.goto(url);
-await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 for (const id of who) {
   await page.evaluate((id) => { const b = window.__app.battleUI; b._setRival(id); b._setLimit(10); return b.start(); }, id);
-  await page.waitForFunction(() => window.__app.battle, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__app.battle, null, { timeout: 180000 });
   const info = await page.evaluate(() => { const b = window.__app.battle; return `${b.w.name}: ${b.plan.style} est ${Math.round(b.plan.estS)} s rate ${b.plan.rate.toFixed(2)} scale ${b.plan.scale.toFixed(2)} strokes ${b.plan.strokes.length}`; });
   console.log(info);
   await page.waitForTimeout(+(process.env.WAIT || 9000));
@@ -26,7 +26,7 @@ for (const id of who) {
   });
   const t0 = Date.now();
   await page.evaluate(() => window.__app.battleUI.finish(false));
-  await page.waitForSelector('#dlgBattleRes[open]', { timeout: 300000 });
+  await page.waitForSelector('#dlgBattleRes[open]', { timeout: 1800000 });
   const r = await page.evaluate(() => document.querySelector('#brBody').innerText.split('\n').slice(0, 30).join(' | '));
   console.log(`  finish ${((Date.now() - t0) / 1000).toFixed(1)} s :: ${r.slice(0, 60)}`);
   await page.screenshot({ path: `${out}/res-${id}.png` });

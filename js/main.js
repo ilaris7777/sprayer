@@ -13,6 +13,7 @@ import { createLearn } from './lessons/runner.js';
 import { createJuryPanel } from './ui/jury-panel.js';
 import { createBattle } from './compete/battle.js';
 import { createViewpoint } from './ui/viewpoint.js';
+import { FEATURES } from './features/index.js';
 
 // Boot: build the studio, load the wall, run the 240 Hz simulation.
 const app = new App();
@@ -103,6 +104,8 @@ app.battleUI = battle;
 
 buildUI(app, view, actions);
 bindInput(app, view, actions);
+app.actions = actions;
+for (const f of FEATURES) { try { f.init(app, view, actions); } catch (e) { console.error('feature', f.id, e); } }
 view.resize();
 new ResizeObserver(() => { view.resize(); if (app.eng) view.clampPan(); }).observe($('#stage'));
 $('#fps').hidden = !app.settings.showFps;

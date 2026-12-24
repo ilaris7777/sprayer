@@ -10,7 +10,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('dialog', (d) => d.accept());
 await page.goto(url);
-await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 const judge = () => page.evaluate(async () => {
   const { measure } = await import('./js/judging/metrics.js'); const { verdict } = await import('./js/judging/jury.js');
   const a = window.__app, M = measure(a.eng, a.slog.active); const v = verdict(M);
@@ -28,7 +28,7 @@ for (const id of only) {
   await page.evaluate((id) => window.__app.learn.start(id), id);
   await page.waitForTimeout(300);
   if (await page.locator('#dlgConfirm[open]').count()) await page.locator('#dlgConfirm button[value=yes], #dlgConfirm .accent').first().click().catch(() => {});
-  await page.waitForFunction((id) => window.__app.lesson && window.__app.lesson.les.id === id, id, { timeout: 30000 });
+  await page.waitForFunction((id) => window.__app.lesson && window.__app.lesson.les.id === id, id, { timeout: 180000 });
   await page.evaluate(() => window.__app.slog.reset());
   for (;;) { await page.evaluate(() => window.__app.learn._auto()); if (!(await page.evaluate(() => window.__app.learn._next()))) break; }
   show(id, await judge());

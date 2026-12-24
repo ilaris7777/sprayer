@@ -5,6 +5,7 @@ import { SURFACE_BY_ID, SURFACES, bakeWall } from '../surfaces/index.js';
 import { CAP_BY_ID } from '../data/caps.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { $ } from './panels.js';
+import { MENU_EXT, bindMenuExt } from './menu-ext.js';
 
 // Main menu (throw-ups on a hall of fame wall), the blackbook gallery and the
 // save-to-gallery dialog.
@@ -59,7 +60,20 @@ export function createMenu(app, view, actions) {
     if (where === 'settings') return actions.openSettings();
     if (where === 'audio') return actions.openAudio();
     if (where === 'help') return actions.openHelp();
+    const ext = MENU_EXT.find((m) => m.go === where);
+    if (ext) { if (!ext.keepMenu) hide(menu); return ext.open(); }
   }
+  // feature entries (js/ui/menu-ext.js) as extra throw-ups
+  bindMenuExt(() => {
+    const nav = menu.querySelector('.throws');
+    nav.querySelectorAll('[data-ext]').forEach((b) => b.remove());
+    MENU_EXT.forEach((m, i) => {
+      const b = document.createElement('button'); b.className = `throw t${(i % 4) + 1} ext`; b.dataset.go = m.go; b.dataset.ext = '1';
+      const t = document.createElement('span'); t.className = 'tw'; t.textContent = m.title;
+      const sm = document.createElement('small'); sm.textContent = m.sub || '';
+      b.append(t, sm); nav.append(b);
+    });
+  });
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) go(b.dataset.go); });
 
   // ---- spot picker ----

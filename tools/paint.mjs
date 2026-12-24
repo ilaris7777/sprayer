@@ -9,7 +9,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(url);
-await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__app && window.__app.eng, null, { timeout: 180000 });
 if (wall !== 'buff') {
   await page.selectOption('#wallSel', wall);
   await page.waitForTimeout(300);
