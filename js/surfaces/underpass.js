@@ -69,7 +69,7 @@ export const underpass = {
         if (d < fr + 1.2) { c.set(i, 0.1, 0.1, 0.105); c.height[i] = 0.1; return; }
         // wired glass over a tired tube: brighter behind the tube, dust and dead flies along the lower edge
         const u = (xc - x0) / w, v = (yc - y0) / h, tube = Math.exp(-(((v - 0.42) / 0.13) ** 2)) * smooth(0.06, 0.16, Math.min(u, 1 - u));
-        const ends = Math.exp(-((Math.min(u, 1 - u) - 0.13) / 0.03) ** 2) * 0.12, film = noise(xc * 0.07 + k * 9, yc * 0.1) * 0.1 + smooth(0.66, 1, v) * 0.16 + (q > 2.1 && v > 0.7 ? 0.25 : 0);
+        const ends = Math.exp(-(((Math.min(u, 1 - u) - 0.13) / 0.03) ** 2)) * 0.12, film = noise(xc * 0.07 + k * 9, yc * 0.1) * 0.1 + smooth(0.66, 1, v) * 0.16 + (q > 2.1 && v > 0.7 ? 0.25 : 0);
         const wire = Math.min(Math.abs(((xc - x0) % 2.4) - 1.2), Math.abs(((yc - y0) % 2.4) - 1.2)) < 0.08 + 0.35 / ppc ? 0.9 : 1, shade = 1 - 0.35 * smooth(2.4, 0, Math.min(xc - x0, yc - y0) - fr - 1.2);
         const g = ((dead ? 0.36 : 0.5) + tube * (dead ? 0.1 : 0.42) - ends - film) * wire * shade;
         c.set(i, g, g * 0.985, g * (0.9 - tube * 0.04)); c.height[i] = 0.3;
