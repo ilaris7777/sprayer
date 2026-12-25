@@ -1,5 +1,8 @@
 import { NPCS, CHAPTERS, chapterByN, DISTRICT_BY_ID, SPOT_BY_ID } from './world.js';
-import { MISSION_TYPES, chapterProgress } from './missions.js';
+import { MISSION_TYPES, chapterProgress, describeChecks } from './missions.js';
+import { linesOf, fill } from './text.js';
+import { SKILL_BY_ID, skillText } from './skills.js';
+import { getCareer } from './state.js';
 import { RANKS, fmtMoney, fmtMl, fmtTime, penaltyOf, payout, REPLAY } from './economy.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { SURFACE_BY_ID } from '../surfaces/index.js';
@@ -33,6 +36,22 @@ export function rewardChips(m, career) {
   return box;
 }
 const chip = (kind, text) => el('span', `ura-chip ${kind}`, text);
+
+// Extra parts of the brief and the result, added by other systems from their own files:
+//   onBrief(fn)       fn({ m, career, status, left, right, dialog, buttons })
+//   onResultView(fn)  fn({ out, m, career, left, right, dialog, buttons })
+const BRIEF_HOOKS = [], RESULT_HOOKS = [];
+export const onBrief = (fn) => { BRIEF_HOOKS.push(fn); };
+export const onResultView = (fn) => { RESULT_HOOKS.push(fn); };
+const runHooks = (list, x) => { for (const f of list) { try { f(x); } catch (e) { console.error('career view hook', e); } } };
+export function fxChip(f) { // a small chip for a story effect
+  const s = f.delta > 0 ? `+${f.delta}` : String(f.delta ?? '');
+  if (f.kind === 'rel') return chip('rel', `${f.id === 'crew' ? 'Crew' : NPCS[f.id]?.name || f.id} ${s}`);
+  if (f.kind === 'skill') return chip('skill', `Taito: ${skillText(f.id, f.delta)}`);
+  if (f.kind === 'money') return chip('money', `${s} €`);
+  if (f.kind === 'rep') return chip('rep', `${s} mainetta`);
+  return f.text ? chip(f.kind, f.text) : null;
+}
 
 // ---------- HUD on the stage while a mission runs ----------
 export function createHud(runnerRef) {
@@ -68,9 +87,10 @@ export function createHud(runnerRef) {
 }
 
 // ---------- story scene: lines appear one by one, click to continue ----------
-export function playScene(lines, m) {
+export function playScene(raw, m) {
+  const lines = linesOf(raw, getCareer()); // conditional lines and tokens
   return new Promise((resolve) => {
-    if (!lines?.length) return resolve();
+    if (!lines.length) return resolve();
     const d = dialog('ura-scene');
     const head = el('div', 'ura-scene-h');
     head.append(el('small', '', m ? `${chapterByN(m.chapter)?.title ? `Luku ${m.chapter}: ${chapterByN(m.chapter).title}` : ''}` : ''), el('h2', '', m?.title || ''));
@@ -100,12 +120,14 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
   d.append(top);
   const cols = el('div', 'ura-brief-cols');
   const left = el('div', 'ura-brief-l');
-  if (m.intro?.length) { const ls = el('div', 'ura-brief-lines'); m.intro.forEach((l) => ls.append(lineEl(l))); left.append(ls); }
+  const intro = linesOf(m.intro, career);
+  if (intro.length) { const ls = el('div', 'ura-brief-lines'); intro.forEach((l) => ls.append(lineEl(l))); left.append(ls); }
   const client = m.params?.client;
   if (client) { const cb = el('div', 'ura-client'); cb.append(el('b', '', `Brief: ${client.name}`)); const ul = el('ul'); client.wants.forEach((w) => ul.append(el('li', '', w))); cb.append(ul); left.append(cb); }
   const right = el('div', 'ura-brief-r');
   right.append(el('h4', '', 'Tavoite'));
-  const ul = el('ul', 'ura-goals'); (h?.describe?.(m) || []).forEach((t) => ul.append(el('li', '', t))); right.append(ul);
+  const ul = el('ul', 'ura-goals'); [...(h?.describe?.(m) || []), ...describeChecks(m)].forEach((t) => ul.append(el('li', '', fill(t, career)))); right.append(ul);
+  if (m.skills) { const sk = el('div', 'ura-chips ura-skills'); for (const [id, n] of Object.entries(m.skills)) if (SKILL_BY_ID[id]) sk.append(chip(career.skill(id) >= n ? 'skill ok' : 'skill', skillText(id, n))); right.append(el('h4', '', 'Näistä taidoista on apua'), sk); }
   right.append(el('h4', '', 'Palkkio'), rewardChips(m, career));
   const pen = penaltyOf(m), costs = el('ul', 'ura-costs');
   if (m.fee) costs.append(el('li', '', `Maksu ${fmtMoney(m.fee)}`));
@@ -117,11 +139,13 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
   cols.append(left, right); d.append(cols);
   const row = el('div', 'row end ura-brief-btns');
   const back = el('button', 'btn ghost', 'Takaisin'); back.onclick = () => d.close();
-  const go = el('button', 'btn accent', m.type === 'tarina' ? 'Aloita' : status.st === 'done' ? 'Maalaa uudelleen' : 'Aloita keikka');
+  const go = el('button', 'btn accent', ['tarina', 'valinta', 'kutsu', 'sopimus'].includes(m.type) ? 'Aloita' : status.st === 'done' ? 'Maalaa uudelleen' : 'Aloita keikka');
+  if (status.st === 'done' && (m.noReplay || h?.noReplay)) { go.disabled = true; go.textContent = 'Valinta on tehty'; }
   if (status.st === 'needs') { go.disabled = true; go.textContent = `Tarvitset: ${status.tools.join(', ')}`; }
   if (status.st === 'locked' || status.st === 'cooldown') { go.disabled = true; go.textContent = status.why; }
   go.onclick = () => { d.close(); onStart(); };
   row.append(back, go); d.append(row);
+  runHooks(BRIEF_HOOKS, { m, career, status, left, right, dialog: d, buttons: row });
   d.addEventListener('close', () => d.remove(), { once: true });
   d.showModal(); go.focus({ preventScroll: true }); d.scrollTop = 0; // a tall brief opens at its top, not scrolled to the start button
   return d;
@@ -131,17 +155,17 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
 export function showResult(out, career, { onClose }) {
   const m = out.m, d = dialog('wide ura-result');
   const kind = out.ok ? 'ok' : out.res.unfinished ? 'kesken' : 'fail';
-  const stamp = el('div', `ura-stamp ${kind}`, out.ok ? (m.type === 'battle' ? 'VOITTO' : 'HYVÄKSYTTY') : out.res.unfinished ? 'KESKEN' : m.type === 'battle' ? 'TAPPIO' : 'HYLÄTTY');
+  const stamp = el('div', `ura-stamp ${kind}`, out.ok ? (m.type === 'battle' ? 'VOITTO' : m.type === 'valinta' ? 'PÄÄTETTY' : 'HYVÄKSYTTY') : out.res.unfinished ? 'KESKEN' : m.type === 'battle' ? 'TAPPIO' : 'HYLÄTTY');
   const head = el('div', 'ura-res-h');
-  const sc = el('div', 'ura-res-score'); const big = el('b', '', out.res.score != null && !out.res.unfinished && m.type !== 'tarina' && m.type !== 'keikka' ? '0,0' : '');
+  const sc = el('div', 'ura-res-score'); const big = el('b', '', out.res.score != null && !out.res.unfinished && !out.res.flat ? '0,0' : '');
   sc.append(big, el('small', '', m.title));
   head.append(sc, stamp); d.append(head);
   const body = el('div', 'ura-res-b');
   const left = el('div');
   for (const t of out.res.lines || []) left.append(el('p', 'ura-res-line', t));
   for (const f of out.fails) left.append(el('p', 'ura-res-fail', f));
-  const story = out.ok ? m.win : m.lose;
-  if (story?.length) { const ls = el('div', 'ura-brief-lines'); story.forEach((l) => ls.append(lineEl(l))); left.append(ls); }
+  const story = out.res.story?.length ? out.res.story : linesOf(out.ok ? m.win : m.lose, career);
+  if (story.length) { const ls = el('div', 'ura-brief-lines'); story.forEach((l) => ls.append(lineEl(l))); left.append(ls); }
   const right = el('div', 'ura-res-r');
   const money = el('div', `ura-stat ${out.money < 0 ? 'neg' : ''}`); money.append(el('small', '', 'Raha'), el('b', '', '0 €'));
   const rep = el('div', `ura-stat ${out.rep < 0 ? 'neg' : ''}`); rep.append(el('small', '', 'Maine'), el('b', '', '0'));
@@ -153,12 +177,16 @@ export function showResult(out, career, { onClose }) {
   if (out.use.potMl) use.append(el('span', '', `Emulsiota ${fmtMl(out.use.potMl)}`));
   if (out.time >= 1) use.append(el('span', '', `Aika ${fmtTime(out.time)}`));
   right.append(use);
+  for (const b of out.bonus || []) right.append(el('p', 'ura-bonus', `${b.label}${b.money ? ` ${b.money > 0 ? '+' : ''}${b.money} €` : ''}${b.rep ? ` ${b.rep > 0 ? '+' : ''}${b.rep} mainetta` : ''}`));
+  const fxs = (out.fx || []).map(fxChip).filter(Boolean);
+  if (fxs.length) { const box = el('div', 'ura-chips'); box.append(...fxs); right.append(box); }
   if (out.items.length) { const it = el('div', 'ura-chips'); out.items.forEach((t) => it.append(chip('item', t))); right.append(el('h4', '', 'Sait'), it); }
   for (const u of out.unlocked) right.append(el('p', 'ura-unlock', u.kind === 'district' ? `Uusi kaupunginosa: ${DISTRICT_BY_ID[u.id]?.name || u.id}` : `Uusi paikka: ${SPOT_BY_ID[u.id]?.name || u.id}`));
   if (out.rankTo > out.rankFrom) right.append(el('div', 'ura-rankup', `Uusi arvo: ${RANKS[out.rankTo].name}`));
   if (out.chapterTo) right.append(el('div', 'ura-rankup ch', `Luku ${out.chapterTo}: ${chapterByN(out.chapterTo)?.title || ''}`));
   body.append(left, right); d.append(body);
   const row = el('div', 'row end'); const ok = el('button', 'btn accent', 'Takaisin kaupunkiin'); ok.onclick = () => d.close(); row.append(ok); d.append(row);
+  runHooks(RESULT_HOOKS, { out, m, career, left, right, dialog: d, buttons: row });
   d.addEventListener('close', () => { d.remove(); onClose?.(out); }, { once: true });
   d.showModal(); ok.focus();
   // count up

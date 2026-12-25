@@ -16,7 +16,7 @@ import { withBrief } from './brief.js';
 // new people of the quarter (fictional)
 [
   { id: 'ossi', name: 'Ossi Rantala', role: 'Kallioportin panimomestari', color: '#d8a24a', bio: 'Keittää olutta kutomon vanhassa värjäämössä. Puhuu humalista kuin muut puhuvat väreistä.' },
-  { id: 'leena', name: 'Leena Aho', role: 'Kutomon studioiden isännöitsijä', color: '#7fe0c8', bio: 'Vuokraa kutomon studiot taiteilijoille ja pitää avaimet kaulassa narussa.' },
+  { id: 'aho', name: 'Leena Aho', role: 'Kutomon studioiden isännöitsijä', color: '#7fe0c8', bio: 'Vuokraa kutomon studiot taiteilijoille ja pitää avaimet kaulassa narussa.' },
   { id: 'samu', name: 'Samu Kettunen', role: 'Kahvila Paahteen omistaja', color: '#c9a27e', bio: 'Paahtaa kahvit itse kutomon kellarissa. Ensimmäinen asiakas joka aamu on Raami.' },
   { id: 'pirkko', name: 'Pirkko Lind', role: 'Kirjakauppa Sivupinon omistaja', color: '#c7a0ff', bio: 'Myy käytettyjä kirjoja kutomon päädyssä. Lukee jokaisen tagin kuin runon.' },
 ].forEach(registerNpc);
@@ -51,7 +51,7 @@ registerMissions([
   {
     id: 'c4-02', chapter: 4, type: 'exam', title: 'Tentti: 3D-palikka', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio',
     brief: 'Raami pitää Pajakoulun iltakurssia Leenan studiolla. Tilaajat haluavat syvyyttä: kirjaimet, jotka nousevat seinästä.',
-    intro: [['raami', 'Tilaaja ei osaa sanoa 3D, se sanoo "että se pomppaa". Tänään opit, miten se tehdään.'], ['leena', 'Studion kahvinkeitin on teidän. Kunhan kukaan ei maalaa sitä.']],
+    intro: [['raami', 'Tilaaja ei osaa sanoa 3D, se sanoo "että se pomppaa". Tänään opit, miten se tehdään.'], ['aho', 'Studion kahvinkeitin on teidän. Kunhan kukaan ei maalaa sitä.']],
     win: [['raami', 'Yksi valosuunta, kaikki varjot samaan suuntaan. Noin se pomppaa.']],
     lose: [['raami', 'Varjot katsoo eri suuntiin. Päätä mistä valo tulee ennen kuin painat suutinta.']],
     params: { lesson: 'p3-3d-palikka', minScore: 68 },
@@ -84,13 +84,13 @@ registerMissions([
     fee: 9, reward: { money: 50, rep: 30 }, penalty: { money: 0, rep: 0 },
   },
   {
-    id: 'c4-05', chapter: 4, type: 'jury', title: 'Kutomon pääty', giver: 'leena', district: 'tehdas', spot: 'tehdas-tiili',
+    id: 'c4-05', chapter: 4, type: 'jury', title: 'Kutomon pääty', giver: 'aho', district: 'tehdas', spot: 'tehdas-tiili',
     brief: 'Kutomon päädyn vuoro on vapaa ensimmäistä kertaa kahteen vuoteen. Sata vuotta vanha punatiili syö maalia. Tuomaristo katsoo, osaatko käyttää pintaa etkä vain peittää sitä.',
     intro: [
-      ['leena', 'Edellinen maalari käytti kaksitoista purkkia ja tiili näkyi silti läpi. Sä saat kokeilla.'],
+      ['aho', 'Edellinen maalari käytti kaksitoista purkkia ja tiili näkyi silti läpi. Sä saat kokeilla.'],
       ['raami', 'Tiilen saumat on varjoja valmiina. Käytä niitä, älä taistele niitä vastaan.'],
     ],
-    win: [['leena', 'Sauma ja kirjain yhdessä. Tuo jää päätyyn pitkäksi aikaa.'], ['', 'Joku on teipannut kuvan työstäsi studioiden ilmoitustaululle.']],
+    win: [['aho', 'Sauma ja kirjain yhdessä. Tuo jää päätyyn pitkäksi aikaa.'], ['', 'Joku on teipannut kuvan työstäsi studioiden ilmoitustaululle.']],
     lose: [['raami', 'Tiili voitti tällä kertaa. Paksumpi cap ja lähempää täyttöön.']],
     requires: { missions: ['c4-02'] },
     params: { wall: 'brick', seed: 4105, minScore: 6.0, criteria: { pinta: 5.5 }, theme: '3D-kirjaimet omalla tagillasi tiilen saumoja hyödyntäen.' },
@@ -116,14 +116,14 @@ registerMissions([
 
   // ---------- keskivaihe ----------
   {
-    id: 'c4-07', chapter: 4, type: 'tilaus', title: 'Kutomon studiot', giver: 'leena', client: 'leena', district: 'tehdas', spot: 'tehdas-studio',
+    id: 'c4-07', chapter: 4, type: 'tilaus', title: 'Kutomon studiot', giver: 'aho', client: 'aho', district: 'tehdas', spot: 'tehdas-studio',
     brief: 'Leena haluaa studiokäytävän alkuun opasteen, joka kertoo heti, että täällä tehdään taidetta. Petroolista valkoiseen liukuva fade on hänen ainoa ehdoton toiveensa.',
     intro: [
-      ['leena', 'Kolmekymmentä studiota ja kukaan ei löydä oikeaa ovea. Mä haluan, että käytävän alku sanoo "tervetuloa", mutta ei mainostoimiston fontilla.'],
-      ['leena', 'Petrooli ja valkoinen, toinen liukuu toiseen. Sun fade-tentti oli hieno.'],
+      ['aho', 'Kolmekymmentä studiota ja kukaan ei löydä oikeaa ovea. Mä haluan, että käytävän alku sanoo "tervetuloa", mutta ei mainostoimiston fontilla.'],
+      ['aho', 'Petrooli ja valkoinen, toinen liukuu toiseen. Sun fade-tentti oli hieno.'],
     ],
-    win: [['leena', 'Vierailijat pysähtyy käytävän alkuun ja ottaa kuvan. Sitä mä tilasin.'], ['raami', 'Tilaaja tiesi mitä halusi ja sä teit sen. Harvinaista molemmilta.']],
-    lose: [['leena', 'Fade katkeaa keskeltä. Mä odotan, maalataan se uudestaan.']],
+    win: [['aho', 'Vierailijat pysähtyy käytävän alkuun ja ottaa kuvan. Sitä mä tilasin.'], ['raami', 'Tilaaja tiesi mitä halusi ja sä teit sen. Harvinaista molemmilta.']],
+    lose: [['aho', 'Fade katkeaa keskeltä. Mä odotan, maalataan se uudestaan.']],
     requires: { missions: ['c4-04'] },
     params: {
       wall: 'blocks', seed: 4107, theme: 'Sana STUDIOT tai oma tagisi petroolista valkoiseen liukuvana.',
@@ -282,7 +282,7 @@ registerMissions([
       ['raami', 'Tehdaskortteli on nähty. Seuraavaksi Torikatu. Siellä sua katsoo koko kaupunki.'],
     ],
     lose: [['ossi', 'Ei vielä. Seinä odottaa, ja niin mäkin.'], ['raami', 'Iso seinä armahtaa vähemmän. Suunnittele, hengitä, laske.']],
-    requires: { missions: ['c4-16', 'c4-13', 'c4-15', 'c4-12'], rank: 3, tools: ['tela', 'sivellin'] },
+    requires: { routeKey: true, missions: ['c4-16', 'c4-13', 'c4-15', 'c4-12'], rank: 3, tools: ['tela', 'sivellin'] },
     params: {
       wall: 'render', seed: 4199, theme: 'KALLIOPORTTI tai oma tagisi koko sisäpihan seinään: telapohja, siveltimen rajat, kultaiset kirjaimet.',
       client: { name: 'Kallioportin panimo, 10 vuotta', colors: ['m1', 'c140', 'g7'], size: 'koko sisäpihan seinä, noin 8 x 4 m', minScore: 6.5,
@@ -317,8 +317,8 @@ registerMissions([
   {
     id: 'c4-s3', chapter: 4, type: 'exam', title: 'Tyylikoulu: glitch', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio', optional: true,
     brief: 'Kirjaimet kuin rikkinäisellä näytöllä. Leenan studioiden mediataiteilijat haluavat nähdä, osaatko sen.',
-    intro: [['leena', 'Kakkoskerroksen porukka tekee videoteoksia. Ne sanoo, että glitch on tämän vuoden kieli.']],
-    win: [['leena', 'Ne halusi tietää, milloin sä teet sen heidän oveensa.']],
+    intro: [['aho', 'Kakkoskerroksen porukka tekee videoteoksia. Ne sanoo, että glitch on tämän vuoden kieli.']],
+    win: [['aho', 'Ne halusi tietää, milloin sä teet sen heidän oveensa.']],
     lose: [['raami', 'Glitch on tarkkaa kaaosta. Siirrä palat yhtä paljon.']],
     requires: { missions: ['c4-09'] },
     params: { lesson: 's-glitch', minScore: 70 },

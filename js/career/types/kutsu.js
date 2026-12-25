@@ -50,7 +50,7 @@ registerMissionType('kutsu', {
       body: [CREW_INFO[c.id]?.pitch || '', CREW_INFO[c.id]?.who || ''].filter(Boolean),
       perk: c.perk, note: CREW_INFO[c.id]?.giftTxt ? `Tervetuliaislahja: ${CREW_INFO[c.id].giftTxt}` : '', btn: `Liity ${c.short}`,
     }));
-    const rival = Object.values(CREWS).find((c) => c.rival);
+    const rival = CREWS.kylmasivu;
     if (rival) cards.push({ id: rival.id, name: rival.name, short: rival.short, color: rival.color, body: ['Hallan crew. Ne ei kutsu ketään, ne valitsee itse.'], disabled: true, btn: 'Ei kutsua' });
     const id = await choose({ cls: 'urad-kutsu', kicker: 'Crew-kutsu', title: m.title || 'Kenen kanssa maalaat?', lead: 'Valinta on pysyvä. Crew näkyy nimesi vieressä ja etu on voimassa koko uran.', lines: m.params?.scene || [], cards });
     if (!id || id === 'decline') return ctx.cancel('Kutsu odottaa. Voit palata siihen kartalta.');

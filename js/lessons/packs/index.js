@@ -19,5 +19,7 @@ import rasteri from './rasteri.js';
 import pilvet from './pilvet.js';
 import abstrakti from './abstrakti.js';
 import anamorfinen from './anamorfinen.js';
+import harjoitteet from './harjoitteet.js';
+import taitavat from './taitavat.js';
 
-export const PACKS = [oldenglish, oneliner, bevel, sylinteri, kuutio3d, hahmo, sade, raidat, neon, vesi, rasteri, pilvet, abstrakti, anamorfinen];
+export const PACKS = [oldenglish, oneliner, bevel, sylinteri, kuutio3d, hahmo, sade, raidat, neon, vesi, rasteri, pilvet, abstrakti, anamorfinen, harjoitteet, taitavat];

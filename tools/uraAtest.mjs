@@ -53,7 +53,7 @@ const st = await page.evaluate(async () => {
   for (const m of mine) {
     if (seen.has(m.id)) E(m, 'duplicate id'); seen.add(m.id);
     if (MISSION_BY_ID[m.id] !== m) E(m, 'not in MISSION_BY_ID');
-    if (!KNOWN.includes(m.type)) E(m, `unknown type ${m.type}`);
+    if (!KNOWN.includes(m.type) && !window.__app.ura.missions.MISSION_TYPES[m.type]) E(m, `unknown type ${m.type}`);
     if (!m.title || !m.brief) E(m, 'title or brief missing');
     if (/\u2014/.test(m.brief + m.title)) E(m, 'em-dash in brief');
     if (!NPCS[m.giver]) E(m, `giver ${m.giver}`);
@@ -62,7 +62,7 @@ const st = await page.evaluate(async () => {
     if (!SPOT_BY_ID[m.spot] || SPOT_BY_ID[m.spot].district !== m.district) E(m, `spot ${m.spot}`);
     if (m.chapter !== +m.id[1]) E(m, 'chapter does not match id');
     const p = m.params || {}, r = m.reward || {}, pen = m.penalty || {};
-    const story = m.type === 'tarina' || m.type === 'keikka';
+    const story = ['tarina', 'keikka', 'valinta', 'mentori', 'apurina', 'harjoitus'].includes(m.type);
     if (!story) { lines(m.intro, 1, 3, 'intro', m); lines(m.win, 1, 2, 'win', m); lines(m.lose, 1, 2, 'lose', m); if (!m.intro || !m.win || !m.lose) E(m, 'intro/win/lose missing'); }
     else lines(p.scene, 2, 8, 'scene', m);
     for (const id of m.requires?.missions || []) if (!MISSION_BY_ID[id]) E(m, `requires unknown ${id}`);
@@ -157,9 +157,9 @@ const st = await page.evaluate(async () => {
   return { n: mine.length, errs, info };
 });
 console.log(JSON.stringify(st.info, null, 1));
-check(st.n === 35, `missions loaded: ${st.n} (15 + 16 story, 4 optional)`);
+check(st.n >= 35, `missions loaded: ${st.n} (15 + 16 story, 4 optional, more in later versions)`);
 check(!st.errs.length, `data checks${st.errs.length ? ': ' + st.errs.join(' | ') : ''}`);
-check(st.info.c2.story === 15 && st.info.c3.story === 16, `story counts ${st.info.c2.story} / ${st.info.c3.story}`);
+check(st.info.c2.story >= 15 && st.info.c3.story >= 16, `story counts ${st.info.c2.story} / ${st.info.c3.story}`);
 const near = (v, t) => v >= t * 0.85 && v <= t * 1.15;
 check(near(st.info.c2.money, 900) && near(st.info.c2.rep, 550), `chapter 2 economy ${st.info.c2.money} € / ${st.info.c2.rep} rep (doc ~900 / ~550)`);
 check(near(st.info.c3.money, 1600) && near(st.info.c3.rep, 900), `chapter 3 economy ${st.info.c3.money} € / ${st.info.c3.rep} rep (doc ~1600 / ~900)`);

@@ -85,3 +85,13 @@ export function registerSponsor(s) { SPONSORS[s.id] = s; return s; }
 export const CHAPTERS = [];
 export function registerChapter(c) { const i = CHAPTERS.findIndex((x) => x.n === c.n); if (i >= 0) CHAPTERS[i] = { ...CHAPTERS[i], ...c }; else CHAPTERS.push(c); CHAPTERS.sort((a, b) => a.n - b.n); return c; }
 export const chapterByN = (n) => CHAPTERS.find((c) => c.n === n) || null;
+
+// Routes through the career (chosen once in c4-00 "Risteys"), endings and district side chains. Data only, see docs/ura2-sopimus.md.
+//   route:  { id, name, short, color, npc, pitch, body: [..], perk, when: cond, why, keys: { 4: 'rc-4-k', 5: .., 6: .., 7: .. }, order }
+//   ending: { id, name, route?, order, when: cond, color, kicker, scene: [lines], epilogue: [lines], line, secret?, reward: effects }  lowest order that holds wins
+//   chain:  { id, name, npc, district, color, blurb, missions: [ids], when?: cond, reward: effects }
+export const ROUTES = [], ROUTE_BY_ID = {}, ENDINGS = [], ENDING_BY_ID = {}, CHAINS = [], CHAIN_BY_ID = {};
+const into = (list, map, o) => { if (map[o.id]) return Object.assign(map[o.id], o); list.push(o); map[o.id] = o; list.sort((a, b) => (a.order ?? 50) - (b.order ?? 50)); return o; };
+export const registerRoute = (r) => into(ROUTES, ROUTE_BY_ID, r);
+export const registerEnding = (e) => into(ENDINGS, ENDING_BY_ID, e);
+export const registerChain = (c) => into(CHAINS, CHAIN_BY_ID, c);

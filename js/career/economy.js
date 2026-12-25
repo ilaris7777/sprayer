@@ -64,20 +64,33 @@ export function reachTable(colorId, line, ml = CAN_ML) {
   return CAPS.filter((c) => !c.dial).map((c) => ({ capId: c.id, name: c.name, ...canReach(colorId, line, c.id, ml) }));
 }
 
-// Ranks: toy to king by reputation.
+// Ranks: toy to king by reputation. Each rank also has a rank trial (a mission with trial: n), see state.js checkRank.
+// The curve is made for a career of about 60 hours; saves from before it are moved over once (state.js upgrade).
 export const RANKS = [
   { id: 'toy', name: 'Toy', rep: 0, line: 'Kaikki aloittavat jostain. Purkki kädessä ja paljon opittavaa.' },
-  { id: 'aloittelija', name: 'Aloittelija', rep: 120, line: 'Haaralassa tunnetaan jo nimesi.' },
-  { id: 'nouseva', name: 'Nouseva', rep: 350, line: 'Seinät alkavat puhua sinusta.' },
-  { id: 'writer', name: 'Writer', rep: 800, line: 'Oikea writer. Crewit katsovat töitäsi.' },
-  { id: 'kokenut', name: 'Kokenut', rep: 1600, line: 'Tilaajat soittavat sinulle suoraan.' },
-  { id: 'mestari', name: 'Mestari', rep: 2800, line: 'Festivaalit kysyvät sinua pääesiintyjäksi.' },
-  { id: 'king', name: 'King', rep: 4500, line: 'Kivisataman kuningas. Seinät kuuluvat sinulle.' },
+  { id: 'aloittelija', name: 'Aloittelija', rep: 350, line: 'Haaralassa tunnetaan jo nimesi.' },
+  { id: 'nouseva', name: 'Nouseva', rep: 1000, line: 'Seinät alkavat puhua sinusta.' },
+  { id: 'writer', name: 'Writer', rep: 2200, line: 'Oikea writer. Crewit katsovat töitäsi.' },
+  { id: 'kokenut', name: 'Kokenut', rep: 3700, line: 'Tilaajat soittavat sinulle suoraan.' },
+  { id: 'mestari', name: 'Mestari', rep: 5200, line: 'Festivaalit kysyvät sinua pääesiintyjäksi.' },
+  { id: 'king', name: 'King', rep: 6600, line: 'Kivisataman kuningas. Seinät kuuluvat sinulle.' },
 ];
+export const OLD_REP = [0, 120, 350, 800, 1600, 2800, 4500]; // thresholds before v34
+export function remapRep(rep) { // old curve to the new one, piece by piece
+  for (let i = OLD_REP.length - 1; i >= 0; i--) if (rep >= OLD_REP[i]) { const a = OLD_REP[i], b = OLD_REP[i + 1], A = RANKS[i].rep, B = RANKS[i + 1]?.rep; return Math.round(b == null ? A + rep - a : A + (rep - a) * (B - A) / (b - a)); }
+  return Math.max(0, Math.round(rep || 0));
+}
 export function rankFor(rep) { let r = 0; RANKS.forEach((x, i) => { if (rep >= x.rep) r = i; }); return r; }
-export function rankProgress(rep) {
-  const r = rankFor(rep), cur = RANKS[r], nx = RANKS[r + 1];
-  return { rank: r, cur, next: nx || null, frac: nx ? (rep - cur.rep) / (nx.rep - cur.rep) : 1 };
+// steps inside a rank: I, II, III for every rank, King goes on to V (one step per KING_STEP rep)
+export const STEPS = 3, KING_STEPS = 5, KING_STEP = 1500, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+export function rankProgress(rep, rank = rankFor(rep)) {
+  const cur = RANKS[rank], nx = RANKS[rank + 1] || null, over = Math.max(0, rep - cur.rep);
+  if (nx) {
+    const frac = Math.min(1, over / (nx.rep - cur.rep)), step = Math.min(STEPS, 1 + Math.floor(frac * STEPS));
+    return { rank, cur, next: nx, frac, step, steps: STEPS, roman: ROMAN[step], name: `${cur.name} ${ROMAN[step]}`, stepFrac: frac >= 1 ? 1 : (frac * STEPS) % 1, trialDue: rep >= nx.rep };
+  }
+  const step = Math.min(KING_STEPS, 1 + Math.floor(over / KING_STEP));
+  return { rank, cur, next: null, frac: 1, step, steps: KING_STEPS, roman: ROMAN[step], name: `${cur.name} ${ROMAN[step]}`, stepFrac: step >= KING_STEPS ? 1 : (over / KING_STEP) % 1, trialDue: false };
 }
 
 // Payout: the full reward at the minimum score scales up to +40 % at a perfect 10.

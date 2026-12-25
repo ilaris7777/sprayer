@@ -1,11 +1,14 @@
 import { load, save } from '../shared/storage.js';
-import { CAN_ML, rankFor, RANKS, capLife, CAP_SHOP, TOOL_BY_ID, canPrice, packPrice, capPrice, beltSlots, modPrice, lineOf } from './economy.js';
+import { CAN_ML, rankFor, rankProgress, remapRep, RANKS, capLife, CAP_SHOP, TOOL_BY_ID, canPrice, packPrice, capPrice, beltSlots, modPrice, lineOf } from './economy.js';
+import { metaRun } from './meta.js';
 
 // Career save: localStorage 'career' (storage.js key, versioned), three slots.
 // One Career object is live at a time (getCareer()); it owns the data, the
 // wallet, the inventory and the mission states, and emits events:
 //   'money' {delta, reason}  'rep' {delta, reason}  'rank' {from, to}
 //   'inv' {}  'mission' {id, st}  'unlock' {kind, id}  'chapter' {n}  'save' {}  'load' {}
+//   'step' {rank, step}  'trial' {n}  'rel' {id, delta, value}  'route' {id}  'secret' {id}  'skill' {id, level, from}
+//   'count' {id, value}  'note' {note}  'ending' {id}  'result' (out, from the mission runner)
 export const CAREER_KEY = 'career';
 export const CAREER_V = 1;
 export const SLOTS = 3;
@@ -27,16 +30,38 @@ function emptyData(tag) {
     unlocked: { districts: [], spots: [], chapters: [1] },
     missions: {}, flags: {}, crew: null, sponsors: [], contacts: {},
     ledger: [], stats: { done: 0, failed: 0, aborted: 0, ml: 0, cansEmptied: 0, capsWorn: 0, earned: 0, spent: 0, battlesWon: 0 },
-    seen: {},
+    seen: {}, v2: 1, ...story(),
   };
 }
+// story state of the routes update (v34): filled into old saves by upgrade()
+export const REL0 = { raami: 3, halla: -2, myrsky: -1 }; // everyone else starts at 0; range -5..10
+function story() {
+  return {
+    route: null, ending: null, lean: { crew: 0, muraali: 0, valo: 0, puhdas: 0 }, rel: { ...REL0 },
+    picks: {}, counters: {}, secrets: {}, skills: {}, trials: {}, steps: {}, rivals: {}, clock: { day: 0 }, streak: { n: 0, best: 0 }, coll: {}, studio: {}, notes: [],
+  };
+}
+// a save from before v34 gets the story state, keeps its rank and moves to the new rep curve (once)
+export function upgrade(d) {
+  for (const [k, v] of Object.entries(story())) if (d[k] == null && k !== 'route' && k !== 'ending') d[k] = v;
+  d.route ??= null; d.ending ??= null; d.flags ||= {}; d.sponsors ||= []; d.missions ||= {};
+  if (!d.v2) {
+    d.v2 = 1;
+    for (let r = 1; r <= (d.rank || 0); r++) d.trials[r] = 1;
+    d.rep = remapRep(d.rep || 0);
+    for (const p of d.dx?.hist || []) if (Number.isFinite(p.rep)) p.rep = remapRep(p.rep);
+  }
+  return d;
+}
+let needsTrial = () => false; // missions.js: is there a mission with trial: n
+export const setTrialGate = (fn) => { needsTrial = fn; };
 
 // systems that attach to every Career object (sponsors, ledger, achievements): onCareer(fn), fn(career)
 const CAREER_HOOKS = [];
 export function onCareer(fn) { CAREER_HOOKS.push(fn); if (current) { try { fn(current); } catch (e) { console.error(e); } } }
 
 export class Career {
-  constructor(data, slot) { this.d = data; this.slot = slot; this.fns = new Map(); for (const f of CAREER_HOOKS) { try { f(this); } catch (e) { console.error('career hook', e); } } }
+  constructor(data, slot) { this.d = upgrade(data); this.slot = slot; this.fns = new Map(); for (const f of CAREER_HOOKS) { try { f(this); } catch (e) { console.error('career hook', e); } } }
   // ---- events ----
   on(ev, fn) { if (!this.fns.has(ev)) this.fns.set(ev, new Set()); this.fns.get(ev).add(fn); return () => this.fns.get(ev)?.delete(fn); }
   emit(ev, p = {}) { for (const fn of this.fns.get(ev) || []) { try { fn(p); } catch (e) { console.error('career', ev, e); } } for (const fn of this.fns.get('*') || []) { try { fn(ev, p); } catch (e) { console.error(e); } } }
@@ -56,9 +81,30 @@ export class Career {
   addRep(n, reason = '') {
     n = Math.round(n); if (!n) return;
     this.d.rep = Math.max(0, this.d.rep + n); this.log('rep', n, reason); this.emit('rep', { delta: n, reason });
-    const r = rankFor(this.d.rep);
-    if (r > this.d.rank) { const from = this.d.rank; this.d.rank = r; this.emit('rank', { from, to: r }); }
+    this.checkRank();
   }
+  progress() { return rankProgress(this.d.rep, this.d.rank); }
+  trialPassed(n) { return !needsTrial(n) || !!this.d.trials[n]; }
+  // the rank rises when the rep is enough AND the rank trial of the next rank is passed; it never drops
+  checkRank() {
+    const want = rankFor(this.d.rep), from = this.d.rank; let r = from;
+    while (r < want && this.trialPassed(r + 1)) r++;
+    if (r > from) { this.d.rank = r; this.emit('rank', { from, to: r }); }
+    const p = this.progress();
+    for (let s = 1; s <= p.step; s++) { const k = `${p.rank}.${s}`; if (!this.d.steps[k]) { this.d.steps[k] = Date.now(); this.emit('step', { rank: p.rank, step: s }); } }
+  }
+  passTrial(n) { if (this.d.trials[n]) return false; this.d.trials[n] = Date.now(); this.emit('trial', { n }); this.checkRank(); return true; }
+
+  // ---- story: route, relationships, choices, counters, skills, secrets, notebook ----
+  setRoute(id) { if (this.d.route || !id) return false; this.d.route = id; this.emit('route', { id }); return true; }
+  rel(id) { return this.d.rel[id] ?? 0; }
+  addRel(id, n) { const v = Math.max(-5, Math.min(10, this.rel(id) + n)), delta = v - this.rel(id); this.d.rel[id] = v; if (delta) this.emit('rel', { id, delta, value: v }); return delta; }
+  addLean(route, n = 1) { this.d.lean[route] = (this.d.lean[route] || 0) + n; }
+  count(id, n = 0) { if (n) { this.d.counters[id] = (this.d.counters[id] || 0) + n; this.emit('count', { id, value: this.d.counters[id] }); } return this.d.counters[id] || 0; }
+  skill(id) { return this.d.skills[id] || 0; }
+  setSkill(id, level) { const from = this.skill(id); if (level <= from) return false; this.d.skills[id] = level; this.emit('skill', { id, level, from }); return true; }
+  addNote(note) { const n = typeof note === 'string' ? { text: note } : note; if (n.id && this.d.notes.some((x) => x.id === n.id)) return false; this.d.notes.push({ t: Date.now(), ...n }); if (this.d.notes.length > 120) this.d.notes.shift(); this.emit('note', { note: n }); return true; }
+  findSecret(id) { if (this.d.secrets[id]) return false; this.d.secrets[id] = Date.now(); this.emit('secret', { id }); return true; }
 
   // ---- inventory: cans are single objects with their own fill (leftovers are kept) ----
   addCan(colorId, line = 'matte', n = 1, ml = CAN_ML) {
@@ -146,7 +192,7 @@ export function loadAll() {
 }
 function writeAll(all) { return save(CAREER_KEY, CAREER_V, all); }
 export function slotSummaries() {
-  return loadAll().slots.map((d, i) => (d ? { slot: i, tag: d.tag, rank: RANKS[d.rank]?.name, chapter: d.chapter, money: d.money, rep: d.rep, played: d.played, saved: d.saved } : { slot: i, empty: true }));
+  return loadAll().slots.map((d, i) => (d ? { slot: i, tag: d.tag, rank: rankProgress(d.v2 ? d.rep : remapRep(d.rep), d.rank).name, route: d.route || null, ending: d.ending || null, chapter: d.chapter, money: d.money, rep: d.rep, played: d.played, saved: d.saved } : { slot: i, empty: true }));
 }
 
 let current = null;
@@ -164,7 +210,7 @@ export function newCareer(slot, tag) {
   for (const [colorId, line] of STARTER.cans) c.addCan(colorId, line, 1);
   for (const [id, n] of Object.entries(STARTER.caps)) c.addCap(id, n);
   for (const [id, n] of Object.entries(STARTER.tools)) c.addTool(id, n);
-  current = c; c.save(); c.emit('load', { fresh: true });
+  current = c; metaRun(); c.save(); c.emit('load', { fresh: true });
   return c;
 }
 export function deleteSlot(slot) { const all = loadAll(); all.slots[slot] = null; writeAll(all); if (current && current.slot === slot) current = null; }

@@ -1,5 +1,6 @@
 import { measure } from '../judging/metrics.js';
 import { verdict, fmtScore } from '../judging/jury.js';
+import { juryContext } from '../judging/context.js';
 import { gallery } from '../data/gallery.js';
 
 // Jam jury for free mode: five judges reveal their scores one by one, then
@@ -12,7 +13,7 @@ export async function judgeWall(app, { salt = 0 } = {}) {
   let previous = [];
   try { previous = (await gallery.list()).map((w) => w.verdict?.sig).filter(Boolean); } catch { /* no gallery */ }
   const M = measure(app.eng, app.slog.active);
-  const v = verdict(M, { previous, salt });
+  const v = verdict(M, { previous, salt, ...juryContext(app) });
   app.lastVerdict = { key: verdictKey(app), v };
   app.emit({ juryVerdict: v, verdict: v }); // career + achievements listen
   return v;

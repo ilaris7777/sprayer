@@ -268,7 +268,7 @@ registerMissions([
       ['raami', 'Festivaalin pääseinä. Mulla ei ole enää paljon opetettavaa. Paitsi kahvin keitto. Sitä sä et opi koskaan.'],
     ],
     lose: [['aaro', 'Ei tänä iltana. Mutta seinä on pystyssä vielä viikon. Yritä uudelleen.'], ['halla', 'Sä katsoit yleisöä. Älä katso yleisöä.']],
-    requires: { missions: ['c5-13', 'c5-14', 'c5-15'], rank: 4, tools: ['tikkaat'] },
+    requires: { routeKey: true, missions: ['c5-13', 'c5-14', 'c5-15'], rank: 4, tools: ['tikkaat'] },
     params: { wall: 'render', seed: 5199, minScore: 7.0, round: 'finaali', writers: ['halla', 'virta', 'rautio', 'sumu'], criteria: { sommittelu: 6.5, pinta: 6.0 }, theme: 'Elämäsi piece pääseinälle: oma tagisi, valo ja koko torin kokoinen tunnelma.' },
     constraints: { timeMin: 30, minColors: 4 },
     estimateCans: [6, 12], consumes: { hanskat: 1 },

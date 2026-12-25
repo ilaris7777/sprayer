@@ -4,10 +4,13 @@ import { openShop } from './shop.js';
 import { pickBelt } from './belt.js';
 import { beltPicker } from './beltpick.js';
 import { getCareer, loadCareer, newCareer, slotSummaries, deleteSlot, loadAll } from './state.js';
-import { createRunner, boardFor, chapterProgress, MISSION_TYPES, MISSION_BY_ID, missionStatus, setRankNamer, recoverInterrupted } from './missions.js';
+import { createRunner, boardFor, chapterProgress, laneOf, MISSION_TYPES, MISSION_BY_ID, missionStatus, setRankNamer, recoverInterrupted } from './missions.js';
 import { DISTRICTS, DISTRICT_BY_ID, CHAPTERS, chapterByN, NPCS, CITY, CREWS } from './world.js';
-import { RANKS, rankProgress, fmtMoney, fmtMl, fmtTime } from './economy.js';
+import { RANKS, fmtMoney, fmtMl, fmtTime } from './economy.js';
 import { COLOR_BY_ID } from '../data/palette.js';
+import { resolve } from './text.js';
+import { openNotebook } from './notebook.js';
+import { showEnding } from './story.js';
 
 // The career hub: a full-screen city map with the chapter, wallet, rank and
 // mission board. Opened from the main menu entry "Urapolku".
@@ -39,8 +42,8 @@ export function createHub(app, view, actions) {
   const rank = el('div', 'ura-rank'); const rankName = el('b'), rankBar = el('span', 'ura-rankbar'), rankTxt = el('small'); rankBar.append(el('i')); rank.append(rankName, rankBar, rankTxt);
   const wallet = el('div', 'ura-walletbox'); const money = el('span', 'ura-money'), rep = el('span', 'ura-rep'); wallet.append(money, rep);
   const btns = el('div', 'ura-topbtns');
-  const bShop = el('button', 'btn accent', 'Kauppa'), bBag = el('button', 'btn', 'Reppu'), bSlots = el('button', 'btn ghost', 'Tallennukset'), bMenu = el('button', 'btn ghost', 'Päävalikko');
-  btns.append(bShop, bBag, bSlots, bMenu);
+  const bShop = el('button', 'btn accent', 'Kauppa'), bBag = el('button', 'btn', 'Reppu'), bBook = el('button', 'btn', 'Muistikirja'), bSlots = el('button', 'btn ghost', 'Tallennukset'), bMenu = el('button', 'btn ghost', 'Päävalikko');
+  btns.append(bShop, bBag, bBook, bSlots, bMenu); bBook.id = 'uraBookBtn';
   top.append(brand, rank, wallet, btns);
   const main = el('div', 'ura-main');
   const mapWrap = el('div', 'ura-mapwrap'); const cv = el('canvas', 'ura-map'); mapWrap.append(cv, el('i', 'ura-tape a'), el('i', 'ura-tape b'), el('i', 'ura-tape c'));
@@ -56,6 +59,7 @@ export function createHub(app, view, actions) {
 
   bShop.onclick = () => { const c = getCareer(); if (c) openShop(c, { onClose: render }); };
   bBag.onclick = () => { const c = getCareer(); if (c) openShop(c, { tab: 'reppu', onClose: render }); };
+  bBook.onclick = () => openNotebook(getCareer(), { app, onClose: render });
   bSlots.onclick = () => showSlots();
   bMenu.onclick = () => { hide(); actions.showMenu(); };
   cv.addEventListener('mousemove', (e) => { const r = cv.getBoundingClientRect(); const d = map.hit(e.clientX - r.left, e.clientY - r.top); hover = d?.id || null; map.set({ hover }); cv.style.cursor = d ? 'pointer' : 'default'; showDcard(d, e.clientX - r.left, e.clientY - r.top); });
@@ -75,10 +79,10 @@ export function createHub(app, view, actions) {
   // ---------- rendering ----------
   function render() {
     const c = getCareer(); if (!c) return;
-    const rp = rankProgress(c.rep);
+    const rp = c.progress();
     root.querySelector('.ura-tagname').textContent = c.tag;
-    rankName.textContent = rp.cur.name; rankBar.firstChild.style.width = `${Math.round(rp.frac * 100)}%`;
-    rankTxt.textContent = rp.next ? `${c.rep} / ${rp.next.rep} mainetta · seuraava ${rp.next.name}` : `${c.rep} mainetta · huipulla`;
+    rankName.textContent = rp.name; rankBar.firstChild.style.width = `${Math.round(rp.frac * 100)}%`;
+    rankTxt.textContent = rp.next ? rp.trialDue ? `Arvokoe odottaa: ${rp.next.name}` : `${c.rep} / ${rp.next.rep} mainetta · seuraava ${rp.next.name}` : `${c.rep} mainetta · huipulla`;
     money.textContent = fmtMoney(c.money); rep.textContent = `${c.rep} mainetta`;
     // chapter card
     const ch = chapterByN(c.d.chapter) || CHAPTERS[0], pr = chapterProgress(c);
@@ -104,8 +108,8 @@ export function createHub(app, view, actions) {
     board.replaceChildren();
     if (!items.length) board.append(el('p', 'muted', 'Tässä kaupunginosassa ei ole keikkoja juuri nyt.'));
     items.forEach((x, i) => {
-      const m = x.m, h = MISSION_TYPES[m.type];
-      const card = el('button', `ura-mcard st-${x.st}${m.finale ? ' finale' : ''}${m.optional ? ' opt' : ''}`); card.style.animationDelay = `${Math.min(i, 12) * 35}ms`;
+      const m = resolve(x.m, c), h = MISSION_TYPES[m.type];
+      const card = el('button', `ura-mcard st-${x.st} lane-${laneOf(m)}${m.finale ? ' finale' : ''}${m.optional ? ' opt' : ''}`); card.style.animationDelay = `${Math.min(i, 12) * 35}ms`;
       const ico = el('span', 'ura-mico', h.icon || '•');
       const tx = el('div', 'ura-mtx'); tx.append(el('small', 'ura-kicker', `${h.label}${m.optional ? ' · vapaaehtoinen' : ''}${m.repeat ? ' · toistuva' : ''} · ${DISTRICT_BY_ID[m.district]?.name || ''}`), el('b', '', m.title));
       const right = el('div', 'ura-mright');
@@ -149,7 +153,7 @@ export function createHub(app, view, actions) {
     return w;
   }
   function openMission(id) {
-    const c = getCareer(), m = MISSION_BY_ID[id]; if (!c || !m) return;
+    const c = getCareer(), m = resolve(MISSION_BY_ID[id], c); if (!c || !m) return;
     if (runner.active) { app.toast('Toinen keikka on kesken'); return; }
     const s = missionStatus(m, c);
     const bp = MISSION_TYPES[m.type].usesBelt && !m.noPaint ? beltPicker(c, m) : null;
@@ -159,9 +163,10 @@ export function createHub(app, view, actions) {
     const ok = await runner.start(id, opts);
     if (!ok && !runner.active) render();
   }
-  function afterResult(out) {
+  async function afterResult(out) {
     open();
     const c = getCareer();
+    if (out.ending && c) { await showEnding(out.ending, c, playScene); render(); }
     if (out.chapterTo && c) { const ch = chapterByN(out.chapterTo); if (ch?.intro && !c.d.seen[`ch${ch.n}`]) { c.d.seen[`ch${ch.n}`] = 1; c.save(); playScene(ch.intro, { title: ch.title, chapter: ch.n }); } }
   }
 

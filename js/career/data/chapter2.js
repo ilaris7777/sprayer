@@ -41,6 +41,32 @@ registerMissions([
     reward: { money: 50, rep: 32 }, penalty: { money: 12, rep: 10 },
   },
   {
+    id: 'c2-v1', chapter: 2, type: 'valinta', title: 'Maanantain valinta', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
+    brief: 'Maanantaina tunneli maalataan harmaaksi. Sun viikon seinä on siinä vielä yhden yön.',
+    params: {
+      goal: 'Päätä, mitä teet ensimmäiselle tunneliseinällesi',
+      ask: 'Mitä teet seinälle ennen maanantaita?',
+      scene: [
+        ['', 'Sunnuntai-ilta. Tunnelissa haisee kostea betoni ja vähän sun maali.'],
+        ['mirja', 'Huomenna tulee tela. Se ei ole henkilökohtaista, se on maanantai.'],
+        ['mirja', 'Mä voin ottaa tästä kuvan kaupungin esitteeseen. Tai sitten et halua mitään jälkeä.'],
+      ],
+      options: [
+        { id: 'kuva', name: 'Anna Mirjan kuvata se', short: 'KUVA', color: '#9be564', body: ['Seinä katoaa, mutta kuva jää kaupungille.'],
+          set: { lean: { muraali: 1, valo: 1 }, rel: { mirja: 2 } }, line: 'Kuva menee kaupungin esitteeseen.',
+          after: [['mirja', 'Hieno. Mä laitan sun nimen alle. Pienellä, mutta kuitenkin.'], ['raami', 'Ensimmäinen kuva lehdessä. Leikkaa se talteen.']] },
+        { id: 'buffaa', name: 'Buffaa se itse', short: 'ITSE', color: '#e2d09e', body: ['Sun seinä, sun tela. Kukaan muu ei koske siihen.'],
+          set: { lean: { puhdas: 1 }, rel: { halla: 2 } }, line: 'Rullasit seinäsi harmaaksi omin käsin.',
+          after: [['', 'Kun harmaa kuivuu, joku seisoo tunnelin suulla. Huppu päässä, kädet taskussa.'], ['halla', 'Sä buffasit sen itse? ...Okei. Nyt mä tiedän susta jotain.']] },
+        { id: 'kiisu', name: 'Maalaa vielä kerran Kiisun kanssa', short: 'YHDESSÄ', color: '#ff2d95', body: ['Yksi ilta aikaa, kaksi purkkia ja joku, joka nauraa koko ajan.'],
+          set: { lean: { crew: 1 }, rel: { kiisu: 2, crew: 1 } }, line: 'Maalasitte seinän vielä kerran täyteen.',
+          after: [['kiisu', 'Paras seinä, jota kukaan ei ikinä näe!'], ['raami', 'Mä näin sen. Mä kävin koiran kanssa.']] },
+      ],
+    },
+    requires: { missions: ['c2-02'] },
+    reward: { money: 0, rep: 15 },
+  },
+  {
     id: 'c2-03', chapter: 2, type: 'exam', title: 'Tentti: kuplakirjaimet', giver: 'raami', district: 'ratavarsi', spot: 'rata-tunneli',
     brief: 'Ratavarressa throw-upit menee kuplina. Pyöreät, pulleat ja päällekkäin. Raami vetää tentin tunnelin suulla.',
     intro: [['raami', 'Kupla on rytmiä. Jokainen kirjain nojaa seuraavaan, mutta kukaan ei kaadu.']],

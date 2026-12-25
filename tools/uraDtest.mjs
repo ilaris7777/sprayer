@@ -61,7 +61,7 @@ check(kr.crew === 'savykartta' && kr.flag && kr.neon < neon0 && kr.cans === 1, `
 check(await ev(() => !!window.__app.ura.missions.MISSION_TYPES.kutsu.canStart({}, window.__app.ura.career)), 'a second invite is refused (choice is permanent)');
 
 // ---------- 3. rank-up ceremony + achievements ----------
-await ev(() => window.__app.ura.debug.give(0, 800));
+await ev(() => window.__app.ura.debug.give(0, 2300));
 await page.waitForSelector('.urad-cer', { timeout: 5000 });
 await wait(900);
 await page.screenshot({ path: `${out}/4-rankup.png` });

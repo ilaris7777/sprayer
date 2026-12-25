@@ -6,6 +6,12 @@ import { BY_ID as LESSON_BY_ID } from '../lessons/catalog.js';
 import { WRITER_BY_ID } from '../rivals/writers.js';
 import { CRITERIA } from '../judging/jury.js';
 import { stopBattleSilently } from './types/util.js';
+import { met, whyNot, setMissionNamer } from './cond.js';
+import { setTrialGate } from './state.js';
+import { applyEffects } from './effects.js';
+import { resolve } from './text.js';
+import { routeOf, routeKey } from './story.js';
+import { skillText } from './skills.js';
 
 // Career missions: data format, type registry, availability and the runner.
 //
@@ -18,7 +24,16 @@ import { stopBattleSilently } from './types/util.js';
 //   fee: 0, consumes: { hanskat: 1 },
 //   reward: { money, rep, items: [{ can: colorId, line, n } | { cap: id, n } | { tool: id, n } | { pot: colorId }], unlock: { districts, spots, chapter }, flags: { k: v }, lossRep },
 //   penalty: { money, rep },          // unfinished or aborted (default 25 % money, 30 % rep of the reward)
-//   repeat: false | true, cooldown: 0, daily: false, optional: false, finale: false, estimateCans: [1, 2] }
+//   repeat: false | true, cooldown: 0, daily: false, optional: false, finale: false, estimateCans: [1, 2],
+//   // routes update (v34), all optional, see docs/ura2-sopimus.md:
+//   route: 'crew' | [ids],               // only on this route, hidden otherwise
+//   show: cond,                          // hidden until the condition holds (cond.js)
+//   lane: 'paa'|'reitti'|'sivu'|'oppi'|'arvo'|'toisto',  // group on the board (laneOf gives the default)
+//   chain: 'nappi', trial: 3, skills: { fade: 2 } (advice), sponsor: 'kide', noReplay: true, order: number,
+//   variants: [...], third element in dialogue lines (text.js) }
+// requires also takes: chapter: n, when: cond, why: 'text', routeKey: true, skills: { fade: 2 } (only on optional missions)
+// reward also takes every effect of effects.js (rel, lean, count, skill, secret, note, coll, ending...); reward.each: effects on every pass;
+// onFail: effects once when the mission is failed for the first time.
 //
 // Type handler: registerMissionType('jam', {
 //   label: 'Jam', icon: 'J', usesBelt: true,
@@ -51,18 +66,37 @@ export function dailyPicks(pool, day = today()) {
   return list.slice(0, DAILY_PER_POOL).map((m) => m.id);
 }
 
+// other systems can close or hide a mission: registerStatus((m, career) => null | { st: 'hidden'|'locked'|'cooldown', why })
+const STATUS_HOOKS = [];
+export const registerStatus = (fn) => { STATUS_HOOKS.push(fn); };
+setMissionNamer((id) => MISSION_BY_ID[id]?.title || id);
+const trialMissions = (n) => MISSIONS.some((m) => m.trial === n);
+setTrialGate(trialMissions);
+
 // status: hidden | locked | needs | open | done | cooldown
 export function missionStatus(m, career) {
   if (!MISSION_TYPES[m.type]) return { st: 'hidden', why: 'tyyppi puuttuu' };
   if (m.visible && !m.visible(career)) return { st: 'hidden', why: '' }; // e.g. the broke-player gig
   const d = career.d, r = m.requires || {}, ms = career.ms(m.id);
   if (m.chapter > d.chapter) return { st: 'hidden', why: `luku ${m.chapter}` };
+  if (m.route && !(Array.isArray(m.route) ? m.route : [m.route]).includes(d.route)) return { st: 'hidden', why: 'toinen reitti' };
+  if (m.show && !ms.done && !met(m.show, career)) return { st: 'hidden', why: '' };
+  if (m.trial && !m.finale && !ms.done && !(d.rank >= m.trial - 1 && career.progress().trialDue)) return { st: 'hidden', why: 'arvokoe' }; // appears when the rep is enough
+  for (const f of STATUS_HOOKS) { const x = f(m, career); if (x) return x; }
   if (m.daily && !dailyPicks(m.pool || 'paiva').includes(m.id)) return { st: 'hidden', why: 'ei tänään' };
   for (const id of r.missions || []) if (!career.isDone(id)) return { st: 'locked', why: `Tee ensin: ${MISSION_BY_ID[id]?.title || id}` };
+  if ((r.chapter || 0) > d.chapter) return { st: 'locked', why: `Aukeaa luvussa ${r.chapter}` };
   if ((r.rank || 0) > d.rank) return { st: 'locked', why: `Vaatii arvon ${rankName(r.rank)}` };
   if ((r.rep || 0) > d.rep) return { st: 'locked', why: `Vaatii ${r.rep} mainetta` };
   for (const f of r.flags || []) if (!d.flags[f]) return { st: 'locked', why: 'Tarina ei ole vielä täällä' };
   if (r.crew && !d.crew) return { st: 'locked', why: 'Vaatii crewin' };
+  if (r.when && !met(r.when, career)) return { st: 'locked', why: r.why || whyNot(r.when, career) };
+  if (r.routeKey && MISSION_BY_ID['c4-00']) {
+    if (!routeOf(career)) return { st: 'locked', why: `Tee ensin: ${MISSION_BY_ID['c4-00'].title}` };
+    const key = routeKey(career, m.chapter);
+    if (key && MISSION_BY_ID[key] && !career.isDone(key)) return { st: 'locked', why: `Tee ensin: ${resolve(MISSION_BY_ID[key], career).title}` };
+  }
+  for (const [k, n] of Object.entries(r.skills || {})) if (career.skill(k) < n) return { st: 'locked', why: `Tarvitset taidon: ${skillText(k, n)}`, skill: { id: k, level: n } };
   if (m.daily && ms.day === today()) return { st: 'cooldown', why: 'Tehty tänään. Uusi huomenna.' };
   if (ms.done && !m.repeat && !m.daily) return { st: 'done', why: 'Tehty. Voit maalata uudelleen pienemmällä palkkiolla.' };
   if (ms.done && m.cooldown && d.stats.done - (ms.atN || 0) < m.cooldown) return { st: 'cooldown', why: `Taas ${m.cooldown - (d.stats.done - (ms.atN || 0))} keikan päästä` };
@@ -78,8 +112,11 @@ export function boardFor(career, { district = null } = {}) {
     .map((m) => ({ m, s: missionStatus(m, career) }))
     .filter((x) => x.s.st !== 'hidden');
 }
+// the groups on the board: main story, own route, side work, learning, rank trial, repeating jobs
+export function laneOf(m) { return m.lane || (m.trial && !m.finale ? 'arvo' : m.daily || m.repeat ? 'toisto' : m.route ? 'reitti' : m.chain || m.optional ? 'sivu' : 'paa'); }
+export const isTrunk = (m) => ['paa', 'reitti'].includes(laneOf(m)) && !m.optional && !m.repeat && !m.daily;
 export function chapterProgress(career, n = career.d.chapter) {
-  const list = MISSIONS.filter((m) => m.chapter === n && !m.repeat && !m.daily && !m.optional && MISSION_TYPES[m.type]);
+  const list = MISSIONS.filter((m) => m.chapter === n && isTrunk(m) && MISSION_TYPES[m.type] && (career.isDone(m.id) || missionStatus(m, career).st !== 'hidden' || n > career.d.chapter));
   const done = list.filter((m) => career.isDone(m.id)).length;
   return { done, total: list.length, frac: list.length ? done / list.length : 0 };
 }
@@ -90,11 +127,12 @@ export function createRunner(app, view, actions, ui, careerRef) {
   const runner = {
     get active() { return run; },
     async start(id, opts = {}) { // opts: { pick: [inventory can ids], capPref: { colorId: capId } } from the brief's belt picker
-      const career = careerRef(); const m = MISSION_BY_ID[id];
+      const career = careerRef(), m = resolve(MISSION_BY_ID[id], career); // the variant and texts are fixed at the start
       if (!career || !m || run) return false;
       const h = MISSION_TYPES[m.type]; if (!h) return false;
       const s = missionStatus(m, career);
       if (['hidden', 'locked', 'needs', 'cooldown'].includes(s.st)) { app.toast(s.why || 'Ei vielä auki'); return false; }
+      if ((m.noReplay || h.noReplay) && career.isDone(m.id)) { app.toast('Tämä on jo tehty, eikä sitä voi tehdä uudelleen.', 2400); return false; }
       const why = h.canStart?.(m, career, app);
       if (why) { app.toast(why, 2600); return false; }
       if (h.usesBelt && career.totalMl() < 20 && !m.noPaint) { app.toast('Repussa ei ole maalia. Käy kaupassa ennen keikkaa.', 2800); return false; }
@@ -102,7 +140,7 @@ export function createRunner(app, view, actions, ui, careerRef) {
       for (const [t, n] of Object.entries(m.consumes || {})) career.useTool(t, n);
       const replay = !!career.ms(m.id).done && !m.repeat && !m.daily;
       career.setMs(m.id, { st: 'running', tries: career.ms(m.id).tries + 1 });
-      run = { m, h, t0: performance.now(), elapsed: 0, replay, belt: null, ended: false, startColors: null, pick: opts.pick || null, capPref: opts.capPref || null };
+      run = { m, h, t0: performance.now(), elapsed: 0, replay, belt: null, ended: false, startColors: null, pick: opts.pick || null, capPref: opts.capPref || null, autoPick: opts.autoPick || null };
       const ctx = run.ctx = {
         app, view, actions, career, m, p: m.params || {}, run, ui,
         done: (res) => runner.finish(res),
@@ -157,19 +195,26 @@ export function createRunner(app, view, actions, ui, careerRef) {
       // generic constraints
       const fails = res.unfinished ? [] : checkConstraints(m, r, res);
       const ok = !!res.ok && !res.unfinished && !fails.length;
-      const out = { m, res, ok, fails, use, money: 0, rep: 0, items: [], unlocked: [], rankFrom: career.rank, replay: r.replay, time: r.elapsed };
+      const out = { m, res, ok, fails, use, money: 0, rep: 0, items: [], unlocked: [], rankFrom: career.rank, replay: r.replay, time: r.elapsed, bonus: [], fx: [], ending: null, boardFrom: openIds(career) };
       const ms = career.ms(m.id);
       if (ok) {
         const min = m.params?.minScore != null ? (m.type === 'exam' ? m.params.minScore / 10 : m.params.minScore) : 0;
         const daily = m.daily || m.repeat;
         const pay = payout(m.reward, { score: res.flat ? min : (res.score ?? 10), min, replay: r.replay && !daily });
+        out.score = pay.q;
         let { money, rep } = pay;
         const perk = career.d.crew && CREWS[career.d.crew]?.perkKey;
         if (perk?.jamMoney && (m.type === 'jam' || m.type === 'festari')) money = Math.round(money * (1 + perk.jamMoney));
         if (perk?.tilausRep && m.type === 'tilaus') rep = Math.round(rep * (1 + perk.tilausRep));
         out.money = money + (res.bonusMoney || 0); out.rep = rep + (res.bonusRep || 0);
+        for (const f of PAY_MODS) { // streaks, rank privileges, events: each line is shown on the result
+          try { const b = f(career, m, { ...out, money: out.money, rep: out.rep, res, run: r }); if (b && (b.money || b.rep)) { out.bonus.push({ label: b.label || '', money: Math.round(b.money || 0), rep: Math.round(b.rep || 0) }); out.money += Math.round(b.money || 0); out.rep += Math.round(b.rep || 0); } } catch (e) { console.error('pay mod', e); }
+        }
         career.addMoney(out.money, m.title); career.addRep(out.rep, m.title);
         if (!ms.done) giveRewards(career, m, out);
+        if (m.reward?.each) mergeFx(out, applyEffects(career, m.reward.each, { source: m.title }));
+        if (res.fx) mergeFx(out, res.fx);
+        if (m.trial) career.passTrial(m.trial);
         career.setMs(m.id, { st: 'done', done: (ms.done || 0) + 1, best: Math.max(ms.best || 0, res.score || 0), at: Date.now(), atN: career.d.stats.done + 1, day: today() });
         career.d.stats.done++;
         if (m.type === 'battle') career.d.stats.battlesWon++;
@@ -181,10 +226,13 @@ export function createRunner(app, view, actions, ui, careerRef) {
         career.setMs(m.id, { st: ms.done ? 'done' : 'failed' }); career.d.stats.aborted++;
       } else {
         const lr = m.reward?.lossRep || 0; if (lr) { career.addRep(lr, `Yritys: ${m.title}`); out.rep = lr; }
-        career.setMs(m.id, { st: ms.done ? 'done' : 'failed', best: Math.max(ms.best || 0, res.score || 0) });
+        career.setMs(m.id, { st: ms.done ? 'done' : 'failed', best: Math.max(ms.best || 0, res.score || 0), fails: (ms.fails || 0) + 1 });
         career.d.stats.failed++;
+        if (m.onFail && !ms.fails) mergeFx(out, applyEffects(career, m.onFail, { source: m.title }));
       }
       out.rankTo = career.rank;
+      career.d.clock.day += r.h.days ?? (['tarina', 'valinta', 'kutsu', 'sopimus'].includes(m.type) ? 0 : 1); // the city calendar: painting takes a day
+      const before = new Set(out.boardFrom); out.opened = openIds(career).filter((id) => !before.has(id)); // what this result opened
       career.save();
       app.emit({ career: 'end', id: m.id, ok });
       career.emit('result', out);
@@ -209,6 +257,17 @@ export function recoverInterrupted(career, app) {
   return n;
 }
 
+// bonuses on a pass: registerPayMod((career, m, { money, rep, score, replay, res, run }) => null | { label, money, rep })
+const PAY_MODS = [];
+export const registerPayMod = (fn) => { PAY_MODS.push(fn); };
+// extra rules a mission can set in constraints or params: registerCheck('maxMl', { describe: (v, m) => 'text', check: (v, { m, run, res, career }) => null | 'why it failed' })
+const CHECKS = {};
+export const registerCheck = (key, c) => { CHECKS[key] = c; };
+export const checkValue = (m, key) => m.constraints?.[key] ?? m.params?.[key];
+export function describeChecks(m) { return Object.entries(CHECKS).filter(([k]) => checkValue(m, k) != null).map(([k, c]) => c.describe?.(checkValue(m, k), m)).flat().filter(Boolean); }
+const openIds = (career) => boardFor(career).filter((x) => x.s.st === 'open').map((x) => x.m.id);
+function mergeFx(out, fx) { if (!fx) return; out.items.push(...fx.items); out.unlocked.push(...fx.unlocked); out.fx.push(...fx.fx); if (fx.ending) out.ending = fx.ending; }
+
 function checkConstraints(m, r, res) {
   const c = m.constraints || {}, fails = [];
   const used = r.colors || [...(r.ctx.app.stats?.colors || [])];
@@ -221,23 +280,16 @@ function checkConstraints(m, r, res) {
     const cr = res.verdict.criteria?.find((x) => x.id === id);
     if (cr && cr.score < min) fails.push(`${cr.name} ${cr.score.toFixed(1).replace('.', ',')}, tarvittiin ${String(min).replace('.', ',')}.`);
   }
+  for (const [k, x] of Object.entries(CHECKS)) {
+    const v = checkValue(m, k); if (v == null || !x.check) continue;
+    try { const why = x.check(v, { m, run: r, res, career: r.ctx.career }); if (why) fails.push(why); } catch (e) { console.error('check', k, e); }
+  }
   return fails;
 }
+// everything in reward except the pay itself (payout) and the every-time part
 function giveRewards(career, m, out) {
-  const rw = m.reward || {};
-  for (const it of rw.items || []) {
-    if (it.can) { career.addCan(it.can, it.line || 'matte', it.n || 1); out.items.push(`${it.n || 1} × ${COLOR_BY_ID[it.can]?.name || it.can}`); }
-    else if (it.cap) { career.addCap(it.cap, it.n || 1); out.items.push(`${it.n || 1} × ${it.cap}-cap`); }
-    else if (it.tool) { career.addTool(it.tool, it.n || 1); out.items.push(it.label || it.tool); }
-    else if (it.pot) { career.addPot(it.pot, it.ml || 1000); out.items.push(`Emulsio ${COLOR_BY_ID[it.pot]?.name || ''}`); }
-    else if (it.money) { career.addMoney(it.money, it.label || 'Bonus'); out.items.push(it.label || `${it.money} €`); }
-  }
-  const u = rw.unlock || {};
-  for (const d of u.districts || []) if (career.unlock('districts', d)) out.unlocked.push({ kind: 'district', id: d });
-  for (const s of u.spots || []) if (career.unlock('spots', s)) out.unlocked.push({ kind: 'spot', id: s });
-  for (const [k, v] of Object.entries(rw.flags || {})) career.flag(k, v);
-  if (rw.crew) career.d.crew = rw.crew;
-  if (rw.sponsor && !career.d.sponsors.includes(rw.sponsor)) career.d.sponsors.push(rw.sponsor);
+  const { money, rep, lossRep, each, ...fx } = m.reward || {}; // eslint-disable-line no-unused-vars
+  mergeFx(out, applyEffects(career, fx, { source: m.title }));
 }
 function advanceChapter(career, m, out) {
   const n = m.chapter + 1;
