@@ -231,3 +231,26 @@ test('the registry: gifts of a mission, one time only, plain data', () => {
   }
   assert.equal(new Set(mine.map((s) => s.name)).size, mine.length);
 });
+
+// ---------- rumours ----------
+const RUM = await import('../js/secrets/rumours.js');
+test('rumours: at most every third result, never twice, only from people who have been met, and never about a found secret', () => {
+  META.resetMetaForTests(); const all = [], c = begin(); let last = 0; const done = (id) => c.setMs(id, { st: 'done', done: 1, tries: 1 });
+  for (let k = 1; k <= 240; k++) {
+    if (k === 20) for (const id of Object.keys(MISSION_BY_ID).filter((x) => x.startsWith('c1-') || x.startsWith('c2-'))) done(id);
+    if (k === 60) { c.d.chapter = 7; c.flag('vesitorniKing', true); for (const id of Object.keys(MISSION_BY_ID)) done(id); }
+    c.d.stats.done++; const line = RUM.nextRumour(c, MISSION_BY_ID['c1-05']); if (!line) { if (k < 60) assert.ok(k - last < 6, `silence at ${k}`); continue; }
+    assert.ok(k - last >= 3, `too soon at ${k}`); last = k; if (k < 20) assert.ok(['raami', 'sanni'].includes(line[0]), line[0]); assert.ok(!all.includes(line[1]), line[1]); all.push(line[1]);
+  }
+  const mine = REG.SECRETS.filter((s) => s.rumour).map((s) => s.rumour[1]), idle = RUM.JUST_PEOPLE.map((l) => l[1]), real = all.filter((t) => mine.includes(t)).length;
+  assert.ok(all.length >= 30 && real / all.length > 0.45 && real / all.length < 0.85, `${real} of ${all.length}`); assert.ok(all.every((t) => mine.includes(t) || idle.includes(t)));
+  const heard = all.slice(0, 20); META.metaFlag('sxSaid', META.getMeta().flags.sxSaid.slice(0, 20)); // a career of about eighty jobs
+  const again = begin('UUSI', () => new Date(2026, 2, 11)); again.d.created += 77; again.d.chapter = 7; for (const id of Object.keys(MISSION_BY_ID)) again.setMs(id, { st: 'done', done: 1, tries: 1 }); const fresh = []; for (let k = 0; k < 30; k++) { again.d.stats.done++; const l = RUM.nextRumour(again, MISSION_BY_ID['c1-05']); if (l) fresh.push(l[1]); } assert.ok(fresh.length >= 5); assert.deepEqual(fresh.filter((t) => heard.includes(t)), [], 'a new career hears new ones first');
+  for (const s of REG.SECRETS) again.d.secrets[s.id] = 1; for (let k = 0; k < 60; k++) { again.d.stats.done++; const l = RUM.nextRumour(again, MISSION_BY_ID['c1-05']); assert.ok(!l || idle.includes(l[1])); }
+  for (const [npc, t] of RUM.JUST_PEOPLE) { assert.ok(NPCS[npc], npc); assert.ok(t.length <= 180 && !/[—–→]| - /.test(t), t); } assert.equal(new Set(idle).size, idle.length);
+});
+test('a rumour belongs to a secret that can still be found', () => {
+  META.resetMetaForTests(); const c = begin(), S = REG.SECRET_BY_ID;
+  assert.equal(RUM.reachable(S['st-napille'], c), false); c.setMs('c1-09', { st: 'done', done: 1 }); assert.equal(RUM.reachable(S['st-napille'], c), true); assert.equal(RUM.reachable(S['st-toinen-tie'], c), false, 'only one career so far');
+  META.getMeta().runs = 2; assert.equal(RUM.reachable(S['st-toinen-tie'], c), true); c.setRoute('valo'); assert.equal(RUM.reachable(S['st-toinen-tie'], c), false, 'the choice has been made'); assert.equal(RUM.reachable(S['st-vanha-nimi'], c), true);
+});

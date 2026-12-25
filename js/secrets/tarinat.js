@@ -99,13 +99,13 @@ tag(3, {
 tag(4, {
   name: 'Kääntöpuoli', tier: 2, line: 'Kukaan ei maksanut siitä mitään.', riddle: 'Paperilla on aina toinen puoli.',
   text: 'Käänsit toisenkin sopimuksen ympäri. Joku oli ehtinyt ensin: kaksi kirjainta ja päiväys, josta ei saa enää selvää.',
-  rumour: ['raami', 'Mulle tarjottiin sopimusta kaksi kertaa. En muista, mitä siinä luki. Muistan, mitä mä piirsin sen taakse.'],
+  rumour: ['raami', 'Mulle tarjottiin sopimusta kaksi kertaa. En muista, mitä siinä luki. Muistan, mitä mä piirsin sen taakse.'], rumourWhen: { chapter: 3, sponsor: false },
   on: ['result', 'flag'], check: (p, c) => !c.d.sponsors.length && Object.keys(c.d.flags).filter((k) => k.startsWith('sponsorNo_') && c.d.flags[k]).length >= 2, reward: { rel: { raami: 1 } },
 });
 tag(5, {
   name: 'Kuvan takana', tier: 2, line: 'Se on siellä vieläkin, kaiken alla.', riddle: 'Viimeinen kuva on otettu ensimmäisenä.',
   text: 'Viimeisen kuvan takana oli lyijykynällä kaksi kirjainta. Kerttu sanoi, ettei se ole hänen käsialaansa. Raami ei sanonut mitään.',
-  rumour: ['kerttu', 'Valokuva näyttää kaiken paitsi sen, kuka piti kamerasta kiinni. Mä olen miettinyt sitä monta vuotta.'],
+  rumour: ['kerttu', 'Valokuva näyttää kaiken paitsi sen, kuka piti kamerasta kiinni. Mä olen miettinyt sitä monta vuotta.'], rumourWhen: { chapter: 6 },
   on: ['result', 'flag'], check: (p, c) => !!c.d.flags.kertunKuva, reward: { rel: { tahka: 1 } },
 });
 
@@ -273,20 +273,20 @@ const again = (id, s) => story(id, { kind: 'ng', tier: 2, meta: true, when: { me
 again('toinen-vastaus', {
   name: 'Toinen vastaus', line: 'Tällä kertaa toisin', riddle: 'Sama kysymys, toinen uni.',
   text: 'Viimeksi vastasit toisin. Halla katsoi sinua kuin olisi muistanut senkin.',
-  rumour: ['halla', 'Näin unta, että sä vastasit toisin. Se ei ollut parempi uni. Se oli eri.'],
+  rumour: ['halla', 'Näin unta, että sä vastasit toisin. Se ei ollut parempi uni. Se oli eri.'], rumourWhen: { notDone: 'c3-05' },
   on: 'pick', check: (p, c) => { const a = before(c, 'ans'); return p.id === 'c3-05' && !!a && a !== c.d.picks['c3-05']; }, reward: { rel: { halla: 1 } },
 });
 again('toinen-crew', {
   name: 'Toinen pöytä', line: 'Purkki toisesta pöydästä', riddle: 'Tuoli jäi lämpimäksi.',
   text: 'Istut eri pöydässä kuin viimeksi. [nimi] jätti sulle silti purkin, eikä osannut sanoa, miksi.',
-  rumour: ['jonna', 'Jameissa on aina yksi pöytä, josta katsotaan toista pöytää. En ole saanut sitä vielä millekään listalle.'],
+  rumour: ['jonna', 'Jameissa on aina yksi pöytä, josta katsotaan toista pöytää. En ole saanut sitä vielä millekään listalle.'], rumourWhen: { crew: false },
   on: 'crew', check: (p, c) => { const a = before(c, 'crew'); return !!a && !!c.d.crew && a !== c.d.crew; }, memo: (p, c) => ({ nimi: nameOf(CREWS[before(c, 'crew')]?.leader) }),
   reward: { items: [{ can: 'c101', line: 'matte', n: 1, label: 'Purkki toisesta pöydästä' }] },
 });
 again('toinen-tie', {
   name: 'Jalanjäljet', line: 'Kenkä oli sun kokoa', riddle: 'Risteyksessä on kulunut kohta.',
   text: 'Tällä tiellä oli valmiiksi jalanjäljet. Kenkä oli sun kokoa, mutta askel oli pidempi.',
-  rumour: ['kannas', 'Työmaan mudassa oli aamulla jälki, joka lähti kahteen suuntaan. Samoilla kengillä. Kirjasin sen säähän.'],
+  rumour: ['kannas', 'Työmaan mudassa oli aamulla jälki, joka lähti kahteen suuntaan. Samoilla kengillä. Kirjasin sen säähän.'], rumourWhen: { route: false },
   on: 'route', check: (p, c) => { const a = before(c, 'route'); return !!a && !!c.d.route && a !== c.d.route; }, reward: { rep: 5 },
 });
 again('vanha-nimi', {
