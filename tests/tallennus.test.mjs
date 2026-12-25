@@ -1,0 +1,139 @@
+// Saves that must not get lost: a full localStorage, a broken career, the safety copies and the career file.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fakeIdb, fakeLocalStorage } from './idb-vale.mjs';
+
+const idb = fakeIdb();
+let ls = fakeLocalStorage(), n = 0;
+const K = await import('../js/tallennus/kopiot.js');
+const settle = () => new Promise((r) => setTimeout(r, 15));
+// a new page load: a fresh storage.js on the same browser profile
+async function reload() {
+  await settle(); K.resetSession();
+  const S = await import(`../js/shared/storage.js?lataus=${++n}`), heard = [];
+  return { S, heard, hear: () => S.onTrouble((e) => heard.push(e)) };
+}
+const wipe = () => { ls = fakeLocalStorage(); for (const m of idb.stores.values()) m.clear(); idb.full = false; };
+const career = (tag = 'KIVI', more = {}) => ({ v: 1, tag, created: 1, saved: 1, played: 0, money: 40, rep: 0, rank: 0, chapter: 1, inv: { cans: [], caps: {}, tools: {}, pots: [], nextId: 1 }, unlocked: { districts: [] }, missions: {}, ledger: [], stats: { done: 0 }, seen: {}, ...more });
+const all = (...slots) => ({ active: 0, slots: [slots[0] ?? null, slots[1] ?? null, slots[2] ?? null] });
+const KEY = 'sprayer6500:career';
+
+test('an ordinary save goes to localStorage as before and old saves still load', async () => {
+  wipe();
+  ls.setItem('sprayer6500:vanha', '{"v":1,"data":{"a":1}}');
+  const { S } = await reload();
+  assert.deepEqual(S.load('vanha', 1, null), { a: 1 });
+  assert.equal(S.load('puuttuu', 1, 'oletus'), 'oletus');
+  assert.deepEqual(S.load('vanha', 2, null, { 1: (o) => ({ v: 2, data: { b: o.data.a } }) }), { b: 1 });
+  assert.equal(S.save('uusi', 1, [1, 2]), true); assert.equal(ls.getItem('sprayer6500:uusi'), '{"v":1,"data":[1,2]}');
+  assert.equal(S.load('vanha', 3, 'ei'), 'ei');
+});
+
+test('a full localStorage: caches go first, then the value moves to IndexedDB and the next start has it', async () => {
+  wipe();
+  let r = await reload(); r.hear();
+  ls.setItem('sprayer6500:lthumb:3:x:', 'x'.repeat(3000)); ls.limit = ls.used + 20;
+  assert.equal(r.S.save('career', 1, all(career('KIVI', { money: 77 }))), true, 'the picture cache made room');
+  assert.equal(ls.getItem('sprayer6500:lthumb:3:x:'), null); assert.deepEqual(r.heard, []);
+
+  ls.limit = ls.used + 5; // now nothing of our own is left to clear
+  const big = all(career('KIVI', { money: 500, notes: Array(50).fill('muisto') }));
+  assert.equal(r.S.save('career', 1, big), 'varalla');
+  assert.deepEqual(r.S.load('career', 1, null), big, 'this session reads the newest value');
+  await settle(); assert.deepEqual(r.heard, [{ kind: 'varalla', key: 'career' }]);
+  assert.equal(JSON.parse(ls.getItem(KEY)).data.slots[0].money, 77, 'the older value is still there');
+
+  r = await reload(); assert.equal(r.S.load('career', 1, null).slots[0].money, 500, 'the next start reads the safe place');
+  assert.deepEqual(r.S.heldKeys(), ['career']);
+
+  ls.limit = Infinity; r = await reload();
+  assert.equal(r.S.load('career', 1, null).slots[0].money, 500); assert.deepEqual(r.S.heldKeys(), [], 'back in localStorage when there is room');
+  assert.equal(JSON.parse(ls.getItem(KEY)).data.slots[0].money, 500); await settle(); assert.equal(idb.value('kv', 'ls:career'), undefined);
+});
+
+test('nothing works: save() says so', async () => {
+  wipe(); const r = await reload(); r.hear(); ls.limit = ls.used; idb.full = true;
+  assert.equal(r.S.save('career', 1, all(career())), 'varalla'); await settle();
+  assert.deepEqual(r.heard, [{ kind: 'ei', key: 'career' }]);
+  const had = globalThis.indexedDB; globalThis.indexedDB = undefined;
+  assert.equal(r.S.save('muu', 1, 'x'), false); assert.deepEqual(r.heard.at(-1), { kind: 'ei', key: 'muu' });
+  globalThis.indexedDB = had; idb.full = false;
+});
+
+test('a localStorage that was full before the first start', async () => {
+  wipe(); ls.limit = 0; let r = await reload();
+  assert.equal(r.S.save('career', 1, all(career('MURU'))), 'varalla'); await settle();
+  r = await reload(); assert.equal(r.S.load('career', 1, null).slots[0].tag, 'MURU');
+});
+
+test('two earlier copies per slot, a broken file comes back from the newest whole copy', async () => {
+  wipe(); let r = await reload();
+  for (const money of [10, 20, 30, 40]) { r.S.save('career', 1, all(career('KIVI', { money }), null, career('MURU', { money: money * 2 }))); await K.flushCopies(); K.turnSoon(0); K.turnSoon(2); }
+  assert.deepEqual((await K.copiesOf(0)).map((c) => c.d.money), [40, 30, 20]); assert.deepEqual((await K.copiesOf(2)).map((c) => c.d.money), [80, 60, 40]);
+  assert.deepEqual(await K.copiesOf(1), []);
+
+  ls.setItem(KEY, ls.getItem(KEY).slice(0, 200)); // cut off in the middle
+  r = await reload(); r.hear();
+  const d = r.S.load('career', 1, null); assert.equal(d.slots[0].money, 40); assert.equal(d.slots[2].tag, 'MURU'); assert.equal(d.slots[1], null);
+  assert.equal(r.heard[0].kind, 'palautettu'); assert.deepEqual(r.heard[0].restored.map((x) => x.slot), [0, 2]);
+  assert.ok(idb.value('kv', 'rikki:career').text.length === 200, 'the broken text is kept');
+});
+
+test('only the broken slot is replaced, and a broken copy is passed over', async () => {
+  wipe(); let r = await reload();
+  for (const money of [10, 20]) { r.S.save('career', 1, all(career('KIVI', { money }), career('MURU', { money }))); await K.flushCopies(); K.turnSoon(0); K.turnSoon(1); }
+  idb.stores.get('kv').get('"ura:0:0"').v.json = '{"tag":"KI';
+  const o = JSON.parse(ls.getItem(KEY)); o.data.slots[0].money = null; o.data.slots[1].money = 99; ls.setItem(KEY, JSON.stringify(o));
+  r = await reload(); const d = r.S.load('career', 1, null);
+  assert.equal(d.slots[0].money, 10, 'the earlier copy'); assert.equal(d.slots[1].money, 99, 'the whole slot stays as it was');
+});
+
+test('a broken save without copies: told, and left alone when it still opens', async () => {
+  wipe(); ls.setItem(KEY, 'roskaa'); let r = await reload(); r.hear();
+  assert.equal(r.S.load('career', 1, null), null); assert.deepEqual(r.heard, [{ kind: 'rikki' }]);
+  wipe(); const odd = all(career('OUTO')); delete odd.slots[0].seen; ls.setItem(KEY, JSON.stringify({ v: 1, data: odd }));
+  r = await reload(); assert.equal(r.S.load('career', 1, null).slots[0].tag, 'OUTO');
+});
+
+test('deleting a career removes its copies; a new career in the slot is never swapped for the old one', async () => {
+  wipe(); let r = await reload();
+  r.S.save('career', 1, all(career('KIVI'), career('MURU'))); await K.flushCopies();
+  r.S.save('career', 1, all(null, career('MURU'))); await K.flushCopies();
+  assert.deepEqual(await K.copiesOf(0), []); assert.equal((await K.copiesOf(1)).length, 1);
+  r = await reload(); r.S.save('career', 1, all(career('UUSI', { created: 9 }), null)); await K.flushCopies();
+  assert.deepEqual(await K.copiesOf(1), [], 'deleted as the first save of a session');
+  ls.setItem(KEY, '{'); r = await reload(); assert.equal(r.S.load('career', 1, null).slots[0].tag, 'UUSI');
+});
+
+test('a broken state is never copied over a good one, and a page that closes writes at once', async () => {
+  wipe(); const r = await reload(), bad = career('KIVI', { money: NaN });
+  r.S.save('career', 1, all(career('KIVI', { money: 5 }))); await K.flushCopies(true); await settle();
+  r.S.save('career', 1, all(bad)); await K.flushCopies();
+  assert.deepEqual((await K.copiesOf(0)).map((c) => c.d.money), [5]);
+});
+
+// ---------- the career file ----------
+globalThis.document ??= { createElement: () => ({ style: {}, getContext: () => null }), querySelector: () => null, querySelectorAll: () => [] };
+const F = await import('../js/tallennus/uratiedosto.js'), ST = await import('../js/career/state.js');
+const seal = (ura, over = {}) => JSON.stringify({ peli: 'Sprayer 6500', laji: 'ura', muoto: 1, versio: 1, tag: ura.tag, tarkiste: F.checksum(JSON.stringify(ura)), ura, ...over });
+
+test('a career goes to a file and comes back the same', () => {
+  wipe();
+  const c = ST.newCareer(1, 'kivi'); c.addMoney(12.5, 'x'); c.addRep(400, 'x'); c.addCan('c126', 'gloss', 2); c.addNote('Halla: nähdään sillalla.'); c.d.dx = { wall: [{ id: 'a', thumb: 'data:image/jpeg;base64,AAAA' }] };
+  const text = F.careerToText(c.d), r = F.readCareer(text);
+  assert.ok(r.ok, r.why); assert.deepEqual(r.d, JSON.parse(JSON.stringify(c.d))); assert.notEqual(r.d, c.d);
+  assert.ok(F.readCareer(JSON.stringify(JSON.parse(text), null, 2)).ok, 'line breaks do not matter');
+  assert.match(F.careerFileName(c.d, new Date(2026, 0, 5)), /^sprayer6500-ura-kivi-2026-01-05\.json$/);
+});
+
+test('a wrong, broken or odd file is refused with a reason and never changes the prototypes', () => {
+  const d = JSON.parse(JSON.stringify(ST.newCareer(0, 'KIVI').d)), text = F.careerToText(d);
+  for (const t of ['', 'moi', '[]', '{"peli":"Muu"}', text.slice(0, -40), text.replace('"money":40', '"money":4000')]) { const r = F.readCareer(t); assert.equal(r.ok, false); assert.match(r.why, /\.$/); }
+  assert.match(F.readCareer(seal(d, { versio: 2 })).why, /uudemmasta/); assert.match(F.readCareer(seal(d, { muoto: 9 })).why, /uudemmasta/);
+  for (const bad of [{ money: null }, { money: 1e12 }, { rank: 40 }, { rank: 1.5 }, { chapter: 0 }, { inv: [] }, { inv: { ...d.inv, cans: [{ id: 'k1', colorId: 'g0', line: 'matte', ml: 'x' }] } }]) assert.equal(F.readCareer(seal({ ...d, ...bad })).ok, false, JSON.stringify(bad));
+  assert.match(F.readCareer(seal({ ...d, inv: { ...d.inv, cans: [{ id: 'k1', colorId: 'constructor', line: 'matte', ml: 1 }] } })).why, /värejä/);
+  const evil = seal(d).replace('"flags":{}', '"flags":{"__proto__":{"paha":1},"constructor":{"prototype":{"paha":1}}}'), o = JSON.parse(evil); o.tarkiste = F.checksum(JSON.stringify(o.ura));
+  const r = F.readCareer(JSON.stringify(o)); assert.ok(r.ok, r.why); assert.equal({}.paha, undefined); assert.equal(r.d.flags.paha, undefined); assert.deepEqual(Object.keys(r.d.flags), []);
+  const far = F.readCareer(seal({ ...d, dx: { wall: [{ thumb: 'https://example.com/x.png' }, { thumb: ' javascript:1' }, { thumb: '//example.com/x' }, { thumb: 'data:text/html,x' }] } }));
+  assert.deepEqual(far.d.dx.wall.map((w) => w.thumb), ['', '', '', '']);
+});
