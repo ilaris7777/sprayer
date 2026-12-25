@@ -17,6 +17,8 @@
 //   rc-6-2 soranSeina: 'maalattu' | 'oranssi'          rc-6-3a, rc-6-3b, rc-7-k
 import { registerMissions } from '../missions.js';
 import { registerNpc, registerSpot, NPCS, SPOT_BY_ID } from '../world.js';
+import { getCareer } from '../state.js';
+import { withBrief } from './brief.js';
 
 // people of the route (all fictional). Taiga and Rautio are writers of js/rivals who get lines here.
 [
@@ -29,11 +31,14 @@ import { registerNpc, registerSpot, NPCS, SPOT_BY_ID } from '../world.js';
 
 // two new places with walls that exist
 [
-  ['keskusta', { id: 'keskusta-mainos', name: 'Vanha mainosseinä', wall: 'render', dx: 62, dy: -34, blurb: 'Rapattu pääty Torikadun takana. Mainoksen sopimus loppui kolme vuotta sitten, ja sen alla on jotain muuta.' }],
-  ['vesitorni', { id: 'vesitorni-juuri', name: 'Tornin juuri', wall: 'blocks', dx: 34, dy: 26, blurb: 'Vesitornin harkkosokkeli portaiden päässä. Kerttu pitää sen valkoisena, jotta näkee, onko joku käynyt.' }],
+  ['keskusta', { id: 'keskusta-mainos', name: 'Vanha mainosseinä', wall: 'render', dx: 40, dy: -56, blurb: 'Rapattu pääty Torikadun takana. Mainoksen sopimus loppui kolme vuotta sitten, ja sen alla on jotain muuta.' }],
+  ['vesitorni', { id: 'vesitorni-juuri', name: 'Tornin juuri', wall: 'blocks', dx: 4, dy: 50, blurb: 'Vesitornin harkkosokkeli portaiden päässä. Kerttu pitää sen valkoisena, jotta näkee, onko joku käynyt.' }],
 ].forEach(([d, s]) => { if (!SPOT_BY_ID[s.id]) registerSpot(d, s); });
 
 const R = 'crew', G = { hanskat: 1 };
+const JAETTU = { flag: { hlnPaikka: 'jaettu' } }, KIELLETTY = { flag: { hlnPaikka: 'kielletty' } };
+// two missions move on the map with the midpoint choice: when HLN is turned away, it books the whole harbour
+const moved = () => getCareer()?.d.flags.hlnPaikka === 'kielletty';
 const YVR = { crew: 'yovuoro' }, SVK = { crew: 'savykartta' }, BTK = { crew: 'betonikukat' };
 
 // ---------- chapter 4: Varattu ----------
@@ -310,5 +315,287 @@ registerMissions([
     estimateCans: [3, 5], consumes: G,
     reward: { money: 150, rep: 35, lossRep: 8, rel: { crew: 2, sora: 1 },
       note: { id: 'rc-kysymys', title: 'Soran kysymys', text: 'Te piditte mut pois tältä seinältä koko päivän. Onko se nyt teidän?', npc: 'sora' } }, penalty: { money: 37, rep: 11 },
+  },
+]);
+
+// ---------- chapter 5: Vieras kontti ----------
+registerMissions([
+  {
+    id: 'rc-5-1', chapter: 5, route: R, type: 'tarina', title: 'Neljäkymmentäyksi kohtaa', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Varastohallin seinä on auki, ja nyt satamayhtiö kysyy, mitä muuta te haluatte. Jonna vastasi crewin puolesta ennen kuin kukaan ehti miettiä. Hänellä on kynä, pahvimuki ja lista.',
+    params: {
+      goal: 'Kuuntele Jonnan lista loppuun',
+      scene: [
+        ['jonna', 'Satamayhtiö lainaa teille kaksitoista konttia yhdeksi päiväksi. Oma jami. Kolme viikkoa aikaa. Tässä on lista.'],
+        ['', 'Listassa on neljäkymmentäyksi kohtaa. Ensimmäinen on kahvi. Toinen on kahvi, varalla.'],
+        ['poly', 'Vartin sääntö toimii muuten. Koko kaupungista on termarit loppu.', { flag: { kalenteri: 'vartti' } }],
+        ['poly', 'Avoimilla vuoroilla on muuten jo jono. Eilen siinä oli mummo, joka halusi maalata kissan.', { flag: { kalenteri: 'avoin' } }],
+        ['jonna', 'Sun sponsori lähetti laatikon purkkeja. Hieno ele. Puolet laatikosta oli tarroja.', { sponsor: true }],
+        ['jonna', 'Sponsoria meillä ei ole. Kukaan ei siis soita mulle kesken kaiken ja kysy logosta.', { sponsor: false }],
+        ['piki', 'Kohta yhdeksäntoista, järjestysmies. Kuka meistä muka on järjestys?'],
+        ['@crew', 'Mä järjestin kerran jamin, jossa oli yksi lamppu ja kolme ihmistä. Kaksi niistä oli eksynyt. Se oli hyvä jami.', YVR],
+        ['@crew', 'Kaksitoista konttia on kahdentoista ruokalajin illallinen. Mä teen väreistä ruokalistan.', SVK],
+        ['@crew', 'Kassassa on yhdeksänkymmentä euroa ja nappi. Mä laskin napin mukaan, koska muuten masentaa.', BTK],
+        ['tuisku', 'Mä voin ottaa kaikki kohdat, jotka on ennen jamia. Ne jälkeen... niistä joku muu varmaan tykkää enemmän.'],
+        ['jonna', 'Viimeinen kohta on siivous. Siihen ei ole koskaan ilmoittautunut kukaan.'],
+      ],
+      after: 'Oma jami, kolme viikkoa ja neljäkymmentäyksi kohtaa. Rahaa puuttuu melkein kaikki.',
+    },
+    requires: { missions: ['rc-4-k'] },
+    reward: { money: 0, rep: 12, rel: { jonna: 1 } },
+  },
+  withBrief({
+    id: 'rc-5-2', chapter: 5, route: R, type: 'tilaus', title: 'Juliste kaapin ovessa', giver: 'jonna', client: 'jonna', district: 'keskusta', spot: 'keskusta-kaappi',
+    brief: 'Jamin juliste maalataan torin sähkökaappeihin. Painotalo pyysi enemmän kuin kassassa on, ja kaapit ovat jo valmiiksi ihmisten korkeudella. Jonna on kirjoittanut briefin pahvimukin kylkeen.',
+    intro: [
+      ['jonna', 'Kolme asiaa: että on jami, että on kahvia ja että se on lauantaina. Loppu saa olla kivaa.'],
+      ['piki', 'Sun sponsori kysyi, mahtuuko kaappiin logo. Mä sanoin, että kaappi on täynnä kaappia.', { sponsor: true }],
+      ['poly', 'Metalli valuu. Ohuet kerrokset, kauempaa. Mä sanon tämän kerran, ja sitten mä vaan huokailen.'],
+      ['tuisku', 'Mä kirjoitin kellonajan vasempaan alakulmaan. Se on aika pieni. Jos joku myöhästyy, se on mun vika.'],
+    ],
+    win: [['jonna', 'Pysäkillä kaksi ihmistä kinasteli siitä, onko tuo taidetta vai mainos. Molemmat kirjoitti päivän ylös.'], ['', 'Jonna vetää viivan listan kolmannen kohdan yli. Kynä jää käteen. Jäljellä on kolmekymmentäkahdeksan.']],
+    lose: [['jonna', 'Tuosta ei selviä, onko jami lauantaina vai viime vuonna. Uusi kerros.']],
+    requires: { missions: ['rc-5-1'] }, skills: { kirjain: 2, pinta: 1 },
+    params: {
+      wall: 'kaappi', seed: 8502, prove: ['letters', 'clean'], theme: 'Sana JAMI kaapin ovien kokoisena, crewin väri mukana. Sen pitää kantaa kadun yli.',
+      client: { name: 'Crewin oma jami', size: 'kaksi sähkökaapin ovea, noin 1 x 1,4 m', minScore: 6.6,
+        wants: [['Kirjaimet lukee liikkuvasta bussista', 'muoto', 6.2], ['Siisti jälki, ei valumia metallilla', 'tekniikka', 6.2], 'Crewin oma väri näkyy ensimmäisenä'] },
+    },
+    variants: [{ when: YVR, constraints: { requireColors: ['c125'] } }, { when: SVK, constraints: { requireColors: ['c114'] } }, { when: BTK, constraints: { requireColors: ['c142'] } }],
+    constraints: { timeMin: 22, minColors: 3, maxColors: 5 },
+    estimateCans: [3, 5], consumes: G,
+    reward: { money: 130, rep: 30, rel: { jonna: 1 } }, penalty: { money: 32, rep: 9 },
+  }),
+  {
+    id: 'rc-5-3', chapter: 5, route: R, type: 'apurina', title: 'Vihreä, muistaakseni', giver: 'taiga', district: 'tehdas', spot: 'tehdas-studio', optional: true,
+    brief: 'Taiga irtisanoutui harmaasta. Kuukausi yhtä sävyä teki sen, ettei hän enää luota silmiinsä. Nyt hän pyytää sut apuriksi ensimmäiseen väriseinäänsä.',
+    intro: [
+      ['taiga', 'Mä ostin tämän purkin ja kysyin kassalta, onko se vihreä. Se luuli, että mä testaan sitä.'],
+      ['taiga', 'Yksi aloittaa, toinen jatkaa. Jos mun käsi menee kohti harmaata, lyö sitä hanskalla.'],
+      ['piki', 'Mä voin lyödä. Mä oon täällä vaan sitä varten.'],
+    ],
+    win: [['taiga', 'Tää on vihreä. Eikö olekin? Älä vastaa, mä tiedän. Mä tiedän taas.'], ['taiga', 'Mä tulen teidän jamiin. En mä tarvitse sopimusta. Mä tarvitsen kontin.']],
+    lose: [['taiga', 'Täyttö jäi laikukkaaksi. Tai sitten mun silmät. Ei, kyllä se oli täyttö.']],
+    requires: { missions: ['rc-5-1'] },
+    params: { lesson: 'p3-block-color', with: 'taiga', minScore: 65, note: 'Kun olet katsonut yhtä sävyä liian kauan, pyydä joku katsomaan sun kanssa.', skill: { taytto: 2 } },
+    reward: { money: 25, rep: 18, rel: { taiga: 2 } }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'rc-5-4', chapter: 5, route: R, type: 'valinta', title: 'Kolme laatikkoa', giver: '@crew', district: 'satama', spot: 'satama-halli',
+    brief: 'Jamin pressut ovat varastohallin perällä. Niiden takana on kolme muuttolaatikkoa, teipattuina, ja kyljissä on käsiala, jonka tunnistat.',
+    params: {
+      goal: 'Hae pressut ja päätä, mitä teet sille, mitä näit',
+      ask: 'Mitä teet?',
+      scene: [
+        ['', 'Käsiala on pientä ja kallistuu vasemmalle. KEITTIÖ, EHKÄ. TÄRKEITÄ, EN MUISTA MIKSI. TYHJIÄ PURKKEJA, KANNA YLPEÄNÄ.'],
+        ['', 'Kolmannen laatikon kyljessä on osoite. Se ei ole Kivisatamassa.'],
+        ['', 'Ulkona Tuisku nauraa jollekin, mitä Pöly sanoi. Hallin lattialla on vielä teippirulla, pää hukassa.'],
+      ],
+      options: [
+        { id: 'kysy', name: 'Kysy Tuiskulta suoraan', short: '?', color: '#ffd1e8', body: ['Laatikossa on osoite. Siitä voi kysyä.'],
+          set: { flags: { laatikot: 'kysytty' }, rel: { tuisku: 1 } }, line: 'Kysyit laatikoista. Tuisku vastasi jotain.',
+          after: [['tuisku', 'Ai ne. Ne on... mun siskon. Se muuttaa. Se on semmoinen muuttava sisko.'], ['', 'Tuisku vetää pressun laatikoiden päälle ja kertoo vitsin lokista. Se on hyvä vitsi. Se loppuu kesken.']] },
+        { id: 'teippi', name: 'Älä sano mitään. Etsi teipin pää', short: '...', color: '#e2d09e', body: ['Jos joku pakkaa hiljaa, sillä on siihen syy. Teippiä se tarvitsee silti.'],
+          set: { flags: { laatikot: 'teippi' }, rel: { tuisku: 2 } }, line: 'Etsit teipin pään, taitoit sen ja jätit rullan laatikon päälle.',
+          after: [['', 'Seuraavana aamuna laatikoita on neljä. Teippirullan paikalla on lappu, jossa on pieni käsiala.'], ['tuisku', 'KIITOS TEIPISTÄ. T. EI KUKAAN.']] },
+        { id: 'kerro', name: 'Kerro vetäjälle', short: '!', color: '#7fd1ff', body: ['Jos joku on lähdössä, sen pitäisi tietää, joka täyttää kupit.'],
+          set: { flags: { laatikot: 'kerrottu' }, rel: { crew: 1, tuisku: -1 } }, line: 'Kerroit laatikoista. {crewLeader} ei yllättynyt.',
+          after: [
+            ['@crew', 'Hallissa on palanut valo kolmena yönä. Mä luulin, että jos en sano mitään, se ei ole totta.', YVR],
+            ['@crew', 'Tuisku antoi mulle viikko sitten parhaan purkkinsa. Sanoi, että se vie tilaa. Mä tiesin silloin.', SVK],
+            ['@crew', 'Kolme laatikkoa. Mä olen laskenut ne joka päivä enkä ole sanonut kenellekään.', BTK],
+            ['@crew', 'Ei kerrota Tuiskulle, että me tiedetään. Jompikumpi menisi rikki.'],
+          ] },
+      ],
+    },
+    requires: { missions: ['rc-5-2'] },
+    reward: { money: 0, rep: 12 },
+  },
+  {
+    id: 'rc-5-5', chapter: 5, route: R, type: 'jury', title: 'Kohta sade', giver: 'jonna', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Jonnan listan kohta kaksikymmentäkaksi on sade. Kenraaliharjoitus pidetään kirjaston alikulussa, koska ulkona sataa vaakasuoraan. Samalla selviää, miltä crewin maali näyttää, kun kaikki on märkää.',
+    intro: [
+      ['jonna', 'Kohta kaksikymmentäkaksi, sade. Mä en järjestänyt tätä, mutta mä rastitan sen silti.'],
+      ['sora', 'Keskiviikko, kuusi. Varattu. Mulla on teille yhden minuutin velka. Pyöristän sen ylöspäin. Olkaa hyvät.', { flag: { soranVuoro: 'annettu' } }],
+      ['sora', 'Keskiviikko, kuusi. Varattu. Vartti on kulunut, ja mä tunnen säännön. Olkaa hyvät.', { flag: { soranVuoro: 'otettu' } }],
+      ['piki', 'Reuna ei pidä vedestä.'],
+      ['poly', 'Täyttö tykkää. Se menee minne haluaa, niin kuin mäkin.'],
+      ['tuisku', 'Mun kengät on märät. Ne on aina märät. Mä astun jokaiseen lätäkköön, ettei kenenkään muun tarvitse.'],
+    ],
+    win: [['jonna', 'Sade on rastitettu. Seuraava kohta on tuuli. Sitä mä en järjestä.'], ['tuisku', 'Hieno. Se näyttää siltä kuin se olisi menossa jonnekin.']],
+    lose: [['poly', 'Valuma on hyvä, kun se on sun idea. Toi oli sen oma idea.']],
+    requires: { missions: ['rc-5-2'] }, skills: { fade: 2, taytto: 2 },
+    params: { wall: 'underpass', seed: 8505, minScore: 6.6, prove: ['fade', 'drips'], theme: 'Piece sateen väreissä: viileä häivytys, valumat, jotka päätit itse, ja reuna, joka pysyy terävänä.' },
+    variants: [{ when: { flag: { soranVuoro: 'annettu' } }, constraints: { timeMin: 30 } }],
+    constraints: { timeMin: 24, minColors: 4, maxColors: 7 },
+    estimateCans: [4, 6], consumes: G,
+    reward: { money: 140, rep: 32, rel: { crew: 1, sora: 1 } }, penalty: { money: 35, rep: 10 },
+  },
+  {
+    id: 'rc-5-6', chapter: 5, route: R, type: 'turnaus', title: 'Järjestäjäkin karsii', giver: 'jonna', district: 'keskusta', spot: 'keskusta-kontit',
+    brief: 'Konttipaikkoja on jaossa neljä, ja tulijoita on kahdeksan. Crew pitää avoimen karsinnan torin laidalla. Järjestäjäkin karsii, koska muuten koko jami olisi pelkkä kaverilista.',
+    intro: [
+      ['jonna', 'Kaavio on mun käsialaa. Jos et saa siitä selvää, hävisit.'],
+      ['nappi', 'MÄ EN JÄNNITÄ! Mä oon ihan rauhallinen! Kuka täällä huutaa?', { noFlag: 'nappiPalasi' }],
+      ['nappi', 'Raami sanoi, että mun pitää hengittää nenän kautta. MÄ HENGITÄN!', { flag: 'nappiPalasi' }],
+      ['@crew', 'Voita ainakin yksi. Muuten me joudutaan kuuntelemaan meidän omaa jamia aidan takaa.'],
+    ],
+    win: [['jonna', 'Paikka on sun. Mulla on nyt neljä nimeä ja yksi Nappi, joka itkee onnesta pressun alla.'], ['nappi', 'MÄ PÄÄSIN VARASIJALLE!']],
+    lose: [['jonna', 'Kaavio ei tunne sukulaisia. Tunnin päästä piirretään uusi.']],
+    requires: { missions: ['rc-5-2'] }, skills: { kirjain: 2, outline: 2 },
+    params: { title: 'Avoin karsinta', round: 1, field: ['nappi', 'kiisu', 'sirkka', 'vorna', 'poro', 'utu', 'kuura'], walls: ['container', 'kaappi', 'render'], limitsMin: [10, 9, 8], champBonus: { money: 60, rep: 8 } },
+    estimateCans: [4, 8], consumes: G,
+    reward: { money: 150, rep: 34, rel: { jonna: 1, nappi: 1 } }, penalty: { money: 37, rep: 11 },
+  },
+  {
+    id: 'rc-5-7', chapter: 5, route: R, type: 'festari', title: 'Illan vahvin teos', giver: 'aaro', district: 'keskusta', spot: 'keskusta-kontit', optional: true,
+    brief: 'Harmaa Linja sai paikan Valofestivaalin iltaohjelmasta ja jätti konttinsa tyhjäksi. Yleisö odotti sen edessä neljäkymmentä minuuttia, että esitys alkaisi. Aaro tarvitsee jonkun viereiseen konttiin, nyt heti.',
+    intro: [
+      ['aaro', 'Kaksi ihmistä itki! Yksi sanoi, että se oli koko illan vahvin valoteos! Siinä ei ollut edes valoa!'],
+      ['sora', 'Perjantai, kaksikymmentä. Esitys päättyi ajallaan.'],
+      ['tuisku', 'Mä olin yleisössä. Se oli oikeesti aika hyvä.'],
+      ['@crew', 'Hattu kiertää, ja kolikot menee jamin kassaan. Tee jotain, minkä kohdalla käsi hakeutuu taskuun.'],
+    ],
+    win: [
+      ['aaro', 'Hattu on täynnä! Mä haluan ostaa sen hatun!'],
+      ['@crew', 'Mä laskin kolikot hämärässä. Niitä oli paljon, ja yksi oli pullonkorkki.', YVR],
+      ['@crew', 'Kuuletko, miten hattu kilisee? Kuin illallinen, johon joku muu tuo jälkiruoan.', SVK],
+      ['@crew', 'Satakaksitoista euroa, kaksi bussilippua ja nappi. Eri nappi kuin edellinen.', BTK],
+    ],
+    lose: [['aaro', 'Yleisö siirtyi takaisin tyhjän kontin eteen! Yritetään uudestaan, mä pyydän!']],
+    requires: { missions: ['rc-5-2'] }, skills: { sommittelu: 2, fade: 1 },
+    params: { wall: 'container', seed: 8507, minScore: 6.6, round: 'karsinta', writers: ['kuura', 'hiisi', 'sumu'], criteria: { vari: 6.0 }, theme: 'Iso ja värikäs piece kontin kylkeen, niin että hiljaisen naapurin yleisö kääntyy.' },
+    constraints: { timeMin: 24, minColors: 4 },
+    estimateCans: [5, 8], consumes: G,
+    reward: { money: 200, rep: 38, rel: { aaro: 1, crew: 1 } }, penalty: { money: 50, rep: 12 },
+  },
+  {
+    id: 'rc-5-v', chapter: 5, route: R, type: 'valinta', title: 'Vieras kontti', giver: 'sora', district: 'satama', spot: 'satama-kontti',
+    brief: 'Harmaalta Linjalta tuli kirje. Oikea kirje, postimerkki suorassa. Sora pyytää yhtä konttia teidän jamista. Hänellä ei ole tarkoitus maalata sitä.',
+    params: {
+      goal: 'Päätä, saako Harmaa Linja paikan',
+      ask: 'Mitä vastaat kirjeeseen?',
+      lead: 'Loppu reitti kulkee eri tavalla sen mukaan, mitä vastaat.',
+      scene: [
+        ['sora', 'Arvoisa crew. Harmaa Linja anoo yhtä konttia. Lauantai, kaksitoista kautta kahdeksantoista. Käyttötarkoitus: tyhjä.'],
+        ['', 'Alareunassa on lisäys mustekynällä: Kiitos vielä minuutista.', { flag: { soranVuoro: 'annettu' } }],
+        ['', 'Alareunassa on lisäys mustekynällä: Ymmärrän, jos vartti on jo kulunut.', { flag: { soranVuoro: 'otettu' } }],
+        ['piki', 'Ei.'],
+        ['poly', 'Ei. Mä ajattelin sen ensin.'],
+        ['@crew', 'Mä olen istunut sitä vastapäätä monta yötä. Se ei nuku. Se vaan vahtii.', YVR],
+        ['@crew', 'Tyhjä lautanen pöydässä. Mä en tiedä, onko se loukkaus vai kutsu.', SVK],
+        ['@crew', 'Kaksitoista konttia, yksitoista maalaria. Yksi jää tyhjäksi joka tapauksessa. Kysymys on, kenen.', BTK],
+        ['jonna', 'Kohta kolmekymmentäviisi, vieraslista. Mä tarvitsen vastauksen ennen kuin kahvi jäähtyy.'],
+        ['tuisku', 'Se pyysi. Se on aika iso juttu, pyytää. Mä en ainakaan osaa.'],
+      ],
+      options: [
+        { id: 'jaettu', name: 'Kontti kaksitoista on Soran', short: '12', color: '#8d8f93', body: ['Yksi kontti jää tyhjäksi, kunnes se täyttyy. Tai sitten ei.', 'Harmaa Linja tulee jamiin omalla tuolilla.'],
+          set: { flags: { hlnPaikka: 'jaettu' }, rel: { sora: 3, tuisku: 1, crew: 1 } }, line: 'Harmaa Linja sai kontin numero kaksitoista.',
+          after: [['sora', 'Vahvistettu. Mä tuon oman tuolin.'], ['piki', 'Siis se oikeesti tulee.'], ['tuisku', 'Mä voin olla sen vieressä. Mä oon hyvä hiljaisten vieressä.']] },
+        { id: 'kielletty', name: 'Ei tällä kertaa', short: '11', color: '#7fd1ff', body: ['Te olette odottaneet omaa seinää koko syksyn. Tämä päivä on niille, jotka maalaavat.', 'Harmaa Linja saa kirjeen takaisin.'],
+          set: { flags: { hlnPaikka: 'kielletty' }, rel: { sora: -3, crew: 1 } }, line: 'Harmaa Linja sai kieltävän vastauksen.',
+          after: [['sora', 'Vastaus vastaanotettu. Harmaa Linja varaa sataman.'], ['jonna', 'Koko sataman. Koko syksyn. Ne ehti ennen satamayhtiön kahvitaukoa.'], ['poly', 'Voiko niin muka tehdä?'], ['jonna', 'Voi, jos lukee ohjeen loppuun. Mun olis pitänyt arvata, että joku muukin lukee.']] },
+      ],
+    },
+    requires: { missions: ['rc-5-4', 'rc-5-5', 'rc-5-6'] },
+    reward: { money: 0, rep: 15 },
+  },
+  withBrief({
+    id: 'rc-5-8a', chapter: 5, route: R, type: 'tilaus', title: 'Kolme sivua ehtoja', giver: 'sora', client: 'sora', district: 'satama', spot: 'satama-kontti', show: JAETTU,
+    brief: 'Sora lähetti kontista kaksitoista kolme sivua ehtoja. Viimeisellä sivulla on toive: voisiko naapurikontin maalata niin, ettei se huuda? Harmaata harmaalle, niin että sen näkee vasta, kun seisoo lähellä.',
+    intro: [
+      ['sora', 'Kohta yksi. Ei musiikkia ennen puoltapäivää. Kohta kaksi. Ei koristeita. Kohta kolme. Kiitos.'],
+      ['poly', 'Se laittoi kiitoksen ehtoihin.'],
+      ['piki', 'Harmaata harmaalle. Mä saan tehdä reunan, jota kukaan ei huomaa. Mä en ole koskaan ollut näin innoissani.'],
+      ['tuisku', 'Se on kuin kuiskaisi seinällä.'],
+    ],
+    win: [['sora', 'Torstai. Kontti yksitoista. Katsottu kahdesti.'], ['', 'Klaffituoli on jo paikallaan kontin kaksitoista edessä. Jami on vasta ylihuomenna.']],
+    lose: [['sora', 'Kohta kaksi, koristeet. Tässä on kolme liikaa. Varaan teille uuden ajan.']],
+    requires: { missions: ['rc-5-v'] }, skills: { fade: 2, d3: 2 },
+    params: {
+      wall: 'container', seed: 8508, prove: ['fade', 'd3'], theme: 'Kirjaimet harmaan sävyillä harmaalle: varjo, häivytys ja valo tekevät ne näkyviksi, ei väri.',
+      client: { name: 'Harmaa Linja', colors: ['g3', 'g5'], size: 'kontin kylki, noin 6 x 2,4 m', minScore: 6.5,
+        wants: [['Sävyt vaihtuvat pehmeästi', 'tekniikka', 6.3], 'Varjolla on yksi suunta', 'Ei yhtään väriä, joka pyytää huomiota'] },
+    },
+    constraints: { timeMin: 28, minColors: 4, maxColors: 6 },
+    estimateCans: [4, 7], consumes: G,
+    reward: { money: 160, rep: 36, rel: { sora: 1, crew: 1 } }, penalty: { money: 40, rep: 11 },
+  }),
+  withBrief({
+    id: 'rc-5-8b', chapter: 5, route: R, type: 'tilaus', title: 'Sannin ruutuvihko', giver: 'sanni', client: 'sanni', district: 'haarala', spot: 'haarala-nuta', show: KIELLETTY,
+    brief: 'Satama on varattu koko syksyksi, ja niin on kaikki muukin, mikä kalenterissa on. Yksi seinä ei ole kalenterissa. Haaralan nuorisotalolla Sanni kirjoittaa vuorot ruutuvihkoon, lyijykynällä, niin kuin aina.',
+    intro: [
+      ['jonna', 'Mä soitin yhteentoista paikkaan. Sitten mä muistin, missä sä aloitit.'],
+      ['sanni', 'Lauantai on vapaa. Yksi ehto: lapset on tottuneet siihen, että tuo seinä sanoo jotain mukavaa.'],
+      ['piki', 'Kukaan ei etsi meitä täältä.'],
+      ['tuisku', 'Se täällä onkin parasta.'],
+    ],
+    win: [['sanni', 'Kirjoitin teidät vihkoon. Koko rivi. Lyijykynällä, mutta mä painoin lujaa.'], ['', 'Samaan aikaan satamassa on kaksitoista varattua konttia ja yksi klaffituoli.']],
+    lose: [['sanni', 'Ei se mitään. Tuo seinä on nähnyt sun ensimmäisen yrityksen. Se kestää tämänkin.']],
+    requires: { missions: ['rc-5-v'] }, skills: { kirjain: 2, outline: 2 },
+    params: {
+      wall: 'buff', seed: 8509, prove: ['letters', 'outline'], theme: 'Sana MOI tai TERVETULOA isona ja lämpimänä: kirjaimet, jotka kuusivuotias lukee pihan toiselta laidalta.',
+      client: { name: 'Haaralan nuorisotalo', colors: ['c106', 'c102'], size: 'nuorisotalon koko takaseinä, noin 8 x 3 m', minScore: 6.5,
+        wants: [['Kirjaimet lukee pihan toiselta laidalta', 'muoto', 6.3], 'Selvä reuna, muuten lapset värittää yli', 'Lämpimät värit, koska talvi tulee'] },
+    },
+    constraints: { timeMin: 28, minColors: 4, maxColors: 6 },
+    estimateCans: [4, 7], consumes: G,
+    reward: { money: 160, rep: 36, rel: { sanni: 1, crew: 1 } }, penalty: { money: 40, rep: 11 },
+  }),
+  {
+    id: 'rc-5-9', chapter: 5, route: R, type: 'jury', title: 'Nuoli', giver: 'jonna', district: 'keskusta', spot: 'keskusta-kellohalli',
+    brief: 'Jamia edeltävä ilta. Keskustaan tarvitaan seinä, joka näyttää tien satamaan. Sitten kellohallin kujalta katkeaa sähkö, eikä vetäjä vastaa puhelimeen. Valoa on yhden pakettiauton verran.',
+    intro: [
+      ['', 'Lamput sammuvat kesken lauseen. Jonna kääntää pakettiauton kujalle ja laittaa pitkät päälle.'],
+      ['jonna', 'Kohta kolmekymmentäseitsemän, sähkökatko. Mä kirjoitin sen vitsinä.'],
+      ['poly', 'Missä {crewLeader} on?'],
+      ['piki', 'Mä soitin kuusi kertaa. Se ei ikinä jätä vastaamatta.'],
+      ['tuisku', 'Aloitetaan silti. Vasen ajovalo on mun.'],
+    ],
+    win: [
+      ['', 'Puoliltaöin {crewLeader} löytyy varastohallista. Se istuu lattialla muuttolaatikoiden vieressä, takki päällä.'],
+      ['@crew', 'Tuhat yötä mä olen valvonut. En mä ole kertaakaan miettinyt, kuka puuttuu aamulla.', YVR],
+      ['@crew', 'Tuisku on meidän keitossa se kaneli. Et huomaa sitä ennen kuin se loppuu.', SVK],
+      ['@crew', 'Viikko sitten kolme laatikkoa, nyt kuusi. Mä laskin ne uudestaan ja uudestaan, eikä luku pienene.', BTK],
+      ['@crew', 'Ei sanota Tuiskulle vielä mitään. Pidetään sille ensin hyvä jami.'],
+    ],
+    lose: [['jonna', 'Tuota nuolta seuraamalla ajaa mereen. Käännetään auto ja yritetään uudestaan.']],
+    requires: { when: { any: [{ done: 'rc-5-8a' }, { done: 'rc-5-8b' }] }, why: 'Hoida ensin jamin paikka kuntoon' }, skills: { outline: 2, sommittelu: 2 },
+    params: { wall: 'yotiili', seed: 8510, minScore: 6.7, criteria: { vari: 6.0 }, prove: ['outline', 'highlight'], theme: 'Sana SATAMA ja iso nuoli: vaaleat kirjaimet tummalle tiilelle, highlightit ja yksi lämmin väri.' },
+    variants: [{ when: KIELLETTY, brief: 'Jamia edeltävä ilta. Julisteiden mukaan kaikki on satamassa, mutta jami on Haaralassa. Keskustaan tarvitaan seinä, joka korjaa asian. Sitten kellohallin kujalta katkeaa sähkö, eikä vetäjä vastaa puhelimeen.',
+      params: { theme: 'Sana HAARALA ja iso nuoli: vaaleat kirjaimet tummalle tiilelle, highlightit ja yksi lämmin väri.' } }],
+    constraints: { timeMin: 26, minColors: 4, maxColors: 7 },
+    estimateCans: [4, 6], consumes: G,
+    reward: { money: 150, rep: 34, rel: { crew: 1, jonna: 1 } }, penalty: { money: 37, rep: 10 },
+  },
+  {
+    id: 'rc-5-k', chapter: 5, route: R, type: 'jam', title: 'Oma jami', giver: '@crew',
+    get district() { return moved() ? 'haarala' : 'satama'; }, get spot() { return moved() ? 'haarala-nuta' : 'satama-kontti'; },
+    brief: 'Crewin oma jami. Yksitoista konttia täyttyy väristä. Kahdestoista on tyhjä, ja sen edessä istuu Sora omalla tuolillaan. Teemasana arvottiin hatusta. Lapussa oli pieni käsiala, joka kallistuu vasemmalle.',
+    intro: [
+      ['@crew', 'Ihan kaikki tuli. Mä en ole koskaan nähnyt tätä porukkaa päivänvalossa. Kiisulla on pisamia.', YVR],
+      ['@crew', 'Haistatko? Maalia, makkaraa ja kahvia. Tuota ei saa purkista.', SVK],
+      ['@crew', 'Satakolmekymmentäneljä ihmistä. Mä laskin kahdesti, koska ensimmäisellä kerralla mua alkoi itkettää.', BTK],
+      ['jonna', 'Kohta neljäkymmentä: maalatkaa. Se on listan ainoa kohta, jota mä en osaa tehdä itse.'],
+      ['taiga', 'Mä toin vihreää. Mä tunnistin sen itse.', { done: 'rc-5-3' }],
+      ['tuisku', 'Hyvä sana. Kuka lie keksinyt.'],
+    ],
+    win: [
+      ['elli', 'Kenelle sä pidät tota paikkaa?', JAETTU],
+      ['', 'Sora katsoo tyhjää konttia pitkään. Sitten se nousee, ottaa harmaan purkin ja vetää yhden viivan, päästä päähän.', JAETTU],
+      ['sora', 'Lauantai. Kontti kaksitoista. Käytetty.', JAETTU],
+      ['elli', 'Me mentiin bussilla sataman ohi. Se harmaa täti istui siellä ihan yksin. Kenelle se pitää niitä paikkoja?', KIELLETTY],
+      ['jonna', 'Kaksitoista konttia ja yksi tuoli. Sitä ei ollut mun listassa.', KIELLETTY],
+      ['tuisku', 'Mä otan siivouksen. Mä haluan kerrankin olla viimeinen, joka lähtee.'],
+      ['@crew', 'Miten niin kerrankin?'],
+    ],
+    lose: [['jonna', 'Oma jami, ja me jäätiin itse jalkoihin. Onneksi pressut on vielä pystyssä. Uusi kierros.']],
+    requires: { missions: ['rc-5-9'] }, skills: { kirjain: 2, sommittelu: 2 },
+    params: { wall: 'container', seed: 8511, writers: ['kiisu', 'taiga', 'nappi', 'vorna'], limitMin: 18, theme: 'KOTI', place: 2, minScore: 6.7 },
+    variants: [{ when: KIELLETTY, brief: 'Crewin oma jami Haaralan nuorisotalon pihalla. Satamassa on kaksitoista varattua konttia, täällä yksi seinä ja enemmän ihmisiä kuin Sannin vihkossa rivejä. Teemasana arvottiin hatusta. Lapussa oli pieni käsiala, joka kallistuu vasemmalle.',
+      params: { wall: 'buff', seed: 8512, writers: ['nappi', 'rosti', 'kiisu', 'taiga'] } }],
+    estimateCans: [3, 6], consumes: G,
+    reward: { money: 210, rep: 42, lossRep: 8, rel: { crew: 2, jonna: 1 },
+      note: { id: 'rc-elli', title: 'Ellin kysymys', text: 'Kenelle se pitää sitä paikkaa? Kukaan aikuinen ei ollut keksinyt kysyä.', npc: 'elli' } }, penalty: { money: 52, rep: 13 },
   },
 ]);
