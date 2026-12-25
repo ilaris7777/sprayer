@@ -7,6 +7,7 @@ import { QUALITY, FPS_CAPS } from '../shared/settings.js';
 import { TUNING } from '../paint/engine.js';
 import { layerCanvas } from '../tools/masks.js';
 import { createBusy } from './busy.js';
+import { setFine } from '../render/compositor.js';
 
 const $ = (s) => document.querySelector(s);
 const h = (tag, attrs = {}, kids = []) => {
@@ -435,6 +436,13 @@ export function openSettings(app, view, actions) {
   const t = $('#setTemp'); t.value = s.tempC; $('#setTempOut').textContent = s.tempC + ' °C';
   t.oninput = () => { app.setSetting('tempC', +t.value); $('#setTempOut').textContent = t.value + ' °C'; };
   const p = $('#setPen'); p.value = s.penMode; p.onchange = () => app.setSetting('penMode', p.value);
+  // "Hieno maali": the finer look of paint, off = the original look. The row is made here once.
+  if (!$('#setFine')) {
+    const sel = h('select', { id: 'setFine' }, [h('option', { value: 'on', text: 'Päällä' }), h('option', { value: 'off', text: 'Pois: maalin alkuperäinen ulkoasu' })]);
+    d.querySelector('.row.end').before(h('label', { class: 'field' }, ['Hieno maali ', sel, h('small', { text: 'Pehmeä maalisumu, pulleat valumat ja märkä pinta, joka kuivuu silmissä. Matalalla resoluutiolla raskaimmat osat jäävät pois itsestään.' })]));
+  }
+  const fi = $('#setFine'); fi.value = s.fine === false ? 'off' : 'on';
+  fi.onchange = () => { app.setSetting('fine', fi.value === 'on'); setFine(app.settings.fine); app.fullRedraw = true; view.invalidate?.(); };
   const fs = $('#setFpsShow'); fs.checked = s.showFps; fs.onchange = () => { app.setSetting('showFps', fs.checked); $('#fps').hidden = !fs.checked; };
   d.showModal();
 }

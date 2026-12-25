@@ -11,6 +11,7 @@ export const WALL_CM = { w: 400, h: 200 };
 
 const DEFAULTS = {
   quality: 'normaali', renderScale: 1, fpsCap: 0, realism: 'aito', tempC: 18,
+  fine: true, // "Hieno maali": the finer look of paint (js/render/compositor.js)
   showFps: false, distFav: [5, 20, 40], penMode: 'flow', wall: 'buff', writer: '',
   snap: { on: true, angle: true, masks: true, wall: true, grid: false, gridCm: 5 },
 };

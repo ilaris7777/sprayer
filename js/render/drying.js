@@ -2,10 +2,18 @@
 // Reads eng.wet / wetT / now without changing them, so runs, blending and grading stay as they are.
 // The compositors read v (0 dry .. 1 wet). Tiles that are still drying are marked dirty again a few
 // times a second, a tile at a time, through the normal dirty path; when all is dry nothing is marked.
+import { fineLevel } from './compositor.js';
+
 const CUT = 0.05;       // below this the eye sees no difference: the tile is dry
 const STEP = 0.045;     // redraw a tile when its shine has dropped this much
 const THR = 0.42;       // share of the running threshold where paint looks fully wet
 const EVERY = 0.06;     // seconds between two looks at the drying tiles
+
+// App hook: keeps eng.drying in step with the setting and the resolution, before every composite.
+export function syncDrying(eng, full) {
+  if (fineLevel(eng.wall.ppc) < 2) { eng.drying = null; return; }
+  (eng.drying ||= new Drying(eng)).sync(full);
+}
 
 export class Drying {
   constructor(eng) {
