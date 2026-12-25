@@ -221,3 +221,96 @@ registerMissions([
     reward: { money: 190, rep: 42, rel: { pirkko: 2, ossi: 1 }, flags: { pirkonKirja: true }, items: [{ label: 'Vihko: Pihan runo, numero yksi' }] }, penalty: { money: 48, rep: 13 },
   },
 ].map(withBrief));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Telineiden takana (Torikatu, chapters 5–6). Five autumns ago Halla sent the festival its best sketch and forgot to sign it.
+// The main wall went to the next one. She has built the scaffolds ever since and painted a main wall of her own every autumn
+// behind the canvas, over her own previous one. No pity: she checks your bolts twice, and that is what changes in the end.
+// The borrowed wrench of sk-telineet-1 comes back in sk-telineet-7. Choice sk-telineet-6 (kerro | pida), flag hallaLuonnos.
+// Halla's lines read the relationship, c3-05, the route and paalleMaalattu, so it works with a friend and with a rival.
+// ---------------------------------------------------------------------------------------------------------------
+registerChain({
+  id: 'telineet', name: 'Telineiden takana', npc: 'halla', district: 'keskusta', color: '#7fd1ff', order: 50,
+  missions: ['sk-telineet-1', 'sk-telineet-2', 'sk-telineet-8', 'sk-telineet-3', 'sk-telineet-4', 'sk-telineet-5', 'sk-telineet-6', 'sk-telineet-7'],
+  text: 'Yövuoroja festivaalin nurjalla puolella, kiintoavain kädessä.', blurb: 'Yövuoroja festivaalin nurjalla puolella, kiintoavain kädessä.',
+});
+
+registerMissions([
+  {
+    ...SIVU, chain: 'telineet', id: 'sk-telineet-1', chapter: 5, type: 'tarina', title: 'Kaksi kierrosta', giver: 'aaro', district: 'keskusta', spot: 'keskusta-kontit',
+    brief: 'Valofestivaalin yövuorosta puuttuu yksi pari käsiä. Aaro lupaa palkan, kahvin ja syksyn kauneimman näkymän. Hän unohtaa mainita, että näkymä on toisella puolella.',
+    params: {
+      goal: 'Tee yövuoro telineen takana',
+      scene: [
+        ['', 'Kello kaksi yöllä. Torin puolella palaa sata lamppua, telineen takana yksi. Halla on kääntänyt sen niin, että se osuu pulttiin.'],
+        ['halla', 'Mä varasin sulle avaimen, jonka varsi on ehjä. Se on lainassa.', { rel: { halla: 3 } }],
+        ['halla', 'Mä pyysin Aarolta jonkun, jolla on kädet. Se lähetti sut. Avain on lainassa.', { relBelow: { halla: 3 } }],
+        ['halla', 'Kaksi kierrosta yli sormitiukan. Ei kolmea. Kolmas syö kierteen, ja sen huomaa vasta, kun joku on ylhäällä.'],
+        ['', 'Kiristät kaksitoista pulttia. Halla tarkistaa ne. Sitten hän tarkistaa ne uudestaan.'],
+        ['halla', 'Yhdeksäs oli löysä. Mä tarkistan kaikkien pultit kahdesti. Se ei ole epäluottamusta, se on painovoima.'],
+        ['', 'Tauolla hän kaataa termoksesta kahvia ja pitää kuppia kaksin käsin, kunnes se on jäähtynyt. Sitten hän kaataa sen viemäriin.'],
+        ['vorna', 'Viides syksy sillä. Koko tori roikkuu sen pulteissa. Kysy siltä joskus, miksi se ei ole ikinä telineen edessä.'],
+        ['halla', 'Mä kuulin. Sun kymmenes on löysä, Vorna.'],
+      ],
+      after: 'Yövuoro tehty. Kiintoavain jäi sinulle lainaan.',
+    },
+    requires: { missions: ['c5-04'] },
+    reward: { money: 30, rep: 8, items: [{ tool: 'hanskat', n: 2 }] },
+  },
+  {
+    ...SIVU, chain: 'telineet', id: 'sk-telineet-2', chapter: 5, type: 'tilaus', title: 'Nosturi lukee', giver: 'halla', client: 'halla', district: 'keskusta', spot: 'keskusta-kontit',
+    brief: 'Festivaalin kontit nostetaan yöllä. Nosturin kuljettaja lukee merkit ylhäältä, pimeässä ja sateessa. Halla tarvitsee kontin kylkeen merkinnän, jota ei voi lukea väärin: TORI 5.',
+    intro: [
+      ['halla', 'Kaksi vuotta sitten joku maalasi vitosen, joka näytti ässältä. Neljäsataa kiloa lamppuja lähti satamaan. Ne löytyi laivasta.'],
+      ['halla', 'Sana TORI ja numero viisi. Tummaa vasten vaaleaa, reunat puhtaat, tilaa ympärille. Ei koristeita.'],
+      ['vorna', 'Mä mittaan ne. Mä en epäile sua, mä mittaan kaiken. Mä mittasin aamulla puuron.'],
+    ],
+    win: [
+      ['', 'Nosturi pysähtyy hetkeksi kontin yläpuolelle. Radio rahisee: tori, viisi, selvä.'],
+      ['halla', 'Se ei kysynyt mitään. Parempaa palautetta täällä ei saa.'],
+    ],
+    lose: [['halla', 'Nosturi kysyi, onko tuo viisi. Se riittää. Uudestaan.']],
+    requires: { missions: ['sk-telineet-1', 'c5-06'] },
+    skills: { outline: 2, kirjain: 2 },
+    params: {
+      wall: 'container', seed: 8522, prove: ['outline', 'clean'], theme: 'Merkintä TORI 5: iso, suora ja luettava ylhäältä pimeässä.',
+      client: { name: 'Festivaalin telineporukka', colors: ['g7', 'g0'], size: 'kontin pitkä kylki, noin 6 x 2 m', minScore: 6.5,
+        wants: [['Luetaan kolmenkymmenen metrin päästä', 'muoto', 6.5], ['Keskellä ja suorassa, ilmaa ympärillä', 'sommittelu', 6.0], 'Ei koristeita'] },
+    },
+    constraints: { timeMin: 18, maxColors: 3 },
+    estimateCans: [3, 5], consumes: { hanskat: 1 },
+    reward: { money: 130, rep: 30 }, penalty: { money: 32, rep: 9 },
+  },
+  {
+    ...SIVU, chain: 'telineet', id: 'sk-telineet-8', chapter: 5, type: 'battle', title: 'Vatupassi', giver: 'vorna', district: 'keskusta', spot: 'keskusta-kaappi',
+    brief: 'Yövuoron tauko on lyhyt, ja Vorna haluaa tietää, kumpi vetää suoremman viivan ilman viivainta. Hänellä on vatupassi mukana. Hänellä on se aina mukana.',
+    intro: [
+      ['vorna', 'Festivaalin kaappi, kumpikin yhden kyljen. Häviäjä hakee koko vuorolle lihapiirakat.'],
+      ['halla', 'Mulle ilman kurkkua.'],
+      ['', 'Utu ei sano mitään, mutta nostaa kaksi sormea.'],
+    ],
+    win: [['vorna', 'Kupla on keskellä. Mä tarkistin sen molemmin päin.'], ['vorna', 'Kaksi, yksi ilman kurkkua. Mitä sulle?']],
+    lose: [['vorna', 'Puoli astetta vinossa. Grilli on kulman takana. Ota kuitti.']],
+    requires: { missions: ['sk-telineet-2', 'c5-07'] },
+    params: { rival: 'vorna', wall: 'kaappi', seed: 8528, limitMin: 10, mustWin: true },
+    estimateCans: [2, 4],
+    reward: { money: 95, rep: 27, lossRep: 5, rel: { vorna: 1 } }, penalty: { money: 24, rep: 8 },
+  },
+  {
+    ...SIVU, chain: 'telineet', id: 'sk-telineet-3', chapter: 5, type: 'apurina', title: 'Kylmät kädet', giver: 'halla', district: 'keskusta', spot: 'keskusta-kellohalli',
+    brief: 'Valokangas on pingotettu kellohallin tiiliseinän eteen, ja kaupunki katsoo sitä edestä. Halla nostaa kankaan reunaa. Takana on seinä, jota telineporukka on maalannut viisi syksyä, luvalla ja ilman yhtäkään nimeä.',
+    intro: [
+      ['halla', 'Lupa on kiinteistöltä, kirjallisena. Ehtoja on kaksi. Ei nimiä, eikä kukaan kysy, kuka teki.'],
+      ['halla', 'Pidä kuppia. Älä juo, se on pahaa. Se on käsiä varten.'],
+      ['halla', 'Purkki takin sisään siksi aikaa. Kylmä maali sylkee. Mä teen luonnoksen ja hopean. Sä teet loput.'],
+    ],
+    win: [
+      ['halla', 'Varjo on tasainen. Sä odotit, että sormet lämpenee. Useimmat ei odota.'],
+      ['', 'Utu näyttää peukkua. Vornan mukaan se on Utun pisin puheenvuoro tänä syksynä.'],
+    ],
+    lose: [['halla', 'Viiva tärisi. Se ei ole taito, se on lämpötila. Kuppi käteen ja uudestaan.']],
+    requires: { missions: ['sk-telineet-2', 'c5-08'] },
+    params: { lesson: 'p3-dub', minScore: 68, with: 'halla', skill: { outline: 2 }, note: 'Halla: kylmä purkki sylkee ja kylmä käsi painaa liikaa. Lämmitä molemmat ennen outlinea.' },
+    reward: { money: 25, rep: 16, rel: { halla: 1 } },
+  },
+].map(withBrief));
