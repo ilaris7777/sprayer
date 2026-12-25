@@ -5,10 +5,11 @@
 //       far    a disaster (about half of the bar, or crushed)        rule   the points were enough, a rule of the brief was broken
 //       out    painted on the other half                             draw   a draw
 //       quit   the player walked away                                time   the clock ran out or there was nothing to judge
-//   { last: { how, min: 7, under: 9, weak: 'tekniikka' | [ids], strong: 'vari', first: true, fresh: true, try: 3, ml: 900, spare: 0.3 } }
+//   { last: { how, min: 7, under: 9, weak: 'tekniikka' | [ids], strong: 'vari', first: true, fresh: true, try: 3, ml: 900, spare: 0.3, won: true, place: 1 } }
 //       min / under  score 0..10          weak / strong  the lowest and the highest criterion of the verdict
 //       first  the first try ever         fresh  the first pass (not a replay)        try  at least the third try
 //       ml     at least so much paint     spare  at least so big a part of the time was left
+//       won    the rival was beaten (when a battle passes on points)        place  a jam or festival place, 1 = first, at least this good
 //   { fails: { 'c1-09': 1 } }     failed there at least so many times, ever (stays true after a pass)
 //   { firstTry: 'c1-13' | [..] }  passed without a single failure
 // The result lives in memory only: win and lose lines are read right after it, nothing has to be saved.
@@ -42,6 +43,8 @@ const PART = {
   weak: (v, o) => arr(v).includes(edge(o, 1)), strong: (v, o) => arr(v).includes(edge(o, -1)),
   first: (v, o, c) => (c.ms(o.m.id).tries <= 1) === !!v, fresh: (v, o) => !o.replay === !!v, try: (v, o, c) => c.ms(o.m.id).tries >= v,
   ml: (v, o) => (o.use?.ml || 0) >= v,
+  won: (v, o) => (o.res?.extra?.res === 'win') === !!v,
+  place: (v, o) => { const pl = o.res?.extra?.place; return pl != null && (o.m.type === 'jam' ? pl + 1 : pl) <= v; }, // jams count from zero
   spare: (v, o) => { const lim = (o.m.constraints?.timeMin || 0) * 60; return lim > 0 && o.time <= lim * (1 - v); },
 };
 export const LAST_KEYS = Object.keys(PART);
