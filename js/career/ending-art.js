@@ -166,7 +166,7 @@ export function createArt(id, career, { ppc = 4, seconds = 48, tuning, live = tr
       while (!art.done && guard++ < 4000) {
         const t0 = performance.now();
         while (!art.done && performance.now() - t0 < sliceMs) { for (const h of hands) { h.wait = 0; if (!h.player || h.player.done) h.player = next(h); h.player?.step(d); } eng.now += d; eng.stepDrips(d); }
-        await new Promise((r) => setTimeout(r, 0));
+        flush(); await new Promise((r) => setTimeout(r, 0));
       }
       for (let i = 0; i < 240; i++) { eng.now += d; eng.stepDrips(d); }
       flush();
