@@ -35,7 +35,7 @@
   <header id="top">
     <div class="logo" aria-label="Sprayer 6500">SPRAYER<b>6500</b></div>
     <button id="menuBtn" class="btn ghost" title="Päävalikko">Valikko</button>
-    <div class="grp">
+    <div class="grp wallgrp">
       <label class="lbl" for="wallSel">Seinä</label>
       <select id="wallSel"></select>
       <button id="newWall" class="btn ghost" title="Arpoo uuden samantyyppisen seinän (tyhjentää maalauksen)">Uusi seinä</button>
@@ -53,10 +53,15 @@
     </div>
     <div class="grp right">
       <span id="fps" class="muted" hidden></span>
-      <button id="juryBtn" class="btn ghost" title="Jamin tuomaristo arvioi seinän">Tuomaristo</button>
+      <div id="moreGrp" class="more">
+        <button id="moreBtn" class="btn ghost" type="button" aria-expanded="false" aria-controls="moreMenu" title="Katselupiste, luonnos, aikakuvaus, tuomaristo, kuva ja asetukset">Lisää<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div id="moreMenu" class="moremenu" role="group" aria-label="Lisää toimintoja">
+          <button id="juryBtn" class="btn ghost" title="Jamin tuomaristo arvioi seinän">Tuomaristo</button>
+          <button id="savePng" class="btn ghost" title="Lataa kuva tiedostona (Ctrl+S)">Lataa PNG</button>
+          <button id="settingsBtn" class="btn ghost" title="Resoluutio, realismi, lämpötila ja piirtopöytä">Asetukset</button>
+        </div>
+      </div>
       <button id="saveWork" class="btn accent" title="Tallenna teos galleriaan (Ctrl+Shift+S)">Tallenna galleriaan</button>
-      <button id="savePng" class="btn ghost" title="Lataa kuva tiedostona (Ctrl+S)">PNG</button>
-      <button id="settingsBtn" class="btn ghost">Asetukset</button>
       <button id="helpBtn" class="btn ghost" title="Ohjaus ja pikanäppäimet (F1)">Ohjeet</button>
     </div>
   </header>
@@ -64,15 +69,15 @@
   <nav id="tools" aria-label="Työkalut">
     <div class="tgroup" data-label="Maalaus">
       <button data-tool="spray" title="Spray (B)"><svg viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="14" rx="2"/><path d="M10 8V5h4v3M12 5V3M17 3l3-1M17 5h4M17 7l3 1"/></svg><kbd>B</kbd></button>
-      <button data-tool="roller" title="Tela (J) – emulsio, peittää yhdellä vedolla"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="6" rx="2"/><path d="M18 6h3v6h-9v3"/><rect x="10.5" y="15" width="3" height="7" rx="1"/></svg><kbd>J</kbd></button>
-      <button data-tool="brush" title="Sivellin (K) – outlinet ja tekstit"><svg viewBox="0 0 24 24"><path d="M20 3L10 13"/><path d="M10 13c-3 0-5 2-5 4.5S3 21 3 21s4.5.5 6.5-1.5S11 16 10 13z"/></svg><kbd>K</kbd></button>
+      <button data-tool="roller" title="Tela (J): emulsio, peittää yhdellä vedolla"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="15" height="6" rx="2"/><path d="M18 6h3v6h-9v3"/><rect x="10.5" y="15" width="3" height="7" rx="1"/></svg><kbd>J</kbd></button>
+      <button data-tool="brush" title="Sivellin (K): outlinet ja tekstit"><svg viewBox="0 0 24 24"><path d="M20 3L10 13"/><path d="M10 13c-3 0-5 2-5 4.5S3 21 3 21s4.5.5 6.5-1.5S11 16 10 13z"/></svg><kbd>K</kbd></button>
     </div>
     <div class="tgroup" data-label="Maskit">
       <button data-tool="tape" title="Maalarinteippi (T)"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="2.5"/><path d="M15 12h7v4h-7"/></svg><kbd>T</kbd></button>
       <button data-tool="card" title="Pahvimaski (C)"><svg viewBox="0 0 24 24"><path d="M3 6h14l4 4v8H3z"/><path d="M3 10h18"/></svg><kbd>C</kbd></button>
       <button data-tool="stencil" title="Sapluuna (V)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="1"/><path d="M12 6l2 4.2 4.6.6-3.3 3.2.8 4.5L12 16.4 7.9 18.5l.8-4.5L5.4 10.8l4.6-.6z"/></svg><kbd>V</kbd></button>
       <button data-tool="sticker" title="Tarra (X)"><svg viewBox="0 0 24 24"><path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/><path d="M7 10c2-2 3 1 5-1"/></svg><kbd>X</kbd></button>
-      <button data-tool="paste" title="Wheat paste (Y)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M3 21l3-3"/></svg><kbd>Y</kbd></button>
+      <button data-tool="paste" title="Liisterijuliste (Y)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M3 21l3-3"/></svg><kbd>Y</kbd></button>
     </div>
     <div class="tgroup" data-label="Apu">
       <button data-tool="pick" title="Pipetti (I tai Alt+klikkaus)"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-2 2-6-6zM12 6l-8 8v4h4l8-8"/></svg><kbd>I</kbd></button>
@@ -84,7 +89,7 @@
     <canvas id="view" aria-label="Seinä, jolle maalataan"></canvas>
     <div id="mini" hidden><canvas width="220" height="110"></canvas></div>
     <div id="toolhint" class="hint"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite" popover="manual"></div>
     <div id="lessonCard" class="lcard-stage" hidden></div>
     <div id="battleBar" hidden><b id="btName"></b><span id="btStyle" class="muted small"></span><span id="btTime">0:00</span><span id="btProg" title="Vastustajan eteneminen"><i></i></span><button id="btDone" class="btn accent">Tuomaristolle</button><button id="btQuit" class="btn ghost">Luovuta</button></div>
     <div id="loading"><div class="spin"></div><p>Rakennetaan seinää…</p></div>
@@ -108,11 +113,11 @@
       <p class="muted small">Valitse sapluuna ja klikkaa seinää (V). Uuden sapluunan leikkaat itse leikkuupöydällä.</p>
       <div class="row"><button id="newStencil" class="btn accent">Leikkaa uusi sapluuna</button></div>
       <div id="stencilList" class="slist"></div>
-      <h3 class="ph3">Tarrat</h3>
+      <h3 class="ph3" data-for="sticker">Tarrat</h3>
       <p class="muted small">Tagaa tarra tarrapöydällä ja lyö se seinään (X). P irrottaa tarran kursorin alta, ja sen päälle maalattu maali lähtee mukana.</p>
       <div class="row"><button id="newSticker" class="btn accent">Tee uusi tarra</button></div>
       <div id="stickerList" class="stlist"></div>
-      <h3 class="ph3">Wheat paste</h3>
+      <h3 class="ph3" data-for="paste">Liisterijulisteet</h3>
       <p class="muted small">Oma teos tai tarra paperina seinään liisterillä (Y). Rypyt, arkkien saumat ja kuluminen tulevat mukaan.</p>
       <div class="row"><button id="newPaste" class="btn accent">Valitse kuva liisteröitäväksi</button></div>
     </section>
@@ -138,7 +143,7 @@
   </aside>
 
   <footer id="belt">
-    <div class="beltrow"><span class="lbl"><b id="capLbl">Cap</b> <kbd>Q</kbd><kbd>E</kbd></span><div id="caps"></div></div>
+    <div class="beltrow"><span class="lbl"><b id="capLbl">Cap</b> <kbd>Q</kbd><kbd>E</kbd></span><div class="capwrap"><button class="capnav prev" type="button" aria-label="Edelliset" tabindex="-1" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="caps"></div><button class="capnav next" type="button" aria-label="Seuraavat" tabindex="-1" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
     <div class="beltrow"><span class="lbl">Reppu <kbd>1–0</kbd></span><div id="cans"></div></div>
   </footer>
 </div>
@@ -148,12 +153,12 @@
 <section id="menu" class="overlay" aria-label="Päävalikko" hidden>
   <div class="hof">
     <h1 class="mlogo"><span>SPRAYER</span><b>6500</b></h1>
-    <p class="mtag">Legal wall. Omat purkit. Ei kiirettä.</p>
+    <p class="mtag">Luvallinen seinä. Omat purkit. Ei kiirettä.</p>
     <nav class="throws">
-      <button class="throw t1" data-go="free"><span class="tw">Maalaa</span><small>Vapaa maalaus – oma seinä, oma tagi</small></button>
-      <button class="throw t2" data-go="gallery"><span class="tw">Blackbook</span><small>Galleria – tallennetut teokset</small></button>
-      <button class="throw t3" data-go="learn"><span class="tw">Opetus</span><small>Tekniikat vaihe vaiheelta, mallit ja tähdet</small></button>
-      <button class="throw t4" data-go="battle"><span class="tw">Battle</span><small>1v1 AI-writereitä vastaan</small></button>
+      <button class="throw t1" data-go="free"><span class="tw">Maalaa</span><small>Vapaa maalaus: oma seinä, oma tagi</small></button>
+      <button class="throw t2" data-go="gallery"><span class="tw">Galleria</span><small>Tallennetut teokset ja luonnokset</small></button>
+      <button class="throw t3" data-go="learn"><span class="tw">Opetus</span><small>Tekniikat vaihe vaiheelta, malli näyttää ensin</small></button>
+      <button class="throw t4" data-go="battle"><span class="tw">Battle</span><small>Yksi vastaan yksi, vastassa pelin writerit</small></button>
     </nav>
     <div class="mfoot">
       <button class="btn ghost" data-go="settings">Asetukset</button>
@@ -185,13 +190,13 @@
       <button class="btn ghost" id="lBack">Takaisin</button>
     </div>
   </header>
-  <p class="muted lintro">Aloita perustasta: purkin hallinta kantaa kaikkea muuta. Jokaisessa tehtävässä on malli, jonka voit katsoa maalattavan seinälle, apuviivat ja automaattinen arvio. Isommat tehtävät etenevät vaiheittain samaan teokseen.</p>
+  <p class="muted lintro">Aloita perustasta: purkin hallinta kantaa kaikkea muuta. Malli maalataan ensin seinälle, sitten on sinun vuorosi. Apuviivat auttavat, ja arvio kertoo tähdet.</p>
   <div id="lBody"></div>
 </section>
 
-<section id="gallery" class="overlay" aria-label="Blackbook" hidden>
+<section id="gallery" class="overlay" aria-label="Galleria" hidden>
   <header class="ghead">
-    <h2 class="gtitle">Blackbook</h2>
+    <h2 class="gtitle">Galleria</h2>
     <span class="muted" id="gCount"></span>
     <div class="row">
       <select id="gSort" aria-label="Järjestys"><option value="new">Uusimmat ensin</option><option value="old">Vanhimmat ensin</option><option value="name">Nimen mukaan</option></select>
@@ -207,30 +212,30 @@
 
 <dialog id="dlgAudio" class="dlg audio">
   <h2>Äänet</h2>
-  <p class="muted small">Musiikki ja äänet syntyvät pelissä itsessään: hitaita lo-fi-biittejä ja hiljaiset maalausäänet. Spray kuulostaa capin mukaan erilaiselta.</p>
+  <p class="muted small">Musiikki ja äänet syntyvät pelissä itsessään: hitaita biittejä, purkin kuulan kolina sekä telan ja siveltimen ääni.</p>
   <div class="arow"><label for="auMaster">Kokonaisvoimakkuus</label><input type="range" id="auMaster" min="0" max="100" step="1"><output id="auMasterV"></output></div>
   <div class="arow"><label for="auMusic">Musiikki</label><input type="range" id="auMusic" min="0" max="100" step="1"><output id="auMusicV"></output></div>
   <div class="arow"><label for="auSfx">Maalausäänet</label><input type="range" id="auSfx" min="0" max="100" step="1"><output id="auSfxV"></output></div>
   <div class="arow"><label><input type="checkbox" id="auMusicOn"> Musiikki päällä</label><label><input type="checkbox" id="auSfxOn"> Maalausäänet päällä</label></div>
   <div class="arow"><span class="muted" id="auTrack"></span><button class="btn ghost" id="auNext">Seuraava biitti</button></div>
-  <div class="row end"><button class="btn accent" id="auClose">Valmis</button></div>
+  <div class="row end foot"><button class="btn" id="auClose">Takaisin</button></div>
 </dialog>
 
 <dialog id="dlgBattle" class="dlg wide battle">
   <h2>Battle 1v1</h2>
-  <p class="muted">Valitse vastustaja. Voitto avaa seuraavan writerin: toy → king.</p>
+  <p class="muted">Valitse vastustaja. Voitto avaa seuraavan writerin, toysta kingiin.</p>
   <div id="btBody"></div>
-  <div class="row end"><button id="btCancel" class="btn ghost">Peruuta</button><button id="btStart" class="btn accent">Aloita battle</button></div>
+  <div class="row end foot"><button id="btCancel" class="btn ghost">Peruuta</button><button id="btStart" class="btn accent">Aloita battle</button></div>
 </dialog>
 <dialog id="dlgBattleRes" class="dlg wide battle">
   <div id="brBody"></div>
-  <div class="row end"><button id="brClose" class="btn ghost">Sulje</button><button id="brSave" class="btn">Tallenna galleriaan</button><button id="brAgain" class="btn accent">Uusi battle</button></div>
+  <div class="row end foot"><button id="brClose" class="btn ghost">Jatka</button><button id="brSave" class="btn">Tallenna galleriaan</button><button id="brAgain" class="btn accent">Uusi battle</button></div>
 </dialog>
 
 <dialog id="dlgJury" class="dlg wide jury">
   <h2>Jamin tuomaristo</h2>
   <div id="juryBody"></div>
-  <div class="row end"><button id="jClose" class="btn ghost">Sulje</button><button id="jSave" class="btn accent">Tallenna galleriaan</button></div>
+  <div class="row end foot"><button id="jClose" class="btn ghost">Jatka</button><button id="jSave" class="btn accent">Tallenna galleriaan</button></div>
 </dialog>
 
 <dialog id="dlgSaveWork" class="dlg wide">
@@ -244,7 +249,7 @@
         <dl id="swStats" class="stats"></dl>
       </div>
     </div>
-    <div class="row end"><button class="btn ghost" value="no" formnovalidate>Peruuta</button><button class="btn accent" value="yes">Tallenna</button></div>
+    <div class="row end foot"><button class="btn ghost" value="no" formnovalidate>Peruuta</button><button class="btn accent" value="yes">Tallenna</button></div>
   </form>
 </dialog>
 
@@ -252,11 +257,11 @@
   <div class="wkhead"><h2 id="wkTitle"></h2><span class="muted" id="wkMeta"></span></div>
   <div class="wkimg"><img id="wkImg" alt=""></div>
   <dl id="wkStats" class="stats"></dl>
-  <div class="row end">
-    <button class="btn ghost" id="wkDel">Poista</button>
+  <div class="row end foot">
+    <button class="btn ghost first" id="wkDel">Poista</button>
+    <button class="btn ghost" id="wkClose">Takaisin</button>
     <button class="btn ghost" id="wkRename">Nimeä uudelleen</button>
-    <button class="btn" id="wkPng">Lataa PNG</button>
-    <button class="btn accent" id="wkClose">Sulje</button>
+    <button class="btn accent" id="wkPng">Lataa PNG</button>
   </div>
 </dialog>
 
@@ -264,16 +269,16 @@
   <form method="dialog">
     <h2>Asetukset</h2>
     <label class="field">Seinän resoluutio <select id="setQuality"></select><small>Muutos rakentaa seinän uudelleen ja tyhjentää sen.</small></label>
-    <label class="field">Renderöintiskaala <span><input id="setScale" type="range" min="0.5" max="2" step="0.25"> <output id="setScaleOut"></output></span></label>
-    <label class="field">Fps-raja <select id="setFps"></select><small id="hzInfo"></small></label>
+    <label class="field">Piirtotarkkuus <span><input id="setScale" type="range" min="0.5" max="2" step="0.25"> <output id="setScaleOut"></output></span><small>Pienempi on nopeampi, suurempi terävämpi.</small></label>
+    <label class="field">Ruutunopeuden raja <select id="setFps"></select><small id="hzInfo"></small></label>
     <label class="field">Realismi <select id="setRealism">
-      <option value="rento">Rento – maali ei lopu, ei tukoksia</option>
-      <option value="aito">Aito – maali loppuu, varapurkkeja rajattomasti</option>
-      <option value="hardcore">Hardcore – vain repun purkit</option></select></label>
+      <option value="rento">Rento: maali ei lopu, ei tukoksia</option>
+      <option value="aito">Aito: maali loppuu, varapurkkeja rajattomasti</option>
+      <option value="hardcore">Hardcore: vain repun purkit</option></select></label>
     <label class="field">Lämpötila <span><input id="setTemp" type="range" min="-10" max="35" step="1"> <output id="setTempOut"></output></span><small>Kylmässä purkin paine on matalampi.</small></label>
-    <label class="field">Piirtopöydän kynän paine <select id="setPen"><option value="flow">Virtaus</option><option value="dist">Etäisyys (kovempi = lähempänä)</option></select></label>
-    <label class="check"><input id="setFpsShow" type="checkbox"> Näytä fps</label>
-    <div class="row end"><button class="btn accent" value="ok">Valmis</button></div>
+    <label class="field">Piirtopöydän kynän paine <select id="setPen"><option value="flow">Säätää maalin virtausta</option><option value="dist">Säätää etäisyyttä: kovempi paine on lähempänä</option></select></label>
+    <label class="check"><input id="setFpsShow" type="checkbox"> Näytä ruutunopeus studiossa</label>
+    <div class="row end foot"><button class="btn" value="ok">Takaisin</button></div>
   </form>
 </dialog>
 
@@ -281,7 +286,7 @@
   <form method="dialog">
     <h2>Ohjaus</h2>
     <div id="helpBody" class="helpgrid"></div>
-    <div class="row end"><button class="btn accent" value="ok">Selvä</button></div>
+    <div class="row end foot"><button class="btn" value="ok">Takaisin</button></div>
   </form>
 </dialog>
 
@@ -289,7 +294,7 @@
   <form method="dialog">
     <h2 id="cfTitle"></h2>
     <p id="cfText"></p>
-    <div class="row end"><button class="btn ghost" value="no">Peruuta</button><button class="btn accent" value="yes" id="cfYes">Jatka</button></div>
+    <div class="row end foot"><button class="btn ghost" value="no">Peruuta</button><button class="btn accent" value="yes" id="cfYes">Jatka</button></div>
   </form>
 </dialog>
 
@@ -306,14 +311,14 @@
         <button data-et="poly" title="Monikulmio (G): klikkaa kulmat, Enter sulkee">Monikulmio</button>
         <button data-et="rect" title="Suorakulmio (R)">Suorakulmio</button>
         <button data-et="ellipse" title="Ellipsi (E)">Ellipsi</button>
-        <button data-et="ruler" title="Viivain (L): klikkaa pisteet, snap kulmaan ja pituuteen. Alt = vapaa. Enter tai sama piste uudelleen lopettaa, Backspace poistaa pisteen">Viivain</button>
+        <button data-et="ruler" title="Viivain (L): klikkaa pisteet, kulma ja pituus kohdistuvat. Alt vapauttaa. Enter tai sama piste uudelleen lopettaa, Backspace poistaa pisteen">Viivain</button>
         <button data-et="stamp" title="Leimasin (M): klikkaa tai vedä, muoto leikkautuu suoraan. Q/W kääntää 15°, [ ] koko">Leimasin</button>
         <button data-et="pattern" title="Kuviointi (P): vedä alue, se täyttyy valitulla muodolla">Kuviointi</button>
       </div>
-      <div class="tgroup" data-label="Pituussnap (cm)" data-opt="snap"><div id="edLen" class="seg mini"></div></div>
-      <div class="tgroup" data-label="Kulmasnap" data-opt="ruler"><div id="edAng" class="seg mini"></div></div>
+      <div class="tgroup" data-label="Pituus askelin (cm)" data-opt="snap"><div id="edLen" class="seg mini"></div></div>
+      <div class="tgroup" data-label="Kulma askelin" data-opt="ruler"><div id="edAng" class="seg mini"></div></div>
       <div class="tgroup" data-label="Leikkauksen leveys (cm, telat 10/18/25)" data-opt="ruler"><div id="edWidth" class="seg mini"></div></div>
-      <p class="small muted" data-opt="snap">Alt pohjassa = vapaa leikkaus ilman snappia.</p>
+      <p class="small muted" data-opt="snap">Alt pohjassa leikkaa vapaasti ilman kohdistusta.</p>
       <div class="tgroup" data-label="Muoto" data-opt="shape"><div id="edShapes" class="shgrid"></div></div>
       <div class="tgroup" data-label="Koko" data-opt="shape"><div class="rng"><input type="range" id="edSize"><span id="edSizeV"></span></div></div>
       <div class="tgroup" data-label="Kierto (Q/W)" data-opt="shape"><div class="rng"><input type="range" id="edRot"><span id="edRotV"></span></div></div>
@@ -340,8 +345,8 @@
     </div>
     <div class="edcanvas"><canvas id="edCanvas"></canvas></div>
   </div>
-  <div class="row end">
-    <button id="edCancel" class="btn ghost">Sulje</button>
+  <div class="row end foot">
+    <button id="edCancel" class="btn ghost">Peruuta</button>
     <button id="edSave" class="btn accent">Tallenna ja käytä</button>
   </div>
 </dialog>
@@ -357,28 +362,28 @@
     </div>
     <div class="edcanvas"><canvas id="stCanvas"></canvas></div>
   </div>
-  <div class="row end"><button id="stCancel" class="btn ghost">Sulje</button><button id="stSave" class="btn accent">Valmis: lyö seinään</button></div>
+  <div class="row end foot"><button id="stCancel" class="btn ghost">Peruuta</button><button id="stSave" class="btn accent">Lyö seinään</button></div>
 </dialog>
 
 <dialog id="dlgPaste" class="dlg wide">
-  <h2>Wheat paste</h2>
-  <p class="muted small">Tulosta oma teos blackbookista tai tarra paperille ja liisteröi se seinään sandwich-menetelmällä: liisteri seinään, paperi, liisteri päälle.</p>
+  <h2>Liisterijuliste</h2>
+  <p class="muted small">Tulosta oma teos galleriasta tai tarra paperille ja liisteröi se seinään kerroksittain: liisteri seinään, paperi, liisteri päälle.</p>
   <div id="psList" class="pslist"></div>
   <p id="psEmpty" class="muted small" hidden>Galleria on tyhjä. Tallenna ensin teos galleriaan tai tee tarra.</p>
   <div class="row wrap">
     <label class="lbl">Koko <select id="psSize"></select></label>
     <div id="psOrient" class="stbtns"></div>
-    <label class="lbl"><input type="checkbox" id="psSandwich"> Liisteri myös paperin päälle</label>
+    <label class="lbl check"><input type="checkbox" id="psSandwich"> Liisteri myös paperin päälle</label>
   </div>
   <div class="row"><span class="lbl">Ikä</span><div id="psAge" class="stbtns"></div></div>
-  <div class="row end"><button id="psCancel" class="btn ghost">Sulje</button><button id="psOk" class="btn accent">Valitse ja liisteröi</button></div>
+  <div class="row end foot"><button id="psCancel" class="btn ghost">Peruuta</button><button id="psOk" class="btn accent">Valitse ja liisteröi</button></div>
 </dialog>
 
 <dialog id="dlgTuning" class="dlg">
   <form method="dialog">
     <h2>Testaajan säätöpaneeli</h2>
     <div id="tuneBody"></div>
-    <div class="row end"><button class="btn accent" value="ok">Sulje</button></div>
+    <div class="row end foot"><button class="btn" value="ok">Takaisin</button></div>
   </form>
 </dialog>
 
