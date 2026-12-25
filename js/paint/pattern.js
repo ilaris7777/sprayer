@@ -103,8 +103,10 @@ export function scatter(pat, n, x0, y0, mx, my, st, C, kern = 0) {
   C.n = k; st.s = s;
   if (g.flat || g.ts > 0.01) {
     const { ay, ca, sa, ts, tc, tsn, stretch } = g, near = C.near, back = 1 - 0.25 * ts, off = g.shift * 0.4, fk = 1 / (g.Rs * 1.5);
+    // a flat cap's thin side is only a few pixels: take the blur off it too
+    const thin = ay < 1 ? ay * Math.sqrt(Math.max(0.15, 1 - 0.8 * kern * (1 / (ay * ay) - 1) / (cSig * cSig))) : ay;
     for (let j = 0; j < k; j++) {
-      let x = X[j], y = Y[j] * ay;
+      let x = X[j], y = Y[j] * (j < near ? thin : ay);
       if (g.flat) { const t = x * ca - y * sa; y = x * sa + y * ca; x = t; }
       if (ts > 0.01) {
         let u = x * tc + y * tsn; const v = y * tc - x * tsn;
