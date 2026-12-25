@@ -1,4 +1,5 @@
 import { hslToHex } from '../shared/color.js';
+import { SECRET_COLORS } from '../secrets/maalit-varit.js'; // secret paints: always resolvable by id, never listed in PALETTE
 
 // 64 colours: 12 families x 4 steps, 8 greys, 4 neon, 2 metal, 2 candy.
 const FAMILIES = [
@@ -31,6 +32,7 @@ PALETTE.push(
   { id: 'k1', code: 'C-2', name: 'Candy sininen', family: 'Candy', hex: '#1f4fd1', type: 'candy' },
 );
 export const COLOR_BY_ID = Object.fromEntries(PALETTE.map((c) => [c.id, c]));
+for (const c of SECRET_COLORS) Object.defineProperty(COLOR_BY_ID, c.id, { value: c, enumerable: false });
 
 // Paint type for a colour: special colours force their type; standard ones use the chosen line.
 export function paintTypeFor(color, line) {

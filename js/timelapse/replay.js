@@ -101,7 +101,7 @@ export class Replay {
       const paint = PAINTS[paintTypeFor(color, line)] || PAINTS.matte;
       const cap = s.cap === 'saato' || CAP_BY_ID[s.cap]?.dial ? dialCap(s.dial ?? 3) : CAP_BY_ID[s.cap] || CAP_BY_ID.universal;
       eng.setContext(paint, re);
-      Object.assign(this.cur, { paint, cap, rgb, flow: cap.flow * paint.pressure, tilt: (s.tilt || 0) * Math.PI / 180, tiltDir: s.tdir ?? -Math.PI / 2, angle: s.ang || 0, shake: s.shake ?? 1 });
+      Object.assign(this.cur, { paint, cap, rgb, rgbAt: color.rgbAt, flow: cap.flow * paint.pressure, tilt: (s.tilt || 0) * Math.PI / 180, tiltDir: s.tdir ?? -Math.PI / 2, angle: s.ang || 0, shake: s.shake ?? 1 });
     } else if (s.kind === 'roller' || s.kind === 'brush') {
       const tool = WET_BY_ID[s.cap];
       if (tool) { this.cur.ws = { tool, rgb, load: s.load ?? 1, along: s.along ?? 0 }; wetBegin(eng, this.cur.ws); }
@@ -122,6 +122,7 @@ export class Replay {
       return;
     }
     if (!c.cap) { this.clock(tp); return; }
+    if (c.rgbAt) { c.cm = (c.cm || 0) + Math.hypot(p[0] - q[0], p[1] - q[1]); c.rgb = c.rgbAt(c.cm); } // [maalit] a paint whose shade moves along the line
     const flow = p[4] ?? c.flow, spit = p[5] || 0;
     if (flow <= 0 && !spit) { this.clock(tp); return; }
     // long ticks (a still hand) are split so the speckle count stays within the engine's limit

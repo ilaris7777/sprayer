@@ -3,6 +3,7 @@
 // on the page and only the wall is baked elsewhere. Runs only while the menu is open and frees its engine soon after.
 import { createPainter, MENU_W, MENU_H } from './menu-painter.js';
 import { wallAside } from '../surfaces/baker.js';
+import { lastKing } from '../career/meta.js'; // [maalit] the last king is still on the wall
 
 const REST = 15000;  // ms with the menu closed before the engine is let go
 const START = 10000; // ms for the worker's code to load before the page paints by itself
@@ -25,8 +26,8 @@ export function createMenuBg(app) {
     const on = open();
     clearTimeout(restT);
     if (on) freed = false; else restT = setTimeout(() => { freed = true; to?.({ free: true }); painter?.free(); bg.ready = false; }, REST);
-    to?.({ run: on });
-    if (painter && on) start();
+    to?.(on ? { run: on, king: lastKing() } : { run: on });
+    if (painter && on) { painter.king = lastKing(); start(); }
   }
 
   // ---- on the page ----

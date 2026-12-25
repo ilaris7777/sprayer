@@ -3,7 +3,7 @@
 import { PaintEngine } from '../paint/engine.js';
 import { compositeRegion } from '../render/compositor.js';
 import { StrokePlayer } from '../lessons/painter.js';
-import { fitWord } from '../lessons/font.js';
+import { fitWord, cleanWord } from '../lessons/font.js';
 import { Sh, rasterize, hatch, contours } from '../lessons/shapes.js';
 
 const PPC = 3, WCM = 400, HCM = 200;
@@ -17,8 +17,9 @@ const MAX_PIECES = 11;
 export const MENU_W = WCM * PPC, MENU_H = HCM * PPC;
 
 // g: 2d context of a MENU_W x MENU_H canvas; bake(spec): the wall or a promise of it; fade(on): hide or show the picture;
-// look: draw a small wall first (only where baking does not hold up the page).
-export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look = false }) {
+// look: draw a small wall first (only where baking does not hold up the page);
+// king: the tag of the last king, painted with a crown once a wall [maalit]; painter.king = tag changes it.
+export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look = false, king = '' }) {
   let eng = null, img = null, player = null, wait = 0.8, placed = [], n = 0, building = false, making = 0, turn = 0, shown = false, broken = false;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -66,8 +67,8 @@ export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look
         if (!eng) return;
         const kind = rnd(), big = kind > 0.55, w = big ? 140 + rnd() * 70 : 90 + rnd() * 60, h = w * (big ? 0.5 : 0.42);
         const half = spot(w, h);
-        const word = WORDS[Math.floor(rnd() * WORDS.length)];
-        const plan = kind < 0.4 ? tagPlan(word, half) : kind < 0.55 ? fatPlan(word, half) : throwPlan(word, half);
+        const word = WORDS[Math.floor(rnd() * WORDS.length)], kw = n === 1 ? cleanWord(king, 8) : '';
+        const plan = kw.length > 1 ? crowned(tagPlan(kw, half), half) : kind < 0.4 ? tagPlan(word, half) : kind < 0.55 ? fatPlan(word, half) : throwPlan(word, half);
         placed.push(half); n++;
         player = new StrokePlayer(eng, plan.strokes, plan.cans, { wobble: 0.04, seed: n + 3, gap: 0.12 });
       } catch (e) { console.warn('menu bg', e); player = null; wait = 1; } finally { building = false; }
@@ -84,6 +85,11 @@ export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look
     strokes.push(st(0, [[x0, y + 2], [x1, y - 3]], { cap: 'nyfat', dist: [8, 30], speed: [30, 90] }));
     if (rnd() < 0.5) { const q = L.strokes[0][0]; strokes.push(st(0, [q, [q[0] + 0.15, q[1]]], { cap: 'nyfat', dist: 5, speed: 0.6 })); }
     return { cans: [{ colorId: col, capId: cap, line: 'matte', shake: 1 }], strokes };
+  }
+  function crowned(p, r) { // [maalit] three points over the first letter
+    const w = Math.min(26, r.w * 0.16), x = r.x + r.w * 0.2, y = r.y - 2, h = w * 0.62;
+    p.strokes.push(st(0, [[x, y], [x - w * 0.08, y - h], [x + w * 0.27, y - h * 0.42], [x + w * 0.5, y - h * 1.12], [x + w * 0.73, y - h * 0.42], [x + w * 1.08, y - h], [x + w, y]], { cap: p.cans[0].capId, dist: 9, speed: 40 }));
+    return p;
   }
   // fat cap tag: wide, slow enough to run
   function fatPlan(word, r) {
@@ -127,6 +133,7 @@ export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look
     step,
     get ready() { return !!eng; },
     get pieces() { return n; },
+    set king(tag) { king = tag || ''; },
     free() { eng = null; img = null; player = null; making = 0; if (shown) fade(false); }, // the picture on the canvas stays
   };
 }

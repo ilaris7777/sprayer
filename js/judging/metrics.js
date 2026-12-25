@@ -13,6 +13,7 @@ const HOT_MAJOR = [1, 2, 3, 4, 5, 6, 7];
 export const HOT_WORD = { 1: 'putken', 2: 'ikkunan', 3: 'ritilän', 4: 'oven', 5: 'kaapin', 6: 'halkeaman', 7: 'kyltin' };
 const FAT = new Set(['nyfat', 'pinkfat', 'superfat', 'astrofat', 'soft']);
 const THIN = new Set(['superskinny', 'skinny', 'needle', 'universal', 'pocket', 'calli']);
+THIN.add('ss-proto').add('ss-sulka'); // the secret caps draw lines too (js/secrets/maalit-varit.js)
 
 const lum = (r, g, b) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 function hsl(r, g, b) {
