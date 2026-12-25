@@ -229,6 +229,7 @@ export function imageMetrics(eng, keep) {
     // muddy mix: grey-brown low-saturation paint where saturated cans were sprayed
     let mud = 0; for (const c of sig) if (c.s < 0.25 && c.l > 0.15 && c.l < 0.75) mud += c.share;
     m.mud = mud;
+    m.mudDark = sig.reduce((a, c) => a + (c.s < 0.25 && c.l > 0.15 && c.l < 0.28 ? c.share : 0), 0); // writerit: a black outline with a breath of colour on it, see jury.js
   }
   // outline: is the colour at the edges different from the colour inside?
   if (sig.length >= 2) {

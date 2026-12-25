@@ -84,7 +84,9 @@ function criteria(M, ctx) {
   const greyCans = (s.colors || []).some((id) => /^g[1-6]$/.test(id) || COLOR_BY_ID[id]?.family === 'Ruskea');
   // grey-brown mix, or colours blended all over with no drawn structure on top
   const overmix = !s.lineLenCm && !s.kinds.roller && !s.kinds.brush ? Math.max(0, (m.blend - 0.08) * 4) : 0;
-  const mud = Math.max(greyCans ? 0 : (m.mud || 0), overmix);
+  // a black outline over fresh colour picks up a little of it and gets a shade lighter: it is still an outline, not mud (this dropped good pieces by two points)
+  const outlineCan = (s.colors || []).some((id) => id === 'g0' || (COLOR_BY_ID[id]?.hex && [1, 3, 5].every((i) => parseInt(COLOR_BY_ID[id].hex.slice(i, i + 2), 16) < 48)));
+  const mud = Math.max(greyCans ? 0 : (m.mud || 0) - (outlineCan ? m.mudDark || 0 : 0), overmix);
   // a fade makes in-between hues (yellow + blue → green): they are not clashing colours
   const hEff = m.blend > 0.03 && h >= 3 ? h - 1 : h;
   const harmony = hEff <= 1 ? 8.5 : hEff === 2 ? (m.hueSpread > 140 ? 10 : m.hueSpread < 50 ? 9 : 7.5) : hEff === 3 ? (m.hueSpread > 100 ? 8.5 : 7.5) : hEff === 4 ? 6.5 : band(hEff, [5, 5], [8, 3]);
