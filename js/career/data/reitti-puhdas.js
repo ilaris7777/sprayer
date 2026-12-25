@@ -125,7 +125,7 @@ registerMissions([
     win: [['kiisu', 'Noin! Nyt se näyttää siltä, että sulla on ollut mummo!'], ['', 'Kirjoitat nimesi vihkoon. Alla on Utun merkintä. Siinä lukee: Moi.']],
     lose: [['kiisu', 'Kulma karkasi! Se tekee sitä! Pidä purkki samassa asennossa ja liikuta koko kättä!']],
     requires: { missions: ['rp-4-2'] },
-    params: { lesson: 'p2-calli', minScore: 62, note: 'Kiisu vihon ääressä: kulma pysyy, koko käsi liikkuu.', skill: { kirjain: 1 } },
+    params: { lesson: 's-calli', minScore: 62, note: 'Kiisu vihon ääressä: kulma pysyy, koko käsi liikkuu.', skill: { kirjain: 1 } },
     reward: { money: 0, rep: 12, rel: { kiisu: 1 } },
   },
   {
@@ -217,7 +217,7 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-4-9', chapter: 4, type: 'apurina', title: 'Mitä jää väliin', giver: 'halla', optional: true,
-    brief: 'Halla luonnostelee ja vetää reunat. Sinä täytät. Hän ei selitä, mitä tekee, koska sen näkee.',
+    brief: 'Sana on TILA. Halla luonnostelee sen ja vetää reunat, sinä täytät. Hän ei selitä, mitä tekee, koska sen näkee.',
     intro: [
       ['halla', 'Mä teen reunat. Sä teet sen, mitä jää väliin.'],
       ['', 'Hän aloittaa, eikä katso sinuun kertaakaan. Hän katsoo varjoasi seinässä.'],
@@ -448,20 +448,21 @@ registerMissions([
 registerMissions([
   {
     ...R, ...TUNNELI, id: 'rp-5-5', chapter: 5, type: 'apurina', title: 'Routaraja', giver: 'halla',
-    brief: 'Yksi seinä, kaksi puolta. Hallan puoli on jäätä. Sinun puolesi saa olla, mitä se on. Keskellä on kohta, jossa ne koskevat.',
+    brief: 'Yksi seinä, kaksi tekijää ja yksi nimi. Halla vetää luonnoksen ja halkeamat. Kylmän hän antaa sinulle.',
     intro: [
       ['', 'Kolmantena tiistaina Halla seisoo suulla. Hän ei selitä kahta viikkoa. Hän ojentaa purkin.', { ...KESA, notDone: 'rp-5-7k' }],
       ['', 'Portti on kiinni, ja avain on Hallan taskussa. Niitä kahta viikkoa hän ei selitä vieläkään. Hän ojentaa purkin.', { ...KESA, done: 'rp-5-7k' }],
       ['', 'Kaksi otsalamppua, yksi seinä. Valokiilat osuvat toisiinsa keskellä.', EI],
-      ['halla', 'Vasen puoli on mun. Sä tiedät sen jo.', { picked: { 'c3-05': 'vierekkain' } }],
-      ['halla', 'Satamassa sä maalasit meidän nimellä. Tänään sä kirjoitat omasi.', { picked: { 'c3-05': 'kylla' } }],
-      ['halla', 'Satamassa sä sanoit: mun nimi tai ei mitään. Tänään se mahtuu tähän.', { picked: { 'c3-05': 'ei' } }],
-      ['halla', 'Mun puoli on kylmä. Sun puoli on se toinen.'],
+      ['', 'Hän luonnostelee seinään sinun nimesi. Hän ei kysy, miten se kirjoitetaan.'],
+      ['halla', 'Satamassa oli kaksi nimeä vierekkäin. Tänään yksi riittää.', { picked: { 'c3-05': 'vierekkain' } }],
+      ['halla', 'Satamassa sä maalasit ilman nimeä. Tässä se on.', { picked: { 'c3-05': 'kylla' } }],
+      ['halla', 'Satamassa sä sanoit: mun nimi tai ei mitään. Tässä.', { picked: { 'c3-05': 'ei' } }],
+      ['halla', 'Mä teen halkeamat. Sä teet kylmän.'],
     ],
-    win: [['halla', 'Keskeltä ei näe, kumpi teki mitä.'], ['', 'Hän katsoo sitä kohtaa pitkään. Se taitaa olla paras asia, minkä hän on tänä vuonna sanonut.']],
+    win: [['halla', 'Siitä ei näe, kumpi teki mitä.'], ['', 'Hän katsoo seinää pitkään. Se taitaa olla paras asia, minkä hän on tänä vuonna sanonut.']],
     lose: [['halla', 'Raja jäi näkyviin. Se näyttää riidalta.']],
-    requires: { when: jompi('rp-5-4k', 'rp-5-4e'), why: 'Maalaa ensin yksi viikko ilman apua' },
-    params: { lesson: 'p3-routa', with: 'halla', minScore: 65, note: 'Kylmä ja lämmin kohtaavat keskellä. Huurre tehdään purkkia kallistamalla, ei piirtämällä.', skill: { sommittelu: 1 } },
+    requires: { when: jompi('rp-5-4k', 'rp-5-4e'), why: 'Tunnelissa on ensin yksi seinä kesken' },
+    params: { lesson: 's-routa', with: 'halla', minScore: 65, note: 'Halla teki halkeamat, sinä kylmän. Huurre tehdään purkkia kallistamalla, ei piirtämällä.', skill: { purkki: 2 } },
     reward: { money: 0, rep: 20, rel: { utu: 1 } },
   },
   {
@@ -699,7 +700,7 @@ registerMissions([
     win: [['halla', 'Tossa on sama virhe kuin nykyisessä. Pidä se.'], ['', 'Hän telaa molemmat nimet piiloon ennen kuin Elvi ehtii tulla. Kaksi tagia, yksi kerros.']],
     lose: [['halla', 'Käsi epäröi. Silloin se ei epäröinyt. Silloin sä et vielä tiennyt, mitä voi mennä pieleen.']],
     requires: { missions: ['rp-6-2'] },
-    params: { lesson: 'p2-tagi', minScore: 70, note: 'Halla: ensimmäisessä tagissa on sama virhe kuin viimeisessä. Pidä se.', skill: { viiva: 2 } },
+    params: { lesson: 's-tagi', minScore: 70, note: 'Halla: ensimmäisessä tagissa on sama virhe kuin viimeisessä. Pidä se.', skill: { viiva: 2 } },
     reward: { money: 0, rep: 20, rel: { halla: 1 }, note: { id: 'rp-hala', title: 'HALA, yksi L', text: 'Hallan ensimmäinen tagi on seitsemännen lampun takana neljänkymmenen kerroksen alla. Toinen L ei mahtunut. Hän on ainoa, joka tietää paikan. Oli.', npc: 'halla' } },
   },
   {
@@ -892,7 +893,7 @@ registerMissions([
   },
   {
     ...R, id: 'rp-7-3', chapter: 7, type: 'exam', title: 'Lamppu vai Lampi', giver: 'iiro', district: 'haarala', spot: 'haarala-paja', optional: true,
-    brief: 'Iiro on irtisanoutunut. Hänellä on uudet kengät, yksi purkki ja kysymys, jota lomakkeessa ei ollut. Näytä hänelle, miten oma nimi kirjoitetaan, niin puhtaasti että hän ehtii nähdä jokaisen vedon.',
+    brief: 'Iiro on irtisanoutunut. Hänellä on uudet kengät, yksi purkki ja kysymys, jota lomakkeessa ei ollut. Näytä hänelle, miten oma nimi kirjoitetaan: ensin niin rauhassa, että hän ehtii nähdä jokaisen vedon, ja sitten niin kuin se oikeasti tehdään.',
     intro: [
       ['iiro', 'Olen mitannut viivoja kohta vuoden. En ole tehnyt yhtään.'],
       ['halla', 'Näytä sä sille. Mä en osaa selittää.'],
@@ -906,7 +907,7 @@ registerMissions([
     ],
     lose: [['iiro', 'Anteeksi, en ehtinyt nähdä. Voisitko tehdä sen vielä kerran, vähän rauhallisemmin?']],
     requires: { missions: ['rp-7-1'] },
-    params: { lesson: 'p2-tagi', minScore: 82 },
+    params: { lesson: 's-tagi', minScore: 82 },
     reward: { money: 0, rep: 20, rel: { iiro: 2 }, items: [{ label: 'Iiron vanha lomake' }] },
   },
   {
