@@ -54,7 +54,7 @@ export function createMenuBg(app) {
       try {
         const kind = rnd(), big = kind > 0.55, w = big ? 140 + rnd() * 70 : 90 + rnd() * 60, h = w * (big ? 0.5 : 0.42);
         const half = spot(w, h);
-        const word = WORDS[Math.floor(rnd() * WORDS.length)], king = n === 2 ? cleanWord(lastKing(), 8) : ''; // [maalit] once a wall
+        const word = WORDS[Math.floor(rnd() * WORDS.length)], king = n === 1 ? cleanWord(lastKing(), 8) : ''; // [maalit] once a wall
         const plan = king.length > 1 ? crowned(tagPlan(king, half), half) : kind < 0.4 ? tagPlan(word, half) : kind < 0.55 ? fatPlan(word, half) : throwPlan(word, half);
         placed.push(half); n++;
         player = new StrokePlayer(eng, plan.strokes, plan.cans, { wobble: 0.04, seed: n + 3, gap: 0.12 });

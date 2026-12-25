@@ -47,19 +47,19 @@
 .sxm-can { flex: none; width: 26px; height: 34px; border-radius: 7px 7px 4px 4px; background: var(--c); box-shadow: inset -5px 0 7px #0005, inset 4px 0 5px #fff2, 0 2px 5px #0008; }
 .sxm-list .ura-toolrow { grid-template-columns: 34px 1fr auto auto; }
 #palette .sxm-fam .sw.revontuli { background: linear-gradient(120deg, #3df29a, #38b9f2 45%, #7f7bff 70%, #c05cf0) !important; }
-.sxm-say { margin: 0; font-size: 14px; line-height: 1.4; color: var(--jc); opacity: 0; transition: opacity .8s .5s; }
-.jcard.on .sxm-say { opacity: 1; }
+.dlg.jury .sxm-say { margin: 0; font-size: 14px; line-height: 1.4; color: var(--jc); opacity: 0; transition: opacity .8s .5s; }
+.dlg.jury .jcard.on .sxm-say { opacity: 1; }
 .sxm-guests { display: flex; gap: 10px; margin-top: 10px; transition: opacity 1s .4s; }
 #juryBody.revealing .sxm-guests { opacity: 0; }
 .sxm-guest { flex: 1; display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: var(--bg3); border: 1px solid var(--line); border-radius: var(--r-m); }
-.sxm-guest p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
-.sxm-guest .jwho { flex: none; }
-.sxm-guest.dark { background: #060607; border-color: #1c1c21; } .sxm-guest.dark p { font: 22px/1 var(--f-tag); color: #8f8d98; }
+.dlg.jury .sxm-guest p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.dlg.jury .sxm-guest .jwho { flex: 0 0 auto; } .sxm-guest .jwho small { white-space: nowrap; }
+.sxm-guest.dark { background: #060607; border-color: #1c1c21; } .dlg.jury .sxm-guest.dark p { font: 22px/1 var(--f-tag); color: #8f8d98; }
 .sxm-varjo { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 60% 40%, #17171c, #020203 70%); box-shadow: 0 0 0 1px #26262d; }
-.sxm-guest.all { justify-content: center; } .sxm-guest.all p { color: var(--mute); }
+.sxm-guest.all { justify-content: center; } .dlg.jury .sxm-guest.all p { color: var(--mute); }
 .sxm-kaktus { position: absolute; right: 12px; bottom: 10px; width: 54px; height: 60px; opacity: .8; }
 .dlg.jury .jtotal { position: relative; }
-@media (prefers-reduced-motion: reduce) { .sxm-say, .sxm-guests { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dlg.jury .sxm-say, .sxm-guests { transition: none; } }
 .sxm-tahra { position: absolute; right: 26px; bottom: 34px; width: 170px; height: 170px; z-index: 0; pointer-events: none; opacity: .75; }
 .sxm-kuula { position: absolute; left: 0; bottom: 10px; z-index: 5; width: 13px; height: 13px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 34% 30%, #fff, #b9bdc6 34%, #5b5f69 72%, #2b2d33); box-shadow: 0 5px 5px -2px #000a; animation: sxmKuula 6.4s cubic-bezier(.16, .5, .5, 1) both; }
 @keyframes sxmKuula { from { transform: translate(24vw, -60px); opacity: 0; } 5% { transform: translate(25vw, 0); opacity: 1; } 8% { transform: translate(27vw, -14px); } 12% { transform: translate(30vw, 0); } 80% { transform: translate(66vw, 0); opacity: 1; } 92% { transform: translate(66.6vw, 0); opacity: 1; } to { transform: translate(66.6vw, 0); opacity: 0; } }

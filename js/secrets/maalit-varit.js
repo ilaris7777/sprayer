@@ -12,7 +12,7 @@ const toHex = (rgb) => `#${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v
 export const SECRET_PAINTS = {
   sakka: { id: 'sakka', name: 'Pohjasakka', finish: 0, pressure: 0.85, cover: 1.05, dotAlpha: 1.0, drip: 1.15, dryTau: 17, note: 'monen purkin viimeiset tipat, matta ja sameaa' },
   betoni: { id: 'betoni', name: 'Kivisatama', finish: 1, pressure: 0.85, cover: 1.0, dotAlpha: 0.95, drip: 0.9, dryTau: 15, note: 'sama harmaa kuin kaupungissa, kiiltää vasta sivuvalossa' },
-  liitu: { id: 'liitu', name: 'Liitu', finish: 0, pressure: 0.62, cover: 0.82, dotAlpha: 0.72, drip: 0.12, dryTau: 5, note: 'pölyävä matta, ei juuri valu, kuivuu heti' },
+  liitu: { id: 'liitu', name: 'Liitu', finish: 0, pressure: 0.7, cover: 0.92, dotAlpha: 0.85, drip: 0.12, dryTau: 5, note: 'pölyävä matta, ei juuri valu, kuivuu heti' },
   nimeton: { id: 'nimeton', name: 'Ei etikettiä', finish: 1, pressure: 1.0, cover: 1.2, dotAlpha: 1.05, drip: 1.0, dryTau: 15, note: 'kukaan ei tiedä, kuka tämän on tehnyt' },
   revontuli: { id: 'revontuli', name: 'Revontuli', finish: 3, pressure: 0.85, cover: 0.85, dotAlpha: 0.85, drip: 0.85, dryTau: 13, note: 'sävy vaihtuu viivan matkalla' },
   kingi: { id: 'kingi', name: 'Vanha satsi', finish: 1, pressure: 0.95, cover: 1.35, dotAlpha: 1.05, drip: 1.1, dryTau: 18, note: 'paksua ja vanhaa, satsi jota kukaan ei kirjannut' },
