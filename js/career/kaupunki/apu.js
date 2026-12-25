@@ -24,10 +24,12 @@ export const pickBy = (list, r) => list[Math.min(list.length - 1, Math.floor(r *
 // ---------- jobs ----------
 export const painted = (m) => !!m && !!MISSION_TYPES[m.type]?.usesBelt && !m.noPaint; // the player's own cans on a wall
 export const QUIET_TYPES = ['tarina', 'valinta', 'kutsu', 'sopimus', 'keikka']; // always pass, never a sport
-export const jobDay = (career, out) => Math.max(0, dayOf(career) - (painted(out.m) ? 1 : 0)); // the day the work was painted
+export const daysOf = (m) => MISSION_TYPES[m?.type]?.days ?? (['tarina', 'valinta', 'kutsu', 'sopimus'].includes(m?.type) ? 0 : 1); // the same rule as in missions.js finish()
+export const jobDay = (career, out) => Math.max(0, dayOf(career) - daysOf(out.m)); // the day the work was painted, read after the result
 export const titleOf = (id) => MISSION_BY_ID[id]?.title || id;
 export const doneList = (career) => MISSIONS.filter((m) => career.isDone(m.id));
-export const fmt1 = (v) => (Math.round((v || 0) * 10) / 10).toFixed(1).replace('.', ',');
+export const pts = (v) => String(Math.round((v || 0) * 10)); // scores are shown out of a hundred, like everywhere in the career
+export const at = (table, n) => table[Math.max(0, Math.min(table.length - 1, n))]; // numbers by chapter
 export const cap1 = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 // ---------- places in words: "missä" ----------
@@ -60,6 +62,13 @@ export const partOf = (id) => FORMS[id]?.[1] || nameOf(id);
 export const fromOf = (id) => FORMS[id]?.[2] || nameOf(id);
 export const onOf = (id) => fromOf(id).replace(/lt([aä])$/, 'll$1'); // "Kiisulla"
 export const toOf = (id) => fromOf(id).replace(/lt[aä]$/, 'lle'); // "Kiisulle"
+
+// ---------- small hand-drawn icons (stroke, 24 x 24) ----------
+const ICONS = {
+  tela: 'M4 5h13v5H4zM17 7.5h3v5h-8v3M12 15.5v5', kuppi: 'M5 9h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h2a2 2 0 0 1 0 5h-2M8 6c0-1 1-1 1-2M12 6c0-1 1-1 1-2', tori: 'M4 10l2-5h12l2 5M4 10v10h16V10M4 10c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0',
+  tahti: 'M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.7 6.4 20l1.4-6.3L3 9.4l6.4-.6z', lehti: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 8h7M7 11.5h7M7 15h4', lippu: 'M6 21V4M6 5h11l-2.5 3.5L17 12H6', risti: 'M5 5l14 14M19 5L5 19', kello: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
+};
+export function ico(name, cls = '') { const s = document.createElementNS?.('http://www.w3.org/2000/svg', 'svg'); if (!s) return el('i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', `urk-ico ${cls}`); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONS[name] || ICONS.tahti); s.append(p); return s; }
 
 // ---------- small lines on the result ----------
 // Every system says at most a line or two; the result shows the most important ones. say(out, { p: weight, cls, text } | { p, node })

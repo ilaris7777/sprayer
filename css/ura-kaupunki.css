@@ -1,1 +1,58 @@
-/* Calendar, rivals, collections, streaks and people. See docs/ura2-sopimus.md. */
+/* Calendar, rivals, collections, streaks and people. See docs/ura2-sopimus.md.
+   The living city is paper on the map: a torn calendar strip, a small newspaper, hand stamps. Dark panels elsewhere, like the hub. */
+.urk-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- the week, a strip torn from a wall calendar ---------- */
+.urk-strip { --paper: #f4ecd8; --inkp: #2b2520; position: absolute; left: 50%; top: 14px; transform: translateX(-50%) rotate(-.4deg); z-index: 2; display: flex; align-items: stretch; max-width: calc(100% - 150px); height: 62px; color: var(--inkp);
+  background: linear-gradient(180deg, #fbf5e6, var(--paper)); box-shadow: 0 1px 0 #0002, 0 8px 18px #0005; border-radius: 2px;
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; animation: uraFade .5s; }
+.urk-wk { display: grid; align-content: center; justify-items: center; min-width: 62px; padding: 0 10px 4px; background: #c8322c; color: #fff8ec; }
+.urk-wk small, .urk-cell small { font: 600 11px/1.1 var(--f-ui); letter-spacing: .5px; text-transform: uppercase; }
+.urk-wk b { font: 26px/1 var(--f-tag); }
+.urk-days { display: flex; margin: 0; padding: 0 4px 4px; list-style: none; }
+.urk-day { position: relative; width: 36px; display: grid; justify-items: center; align-content: center; gap: 3px; border-right: 1px solid #2b252018; }
+.urk-day:last-child { border-right: 0; }
+.urk-day b { font: 700 15px/1 var(--f-ui); }
+.urk-day .urk-ico { width: 17px; height: 17px; color: #7a6a55; }
+.urk-day.buff .urk-ico { color: #c8322c; }
+.urk-day.past { color: #2b252073; } .urk-day.past .urk-ico { opacity: .45; }
+.urk-day .urk-ico.x { position: absolute; inset: 0; width: 100%; height: 100%; padding: 13px 7px; color: #2b2520; opacity: .38; stroke-width: 1.4; }
+.urk-day.today::before { content: ""; position: absolute; inset: 6px 1px 6px; border: 2.5px solid #ff2d95; border-radius: 47% 53% 52% 48% / 55% 48% 52% 45%; transform: rotate(-5deg); }
+.urk-cell { display: grid; align-content: center; gap: 1px; padding: 0 12px 4px; border-left: 1px dashed #2b252040; min-width: 0; max-width: 176px; white-space: nowrap; }
+.urk-cell small { color: #7a6a55; }
+.urk-cell b { font: 700 16px/1.15 var(--f-ui); overflow: hidden; text-overflow: ellipsis; }
+.urk-cell span { font: 500 13px/1.15 var(--f-ui); color: #5a4c3b; overflow: hidden; text-overflow: ellipsis; }
+.urk-cell.buff b { color: #b3261f; }
+.ura-running:not([hidden]) ~ .urk-strip { display: none; }
+
+/* ---------- Kivisataman Kaiku ---------- */
+.urk-paper { position: absolute; left: 18px; bottom: 16px; z-index: 3; width: 312px; max-height: calc(100% - 100px); overflow: auto; padding: 12px 16px 12px; color: #26211b; background: linear-gradient(105deg, #0000 49.7%, #00000012 50%, #0000 50.3%), linear-gradient(180deg, #f7f1e1, #ebe1c9);
+  box-shadow: 0 1px 0 #fff8 inset, 3px 3px 0 #d9ceb2, 6px 6px 0 #cbbf9f, 0 18px 34px #0008; transform: rotate(-1.3deg); transform-origin: 0 100%; user-select: text; }
+.urk-paper[hidden], .urk-fold[hidden] { display: none; }
+.urk-paper.in { animation: urkPaper .5s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes urkPaper { from { opacity: 0; transform: translateY(26px) rotate(-6deg) scale(.94); } }
+.urk-paper header { display: grid; justify-items: center; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 3px double #26211b; text-align: center; }
+.urk-paper header b { font: 700 23px/1 var(--f-tag); letter-spacing: -.3px; white-space: nowrap; font-size: 19px; }
+.urk-paper header small { margin-top: 5px; font: 600 12px/1 var(--f-ui); letter-spacing: .4px; color: #6b5d49; }
+.urk-item + .urk-item { margin-top: 9px; padding-top: 8px; border-top: 1px solid #26211b38; }
+.urk-item h3 { margin: 0 0 3px; font: 700 17px/1.1 var(--f-ui); }
+.urk-item.lead h3 { font-size: 22px; line-height: 1.05; }
+.urk-item p { margin: 0; font: 400 13.5px/1.38 var(--f-body); }
+.urk-item.lead p { font-size: 14.5px; }
+.urk-x { display: block; margin: 9px 0 0 auto; padding: 3px 8px; border: 0; background: none; color: #6b5d49; font: 700 13px var(--f-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.urk-x:hover { color: #b3261f; }
+.urk-fold { position: absolute; left: 18px; bottom: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 9px; border: 0; border-radius: 2px; color: #26211b; background: linear-gradient(180deg, #f7f1e1, #e6dabd); box-shadow: 2px 2px 0 #cbbf9f, 0 8px 18px #0006; transform: rotate(-2deg); font: 700 14px var(--f-ui); cursor: pointer; transition: transform .15s; }
+.urk-fold:hover { transform: rotate(-2deg) translateY(-2px); }
+
+/* ---------- Oma seinä: the works Monday washed ---------- */
+.urk-old { margin-top: 20px; padding-top: 6px; border-top: 1px solid var(--line); }
+.urk-old h4 { margin: 10px 0 2px; } .urk-old > p { margin: 0 0 12px; font-size: 14px; }
+.urk-oldrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.urk-oldwork { position: relative; margin: 0; padding: 7px 7px 9px; background: #d9d3c4; color: #26211b; box-shadow: 0 8px 18px #0007; }
+.urk-oldwork img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; filter: grayscale(.55) contrast(.86) brightness(1.08); }
+.urk-oldwork.nopic::before { content: ""; display: block; aspect-ratio: 2; background: repeating-linear-gradient(178deg, #b9b7b1 0 11px, #b2b0aa 11px 13px, #bdbbb5 13px 21px); }
+.urk-oldwork figcaption { padding: 6px 2px 0; } .urk-oldwork figcaption b { display: block; font: 700 15px/1.15 var(--f-ui); } .urk-oldwork figcaption small { font: 500 12.5px var(--f-ui); color: #5a4c3b; }
+.urk-buffstamp { position: absolute; left: 50%; top: 26%; transform: translate(-50%, 0) rotate(-9deg); padding: 3px 9px 4px; border: 2.5px solid currentColor; border-radius: 3px; color: #b3261f; background: #f4ecd8c9; font: 700 14px/1.05 var(--f-ui); letter-spacing: .4px; text-transform: uppercase; text-align: center; white-space: nowrap; opacity: .92; }
+
+@media (max-width: 1450px) { .urk-strip { height: 58px; } .urk-day { width: 33px; } .urk-cell { padding: 0 10px 4px; max-width: 156px; } .urk-cell b { font-size: 15px; } .urk-paper { width: 292px; } }
+@media (prefers-reduced-motion: reduce) { .urk-paper.in, .urk-strip { animation: none; } .urk-fold { transition: none; } }

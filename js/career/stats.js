@@ -143,6 +143,9 @@ function ranks(b, c) {
   b.append(list);
 }
 
+// other systems add a part under "Oma seinä": onWallView(fn(body, career, app)) (used by clock.js: the works that Monday washed away)
+const WALL_HOOKS = [];
+export const onWallView = (fn) => { WALL_HOOKS.push(fn); };
 function wall(b, c, app) {
   const x = dx(c);
   b.append(el('p', 'muted', 'Uran parhaat seinät. Jokainen hyväksytty maalauskeikka pääsee tänne, jos se on kahdentoista parhaan joukossa. Täydet kuvat löytyvät galleriasta.'));
@@ -158,6 +161,7 @@ function wall(b, c, app) {
     w.append(f);
   });
   b.append(w);
+  for (const f of WALL_HOOKS) { try { f(b, c, app); } catch (e) { console.error('oma seinä', e); } }
 }
 async function bigView(p) {
   let url = p.thumb;
