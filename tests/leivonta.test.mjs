@@ -1,5 +1,5 @@
 // The fast wall bake gives the same wall as the plain one it replaced (kept below as the reference), and a wall baked in
-// strips by several workers is the same wall as one baked whole. Bigger walls: BAKE_PPC=6 node --test tests/seinat.test.mjs
+// strips by several workers is the same wall as one baked whole. Bigger walls: BAKE_PPC=6 node --test tests/leivonta.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SURFACES, bakeWall, bakeRows, padRows } from '../js/surfaces/index.js';

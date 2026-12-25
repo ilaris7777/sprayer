@@ -1,6 +1,6 @@
 import { makeNoise } from '../shared/noise.js';
 import { hash2 } from '../shared/random.js';
-import { makeCanvas, seeded, range, clamp, smooth, weather, HOT, ROWS } from './kit.js';
+import { makeCanvas, seeded, range, clamp, smooth, weather, HOT } from './kit.js';
 
 // Old brick wall of a clock hall (kellohalli) at night under a wall-mounted
 // street lamp: sooty industrial brick, a bricked-up arched window, iron tie
@@ -158,7 +158,7 @@ export const yotiili = {
     const lightMul = new Float32Array(W * H), glow = new Uint8Array(W * H);
     const hc = yotiili.params.heightCm, lyL = ly + 3, amb = 0.37;
     const lpx = lx * ppc, lpy = lyL * ppc;
-    for (let y = ROWS.y0, yE = Math.min(H, ROWS.y1); y < yE; y++) { // [baker] ROWS
+    for (let y = 0; y < H; y++) {
       const yc = (y + 0.5) / ppc, y0 = y > 0 ? y - 1 : y, y1 = y < H - 1 ? y + 1 : y;
       for (let x = 0; x < W; x++) {
         const xc = (x + 0.5) / ppc, i = y * W + x, x0 = x > 0 ? x - 1 : x, x1 = x < W - 1 ? x + 1 : x;

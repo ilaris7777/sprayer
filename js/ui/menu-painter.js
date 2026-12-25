@@ -16,19 +16,28 @@ const MAX_PIECES = 11;
 
 export const MENU_W = WCM * PPC, MENU_H = HCM * PPC;
 
-// g: 2d context of a MENU_W x MENU_H canvas; bake(spec): the wall or a promise of it; fade(on): hide or show the picture.
-export function createPainter({ g, tuning, seed = 1, bake, fade = () => {} }) {
+// g: 2d context of a MENU_W x MENU_H canvas; bake(spec): the wall or a promise of it; fade(on): hide or show the picture;
+// look: draw a small wall first (only where baking does not hold up the page).
+export function createPainter({ g, tuning, seed = 1, bake, fade = () => {}, look = false }) {
   let eng = null, img = null, player = null, wait = 0.8, placed = [], n = 0, building = false, making = 0, turn = 0, shown = false, broken = false;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
+  // the very first wall: a small one scaled up is there at once, the sharp one takes its place
+  function drawLook(w) {
+    const c = new OffscreenCanvas(w.W, w.H), k = c.getContext('2d'), im = k.createImageData(w.W, w.H);
+    for (let i = 0, o = 0; o < im.data.length; i += 3, o += 4) { im.data[o] = w.lit[i]; im.data[o + 1] = w.lit[i + 1]; im.data[o + 2] = w.lit[i + 2]; im.data[o + 3] = 255; }
+    k.putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, MENU_W, MENU_H);
+  }
   // The next wall is made ready first; the old picture stays up until then and fades over to the new one.
   async function reset() {
     if (making || broken) return;
     const mine = making = ++turn;
     try {
-      const wall = await bake({ id: 'buff', W: MENU_W, H: MENU_H, ppc: PPC, seed: 3 + Math.floor(rnd() * 50) });
+      const old = shown, ws = 3 + Math.floor(rnd() * 50);
+      if (look && !old) { drawLook(await bake({ id: 'buff', W: WCM, H: HCM, ppc: 1, seed: ws })); shown = true; fade(false); await new Promise((r) => setTimeout(r, 30)); }
+      const wall = await bake({ id: 'buff', W: MENU_W, H: MENU_H, ppc: PPC, seed: ws });
       if (making !== mine) return;
-      if (shown) { fade(true); await new Promise((r) => setTimeout(r, 1400)); if (making !== mine) return; }
+      if (old) { fade(true); await new Promise((r) => setTimeout(r, 1400)); if (making !== mine) return; }
       eng = new PaintEngine(wall, { seed: 5, tuning });
       img = g.createImageData(eng.W, eng.H);
       compositeRegion(eng, img.data, 0, 0, eng.W, eng.H, { masks: false });

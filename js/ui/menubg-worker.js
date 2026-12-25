@@ -16,7 +16,7 @@ function frame(now) {
 }
 self.onmessage = ({ data: d }) => {
   if (d.fine != null) setFine(d.fine);
-  if (d.canvas) painter = createPainter({ g: d.canvas.getContext('2d'), tuning: d.tuning, seed: d.seed, bake: (w) => bakeWall(SURFACE_BY_ID[w.id], w.W, w.H, w.ppc, w.seed), fade: (on) => self.postMessage({ fade: on }) });
+  if (d.canvas) painter = createPainter({ g: d.canvas.getContext('2d'), tuning: d.tuning, seed: d.seed, look: true, bake: (w) => bakeWall(SURFACE_BY_ID[w.id], w.W, w.H, w.ppc, w.seed), fade: (on) => self.postMessage({ fade: on }) });
   if (d.run != null && painter) { run = d.run; if (run && !going) { going = true; last = 0; raf(frame); } }
   if (d.free && painter) { painter.free(); if (told) self.postMessage({ ready: told = false }); }
 };

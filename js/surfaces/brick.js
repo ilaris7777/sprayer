@@ -1,6 +1,6 @@
 import { makeNoise } from '../shared/noise.js';
 import { hash2 } from '../shared/random.js';
-import { seeded, range, pick, pipe, ROWS } from './kit.js';
+import { seeded, range, pick, pipe } from './kit.js';
 
 // Old brick wall: 21.5 x 6.5 cm bricks, ~1 cm mortar joints that soak paint
 // and stay darker; bricks vary in colour and have chipped edges.
@@ -19,7 +19,7 @@ export const brick = {
     const paintCol = rng() < 0.2 ? pick(rng, [[0.88, 0.87, 0.83], [0.3, 0.35, 0.4], [0.7, 0.2, 0.18]]) : null;
     const header = rng() < 0.25; // english bond: every other row headers
     const burnt = range(rng, 0.8, 0.95);
-    for (let y = ROWS.y0, yE = Math.min(H, ROWS.y1); y < yE; y++) { // [baker] ROWS
+    for (let y = 0; y < H; y++) {
       const yc = y / ppc;
       const row = Math.floor(yc / BH);
       const off = header ? ((row & 1) ? BW / 4 : 0) : (row & 1) ? BW / 2 : 0;
@@ -63,7 +63,7 @@ export const brick = {
         }
       }
     }
-    if (paintCol) for (let i = ROWS.y0 * W, n = Math.min(H, ROWS.y1) * W; i < n; i++) { // [baker] ROWS
+    if (paintCol) for (let i = 0, n = W * H; i < n; i++) {
       const o = i * 3, k = 0.75 + 0.35 * (albedo[o] + albedo[o + 1] + albedo[o + 2]) / 3 / 140;
       const peel = hash2((i % W) >> 3, ((i / W) | 0) >> 3, seed + 11) > 0.97 ? 0.3 : 0.92;
       albedo[o] += (paintCol[0] * 255 * k - albedo[o]) * peel; albedo[o + 1] += (paintCol[1] * 255 * k - albedo[o + 1]) * peel; albedo[o + 2] += (paintCol[2] * 255 * k - albedo[o + 2]) * peel;

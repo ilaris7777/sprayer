@@ -1,5 +1,5 @@
 import { makeNoise } from '../shared/noise.js';
-import { seeded, range, pick, ROWS } from './kit.js';
+import { seeded, range, pick } from './kit.js';
 
 // Steel roller shutter: 7.6 cm ribs, brushed grey steel, rust and grime toward
 // the bottom, smooth and non-absorbent so paint runs easily.
@@ -14,7 +14,7 @@ export const shutter = {
     const S = range(rng, 5.5, 10), Hc = H / ppc;
     const COL = [[0.5, 0.535, 0.56], [0.62, 0.64, 0.66], [0.2, 0.32, 0.5], [0.22, 0.4, 0.3], [0.55, 0.2, 0.17], [0.75, 0.72, 0.62]];
     const base = pick(rng, COL), rustAmt = range(rng, 0.3, 1.2);
-    for (let y = ROWS.y0, yE = Math.min(H, ROWS.y1); y < yE; y++) { // [baker] ROWS
+    for (let y = 0; y < H; y++) {
       const yc = y / ppc;
       const v = (yc % S) / S;
       // rib profile: rounded plateau, sharp groove at the joint
