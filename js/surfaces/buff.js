@@ -1,5 +1,6 @@
 import { makeNoise } from '../shared/noise.js';
 import { mulberry32, hash2 } from '../shared/random.js';
+import { ROWS } from './kit.js';
 
 // Buffed legal wall, built in layers like the real thing:
 // 1) precast concrete panels with seams, form-tie holes, aggregate and pores
@@ -22,7 +23,7 @@ export const buff = {
     const OLD_COLS = [[214, 52, 60], [40, 110, 200], [250, 200, 40], [60, 170, 90], [235, 120, 40], [150, 70, 170], [240, 240, 235], [30, 30, 34]];
     const disc = (cx, cy, rc, col, kind) => {
       const r = rc * ppc, x0 = Math.max(0, Math.floor(cx * ppc - r)), x1 = Math.min(W - 1, Math.ceil(cx * ppc + r));
-      const y0 = Math.max(0, Math.floor(cy * ppc - r)), y1 = Math.min(H - 1, Math.ceil(cy * ppc + r));
+      const y0 = Math.max(ROWS.y0, Math.floor(cy * ppc - r)), y1 = Math.min(H - 1, ROWS.y1 - 1, Math.ceil(cy * ppc + r)); // [baker] ROWS
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const dx = x - cx * ppc, dy = y - cy * ppc;
         if (dx * dx + dy * dy > r * r) continue;
@@ -82,7 +83,7 @@ export const buff = {
     const albedo = new Uint8ClampedArray(W * H * 3);
     const height = new Float32Array(W * H);
     const panelW = 120 + Math.floor(rng() * 3) * 10, seamOff = rng() * panelW;
-    for (let y = 0; y < H; y++) {
+    for (let y = ROWS.y0, yE = Math.min(H, ROWS.y1); y < yE; y++) { // [baker] ROWS
       const yc = y / ppc;
       for (let x = 0; x < W; x++) {
         const xc = x / ppc, i = y * W + x, o = i * 3;
