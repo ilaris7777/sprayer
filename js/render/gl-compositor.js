@@ -57,10 +57,16 @@ vec3 finePaint(vec3 c, ivec2 p, out float neonLit) {
   int f = int(texelFetch(uFin, p, 0).r);
   if (uFine > 1) {
     float F1 = uPpc / 84.0, F3 = uPpc / (24.0 * float(uRc));
-    float sx = (colSum(p + ivec2(1, 0)) - colSum(p - ivec2(1, 0))) * F1, sy = (rowSum(p + ivec2(0, 1)) - rowSum(p - ivec2(0, 1))) * F1;
+    float ca = colSum(p + ivec2(1, 0)), cb = colSum(p - ivec2(1, 0)), ra = rowSum(p + ivec2(0, 1)), rb = rowSum(p - ivec2(0, 1)), sx = (ca - cb) * F1, sy = (ra - rb) * F1;
+    if (ca + cb + ra + rb < 0.01) { // bare wall: the terms below come to nothing, skip the reading
+      bool far = P.a == 0u;
+      for (int j = -1; j <= 1 && far; j++) for (int k = -1; k <= 1; k++) if (texelFetch(uRgba, cl(p + ivec2(k, j)), 0).a != 0u) far = false;
+      if (far) return c;
+    }
     ivec2 rx = ivec2(uRc, 0), ry = ivec2(0, uRc);
     gx = (colSum(p + rx) - colSum(p - rx)) * (2.0 / 7.0); gy = (rowSum(p + ry) - rowSum(p - ry)) * (2.0 / 7.0);
-    rf = dead((sx - gx * F3) * 0.55 + (sy - gy * F3) * 0.8, 0.13);
+    float g2 = sx * sx + sy * sy;
+    rf = dead((sx * 0.55 + sy * 0.8) * g2 / (g2 + (gx * gx + gy * gy) * 2.5 * F3 * F3 + 1e-6), 0.13);
     if (rf < 0.0) c *= rf < -0.6 ? 0.6 : 1.0 + rf * 0.65; // contact shadow of runs and beads
     // 1-2-1 mean of the premultiplied paint and of the finishes around the pixel
     uint sa = 0u; uvec3 sc = uvec3(0u), sz = uvec3(0u);
@@ -73,7 +79,7 @@ vec3 finePaint(vec3 c, ivec2 p, out float neonLit) {
     }
     if (sa == 0u) return c;
     T = texelFetch(uTh, p, 0).r;
-    float t = clamp((float(sa >> 4) / 1020.0 - 0.1) / 0.4, 0.0, 1.0), g2 = sx * sx + sy * sy, a8 = float(P.a);
+    float t = clamp((float(sa >> 4) / 1020.0 - 0.1) / 0.4, 0.0, 1.0), a8 = float(P.a);
     t = t * t * (3.0 - 2.0 * t) * 0.88;
     if (g2 > 0.03) t *= 1.0 - 0.7 * (g2 > 0.13 ? 1.0 : (g2 - 0.03) * 10.0);
     if (f > 4) t *= f == 5 ? 0.3 : 0.0;

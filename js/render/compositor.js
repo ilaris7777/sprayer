@@ -193,7 +193,7 @@ function fineRegion(eng, O, x0, y0, w, h, masks, lv, D) {
   const { col: Lc, row: Lr } = lightOf(W, H), { env, wave, gx: HG, gy: VG, st: STR } = reflOf(wall, W, H, ppc);
   const sh = Math.max(2, Math.round(ppc * 0.5)), sh2 = sh * (W + 1), rc = Math.max(2, Math.round(ppc * 0.6)), rcW = rc * W;
   // film sums hold the pixels x0 - m .. x0 + w - 1 + m; F1: slope per 1/6 cm, F2: broad ridge, F3: the broad slope in units of F1
-  const m = rc + 1, n = w + 2, nf = w + 2 * m, F1 = ppc / 84, F2 = 2 / 7, F3 = ppc / (24 * rc);
+  const m = rc + 1, n = w + 2, nf = w + 2 * m, F1 = ppc / 84, F2 = 2 / 7, F3 = ppc / (24 * rc), F4 = 2.5 * F3 * F3;
   scratch(nf + 8);
   let z0 = false, z1 = false, z2 = false;
   if (full) {
@@ -218,17 +218,17 @@ function fineRegion(eng, O, x0, y0, w, h, masks, lv, D) {
     for (let k = 0; k < w; k++) {
       const x = x0 + k, i = row + x, l = i * 3;
       let r = lit[l], g = lit[l + 1], b = lit[l + 2], neonLit = 0;
-      let a = 0, pr = 0, pg = 0, pb = 0, T = 0, rf = 0, cm = 0, gl = 0, nm = 0, gx = 0, gy = 0;
+      let a = 0, pr = 0, pg = 0, pb = 0, T = 0, rf = 0, cm = 0, gl = 0, nm = 0, gx = 0, gy = 0, g2 = 0;
       const f = fin[i];
       if (full) {
         const fx = (V[k + m + 1] - V[k + m - 1]) * F1, fy = (F[f2 + k] - F[f0 + k]) * F1;
         gx = (V[k + m + rc] - V[k + m - rc]) * F2; gy = (F[fb + k] - F[fa + k]) * F2;
-        // slope of the film at this very pixel, less the broad slope: runs, beads and cut edges
-        rf = (fx - gx * F3) * 0.55 + (fy - gy * F3) * 0.8; rf = rf > DZ ? rf - DZ : rf < -DZ ? rf + DZ : 0;
+        // slope of the film at this very pixel, faded where the film slopes broadly: runs, beads and cut edges
+        g2 = fx * fx + fy * fy; rf = (fx * 0.55 + fy * 0.8) * g2 / (g2 + (gx * gx + gy * gy) * F4 + 1e-6); rf = rf > DZ ? rf - DZ : rf < -DZ ? rf + DZ : 0;
         if (rf < 0) { const q = rf < -0.6 ? 0.6 : 1 + rf * 0.65; r *= q; g *= q; b *= q; } // its small contact shadow down-right
         const yy = (Y[b0 + k + 1] + (Y[b1 + k + 1] << 1) + Y[b2 + k + 1]) | 0, SA = yy & 0xffff;
         if (SA !== 0) {
-          const xx = (X[b0 + k + 1] + (X[b1 + k + 1] << 1) + X[b2 + k + 1]) | 0, u = P[i], a8 = u >>> 24, g2 = fx * fx + fy * fy;
+          const xx = (X[b0 + k + 1] + (X[b1 + k + 1] << 1) + X[b2 + k + 1]) | 0, u = P[i], a8 = u >>> 24;
           T = th[i];
           let t = MIST[SA >> 4];
           if (g2 > 0.03) t *= 1 - 0.7 * (g2 > 0.13 ? 1 : (g2 - 0.03) * 10); // hard edges and runs stay crisp
