@@ -190,7 +190,7 @@ export function createLearn(app, view, actions) {
 
   // ---------- running a lesson ----------
   const card = $('#lessonCard');
-  async function start(id, keepWall = false, opts = {}) { // opts.helper: { name, phases: Set of phase indexes }, see "a helper paints some phases"
+  async function start(id, keepWall = false, opts = {}) { // opts.helper: see "a helper paints some phases"
     const les = BY_ID[id]; if (!les) return;
     const p = plan(les);
     const { B } = p;
@@ -305,8 +305,10 @@ export function createLearn(app, view, actions) {
     if (n > 1) {
       const pr = el('ol', 'lphases');
       B.phases.forEach((q, i) => { const li = el('li', i === c.phase ? 'cur' : i < c.phase ? 'done' : '', q.title); if (c.scores[i] != null) li.append(el('span', 'sc', ` ${c.scores[i]}`)); pr.append(li); });
+      if (c.helper) [...pr.children].forEach((li, i) => { if (c.helper.phases.has(i)) li.append(el('span', 'lwho', ` · ${c.helper.name}`)); });
       parts.push(pr);
     }
+    if (c.helping) return helperCard(c, parts); // a helper paints this phase
     if (!c.min) {
       parts.push(el('h4', '', `${n > 1 ? `Vaihe ${c.phase + 1}/${n}: ` : ''}${ph.title}`), el('p', 'goal', ph.goal));
       if (p.images?.[c.phase]) {
@@ -380,15 +382,16 @@ export function createLearn(app, view, actions) {
   }
 
   // ---------- a helper paints some phases (career missions 'apurina', js/career/types/oppitunti.js) ----------
-  // The helper's phase is played with the virtual hand and stays on the wall: real speed first, then fast. It is not graded.
+  // helper: { name, phases: Set of phase indexes, real: seconds at real speed before the fast-forward, one per turn }.
+  // The helper's phase is painted by the virtual hand, stays on the wall and is not graded. Events: { helperPhase: { k, on } }.
   function playHelper() {
-    const c = cur, k = c.phase;
-    c.helping = true; c.demoDone = false; c.demoAuto = false; c.ffNow = false;
+    const c = cur, k = c.phase, real = [].concat(c.helper.real ?? 12), t = c.turn = (c.turn ?? -1) + 1, slow = real[Math.min(t, real.length - 1)];
+    c.helping = true; c.demoDone = false; c.demoAuto = false; c.ffNow = false; c.rate = 1;
     app.emit({ helperPhase: { k, on: true } });
     if (c.auto) { paintNow(app.eng, phaseStrokes(c.p, k), c.p.B.cans, { settle: 300, seed: 9 }); return helperDone(); } // tests: at once
     app.history.begin('Apuri', app.getState());
     app.demo = new StrokePlayer(app.eng, phaseStrokes(c.p, k), c.p.B.cans, { seed: 9 });
-    app.demoSpeed = (P) => { const ff = c.ffNow || P.T > 12; app.demoFF = ff; return ff ? 8 : 1; };
+    app.demoSpeed = (P) => { const ff = c.ffNow || P.T > slow; app.demoFF = ff; return ff ? 8 : c.rate || 1; };
     renderCard();
   }
   function helperDone() {
@@ -397,10 +400,18 @@ export function createLearn(app, view, actions) {
     app.rebuildMasks(false, true); app.resetHistory(); app.fullRedraw = true; // the helper's work cannot be undone
     c.helping = false; c.scores[k] = null;
     app.emit({ helperPhase: { k, on: false } });
-    if (k < c.p.B.phases.length - 1) enterPhase(k + 1); else finishShared(c);
+    return k < c.p.B.phases.length - 1 ? enterPhase(k + 1) : finishShared(c);
   }
-  // the average of the player's own phases; a shared wall is not saved as the player's lesson result
+  function helperCard(c, parts) { // the card while the helper paints: who, what and how to hurry
+    const ph = c.p.B.phases[c.phase], row = el('div', 'lbtns');
+    parts.push(el('h4', '', `${c.helper.name} maalaa: ${ph.title}`), el('p', 'goal', 'Katso, missä järjestyksessä vedot tulevat ja milloin käsi hidastaa. Sinun vuorosi tulee kohta.'));
+    const btn = (t, f) => { const b = el('button', 'btn ghost', t); b.onclick = f; row.append(b); };
+    btn('Pikakelaa', () => { c.ffNow = true; }); btn(c.rate === 0.5 ? 'Normaali nopeus' : 'Hidasta ½×', () => { c.rate = c.rate === 0.5 ? 1 : 0.5; renderCard(); }); btn('Lopeta', () => quit(true));
+    parts.push(row); card.replaceChildren(...parts); c.shownPhase = c.phase;
+  }
+  // the mean of the player's own phases; a shared wall is not saved as the player's lesson result
   function finishShared(c) {
+    if (c.over) return; c.over = true;
     const mine = c.scores.filter((s) => s != null), total = Math.round(mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length));
     app.emit({ lessonDone: { id: c.les.id, total, stars: starsFor(total), scores: c.scores.slice(), helper: c.helper } });
   }
@@ -431,6 +442,8 @@ export function createLearn(app, view, actions) {
   function autoPhase() {
     const c = cur; if (!c) return null;
     c.auto = true;
+    if (c.helping) { for (let g = 0; app.demo?.step(1 / 240) && g < 2e6; g++) { app.eng.now += 1 / 240; app.eng.stepDrips(1 / 240); } app.demo = null; app.demoFF = false; helperDone(); }
+    if (c.over) return c.last || { score: 0, stars: 0, rows: [] };
     if (app.demo || c.demoDone) { stopDemo(); clearDemo(); } c.shakeAtFirst = 1; app.eng.now += 30;
     paintNow(app.eng, phaseStrokes(c.p, c.phase), c.p.B.cans, { settle: 600, log: app.slog });
     app.rebuildMasks(false, true);
@@ -461,7 +474,7 @@ export function createLearn(app, view, actions) {
     app.emit({ celebrate: { kind: 'phase', dlg, stars: res.stars, score: res.score } }); // presentation only (js/fx/celebrate.js)
   }
   dlg.addEventListener('close', async () => {
-    const c = cur; if (!c) return;
+    const c = cur; if (!c || c.over) return;
     const v = dlg.returnValue;
     if (v === 'again') return restartPhase();
     if (v !== 'next') return;
@@ -529,5 +542,5 @@ export function createLearn(app, view, actions) {
     return false;
   }
 
-  return { show, hide, start, quit, key, _auto: autoPhase, _next: async () => { if (cur.phase < cur.p.B.phases.length - 1) { await enterPhase(cur.phase + 1); return true; } return false; }, _cur: () => cur, isOpen: () => !ov.hidden, get active() { return !!cur; }, _plan: plan, _renderModel: renderModel, _phaseStrokes: phaseStrokes };
+  return { show, hide, start, quit, key, _auto: autoPhase, _next: async () => { if (cur && !cur.over && cur.phase < cur.p.B.phases.length - 1) { await enterPhase(cur.phase + 1); return true; } return false; }, _cur: () => cur, isOpen: () => !ov.hidden, get active() { return !!cur; }, _plan: plan, _renderModel: renderModel, _phaseStrokes: phaseStrokes };
 }
