@@ -333,6 +333,7 @@ registerMissions([
         ['jonna', 'Sun sponsori lähetti laatikon purkkeja. Hieno ele. Puolet laatikosta oli tarroja.', { sponsor: true }],
         ['jonna', 'Sponsoria meillä ei ole. Kukaan ei siis soita mulle kesken kaiken ja kysy logosta.', { sponsor: false }],
         ['piki', 'Kohta yhdeksäntoista, järjestysmies. Kuka meistä muka on järjestys?'],
+        ['poly', 'Kohta kaksikymmentä: huonoin kontti järjestäjälle. Kuka tämän kirjoitti? Ai. Mun käsiala.'],
         ['@crew', 'Mä järjestin kerran jamin, jossa oli yksi lamppu ja kolme ihmistä. Kaksi niistä oli eksynyt. Se oli hyvä jami.', YVR],
         ['@crew', 'Kaksitoista konttia on kahdentoista ruokalajin illallinen. Mä teen väreistä ruokalistan.', SVK],
         ['@crew', 'Kassassa on yhdeksänkymmentä euroa ja nappi. Mä laskin napin mukaan, koska muuten masentaa.', BTK],
@@ -367,14 +368,14 @@ registerMissions([
     reward: { money: 130, rep: 30, rel: { jonna: 1 } }, penalty: { money: 32, rep: 9 },
   }),
   {
-    id: 'rc-5-3', chapter: 5, route: R, type: 'apurina', title: 'Vihreä, muistaakseni', giver: 'taiga', district: 'tehdas', spot: 'tehdas-studio', optional: true,
+    id: 'rc-5-3', chapter: 5, route: R, type: 'apurina', title: 'Keltainen, muistaakseni', giver: 'taiga', district: 'tehdas', spot: 'tehdas-studio', optional: true,
     brief: 'Taiga irtisanoutui harmaasta. Kuukausi yhtä sävyä teki sen, ettei hän enää luota silmiinsä. Nyt hän pyytää sut apuriksi ensimmäiseen väriseinäänsä.',
     intro: [
-      ['taiga', 'Mä ostin tämän purkin ja kysyin kassalta, onko se vihreä. Se luuli, että mä testaan sitä.'],
+      ['taiga', 'Mä ostin tämän purkin ja kysyin kassalta, onko se keltainen. Se luuli, että mä testaan sitä.'],
       ['taiga', 'Yksi aloittaa, toinen jatkaa. Jos mun käsi menee kohti harmaata, lyö sitä hanskalla.'],
       ['piki', 'Mä voin lyödä. Mä oon täällä vaan sitä varten.'],
     ],
-    win: [['taiga', 'Tää on vihreä. Eikö olekin? Älä vastaa, mä tiedän. Mä tiedän taas.'], ['taiga', 'Mä tulen teidän jamiin. En mä tarvitse sopimusta. Mä tarvitsen kontin.']],
+    win: [['taiga', 'Tää on keltainen. Eikö olekin? Älä vastaa, mä tiedän. Mä tiedän taas.'], ['taiga', 'Mä tulen teidän jamiin. En mä tarvitse sopimusta. Mä tarvitsen kontin.']],
     lose: [['taiga', 'Täyttö jäi laikukkaaksi. Tai sitten mun silmät. Ei, kyllä se oli täyttö.']],
     requires: { missions: ['rc-5-1'] },
     params: { lesson: 'p3-block-color', with: 'taiga', minScore: 65, note: 'Kun olet katsonut yhtä sävyä liian kauan, pyydä joku katsomaan sun kanssa.', skill: { taytto: 2 } },
@@ -579,7 +580,7 @@ registerMissions([
       ['@crew', 'Haistatko? Maalia, makkaraa ja kahvia. Tuota ei saa purkista.', SVK],
       ['@crew', 'Satakolmekymmentäneljä ihmistä. Mä laskin kahdesti, koska ensimmäisellä kerralla mua alkoi itkettää.', BTK],
       ['jonna', 'Kohta neljäkymmentä: maalatkaa. Se on listan ainoa kohta, jota mä en osaa tehdä itse.'],
-      ['taiga', 'Mä toin vihreää. Mä tunnistin sen itse.', { done: 'rc-5-3' }],
+      ['taiga', 'Mä toin keltaista. Mä tunnistin sen itse.', { done: 'rc-5-3' }],
       ['tuisku', 'Hyvä sana. Kuka lie keksinyt.'],
     ],
     win: [
@@ -944,7 +945,7 @@ registerMissions([
     win: [
       ['', 'Kuusi nimeä samalla viivalla. Vasemmassa reunassa on pienin, ja sen edessä valkoinen piste.'],
       ['sora', 'Keskiviikko, kuusitoista. Seitsemäs paikka. Varaaja: Sora.', JAETTU],
-      ['', 'Se vetää harmaan viivan. Sitten se lainaa sun purkkia ja kirjoittaa viivan päälle nimensä, aivan liian oranssina.', JAETTU],
+      ['', 'Sora vetää yhden harmaan viivan, täysin suoran. Sormissa on jo valmiiksi oranssia maalia. Se ei ole tältä seinältä.', JAETTU],
       ['', 'Seitsemänteen kohtaan ei maalaa kukaan. Siinä lukee liidulla VARATTU. Sora seisoo sen edessä, tuoli kainalossa.', KIELLETTY],
       ['sora', 'Hyvä tyhjä.', KIELLETTY],
       ['raami', 'Kolme sääntöä mä sulle opetin. Tuossa on neljäs, enkä mä keksinyt sitä. Paikkaa ei pidetä joltakulta. Se pidetään jollekulle.'],
