@@ -162,9 +162,10 @@ console.log(JSON.stringify(st.info, null, 1));
 check(st.n >= 35, `missions loaded: ${st.n} (15 + 16 story, 4 optional, more in later versions)`);
 check(!st.errs.length, `data checks${st.errs.length ? ': ' + st.errs.join(' | ') : ''}`);
 check(st.info.c2.story >= 15 && st.info.c3.story >= 16, `story counts ${st.info.c2.story} / ${st.info.c3.story}`);
+// money after the pay curve of the longer career (PAY_CURVE in economy.js)
 const near = (v, t) => v >= t * 0.85 && v <= t * 1.15;
-check(near(st.info.c2.money, 900) && near(st.info.c2.rep, 550), `chapter 2 economy ${st.info.c2.money} € / ${st.info.c2.rep} rep (doc ~900 / ~550)`);
-check(near(st.info.c3.money, 1600) && near(st.info.c3.rep, 900), `chapter 3 economy ${st.info.c3.money} € / ${st.info.c3.rep} rep (doc ~1600 / ~900)`);
+check(near(st.info.c2.money, 470) && near(st.info.c2.rep, 550), `chapter 2 economy ${st.info.c2.money} € / ${st.info.c2.rep} rep (doc ~470 / ~550)`);
+check(near(st.info.c3.money, 700) && near(st.info.c3.rep, 900), `chapter 3 economy ${st.info.c3.money} € / ${st.info.c3.rep} rep (doc ~700 / ~900)`);
 check(['kaappi', 'ratapiha', 'yotiili', 'underpass', 'wood', 'wagon', 'container', 'render'].every((w) => st.info.walls.includes(w)), `walls used: ${st.info.walls.join(', ')}`);
 check(st.info.c2finaleWithoutBuilderTypes, 'chapter 2 finale is reachable with built-in types only');
 

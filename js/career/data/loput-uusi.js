@@ -108,7 +108,7 @@ registerMissions([
     reward: { money: 170, rep: 40, rel: { kerttu: 1 } }, penalty: { money: 42, rep: 12 },
   },
   {
-    ...UUSI, id: 'lo-u-5', chapter: 7, type: 'jury', title: 'Neljäkymmentä metriä', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio',
+    ...UUSI, id: 'lo-u-5', chapter: 7, type: 'jury', title: 'Kerttu ja mittanauha', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio',
     brief: 'Tornin kyljessä lukee edelleen {lastKing}. Tavan mukaan uusi kuningas maalaa vanhan päälle. Kerttu on tuonut paikalle mittanauhan.',
     intro: [
       ['tahka', 'Mä menin aikanaan edellisen päälle. Kolme kertaa. Se meni joka kerta helpommin, ja se oli huono merkki.'],

@@ -99,8 +99,8 @@ check(st.c7.battle === 3 && st.c7.exam === 2 && st.c7.tilaus === 3, 'epilogue mi
 check(st.daily.jury === 8 && st.daily.paiva === 6 && st.daily.tyyli === 4 && st.daily.tarina === 2, 'daily mix 8/6/4/2');
 check(st.finale && st.finale.finale && st.finale.rank === 5 && st.finale.wall === 'tower' && st.finale.min === 7.5 && st.finale.tools.join() === 'tikkaat,suojain', 'c6-finale: tower 7,5, tikkaat + suojain, Mestari');
 check(st.tahka?.rival === 'tahka' && st.tahka.limitMin === 30, 'final battle vs Tähkä, 30 min');
-check(st.money6 >= 2600 && st.money6 <= 3600 && st.rep6 >= 800 && st.rep6 <= 1100, `chapter 6 economy near the doc (~3000 €, ~900 rep): ${st.money6} € ${st.rep6}`);
-check(st.money7 >= 1700 && st.money7 <= 2400 && st.rep7 >= 500 && st.rep7 <= 700, `epilogue economy near the doc (~2000 €, ~600 rep): ${st.money7} € ${st.rep7}`);
+check(st.money6 >= 830 && st.money6 <= 1200 && st.rep6 >= 800 && st.rep6 <= 1100, `chapter 6 economy near the doc (~1000 € after the pay curve, ~900 rep): ${st.money6} € ${st.rep6}`);
+check(st.money7 >= 600 && st.money7 <= 870 && st.rep7 >= 500 && st.rep7 <= 700, `epilogue economy near the doc (~740 € after the pay curve, ~600 rep): ${st.money7} € ${st.rep7}`);
 
 // ---------- helpers ----------
 const snap = () => page.evaluate(() => window.__app.ura.debug.snapshot());
