@@ -81,7 +81,7 @@ const at = (x, y, over) => stroke(curve(12, (u) => [x + u * 40, y + Math.sin(u *
 const word = (w, seed = 3) => { const pts = hand(w, seed, { x: 20, y: 60, h: 60, wobble: 0.3 }), G = wall(600, 200); for (const p of pts) paint(G, p, 5); return { G, strokes: pts.map((p, k) => stroke(p, { t0: k * 2 })) }; };
 const P = await import('../js/secrets/paikat.js'), S = await import('../js/secrets/paikat-seudut.js'), A = await import('../js/secrets/paikat-apu.js');
 const { SPOT_BY_ID } = await import('../js/career/world.js'), { spotOpen } = await import('../js/career/lanes.js'), { SURFACE_BY_ID } = await import('../js/surfaces/index.js');
-const pickType = await import('../js/career/types/valinta.js');
+const TEXT = await import('../js/career/text.js'), pickType = await import('../js/career/types/valinta.js');
 // a map that only knows how to be touched
 const taps = {}, map = { hit: (id, fn) => { taps[id] = fn; }, night: () => D.night(22, 5) }; P.init(app, { ...hub, map });
 const tap = (id, n) => { let r = false; for (let k = 0; k < n; k++) r = taps[id]?.({ id }); return r; };
@@ -130,4 +130,41 @@ test('katto and pouta: a small line at the top, and a day in the right order', (
 test('toinen kysymys: another question on another career', async () => {
   META.resetMetaForTests(); const ask = async (c, id) => { pickType.pickOption(c, mission('ss-majakka-1'), id); await new Promise((r) => setTimeout(r, 5)); };
   let c = begin('EKA'); await ask(c, 'valo'); assert.ok(!has(c, 'ss-toinen-kysymys')); await new Promise((r) => setTimeout(r, 5)); c = begin('TOKA'); await ask(c, 'valo'); assert.ok(!has(c, 'ss-toinen-kysymys'), 'the same question'); await new Promise((r) => setTimeout(r, 5)); c = begin('KOLMAS'); await ask(c, 'seina'); assert.ok(has(c, 'ss-toinen-kysymys'));
+});
+
+test('kettu: sweeping when nobody has to any more', () => {
+  const c = begin(); for (let k = 0; k < 4; k++) play(c, { m: mission('c1-06') }); assert.ok(!has(c, 'ss-kettu'), 'chapter 1'); c.d.chapter = 3; play(c, { m: mission('c1-06') }); assert.ok(!has(c, 'ss-kettu')); play(c, { m: mission('c1-06') }); assert.ok(has(c, 'ss-kettu')); assert.equal(st(c, 'ss-kettu-1'), 'open'); assert.equal(st(c, 'ss-kettu-2'), 'locked');
+});
+test('osmo: the third job at night, and his jobs only on his shift', () => {
+  const NIGHT = () => new Date(2026, 2, 10, 23, 30), wallJob = { strokes: many(4) }; const c = begin(); c.d.chapter = 3; for (let k = 0; k < 4; k++) play(c, wallJob); assert.ok(!has(c, 'ss-osmo')); cond.setClock(NIGHT); play(c, wallJob); play(c, { m: mission('c1-06') }); play(c, { ...wallJob, ok: false }); assert.ok(!has(c, 'ss-osmo')); play(c, wallJob); assert.ok(has(c, 'ss-osmo'));
+  assert.equal(st(c, 'ss-osmo-1'), 'open'); cond.setClock(TUE); assert.equal(st(c, 'ss-osmo-1'), 'locked'); assert.match(missionStatus(MISSION_BY_ID['ss-osmo-1'], c).why, /kymmeneltä/);
+});
+test('telamies: the fourth time with the roller', () => {
+  const c = begin(); for (let k = 0; k < 3; k++) play(c, { m: mission('c2-05') }); assert.ok(!has(c, 'ss-telamies')); play(c, { m: mission('c2-05') }); assert.ok(has(c, 'ss-telamies') && !has(c, 'ss-sivukaari'), 'a Tuesday');
+});
+test('kissa: anything pasted on the door, or the word itself', () => {
+  const m = mission('c1-10'), paste = { kind: 'paste', x: 50, y: 50, pts: [[50, 50]] };
+  let c = begin(); play(c, { m, wallId: 'shutter', strokes: many(4) }); play(c, { m: mission('c1-05'), strokes: [...many(4), paste] }); assert.ok(!has(c, 'ss-kissa')); play(c, { m, wallId: 'shutter', strokes: [...many(4), paste] }); assert.ok(has(c, 'ss-kissa'));
+  c = begin(); play(c, { m, wallId: 'shutter', ...word('KIITOS') }); assert.ok(!has(c, 'ss-kissa')); play(c, { m, wallId: 'shutter', ...word('KISSA') }); assert.ok(has(c, 'ss-kissa'));
+});
+test('luonnoskirja: a clean loss to Halla, and what follows from the choice', () => {
+  const vs = (res, n, extra = {}) => ({ m: mission('c2-14'), ok: res === 'win', strokes: many(n), rect: { x: 0, y: 0, w: 200, h: 200 }, wallId: 'underpass', res: { extra: { rival: 'halla', res, me: 5, them: 7, ...extra } } });
+  let c = begin(); c.d.chapter = 3; play(c, vs('win', 6)); play(c, vs('loss', 6, { dq: true })); play(c, vs('loss', 2)); play(c, { ...vs('loss', 6), m: mission('c2-04'), res: { extra: { rival: 'utu', res: 'loss' } } }); assert.ok(!has(c, 'ss-luonnoskirja')); play(c, vs('loss', 6)); assert.ok(has(c, 'ss-luonnoskirja'));
+  const k = MISSION_BY_ID['ss-kirja-1'], done = (id) => c.setMs(id, { st: 'done', done: 1 }), hallaThen = c.rel('halla'); assert.equal(st(c, 'ss-kirja-2'), 'hidden'); pickType.pickOption(c, k, 'palauta'); assert.equal(c.rel('halla'), hallaThen + 2); assert.equal(st(c, 'ss-kirja-2'), 'open'); assert.equal(st(c, 'ss-kirja-3'), 'hidden');
+  c = begin(); c.d.chapter = 3; REG.find('ss-luonnoskirja', c); pickType.pickOption(c, k, 'pida'); assert.equal(st(c, 'ss-kirja-2'), 'hidden'); assert.equal(st(c, 'ss-kirja-3'), 'open'); assert.equal(st(c, 'ss-kirja-4'), 'hidden'); done('ss-kirja-3'); assert.equal(st(c, 'ss-kirja-4'), 'open'); const low = c.rel('halla'); pickType.pickOption(c, MISSION_BY_ID['ss-kirja-4'], 'myohassa'); assert.equal(c.rel('halla'), low + 2); assert.equal(c.d.flags.hallanKirja, 'myohassa');
+});
+test('kahvi: the warm ring on the map, one packet, and only people the player knows', () => {
+  let c = begin(); tap('kahvi', 5); assert.ok(!has(c, 'ss-kahvi'), 'chapter 1'); c.d.chapter = 2; tap('kahvi', 3); assert.ok(has(c, 'ss-kahvi')); assert.equal(c.d.flags.kahvipaketti, true);
+  const ids = () => pickType.optionsOf(MISSION_BY_ID['ss-kahvi-1'], c).map((o) => o.id); assert.deepEqual(ids(), ['raami', 'itse']); (c.d.contacts ||= {}).halla = { n: 1, jobs: [] }; REG.find('ss-osmo', c); c.d.route = 'puhdas'; assert.deepEqual(ids(), ['raami', 'halla', 'osmo', 'sillankorva', 'itse']);
+  pickType.pickOption(c, MISSION_BY_ID['ss-kahvi-1'], 'osmo'); assert.equal(c.d.flags.kahviMeni, 'osmo'); assert.equal(c.d.flags.kahvipaketti, false); assert.equal(st(c, 'ss-kahvi-2'), 'locked');
+});
+test('one road only: the umbrella, the table of the crew, the map maker', () => {
+  META.resetMetaForTests(); let c = begin(); c.d.chapter = 7; play(c, { m: mission('c2-05') }); assert.ok(!has(c, 'ss-sateenvarjo')); c.d.route = 'crew'; c.flag('sillankorvaKaveli', true); play(c, { m: mission('c2-05') }); assert.ok(!has(c, 'ss-sateenvarjo')); c.d.route = 'puhdas'; play(c, { m: mission('c2-05') }); assert.ok(has(c, 'ss-sateenvarjo')); assert.equal(st(c, 'ss-varjo-1'), 'open');
+  c = begin(); c.d.chapter = 3; for (let k = 0; k < 3; k++) play(c, { m: mission('c3-11') }); assert.ok(!has(c, 'ss-oma-poyta'), 'without a crew'); c.d.crew = 'savykartta'; play(c, { m: mission('c3-11') }); play(c, { m: mission('c3-11') }); assert.ok(has(c, 'ss-oma-poyta')); assert.match(REG.textOf(REG.SECRET_BY_ID['ss-oma-poyta'], c), /Tilda viittoi/);
+  const titles = ['yovuoro', 'savykartta', 'betonikukat'].map((k) => { c.d.crew = k; return TEXT.resolve(MISSION_BY_ID['ss-crew-1'], c).title; }); assert.equal(new Set(titles).size, 3);
+  c = begin(); tap('kompassi', 8); assert.ok(!has(c, 'ss-kartta'), 'a first career'); META.metaEnding('tunneli', c); c = begin('TOINEN'); tap('kompassi', 4); assert.ok(has(c, 'ss-kartta')); assert.equal(st(c, 'ss-kartta-1'), 'open');
+});
+test('no two finds share a name, and the texts keep the rules', () => {
+  const list = REG.SECRETS.filter((s) => s.id.startsWith('ss-') && !s.id.startsWith('ss-m-')); assert.ok(list.length >= 16); assert.equal(new Set(REG.SECRETS.map((s) => s.name)).size, REG.SECRETS.length);
+  for (const s of list) { assert.ok(s.line.length <= 40, `${s.id}: ${s.line.length}`); for (const t of [s.name, s.line, s.text, s.riddle, s.rumour[1]]) assert.ok(t && !/[—→]| – /.test(t), s.id); assert.ok(NPCS[s.rumour[0]], s.id); }
 });

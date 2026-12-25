@@ -1,7 +1,7 @@
 // Small helpers for the hidden places and people (paikat-*.js): counters, what a wall shows, clicks on the drawings of the map.
-import { keepOf } from './registry.js';
+import { keepOf, registerSecret, find, SECRET_BY_ID } from './registry.js';
 import { getCareer } from '../career/state.js';
-import { registerSecret, find } from './registry.js';
+import { met } from '../career/cond.js';
 import { registerMissions } from '../career/missions.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { hexToRgb } from '../shared/color.js';
@@ -48,7 +48,7 @@ export const inOrder = (list, want) => { let k = -1; return want.every((w) => { 
 export function knock(map, prop, n, id, when = () => true) {
   let count = 0, last = 0;
   map?.hit?.(prop, () => {
-    const c = getCareer(); if (!c || c.d.secrets[id] || !when(c)) return false;
+    const c = getCareer(); if (!c || c.d.secrets[id] || !met(SECRET_BY_ID[id]?.when, c) || !when(c)) return false;
     const t = Date.now(); count = t - last < 60000 ? count + 1 : 1; last = t;
     if (count < n) return true;
     count = 0; return find(id, c, { prop });
