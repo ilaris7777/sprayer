@@ -1,6 +1,6 @@
 // The learning missions in the real game: mentori, apurina and harjoitus with a win, a miss, giving up and a reload in the middle,
 // then the skill levels, the proof on a wall, the notebook tab, the practice list and the chapter sum-up. Prints OK/FAIL lines.
-//   node taidottest.mjs <port> [outdir] [part,part]   parts: tyypit, jako, taidot, kirja, luku
+//   node taidottest.mjs <port> [outdir] [part,part]   parts: tyypit, jako, malli, kirja, luku
 import { chromium } from 'playwright';
 import { mkdirSync } from 'fs';
 const [port = '8915', out = '/tmp/taidot-kuvat', only = ''] = process.argv.slice(2); mkdirSync(out, { recursive: true });
@@ -19,8 +19,8 @@ const TEST = [
   { id: 'zz-a2', chapter: 1, type: 'apurina', optional: true, title: 'Kaksi vaihetta', giver: 'kiisu', district: 'haarala', spot: 'haarala-paja', brief: 'Liian lyhyt jaettavaksi.', params: { lesson: 'p2-tagi', with: 'kiisu', minScore: 60 }, reward: { rep: 5 } },
   { id: 'zz-h1', chapter: 1, type: 'harjoitus', optional: true, lane: 'oppi', title: 'Aamujumppa', giver: 'raami', district: 'haarala', spot: 'haarala-paja', brief: 'Kaksi toistoa ennen kahvia.', win: [['raami', 'Käsi heräsi. Mä en vielä.']], params: { lessons: ['t-vaaka', 't-olematon', 't-pysty'], min: 6 }, reward: { money: 2, rep: 3 } },
 ];
-async function boot(fresh = true) {
-  await page.goto(`http://127.0.0.1:${port}/index.html?studio`);
+async function boot(fresh = true, more = '') {
+  await page.goto(`http://127.0.0.1:${port}/index.html?studio${more}`);
   await page.waitForFunction(() => window.__app?.ura && window.__app.eng, null, { timeout: 180000 });
   await ev(([list, fresh]) => { const u = window.__app.ura; if (fresh) { localStorage.clear(); u.debug.newCareer('KIVI', 0); for (const id of ['c1-01']) u.debug.complete(id); } u.registerMissions(list); u.open(); }, [TEST, fresh]);
   await wait(500); await scenes();
@@ -78,6 +78,14 @@ if (want('jako')) {
   for (let g = 0; g < 6 && !(await vis('.ura-result[open]')); g++) { await page.waitForFunction(() => document.querySelector('.ura-result[open]') || (window.__app.lesson && !window.__app.lesson.helping && !document.querySelector('#dlgResult[open]')), null, { timeout: 180000 }); if (await vis('.ura-result[open]')) break; if (await ev(() => !!window.__app.lesson && !window.__app.lesson.over)) await phase(); else await wait(600); await wait(500); }
   t = await closeResult('a1-3-tulos'); s = await st('zz-a1'); check(s.st === 'done' && s.skills.taytto === 1 && s.notes === 1 && s.money > m0.money && !s.side, `apurina win: ${t.slice(0, 380)}`);
   await start('zz-a2'); s = await ev(() => ({ id: window.__app.lesson.les.id, helper: !!window.__app.lesson.helper })); check(s.id === 'p2-tagi' && !s.helper, 'apurina under three phases: a mentor lesson'); await lessonAll(); t = await closeResult(); s = await st('zz-a2'); check(s.st === 'done', `win ${t.slice(0, 160)}`);
+}
+if (want('malli')) { // the way a player meets it: the model plays by itself, the helper paints live, leaving in the middle of both
+  await boot(true, '&demo'); let s; await start('zz-m1'); await page.waitForFunction(() => !!window.__app.demo, null, { timeout: 60000 }).catch(() => {}); s = await ev(() => ({ demo: !!window.__app.demo, auto: !!window.__app.lesson.demoAuto })); check(s.demo, `the model plays first: ${JSON.stringify(s)}`);
+  await page.waitForFunction(() => window.__app.lesson && !window.__app.demo && !window.__app.lesson.demoDone, null, { timeout: 240000 }); const line = await page.waitForFunction(() => document.querySelector('.taidot-vieressa.puhuu p')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => ''); check(!!line, `after the model: "${line}"`); await shot('d1-vuoro');
+  await phase(); await closeResult(); await start('zz-a1'); await page.waitForFunction(() => window.__app.lesson?.helping && window.__app.demo, null, { timeout: 60000 }); await wait(700);
+  await page.locator('.ura-hud button', { hasText: 'Keskeytä' }).click(); await page.locator('#dlgConfirm .accent').click(); await wait(900); s = await st('zz-a1'); const d = await ev(() => ({ demo: !!window.__app.demo, ff: !!window.__app.demoFF, writer: window.__app.settings.writer })); check(s.st === 'open' && s.hub && !s.lesson && !d.demo && !d.ff, `leaving while the helper paints: ${JSON.stringify(d)}`);
+  await start('zz-a1'); await page.waitForFunction(() => window.__app.lesson?.helping && window.__app.demo, null, { timeout: 60000 }); await page.locator('#lessonCard .btn', { hasText: 'Lopeta' }).click(); await wait(900); s = await st('zz-a1'); check(s.st === 'open' && s.hub && !s.learn && !s.lesson, 'the helper card\'s own quit');
+  await ev(() => { localStorage.setItem('x', '1'); const c = window.__app.ura.career; delete c.d.taidot; c.d.skills = {}; c.setMs('c1-01', { st: 'done', done: 1 }); c.save(); }); await boot(false); s = await ev(() => ({ skills: window.__app.ura.career.d.skills, hello: window.__app.ura.career.d.taidot.hello, toast: document.querySelector('#toast, .toast')?.textContent || '' })); check(s.skills.viiva >= 1 && s.hello === 2, `an old save finds its levels: ${JSON.stringify(s)}`);
 }
 if (want('kirja')) {
   await boot(); let s;
