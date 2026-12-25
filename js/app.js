@@ -26,6 +26,14 @@ const DEFAULT_BELT = [
   ['n2', 'neon', 'universal'], ['c106', 'gloss', 'astrofat'],
 ];
 
+// is there any mask on the wall (about a millisecond, four pixels at a time)
+function maskUsed(a) {
+  const n = a.length >> 2, w = new Uint32Array(a.buffer, a.byteOffset, n);
+  for (let i = 0; i < n; i++) if (w[i]) return true;
+  for (let i = n * 4; i < a.length; i++) if (a[i]) return true;
+  return false;
+}
+
 // Central game state and simulation for the spray studio.
 export class App {
   constructor() {
@@ -192,13 +200,15 @@ export class App {
     while (hs.undoStack.length > k && guard--) this.undo();
     while (hs.undoStack.length < k && hs.redoStack.length && guard--) this.redo();
   }
+  // only the tiles a step swapped are drawn again, with the few pixels the light looks past their edge
+  redrawRects(rects) { const eng = this.eng, m = eng.relM || 8; for (const r of rects) eng.markDirty(r.x - m, r.y - m, r.x + r.w - 1 + m, r.y + r.h - 1 + m); }
   undo() {
     if (!this.history) return;
     if (this.battle) return this.toast('Battlessa ei voi kumota – kuten oikealla seinällä');
     const r = this.history.undo(() => this.getState());
     if (!r) return this.toast('Ei kumottavaa');
     this.eng.drips.length = 0; if (this?.eng?.channels) this.eng.channels.length = 0;
-    this.setState(r.state); this.fullRedraw = true; this.emit('history');
+    this.setState(r.state); this.redrawRects(r.rects); this.emit('history');
   }
   redo() {
     if (!this.history) return;
@@ -206,7 +216,7 @@ export class App {
     const r = this.history.redo(() => this.getState());
     if (!r) return this.toast('Ei tehtävää uudelleen');
     this.eng.drips.length = 0; if (this?.eng?.channels) this.eng.channels.length = 0;
-    this.setState(r.state); this.fullRedraw = true; this.emit('history');
+    this.setState(r.state); this.redrawRects(r.rects); this.emit('history');
   }
 
   // ---- cans & caps ----
@@ -461,7 +471,8 @@ export class App {
     if (!this.eng) return;
     if (full) this.maskRaster = null;
     const visible = this.masks.filter((m) => !this.hidden.has(m.id));
-    const prev = this.maskRaster && this.maskRaster.eng === this.eng ? this.maskRaster : null;
+    let prev = this.maskRaster && this.maskRaster.eng === this.eng ? this.maskRaster : null;
+    if (!prev && !maskUsed(this.eng.mask)) prev = { eng: this.eng, boxes: new Map() }; // nothing to wipe: the first undo need not redraw the whole wall
     const { boxes, region } = rasterizeMasks(this.eng, visible, this.stencils, prev);
     this.maskBoxes = boxes; this.maskRaster = { eng: this.eng, boxes };
     if (!region) this.fullRedraw = true;

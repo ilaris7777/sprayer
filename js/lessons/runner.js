@@ -363,7 +363,7 @@ export function createLearn(app, view, actions) {
     app.demoSpeed = (P) => { const ff = c.ffNow || P.T > REAL; app.demoFF = ff; return ff ? 6 : (c.rate || 1); };
     renderCard();
   }
-  function stopDemo() { if (app.demo) { app.demo = null; app.demoFF = false; if (cur) cur.demoDone = true; } }
+  function stopDemo() { if (app.demo) { if (app.demo.maskBox) app.maskRaster = null; /* its tape is still in the mask buffer: the next rebuild wipes it */ app.demo = null; app.demoFF = false; if (cur) cur.demoDone = true; } }
   function clearDemo() {
     const c = cur; if (!c) return;
     const top = app.history.undoStack[app.history.undoStack.length - 1];
