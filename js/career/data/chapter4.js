@@ -66,7 +66,7 @@ registerMissions([
   },
   {
     id: 'c4-02', chapter: 4, type: 'exam', title: 'Tentti: 3D-palikka', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Raami pitää Pajakoulun iltakurssia Leenan studiolla. Tilaajat haluavat syvyyttä: kirjaimet, jotka nousevat seinästä.',
+    brief: 'Raami pitää Pajakoulun iltakurssia Leena Ahon studiolla. Tilaajat haluavat syvyyttä: kirjaimet, jotka nousevat seinästä.',
     intro: [['raami', 'Tilaaja ei osaa sanoa 3D, se sanoo "että se pomppaa". Tänään opit, miten se tehdään.'], ['aho', 'Studion kahvinkeitin on teidän. Kunhan kukaan ei maalaa sitä.'], ['aho', 'Leena Aho. Museon Leena on se toinen. Me saadaan toistemme posti, ja kyllä me luetaan se.', { done: 'c2-06' }]],
     win: [
       ['raami', 'Yksi valosuunta, kaikki varjot samaan suuntaan. Noin se pomppaa.'],
@@ -167,7 +167,7 @@ registerMissions([
   // ---------- keskivaihe ----------
   {
     id: 'c4-07', chapter: 4, type: 'tilaus', title: 'Kutomon studiot', giver: 'aho', client: 'aho', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Leena haluaa studiokäytävän alkuun opasteen, joka kertoo heti, että täällä tehdään taidetta. Petroolista valkoiseen liukuva fade on hänen ainoa ehdoton toiveensa.',
+    brief: 'Leena Aho haluaa studiokäytävän alkuun opasteen, joka kertoo heti, että täällä tehdään taidetta. Petroolista valkoiseen liukuva fade on hänen ainoa ehdoton toiveensa.',
     intro: [
       ['aho', 'Kolmekymmentä studiota ja kukaan ei löydä oikeaa ovea. Mä haluan, että käytävän alku sanoo "tervetuloa", mutta ei mainostoimiston fontilla.'],
       ['aho', 'Petrooli ja valkoinen, toinen liukuu toiseen. Sun fade-tentti oli hieno.'],
@@ -360,7 +360,7 @@ registerMissions([
       ['myrsky', 'Okei. Mä olin väärässä. Tilaustyö ei tee kädestä varovaista, jos pää on oma.'],
       ['myrsky', 'Jos se sun porukka joskus tarvitsee tuulta, mä tiedän suunnan.', tie('crew')],
       ['myrsky', 'Seinä, joka jää. Mä en ole ikinä uskaltanut tehdä sellaista. Nyt sä tiedät senkin.', tie('muraali')],
-      ['myrsky', 'Lavalle mä en tule. Mutta jos kuulet ukkosta kesken soundcheckin, se olen mä.', tie('valo')],
+      ['myrsky', 'Lavalle mä en tule. Mutta jos kuulet ukkosta kesken äänitestin, se olen mä.', tie('valo')],
       ['myrsky', 'Tunnelille mä tulen myös. Älä kysy. Mäkään en kysynyt.', tie('puhdas')],
       ['myrsky', 'Ota tää calli-cap. Mä tuun panimolle maanantaina.'],
     ],
