@@ -131,7 +131,7 @@ export function init(theApp, hub) {
     fold.replaceChildren(ico('lehti'), el('span', '', `Kaiku n:o ${p.no}`)); fold.title = 'Lue viimeisin lehti';
     fold.onclick = () => { p.open = true; career.save(); shown = null; drawPaper(career); };
     if (key === shown) return; shown = key;
-    const close = el('button', 'urk-x', 'Taita kokoon'); close.type = 'button'; close.onclick = () => { p.open = false; career.save(); sheet.classList.remove('in'); drawPaper(career); };
+    const close = el('button', 'urk-x', 'Taita kokoon'); close.type = 'button'; close.onclick = () => { p.open = false; career.save(); sheet.classList.remove('in'); drawPaper(career); hub.root.dispatchEvent(new Event('paperclosed')); };
     const top = el('header'); top.append(el('b', '', PAPER), el('small', '', `N:o ${p.no} · ${WEEKDAY[weekdayAt(p.day)]}, viikko ${weekAt(p.day)}`));
     const list = el('div', 'urk-news'); p.items.forEach((it, i) => { const a = el('section', `urk-item${i ? '' : ' lead'}`); a.append(el('h3', '', it.head), el('p', '', it.text)); list.append(a); });
     sheet.replaceChildren(top, list, close); sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in');

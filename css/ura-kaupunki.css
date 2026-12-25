@@ -7,7 +7,7 @@
   background: linear-gradient(180deg, #fbf5e6, var(--paper)); box-shadow: 0 1px 0 #0002, 0 8px 18px #0005; border-radius: 2px;
   -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; animation: uraFade .5s; }
 .urk-wk { display: grid; align-content: center; justify-items: center; min-width: 62px; padding: 0 10px 4px; background: #c8322c; color: #fff8ec; }
-.urk-wk small, .urk-cell small { font: 600 11px/1.1 var(--f-ui); letter-spacing: .5px; text-transform: uppercase; }
+.urk-wk small, .urk-cell small { font: 600 12px/1.1 var(--f-ui); letter-spacing: .5px; text-transform: uppercase; }
 .urk-wk b { font: 26px/1 var(--f-tag); }
 .urk-days { display: flex; margin: 0; padding: 0 4px 4px; list-style: none; }
 .urk-day { position: relative; width: 36px; display: grid; justify-items: center; align-content: center; gap: 3px; border-right: 1px solid #2b252018; }
@@ -62,7 +62,7 @@
 .urk-dots { display: flex; gap: 4px; margin: 5px 0 1px; } .urk-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .urk-dots i.l { background: none; box-shadow: inset 0 0 0 2px var(--bad); }
 .urk-vsrow { display: flex; flex-wrap: wrap; gap: 6px; }
 .urk-vschip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border: 1px solid var(--line); border-radius: 16px; background: #1b1b20; font: 600 14px var(--f-ui); }
-.urk-vschip.up { border-color: #3ddc8466; } .urk-vschip.down { border-color: #ff6b6b66; } .urk-vschip .ura-face { box-shadow: none; border-width: 1px; } .urk-vschip .ura-face b { font-size: 11px; }
+.urk-vschip.up { border-color: #3ddc8466; } .urk-vschip.down { border-color: #ff6b6b66; } .urk-vschip .ura-face { box-shadow: none; border-width: 1px; } .urk-vschip .ura-face b { font-size: 12px; }
 .urk-pal { margin-top: 12px; padding: 10px 13px 11px; border: 1px solid #f5c51866; border-radius: 8px; background: linear-gradient(180deg, #f5c51814, #0000 70%); }
 .urk-pal > small { font: 700 12.5px var(--f-ui); color: #f5c518; } .urk-pal > small.muted { color: var(--mute); }
 .urk-tip { margin: 8px 0 7px; padding: 8px 11px; background: #f1eee6; color: #1b1b1f; border-radius: 2px; transform: rotate(-.5deg); font-size: 14.5px; }

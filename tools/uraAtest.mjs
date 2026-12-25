@@ -144,7 +144,7 @@ const st = await page.evaluate(async () => {
   // chapter totals (first plays at the minimum score) and the rank needed by each finale
   let repSoFar = 0;
   for (const n of [1, 2, 3]) {
-    const list = MISSIONS.filter((m) => m.chapter === n && !m.daily);
+    const list = MISSIONS.filter((m) => m.chapter === n && !m.daily && /^c\d-(?!v)/.test(m.id)); // the trunk, the rest is checked by uracheck.mjs
     const story = list.filter((m) => !m.optional);
     const sum = (l, k) => l.filter((m) => !m.repeat).reduce((a, m) => a + (m.reward?.[k] || 0), 0);
     const fin = list.find((m) => m.finale);

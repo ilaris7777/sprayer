@@ -153,6 +153,7 @@ function stepCard(career, got) {
 function closeCard() { const c = cardEl; if (!c) return; cardEl = null; c.classList.remove('on'); setTimeout(() => c.remove(), reduced() ? 0 : 260); }
 function flush(hub) {
   if (!queue.length || cardEl || !hub.visible || hub.runner.active || document.querySelector('dialog[open], .urad-cer')) return;
+  if (hub.root.querySelector('.urk-paper:not([hidden])')) { hub.root.addEventListener('paperclosed', () => setTimeout(() => flush(hub), 250), { once: true }); return; } // the city paper lies in the same corner: one at a time
   const career = getCareer(), list = queue.splice(0).filter((q) => q.career === career).flatMap((q) => q.got); if (!list.length) return;
   cardEl = stepCard(career, list); hub.root.querySelector('.ura-mapwrap')?.append(cardEl);
   requestAnimationFrame(() => cardEl?.classList.add('on'));

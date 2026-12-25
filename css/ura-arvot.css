@@ -1,6 +1,6 @@
 /* Rank steps, trials and privileges: the rights in the brief, the step card on the map, the strip in the hub, the back shelf and
    the rank page of the notebook. Colours and type from base.css. See docs/ura2-sopimus.md. */
-.arvo-tarra { display: inline-block; padding: 4px 8px 3px; border-radius: 4px; background: var(--c); color: #17171a; font: 800 11px/1.1 var(--f-ui); letter-spacing: .6px; white-space: nowrap; transform: rotate(var(--r, -3deg)); border: 2px solid #fffffff0; box-shadow: 0 2px 5px #0007; }
+.arvo-tarra { display: inline-block; padding: 4px 8px 3px; border-radius: 4px; background: var(--c); color: #17171a; font: 800 12px/1.1 var(--f-ui); letter-spacing: .6px; white-space: nowrap; transform: rotate(var(--r, -3deg)); border: 2px solid #fffffff0; box-shadow: 0 2px 5px #0007; }
 .arvo-tarra.big { font-size: 15px; padding: 7px 11px 6px; }
 
 /* rights in the brief */
@@ -61,7 +61,7 @@
 .arvo-word.on { box-shadow: 0 0 0 2px var(--tape); }
 .arvo-word:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
 .arvo-door { position: absolute; right: 1.4%; top: 5%; bottom: 5%; width: 29%; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px 7px; padding: 8px; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, #4a4f4d, #59605d 45%, #434846); box-shadow: inset 0 0 0 2px #0003, 0 3px 9px #0008; }
-.arvo-door .arvo-tarra { font-size: 10px; padding: 3px 6px 2px; border-width: 1.5px; }
+.arvo-door .arvo-tarra { font-size: 12px; padding: 3px 6px 2px; border-width: 1.5px; }
 .arvo-now { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto auto; gap: 12px; align-items: center; }
 .arvo-now b { font: 400 18px var(--f-tag); color: var(--tape); }
 .arvo-now .arvo-bar { margin: 0; }
@@ -80,7 +80,7 @@
 .arvo-steps .later { opacity: .55; }
 .arvo-steps span { font: 600 14px/1.25 var(--f-ui); }
 .arvo-steps small { display: block; color: var(--mute); font: 500 13px/1.3 var(--f-body); }
-.arvo-steps .arvo-tarra { font: 800 10px/1.1 var(--f-ui); }
+.arvo-steps .arvo-tarra { font: 800 12px/1.1 var(--f-ui); }
 .arvo-b h4:first-child { margin-top: 0; }
 .arvo-priv { padding: 8px 12px; margin-bottom: 7px; border-left: 3px solid var(--line); background: #1b1b1f; border-radius: 0 7px 7px 0; }
 .arvo-priv.on { border-left-color: var(--ok); }
