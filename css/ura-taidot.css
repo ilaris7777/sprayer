@@ -3,7 +3,8 @@
 
 /* ---------- 1. beside you ---------- */
 .lphases .lwho { color: var(--tape); }
-.taidot-vieressa { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; max-width: min(420px, 46%); pointer-events: none; }
+.taidot-vieressa { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; max-width: min(380px, 40%); pointer-events: none; transition: right .25s; }
+#mini:not([hidden]) ~ .taidot-vieressa { right: 256px; } /* beside the overview map, not on it */
 .taidot-vieressa .ura-face { opacity: .82; transition: opacity .3s, transform .4s cubic-bezier(.2, 1.3, .4, 1); }
 .taidot-vieressa.puhuu .ura-face { opacity: 1; transform: translateY(-3px) scale(1.06); }
 .taidot-kupla { padding: 8px 12px 9px; border: 1px solid var(--line); border-radius: 12px 12px 2px 12px; background: #17171bf2; box-shadow: 0 10px 24px #000a; opacity: 0; transform: translate(10px, 8px) scale(.97); transform-origin: right bottom; transition: opacity .28s ease, transform .32s cubic-bezier(.2, .9, .3, 1); }

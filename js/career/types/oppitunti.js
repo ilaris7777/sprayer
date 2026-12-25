@@ -82,7 +82,7 @@ export function beside(app, who) {
 
 // ---------- one lesson inside a mission ----------
 // -> { total, stars, scores, rows, phases } when it is finished, null when the player left, { stopped: true } when the mission ended meanwhile
-export async function playLesson(ctx, id, { helper = null, onPhase = null } = {}) {
+export async function playLesson(ctx, id, { helper = null, onPhase = null, onOpen = null } = {}) {
   const { app, run } = ctx, rows = {}; let got = null, stopped = false;
   const mine = () => app.lesson?.les.id === id;
   const off = app.on((w) => {
@@ -97,11 +97,13 @@ export async function playLesson(ctx, id, { helper = null, onPhase = null } = {}
   try {
     await app.learn.start(id, false, helper ? { helper } : {});
     if (stopped && mine()) app.learn.quit(false); // given up while the wall was still loading
+    if (!stopped && mine()) onOpen?.();
     while (!got && !stopped && mine()) await new Promise((r) => setTimeout(r, 120));
     if (stopped) return { stopped: true };
     if (!got) return null;
     const c = app.lesson, phases = c?.p.B.phases || [];
     if (c?.last && !Object.keys(rows).length) rows[c.phase] = { score: c.last.score, rows: c.last.rows }; // tests hand the result in without the dialogs
+    if (mine()) app.learn.quit(false); // the wall stays, the finished lesson does not listen to keys any more
     return { total: got.total, stars: got.stars, scores: got.scores, rows, phases };
   } finally { off(); run.stopLesson = null; }
 }
@@ -127,7 +129,7 @@ export function talk(run, { who, kicker = '', title = '', lines = [], total, bar
     d.append(head, meter, says);
     if (weak.length) {
       const box = el('div', 'taidot-heikot'); box.append(el('h4', '', 'Tästä pisteet lähti'));
-      for (const w of weak) { const r = el('div', 'taidot-heikko'), b = el('span', 'rbar'), f = el('i', w.s > 0.5 ? 'mid' : 'low'); f.style.width = `${Math.max(4, Math.round(w.s * 100))}%`; b.append(f); const n = el('div'); n.append(el('b', '', w.name), el('small', '', [w.title, w.what].filter(Boolean).join(' · '))); r.append(n, b); box.append(r); }
+      for (const w of weak) { const r = el('div', 'taidot-heikko'), b = el('span', 'rbar'), f = el('i', w.s > 0.5 ? 'mid' : 'low'); f.style.width = `${Math.max(4, Math.round(w.s * 100))}%`; b.append(f); const n = el('div'); n.append(el('b', '', w.name), el('small', '', w.what.toLowerCase().startsWith(w.title.toLowerCase()) ? w.what : [w.title, w.what].filter(Boolean).join(' · '))); r.append(n, b); box.append(r); }
       d.append(box);
     }
     if (advice) { const a = el('div', 'taidot-neuvo'); a.append(el('b', '', 'Kokeile näin'), el('p', '', advice)); d.append(a); }
@@ -186,8 +188,7 @@ export async function lessonMission(ctx, { shared = false } = {}) {
   };
   try {
     for (;;) {
-      if (!help?.phases.has(0)) side.line(tries > 1 ? 'monta' : 'alku');
-      const r = await playLesson(ctx, id, { onPhase, helper: help && { name: help.name, phases: help.phases, real: tries ? 2 : [12, 6, 4] } });
+      const r = await playLesson(ctx, id, { onPhase, onOpen: () => { if (!help?.phases.has(0)) side.line(tries > 1 ? 'monta' : 'alku'); }, helper: help && { name: help.name, phases: help.phases, real: tries ? 2 : [12, 6, 4] } });
       if (r?.stopped || run.ended) return;
       if (!r) return leave(ctx);
       tries++; if (r.total < bar) remember(ctx, r.total); // a pass is stored by the runner

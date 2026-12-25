@@ -11,10 +11,10 @@ const mean = (a) => Math.round(a.reduce((x, y) => x + y, 0) / Math.max(1, a.leng
 async function drills(ctx) {
   const { app, m, p, run, career } = ctx, ids = lessonsOf(p), bar = bar100(p.min ?? p.minScore), who = personOf(m.giver), side = open(ctx, who), got = {}, old = Math.round((career.ms(m.id).best || 0) * 10);
   const onPhase = ({ dlg, k, r, phases }) => { const w = weakest({ [k]: r }, phases, 1)[0]; coach(dlg, who, r.score >= 80 || !w ? say(who.voice, 'hyva', seed()) : say(who.voice, w.kind, seed())); };
-  let todo = ids.slice(), tries = 0; side.line('alku');
+  let todo = ids.slice(), tries = 0;
   for (;;) {
     for (let i = 0; i < todo.length; i++) {
-      const id = todo[i], r = await playLesson(ctx, id, { onPhase });
+      const id = todo[i], r = await playLesson(ctx, id, { onPhase, onOpen: () => { if (!i) side.line(tries ? 'vuoro' : 'alku'); } });
       if (r?.stopped || run.ended) return;
       if (!r) return leave(ctx, Object.keys(got).length ? 'Harjoitus jäi kesken. Tehdyt toistot jäivät silti käteen.' : LEAVE.toast);
       if (!got[id] || r.total > got[id].total) got[id] = r;

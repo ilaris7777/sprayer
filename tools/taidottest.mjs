@@ -29,11 +29,55 @@ async function scenes() { while (await vis('.ura-scene[open]')) { await page.loc
 const lesson = () => page.waitForFunction(() => window.__app.lesson && window.__app.ura.runner.active, null, { timeout: 120000 });
 const start = async (id) => { await ev((id) => { window.__app.ura.debug.start(id); }, id); await wait(300); if (await vis('#dlgConfirm[open]')) await page.locator('#dlgConfirm .accent').first().click(); await lesson(); await wait(300); };
 const st = (id) => ev((id) => { const c = window.__app.ura.career, m = c.ms(id); return { st: m.st, done: m.done, best: m.best, money: c.money, rep: c.rep, aborted: c.d.stats.aborted, skills: { ...c.d.skills }, notes: c.d.notes.length, active: !!window.__app.ura.runner.active, lesson: !!window.__app.lesson, hub: window.__app.ura.hub.visible, learn: !document.querySelector('#learn').hidden, side: document.querySelectorAll('.taidot-vieressa').length }; }, id);
-// paint the open phase with the lesson's own model (as the player) and hand it in through the real dialog; score: force a result
-const phase = async (score = null, pick = 'next', name = '') => {
-  await ev((score) => { const a = window.__app, r = a.learn._auto(); if (score != null) { r.score = score; r.stars = score >= 50 ? 1 : 0; for (const x of r.rows) x.s = score / 100; } a.lesson.last = r; a.lesson._fake = r; }, score);
-  await ev(() => { const a = window.__app, r = a.lesson._fake, d = document.querySelector('#dlgResult'); a.lesson.auto = false; d.innerHTML = `<form method="dialog"><h2>Vaihe</h2><div class="rbig"><b class="rscore">${r.score}</b></div><div class="row end"><button class="btn accent" value="next">Seuraava</button></div></form>`; d.returnValue = ''; d.showModal(); a.emit({ celebrate: { kind: 'phase', dlg: d, stars: r.stars, score: r.score } }); });
-  await wait(250); const said = await ev(() => document.querySelector('#dlgResult .taidot-sanoo p')?.textContent || ''); if (name) await shot(name);
-  await ev((v) => document.querySelector('#dlgResult').close(v), pick); await wait(400); return said;
+// paint a part of the open phase with the lesson's own model (as the player) and hand it in with Enter, like the player does
+const phase = async ({ frac = 1, pick = 'next', name = '' } = {}) => {
+  const score = await ev(async (frac) => {
+    const { paintNow } = await import('/js/lessons/painter.js'), a = window.__app, c = a.lesson; c.auto = true;
+    if (frac >= 1) a.learn._auto(); else { const st = a.learn._phaseStrokes(c.p, c.phase); a.eng.now += 30; c.shakeAtFirst = 1; paintNow(a.eng, st.slice(0, Math.max(1, Math.round(st.length * frac))), c.p.B.cans, { settle: 300, log: a.slog }); a.rebuildMasks(false, true); a.fullRedraw = true; }
+    a.learn.key('Enter'); return a.lesson.last?.score;
+  }, frac);
+  await wait(700); const said = await ev(() => document.querySelector('#dlgResult .taidot-sanoo p')?.textContent || ''); if (name) await shot(name);
+  await ev((v) => document.querySelector('#dlgResult').close(v), pick); await wait(500); return { score, said };
 };
-const closeResult = async (name) => { await page.waitForSelector('.ura-result[open]', { timeout: 60000 }); await wait(1300); if (name) await shot(name); const t = await page.locator('.ura-result').innerText(); await page.locator('.ura-result .btn.accent').click(); await wait(500); await scenes(); return t; };
+const lessonAll = async (o = {}) => { const n = await ev(() => window.__app.lesson.p.B.phases.length); let r; for (let k = await ev(() => window.__app.lesson.phase); k < n; k++) { r = await phase(k === n - 1 ? o : { ...o, name: '' }); } return r; };
+const closeResult = async (name) => { await page.waitForSelector('.ura-result[open]', { timeout: 60000 }); await wait(1300); if (name) await shot(name); const t = await page.locator('.ura-result').innerText(); await page.locator('.ura-result .btn.accent').click(); await wait(500); await scenes(); return t.replace(/\s+/g, ' '); };
+const say = () => ev(() => document.querySelector('.taidot-vieressa.puhuu p')?.textContent || '');
+
+if (want('tyypit')) {
+  await boot(); let s, t; const m0 = await st('zz-m1');
+  await start('zz-m1'); await wait(500); const hello = await say(); await shot('m1-1-vieressa'); s = await st('zz-m1');
+  check(s.active && s.lesson && !s.hub && s.side === 1 && hello.length > 5 && s.money === m0.money, `mentori: lesson open, the person beside says "${hello}", no fee`);
+  t = await phase({ name: 'm1-2-vaihe' }); check(t.score >= 65 && t.said, `mentori: ${t.score} points, coach says "${t.said}"`);
+  t = await closeResult('m1-3-tulos'); s = await st('zz-m1');
+  check(s.st === 'done' && s.skills.viiva === 1 && s.notes === 1 && s.money > m0.money && !s.side && !s.lesson && s.hub, `mentori win: ${JSON.stringify(s)}`); console.log(`     ${t.slice(0, 420)}`);
+
+  await start('zz-m2'); const m1 = await st('zz-m2'); await lessonAll({ frac: 0.3 });
+  await page.waitForSelector('.taidot-puhe[open]', { timeout: 60000 }); await wait(900); await shot('m2-1-puhe'); t = await page.locator('.taidot-puhe').innerText(); console.log(`     ${t.replace(/\s+/g, ' ')}`);
+  check((await vis('.taidot-puhe button')) === 3, 'under the bar: talk with leave, drill and again');
+  await page.locator('.taidot-puhe [data-id="drill"]').click(); await page.waitForFunction(() => window.__app.lesson && window.__app.lesson.les.id !== 'p2-throwup', null, { timeout: 60000 }).catch(() => {}); await wait(300); const dr = await ev(() => window.__app.lesson.les.id); check(dr !== 'p2-throwup', `the drill opens: ${dr}`);
+  await lessonAll(); await page.waitForFunction(() => window.__app.lesson?.les.id === 'p2-throwup', null, { timeout: 60000 }).catch(() => {}); check((await ev(() => window.__app.lesson?.les.id)) === 'p2-throwup', 'after the drill back to the lesson');
+  await page.locator('.ura-hud .btn, .ura-hud button').last().click(); await wait(300); const q = await page.locator('#dlgConfirm').innerText(); await page.locator('#dlgConfirm .accent').click(); await wait(700); s = await st('zz-m2');
+  check(s.st === 'open' && s.money === m1.money && s.rep === m1.rep && s.aborted === 0 && s.hub && !s.lesson && !s.learn && !s.active && !s.side, `giving up costs nothing: ${q.replace(/\s+/g, ' ').slice(0, 90)} ${JSON.stringify(s)}`);
+  await start('zz-m2'); await lessonAll({ frac: 0.3 }); await page.waitForSelector('.taidot-puhe[open]'); await page.locator('.taidot-puhe [data-id="leave"]').click(); await wait(700); s = await st('zz-m2');
+  check(s.st === 'open' && s.hub && !s.lesson && !s.side && s.best > 0, `leaving from the talk keeps it open and remembers the best: ${s.best}`);
+  await start('zz-m2'); await ev(() => document.querySelector('#lessonCard .btn[data-quit], #lessonCard .lquit')?.click() ?? window.__app.learn.quit(true)); await wait(800); s = await st('zz-m2');
+  check(s.st === 'open' && s.hub && !s.learn && !s.active, 'the lesson card\'s own quit returns to the career');
+
+  const h0 = await st('zz-h1'); await start('zz-h1'); await wait(300); check((await ev(() => window.__app.lesson.les.id)) === 't-vaaka', 'harjoitus: first drill'); await phase({ frac: 0.2 }); await wait(700); await lesson();
+  check((await ev(() => window.__app.lesson.les.id)) === 't-pysty', 'harjoitus: the unknown id is skipped, second drill'); await phase(); await wait(600);
+  if (await vis('.taidot-puhe[open]')) { await shot('h1-1-puhe'); await page.locator('.taidot-puhe [data-id="again"]').click(); await wait(700); await lesson(); check((await ev(() => window.__app.lesson.les.id)) === 't-vaaka', 'only the weakest drill again'); await phase(); }
+  t = await closeResult('h1-2-tulos'); s = await st('zz-h1'); check(s.st === 'done' && s.best > 0 && s.money > h0.money, `harjoitus win ${s.best}`); console.log(`     ${t.slice(0, 420)}`);
+  await start('zz-h1'); await phase(); await wait(700); await lesson(); await phase(); t = await closeResult(); s = await st('zz-h1'); check(s.done === 2 && /ennäty/i.test(t), `repeat: ${t.slice(0, 260)}`);
+}
+if (want('jako')) {
+  await boot(); let s, t; const m0 = await st('zz-a1');
+  await start('zz-a1'); await wait(2600); s = await ev(() => { const a = window.__app; return { help: a.lesson.helping, demo: !!a.demo, card: document.querySelector('#lessonCard').innerText.replace(/\s+/g, ' ').slice(0, 260) }; }); await shot('a1-1-apuri-maalaa');
+  check(s.help && s.demo, `apurina: the helper paints live. ${s.card}`);
+  await page.locator('#lessonCard .btn', { hasText: 'Pikakelaa' }).click(); await page.waitForFunction(() => window.__app.lesson && !window.__app.lesson.helping, null, { timeout: 120000 }); await wait(700); await shot('a1-2-oma-vuoro');
+  const line = await say(); check((await ev(() => window.__app.lesson.phase)) === 1, `own turn: phase 2, says "${line}"`);
+  for (let g = 0; g < 6 && !(await vis('.ura-result[open]')); g++) { await page.waitForFunction(() => document.querySelector('.ura-result[open]') || (window.__app.lesson && !window.__app.lesson.helping && !document.querySelector('#dlgResult[open]')), null, { timeout: 180000 }); if (await vis('.ura-result[open]')) break; if (await ev(() => !!window.__app.lesson && !window.__app.lesson.over)) await phase(); else await wait(600); await wait(500); }
+  t = await closeResult('a1-3-tulos'); s = await st('zz-a1'); check(s.st === 'done' && s.skills.taytto === 1 && s.notes === 1 && s.money > m0.money && !s.side, `apurina win: ${t.slice(0, 380)}`);
+  await start('zz-a2'); s = await ev(() => ({ id: window.__app.lesson.les.id, helper: !!window.__app.lesson.helper })); check(s.id === 'p2-tagi' && !s.helper, 'apurina under three phases: a mentor lesson'); await lessonAll(); t = await closeResult(); s = await st('zz-a2'); check(s.st === 'done', `win ${t.slice(0, 160)}`);
+}
+if (errors.length) { bad++; console.log('ERRORS', errors.slice(0, 8)); }
+console.log(bad ? `${bad} FAILED` : 'ALL OK'); await browser.close(); process.exit(bad ? 1 : 0);
