@@ -168,10 +168,11 @@ export function createRunner(app, view, actions, ui, careerRef) {
     submit() { if (run && !run.ended && run.h.submit) run.h.submit(run.ctx); },
     async abort() {
       if (!run || run.ended) return;
-      const pen = penaltyOf(run.m);
-      const ok = await actions.confirm('Keskeytä keikka?', pen.money || pen.rep ? `Keskeneräisestä tulee sakko: ${pen.money} € ja ${pen.rep} mainetta. Käytetty maali on mennyt.` : 'Käytetty maali ja maksu ovat menneet.', 'Keskeytä');
+      const pen = penaltyOf(run.m), free = run.h.leave; // taidot: type handler `leave: { title, text, ok, toast }` = leaving costs nothing and the mission stays open
+      const ok = free ? await actions.confirm(free.title, free.text, free.ok) : await actions.confirm('Keskeytä keikka?', pen.money || pen.rep ? `Keskeneräisestä tulee sakko: ${pen.money} € ja ${pen.rep} mainetta. Käytetty maali on mennyt.` : 'Käytetty maali ja maksu ovat menneet.', 'Keskeytä');
       if (!ok || !run) return;
       try { run.h.abort?.(run.ctx); } catch (e) { console.error(e); }
+      if (free) return runner.cancel(free.toast);
       runner.finish({ unfinished: true, aborted: true, ok: false, score: 0, lines: ['Keskeytit keikan.'] });
     },
     // the mode never really started: give the fee back, no penalty
