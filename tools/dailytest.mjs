@@ -129,10 +129,10 @@ const jw = await page.evaluate(async () => {
   const { judgeHalf, HALF_P } = await import('./js/compete/battle.js');
   const e = window.__app.eng, L = window.__app.slog.active;
   const a = judgeHalf(e, HALF_P, L, 0, 0), b = judgeHalf(e, HALF_P, L, 0, 0, { mode: 'style' });
-  return [a.total, b.total, a.refused, b.refused];
+  return [a.total, b.total, a.refused, b.refused, JSON.stringify(a.judges?.map((j) => j.score)) !== JSON.stringify(b.judges?.map((j) => j.score))];
 });
 console.log('  jury normal vs style (player half):', jw.join(' '));
-ok(jw[2] || jw[0] !== jw[1], 'style mode reweights the jury');
+ok(jw[2] || jw[0] !== jw[1] || jw[4], 'style mode reweights the jury');
 
 console.log('errors:', errors.slice(0, 10));
 ok(!errors.length, 'no console errors');

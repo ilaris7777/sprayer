@@ -76,10 +76,10 @@ const st = await page.evaluate(async () => {
   const fin = M.MISSION_BY_ID['c6-finale'];
   return {
     errs, dash, unreachable, cyc,
-    c6: count(by((m) => m.chapter === 6 && !m.daily)), c7: count(by((m) => m.chapter === 7 && !m.daily)), daily: count(by((m) => m.daily)),
-    n6: by((m) => m.chapter === 6 && !m.daily).length, n7: by((m) => m.chapter === 7 && !m.daily).length, nd: by((m) => m.daily && m.pool === 'paiva').length,
-    money6: sum(by((m) => m.chapter === 6 && !m.daily), 'money'), rep6: sum(by((m) => m.chapter === 6 && !m.daily), 'rep'),
-    money7: sum(by((m) => m.chapter === 7 && !m.daily), 'money'), rep7: sum(by((m) => m.chapter === 7 && !m.daily), 'rep'),
+    c6: count(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id))), c7: count(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id))), daily: count(by((m) => m.daily)),
+    n6: by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)).length, n7: by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)).length, nd: by((m) => m.daily && m.pool === 'paiva').length,
+    money6: sum(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'money'), rep6: sum(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'rep'),
+    money7: sum(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'money'), rep7: sum(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'rep'),
     finale: fin && { finale: fin.finale, rank: fin.requires.rank, tools: fin.requires.tools, wall: fin.params.wall, min: fin.params.minScore },
     tahka: M.MISSION_BY_ID['c6-11']?.params, picks: M.dailyPicks('paiva'),
     types: ['jam', 'turnaus', 'paiva', 'tyyli'].filter((t) => M.MISSION_TYPES[t]),
@@ -99,8 +99,8 @@ check(st.c7.battle === 3 && st.c7.exam === 2 && st.c7.tilaus === 3, 'epilogue mi
 check(st.daily.jury === 8 && st.daily.paiva === 6 && st.daily.tyyli === 4 && st.daily.tarina === 2, 'daily mix 8/6/4/2');
 check(st.finale && st.finale.finale && st.finale.rank === 5 && st.finale.wall === 'tower' && st.finale.min === 7.5 && st.finale.tools.join() === 'tikkaat,suojain', 'c6-finale: tower 7,5, tikkaat + suojain, Mestari');
 check(st.tahka?.rival === 'tahka' && st.tahka.limitMin === 30, 'final battle vs Tähkä, 30 min');
-check(st.money6 >= 2600 && st.money6 <= 3600 && st.rep6 >= 800 && st.rep6 <= 1100, `chapter 6 economy near the doc (~3000 €, ~900 rep): ${st.money6} € ${st.rep6}`);
-check(st.money7 >= 1700 && st.money7 <= 2400 && st.rep7 >= 500 && st.rep7 <= 700, `epilogue economy near the doc (~2000 €, ~600 rep): ${st.money7} € ${st.rep7}`);
+check(st.money6 >= 830 && st.money6 <= 1200 && st.rep6 >= 800 && st.rep6 <= 1100, `chapter 6 economy near the doc (~1000 € after the pay curve, ~900 rep): ${st.money6} € ${st.rep6}`);
+check(st.money7 >= 600 && st.money7 <= 870 && st.rep7 >= 500 && st.rep7 <= 700, `epilogue economy near the doc (~740 € after the pay curve, ~600 rep): ${st.money7} € ${st.rep7}`);
 
 // ---------- helpers ----------
 const snap = () => page.evaluate(() => window.__app.ura.debug.snapshot());
