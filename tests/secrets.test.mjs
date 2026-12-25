@@ -126,3 +126,108 @@ test('clock helpers follow cond.now()', () => {
     cond.setClock(() => new Date(2026, 5, 20, 4, 0)); assert.ok(!D.night()); cond.setClock(() => new Date(2026, 5, 20, 3, 59)); assert.ok(D.night());
   } finally { cond.setClock(null); }
 });
+
+// ---------- the story secrets: a made-up game around the real career, registry and detectors ----------
+await import('../js/career/data/index.js');
+const T = await import('../js/secrets/tarinat.js'), REG = await import('../js/secrets/registry.js'), ST = await import('../js/career/state.js'), META = await import('../js/career/meta.js');
+const { MISSION_BY_ID } = await import('../js/career/missions.js'), { NPCS } = await import('../js/career/world.js');
+const hub = { runner: { active: null } }, app = { list: [], on(f) { this.list.push(f); }, emit(w) { for (const f of this.list) f(w); }, toast() {}, eng: { W: 800, H: 400, ppc: 2 }, slog: { active: [] }, settings: { wall: 'buff' } };
+REG.initSecrets(app); D.init(app, hub);
+const told = []; REG.setSecretToast((s, c, out) => told.push({ id: s.id, out }));
+const mission = (id, over = {}) => Object.assign(Object.create(MISSION_BY_ID[id] || null), { id }, over);
+const TUE = () => new Date(2026, 2, 10, 14, 0); // an ordinary Tuesday afternoon
+const begin = (tag = 'TESTI', at = TUE) => { cond.setClock(at); const c = ST.newCareer(0, tag); told.length = 0; return c; };
+// one job from the start to the result, through the same events as in the game
+function play(c, { m = mission('c1-05'), ok = true, strokes = null, G = null, rect = null, wallId = 'buff', time = 100, first = 5, cans = [], res = {}, chapterTo } = {}) {
+  hub.runner.active = { m, elapsed: 0 }; app.emit({ career: 'start', id: m.id }); hub.runner.active.elapsed = first;
+  if (strokes) { for (const invId of cans.length ? cans : [null]) app.emit({ stroke: { invId } }); app.emit({ juryVerdict: {} }); app.lastMeasure = { kind: m.type, mission: m.id, strokes, rect, wall: { w: 400, h: 200, id: wallId }, grid: G || wall(20, 10) }; }
+  hub.runner.active = null; const ms = c.ms(m.id);
+  c.setMs(m.id, ok ? { st: 'done', done: (ms.done || 0) + 1 } : { st: 'failed', fails: (ms.fails || 0) + 1 }); c.d.stats[ok ? 'done' : 'failed']++;
+  if (chapterTo) c.d.chapter = chapterTo;
+  c.emit('result', { m, res: { score: ok ? 6 : 2, ok, ...res }, ok, fails: [], use: { ml: 10, emptied: 0, worn: [] }, money: 0, rep: 0, items: [], unlocked: [], fx: [], time, chapterTo });
+}
+const has = (c, id) => !!c.d.secrets[id];
+const many = (n, over = {}) => Array.from({ length: n }, (_, k) => stroke(curve(24, (u) => [60 + k * 40 + u * 60, 80 + Math.sin(u * 7 + k) * 30]), over)); // ordinary strokes in the middle
+const at = (x, y, over) => stroke(curve(12, (u) => [x + u * 40, y + Math.sin(u * 8) * 6]), over);
+const word = (w, seed = 3) => { const pts = hand(w, seed, { x: 20, y: 60, h: 60, wobble: 0.3 }), G = wall(600, 200); for (const p of pts) paint(G, p, 5); return { G, strokes: pts.map((p, k) => stroke(p, { t0: k * 2 })) }; };
+
+test('an ordinary game finds nothing by itself', () => {
+  META.resetMetaForTests(); const c = begin();
+  for (const id of ['c1-05', 'c1-08', 'c1-09', 'c1-12']) play(c, { m: mission(id), strokes: [...many(5), ...many(3, { color: 'c126' })].map((s, k) => ({ ...s, cap: k % 2 ? 'fat' : 'universal' })), res: id === 'c1-09' ? { extra: { rival: 'nappi', res: 'win' } } : {} });
+  c.emit('shop', { spent: 5 }); c.emit('load', {});
+  assert.deepEqual(Object.keys(c.d.secrets), []);
+});
+test('the five old tags', () => {
+  META.resetMetaForTests(); let c = begin();
+  for (let k = 1; k <= 4; k++) play(c, { m: mission('c1-06') }); assert.ok(!has(c, 'raamiTag_1')); play(c, { m: mission('c1-06') }); assert.ok(has(c, 'raamiTag_1')); assert.equal(c.rel('raami'), 4);
+  c = begin(); c.count('siivous', 4); assert.ok(!has(c, 'raamiTag_1')); c.count('siivous', 1); assert.ok(has(c, 'raamiTag_1'), 'the counter of the repeatable job counts too');
+  c = begin(); play(c, { m: mission('c2-05') }); assert.ok(!has(c, 'raamiTag_2')); cond.setClock(() => new Date(2026, 2, 10, 23, 5)); play(c, { m: mission('c1-06') }); assert.ok(!has(c, 'raamiTag_2')); play(c, { m: mission('c2-05') }); assert.ok(has(c, 'raamiTag_2'));
+  c = begin(); play(c, { m: mission('c3-15') }); assert.ok(!has(c, 'raamiTag_3')); play(c, { m: mission('c3-15'), ok: false }); assert.ok(!has(c, 'raamiTag_3')); play(c, { m: mission('c3-15') }); assert.ok(has(c, 'raamiTag_3'));
+  c = begin(); c.flag('sponsorNo_c4-08', true); assert.ok(!has(c, 'raamiTag_4')); c.d.sponsors.push('kide'); c.flag('sponsorNo_c5-09', true); assert.ok(!has(c, 'raamiTag_4'), 'one contract signed'); c.d.sponsors.length = 0; play(c, {}); assert.ok(has(c, 'raamiTag_4'));
+  c = begin(); c.flag('kertunKuva', true); assert.ok(has(c, 'raamiTag_5'));
+  const line = [1, 2, 3, 4, 5].map((n) => REG.SECRET_BY_ID[`raamiTag_${n}`].line).join(' ');
+  assert.equal(line, 'Kaksi poikaa ja yksi lainattu purkki maalasivat yhtenä valoisana yönä, luvan kanssa, seinän, jonka he olivat ensin hävinneet. Kukaan ei maksanut siitä mitään. Se on siellä vieläkin, kaiken alla.');
+});
+test('habits: shop, corner, stock cap, one can, Sunday, left edge', () => {
+  META.resetMetaForTests(); let c = begin();
+  for (let k = 0; k < 4; k++) c.emit('shop', { spent: 0 }); c.emit('shop', { spent: 4 }); assert.ok(!has(c, 'st-ikkuna'), 'buying starts the count again'); for (let k = 0; k < 5; k++) c.emit('shop', { spent: 0 }); assert.ok(has(c, 'st-ikkuna')); assert.equal(c.d.sx.found['st-ikkuna'].got[0], 'Tiskin vanhin skinny');
+  c = begin(); for (let k = 0; k < 4; k++) play(c, { strokes: [...many(4), at(350, 180)] }); play(c, { strokes: [...many(4), at(10, 180)] }); assert.ok(!has(c, 'st-kulma')); for (let k = 0; k < 4; k++) { play(c, { strokes: [...many(4), at(20, 180)] }); play(c, { m: mission('c1-02') }); } assert.ok(has(c, 'st-kulma'), 'jobs without a wall do not break the row');
+  c = begin(); for (let k = 0; k < 7; k++) play(c, { strokes: many(4) }); assert.ok(!has(c, 'st-vakiocap')); play(c, { strokes: many(4).map((s) => ({ ...s, cap: 'fat' })) }); play(c, { strokes: many(4) }); assert.ok(!has(c, 'st-vakiocap')); for (let k = 0; k < 7; k++) play(c, { strokes: many(4) }); assert.ok(has(c, 'st-vakiocap'));
+  c = begin(); const can = c.d.inv.cans[0], other = c.d.inv.cans[1]; can.ml = 200; play(c, { strokes: many(4), cans: [can.id] }); c.d.chapter = 2; play(c, { strokes: many(4), cans: [can.id] }); c.d.chapter = 3; play(c, { strokes: many(4), cans: [other.id] }); assert.ok(!has(c, 'st-purkki')); play(c, { strokes: many(4), cans: [can.id] }); assert.ok(has(c, 'st-purkki')); assert.equal(can.ml, 290);
+  const SUN = () => new Date(2026, 2, 8, 12, 0); c = begin(); for (let k = 0; k < 4; k++) play(c, { strokes: many(4) }); assert.ok(!has(c, 'st-sunnuntai'), 'a Tuesday'); cond.setClock(SUN); for (let k = 0; k < 2; k++) play(c, { strokes: many(4) }); play(c, { strokes: many(4), ok: false }); assert.ok(!has(c, 'st-sunnuntai')); play(c, { strokes: many(4) }); assert.ok(has(c, 'st-sunnuntai'));
+  const rect = { x: 0, y: 0, w: 200, h: 200 }, jam = (x0) => { const G = wall(400, 200); for (let y = 30; y < 170; y += 8) paint(G, [[x0, y], [190, y]], 6); return { m: mission('c2-10'), strokes: many(4), G, rect }; };
+  c = begin(); play(c, jam(60)); play(c, jam(60)); play(c, jam(10)); play(c, jam(60)); assert.ok(!has(c, 'st-tilaa')); play(c, jam(60)); play(c, { m: mission('c1-05'), strokes: many(3) }); play(c, jam(60)); assert.ok(has(c, 'st-tilaa')); assert.equal(c.rel('tuisku'), 2);
+});
+test('a whole chapter: one colour, no failure', () => {
+  META.resetMetaForTests(); let c = begin(); const one = { strokes: many(4, { color: 'c102' }) };
+  for (const id of ['c1-05', 'c1-08', 'c1-09']) play(c, { m: mission(id), ...one }); play(c, { m: mission('c1-10'), strokes: [...many(2), ...many(2, { color: 'c126' })] }); play(c, { m: mission('c1-06') }); assert.ok(!has(c, 'st-yksi-vari') && !has(c, 'st-puhdas-luku'));
+  play(c, { m: mission('c1-13'), strokes: [...many(2), ...many(2, { color: 'g7' })], chapterTo: 2 }); assert.ok(has(c, 'st-yksi-vari'), 'jobs that ask for two colours do not count against it'); assert.ok(has(c, 'st-puhdas-luku')); assert.equal(c.cansOf('c102').length, 3);
+  c = begin(); for (const id of ['c1-05', 'c1-08', 'c1-09', 'c1-12']) play(c, { m: mission(id), ...one }); play(c, { strokes: many(3, { color: 'g0' }) }); play(c, { m: mission('c1-02'), ok: false }); play(c, { m: mission('c1-13'), ...one, chapterTo: 2 }); assert.ok(!has(c, 'st-yksi-vari') && !has(c, 'st-puhdas-luku'));
+  for (let k = 0; k < 6; k++) play(c, { m: mission('c2-01'), ...one }); play(c, { m: mission('c2-finale'), ...one, chapterTo: 3 }); assert.ok(has(c, 'st-yksi-vari') && has(c, 'st-puhdas-luku'), 'the next chapter starts clean');
+  c = begin(); c.d.stats.done = 9; for (let k = 0; k < 7; k++) play(c, { ...one, chapterTo: k === 6 ? 2 : undefined }); assert.ok(!has(c, 'st-puhdas-luku'), 'an old save in the middle of a chapter proves nothing');
+});
+test('time and patience', () => {
+  META.resetMetaForTests(); let c = begin(); play(c, { strokes: many(4), first: 59 }); assert.ok(!has(c, 'st-minuutti')); play(c, { strokes: many(4), first: 61, ok: false }); assert.ok(!has(c, 'st-minuutti')); const money = c.money; play(c, { strokes: many(4), first: 61 }); assert.ok(has(c, 'st-minuutti')); assert.equal(c.money, money + 1);
+  c = begin(); play(c, { time: 470 }); play(c, { time: 480 }); play(c, { m: mission('c1-02'), time: 1 }); assert.ok(!has(c, 'st-sekunti')); play(c, { time: 478.75 }); assert.ok(has(c, 'st-sekunti'));
+  for (const [days, yes] of [[6, false], [7, true], [8, false]]) { c = begin(); c.d.saved = new Date(2026, 2, 10 - days, 22, 0).getTime(); const d = JSON.parse(JSON.stringify(c.d)), back = new ST.Career(d, 0); back.emit('load', {}); assert.equal(has(back, 'st-viikko'), yes, `${days} days`); }
+  c = begin('TESTI', () => new Date(2026, 2, 10, 5, 30)); play(c, { strokes: many(4) }); assert.ok(has(c, 'st-aamu')); c = begin('TESTI', () => new Date(2026, 2, 10, 7, 0)); play(c, { strokes: many(4) }); assert.ok(!has(c, 'st-aamu'));
+  c = begin(); c.emit('linger', { npc: 'halla' }); assert.ok(has(c, 'st-kuuntelija')); assert.match(REG.textOf(REG.SECRET_BY_ID['st-kuuntelija'], c), /Halla sanoi vielä/); assert.equal(c.rel('halla'), -1);
+});
+test('people: a gift, names and words', () => {
+  META.resetMetaForTests(); let c = begin(); const nappi = (res, n) => ({ m: mission('c1-09'), ok: res === 'win', strokes: many(n), res: { extra: { rival: 'nappi', res } } });
+  play(c, nappi('loss', 2)); assert.ok(!has(c, 'st-napille'), 'the first lost battle is only lost'); play(c, nappi('win', 6)); play(c, nappi('loss', 6)); assert.ok(!has(c, 'st-napille')); play(c, nappi('loss', 3)); assert.ok(has(c, 'st-napille')); assert.equal(c.mlOf('c106'), 90); assert.equal(c.rel('nappi'), 2);
+  const vs = (w, rival = 'kiisu') => ({ m: mission('c2-04'), ...word(w), rect: { x: 0, y: 0, w: 600, h: 200 }, res: { extra: { rival, res: 'loss' } } });
+  c = begin(); play(c, vs('TESTI')); assert.ok(!has(c, 'st-vastustaja')); play(c, vs('KIISU')); assert.ok(has(c, 'st-vastustaja')); assert.match(REG.textOf(REG.SECRET_BY_ID['st-vastustaja'], c), /^Maalasit vastustajan nimen omalle puolellesi\. Kiisu katsoi/);
+  const m = mission('c1-05', { intro: [['raami', 'Se vanha kettu tietää.'], ['', 'Ulkona sataa.']], title: 'Seinä', brief: 'Maalaa oma tagi.' });
+  c = begin(); assert.deepEqual(T.spokenWords({ m }, c).map((x) => x[0]), ['VANHA', 'KETTU', 'TIETÄÄ']); play(c, { m, ...word('TESTI') }); assert.ok(!has(c, 'st-sana')); play(c, { m, ...word('KETTU') }); assert.ok(has(c, 'st-sana')); assert.match(REG.textOf(REG.SECRET_BY_ID['st-sana'], c), /^Seinässä luki KETTU\. Raami oli juuri/); assert.equal(c.rel('raami'), 4);
+  assert.deepEqual(T.spokenWords({ m: mission('c1-05', { intro: m.intro, params: { theme: 'Maalaa vanha kettu' } }) }, c).map((x) => x[0]), ['TIETÄÄ'], 'what the job asks for is not a find');
+  c = begin(); play(c, word('KIITTI')); assert.ok(!has(c, 'st-kiitos')); play(c, word('KIITOS')); assert.ok(has(c, 'st-kiitos')); assert.equal(c.rel('sanni'), 1);
+  c = begin(); play(c, word('SORI')); assert.ok(!has(c, 'st-anteeksi'), 'nobody is angry'); c.d.rel.kiisu = -4; play(c, word('SORI')); assert.ok(has(c, 'st-anteeksi')); assert.equal(c.rel('kiisu'), -2); assert.match(REG.textOf(REG.SECRET_BY_ID['st-anteeksi'], c), /Kiisu ei vastannut/);
+});
+test('stubborn hands', () => {
+  META.resetMetaForTests(); let c = begin(); for (let k = 0; k < 2; k++) play(c, { ok: false }); play(c, {}); assert.ok(!has(c, 'st-neljas')); play(c, { ok: false }); play(c, {}); assert.ok(has(c, 'st-neljas'));
+  c = begin(); play(c, { strokes: many(4) }); assert.ok(!has(c, 'st-pisara')); for (const k of c.d.inv.cans) k.ml = 2; play(c, { strokes: many(4) }); assert.ok(has(c, 'st-pisara')); assert.equal(c.mlOf('g4'), 240);
+  const line = stroke(curve(200, (u) => [20 + u * 340, 100 + Math.sin(u * 20) * 30])); c = begin(); play(c, { strokes: [line, at(100, 40)] }); play(c, { strokes: [at(100, 40)] }); assert.ok(!has(c, 'st-veto')); play(c, { strokes: [line] }); assert.ok(has(c, 'st-veto')); assert.equal(c.rel('utu'), 1);
+  const star = stroke(Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + k * 4 * Math.PI / 5; return [200 + Math.cos(a) * 45, 100 + Math.sin(a) * 45]; })); c = begin(); play(c, { strokes: [{ ...star, masks: ['stencil'] }, ...many(2)] }); play(c, { strokes: many(5) }); assert.ok(!has(c, 'st-tahti')); play(c, { strokes: [star, ...many(2)] }); assert.ok(has(c, 'st-tahti'));
+  const spiral = stroke(curve(200, (u) => [200 + Math.cos(u * 19) * (4 + u * 50), 100 + Math.sin(u * 19) * (4 + u * 50)])); c = begin(); play(c, { strokes: [spiral] }); play(c, { strokes: many(4), wallId: 'yotiili' }); assert.ok(!has(c, 'st-kierre')); play(c, { strokes: [spiral, ...many(1)], wallId: 'yotiili' }); assert.ok(has(c, 'st-kierre')); assert.equal(c.mlOf('n0'), 100);
+  c = begin(); play(c, {}); assert.ok(!has(c, 'st-ensimmainen')); c.flag('vesitorniKing', true); play(c, { m: mission('c1-08') }); assert.ok(!has(c, 'st-ensimmainen')); play(c, {}); assert.ok(has(c, 'st-ensimmainen'));
+});
+test('only on a later career', () => {
+  META.resetMetaForTests(); let t = 0; const next = (tag) => { t++; const c = begin(tag, () => new Date(2026, 2, 10, 14, t)); c.d.created = 1000 + t; return c; };
+  const live = (c, { crew, route, ans }) => { c.d.crew = crew; c.emit('crew', { id: crew }); c.setRoute(route); c.d.picks['c3-05'] = ans; c.emit('pick', { id: 'c3-05', option: ans }); };
+  const NG = ['st-toinen-vastaus', 'st-toinen-crew', 'st-toinen-tie'];
+  let c = next('EKA'); live(c, { crew: 'yovuoro', route: 'crew', ans: 'ei' }); play(c, word('EKA')); assert.deepEqual(NG.filter((id) => has(c, id)), []); assert.ok(!has(c, 'st-vanha-nimi'));
+  c = next('TOKA'); live(c, { crew: 'yovuoro', route: 'crew', ans: 'ei' }); assert.deepEqual(NG.filter((id) => has(c, id)), [], 'the same choices again'); play(c, word('KOLMAS')); assert.ok(!has(c, 'st-vanha-nimi')); play(c, word('EKA')); assert.ok(has(c, 'st-vanha-nimi'));
+  c = next('KOLMAS'); live(c, { crew: 'savykartta', route: 'valo', ans: 'kylla' }); assert.deepEqual(NG.filter((id) => has(c, id)), NG); assert.match(REG.textOf(REG.SECRET_BY_ID['st-toinen-crew'], c), /Kajo jätti sulle/);
+});
+test('the registry: gifts of a mission, one time only, plain data', () => {
+  META.resetMetaForTests(); const c = begin(); const rel = c.rel('raami'); c.findSecret('raamiTag_1'); assert.equal(c.rel('raami'), rel + 1); assert.deepEqual(told.map((x) => x.id), ['raamiTag_1']); assert.ok(META.getMeta().secrets.raamiTag_1);
+  assert.equal(REG.find('raamiTag_1', c), false); assert.equal(told.length, 1); assert.equal(REG.find('raamiTag_2', c), true); assert.equal(told.length, 2);
+  const mine = REG.SECRETS.filter((s) => /^(st-|raamiTag_)/.test(s.id)); assert.equal(mine.length, 33);
+  for (const s of mine) {
+    for (const k of ['name', 'line', 'text', 'riddle', 'pic', 'kind']) assert.ok(s[k], `${s.id}.${k}`);
+    assert.ok(s.line.length <= 48 && s.text.length <= 180 && s.riddle.length <= 60 && s.rumour[1].length <= 180, s.id); assert.ok(NPCS[s.rumour[0]], s.id);
+    for (const t of [s.name, s.line, s.text, s.riddle, s.rumour[1]]) assert.ok(!/[—–→←]| - /.test(t), t);
+  }
+  assert.equal(new Set(mine.map((s) => s.name)).size, mine.length);
+});
