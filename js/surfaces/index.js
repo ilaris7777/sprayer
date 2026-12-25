@@ -11,6 +11,8 @@ import { tower } from './tower.js';
 import { kaappi } from './kaappi.js';
 import { ratapiha } from './ratapiha.js';
 import { yotiili } from './yotiili.js';
+import { kellari } from './kellari.js';
+import { majakka } from './majakka.js';
 import { makeNoise } from '../shared/noise.js';
 
 // Box blur (two passes ~ gaussian) of a float field, radius in px. Sums run row by row instead of column by column:
@@ -39,7 +41,9 @@ function blur(src, W, H, r) {
 
 // One surface = one file + one line here.
 export const SURFACES = [buff, underpass, brick, blocks, render, wood, shutter, container, wagon, tower, kaappi, ratapiha, yotiili];
-export const SURFACE_BY_ID = Object.fromEntries(SURFACES.map((s) => [s.id, s]));
+// Hidden places of the career: known by id from the start, listed in free play only once somebody has found them (js/secrets/paikat.js).
+export const HIDDEN_SURFACES = [kellari, majakka];
+export const SURFACE_BY_ID = Object.fromEntries([...SURFACES, ...HIDDEN_SURFACES].map((s) => [s.id, s]));
 
 // The tallest point within reach of a cast shadow, per 16 px block: the march toward the light can stop early.
 function reachMap(height, W, H) {
