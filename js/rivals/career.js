@@ -1,6 +1,7 @@
 // The opponents of the career: how far a writer has come, which score they aim at and what Halla has noticed.
 // Free play gives null everywhere, and the writers paint at their own level as before.
-import { writerAt, targetFor, skillAt } from './writers.js';
+import { WRITERS, WRITER_BY_ID, writerAt, targetFor, skillAt } from './writers.js';
+import { styleGap } from './plan.js';
 import { WALL, RECIPES } from './recipes.js';
 
 // jobs that come back all through the career follow the player, everything else its own chapter
@@ -12,6 +13,22 @@ export function careerMatch(app) {
 }
 export const ROUND_EDGE = [0.3, 0.55, 0.8]; // a tournament gets harder by the round
 
+// The career's bracket. field: the job's seven, or seven writers up to params.maxRank (the old five ranks), weakest first.
+export function cupField(match) {
+  const p = match.params, ok = p.field?.length === 7 && p.field.every((id) => WRITER_BY_ID[id]); if (ok) return p.field;
+  const pool = WRITERS.filter((w) => p.maxRank == null || w.rank <= p.maxRank), list = (pool.length >= 7 ? pool : WRITERS).map((w) => [skillAt(w, match.ch), w.id]).sort((a, b) => a[0] - b[0]);
+  return list.slice(-7).map((x) => x[1]);
+}
+// one style for each round from a shuffled pool: one that the rivals the player can meet in that round paint near the round's bar
+export function cupStyles(match, field, walls, pool) {
+  const left = pool.slice();
+  return ROUND_EDGE.map((edge, r) => {
+    const foes = [field.slice(0, 1), field.slice(1, 3), field.slice(3)][r].map((id) => writerAt(WRITER_BY_ID[id], match.ch));
+    const gap = (id) => Math.max(...foes.map((w) => styleGap(w, id, targetFor(w, match.ch, match.params, edge) - (WALL[walls[r]] || 0))));
+    let best = left[0], bg = 9; for (const id of left) { const g = gap(id); if (g < bg - 1e-9) { bg = g; best = id; } if (g <= 0.35) break; }
+    left.splice(left.indexOf(best), 1); return best;
+  });
+}
 // a jam has one writer to beat for the win and others within reach: { id: edge }
 export function jamEdges(match, writers) {
   return Object.fromEntries(writers.slice().sort((a, b) => skillAt(b, match?.ch) - skillAt(a, match?.ch)).map((w, i) => [w.id, [0.8, 0.55, 0.4, 0.3][i] ?? 0.3]));

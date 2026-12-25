@@ -94,9 +94,9 @@ export function handFor(writer, styleId, target) {
   }
   return Math.round(best * 100) / 100;
 }
-// can the writer land near the target with a style set by the job?
-export function easyEnough(writer, styleId, target) {
-  const w = { ...writer, styles: [styleId] }, e = PLAN_EXCLUDED[styleId] ? null : expectAt(w, styleId, handFor(w, styleId, target)); return e != null && Math.abs(e - target) <= 0.5;
+// how far from the target the writer lands with a style set by the job
+export function styleGap(writer, styleId, target) {
+  const w = { ...writer, styles: [styleId] }, e = PLAN_EXCLUDED[styleId] ? null : expectAt(w, styleId, handFor(w, styleId, target)); return e == null ? 9 : Math.abs(e - target);
 }
 // the writer's styles, the best one for the target first; a near tie is settled by the seed.
 // want: styles the writer would rather use (Halla looks at the player's weak side)

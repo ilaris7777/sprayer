@@ -7,7 +7,7 @@
 //                                     three seeds: the median must lie in the chapter's band, no seed over 1.2 below it
 //   node aical.mjs --curve s-fade     how the score follows the hand in a style
 //   node aical.mjs --career --recipes [ids]  find three tested plans for every fixed battle and jam slot (js/rivals/recipes.js); goes on where
-//                                     it was left. To search again, empty RECIPES first.
+//                                     it was left. With --check --ppc 6 the plans on file are measured again in the game's own quality and the ones that moved replaced. To search again, empty RECIPES first.
 //   options: --png dir (a picture of every work)  --jobs n (threads, 3)  --ppc n (4; 6 = the game's normal quality, twice as slow and within 0.2)  --seeds n
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
@@ -20,9 +20,9 @@ const { StrokePlayer } = await import('../js/lessons/painter.js');
 const { StrokeLog } = await import('../js/judging/strokelog.js');
 const { WRITERS, WRITER_BY_ID, writerAt, targetFor, CHAPTER_BARS } = await import('../js/rivals/writers.js');
 const { planFor, expectAt, KNOTS } = await import('../js/rivals/plan.js');
-const { jamEdges, ROUND_EDGE } = await import('../js/rivals/career.js');
+const { jamEdges, ROUND_EDGE, cupField, cupStyles } = await import('../js/rivals/career.js');
 const { WALL, RECIPES } = await import('../js/rivals/recipes.js');
-const { stylesNear, handFor, easyEnough } = await import('../js/rivals/plan.js');
+const { stylesNear, handFor } = await import('../js/rivals/plan.js');
 const { jamSlots } = await import('../js/compete/jam.js');
 const { judgeHalf } = await import('../js/compete/battle.js');
 const { STYLE_POOL } = await import('../js/compete/daily.js');
@@ -107,7 +107,10 @@ async function careerJobs() {
     const add = (id, o = {}) => { const w = WRITER_BY_ID[id]; if (w) out.push({ m: m.id, type: m.type, id, ...base, target: targetFor(writerAt(w, ch), ch, p, o.edge), ...o }); };
     if (m.type === 'battle' && p.rival) add(p.rival, { half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 });
     if (m.type === 'jam') (p.writers || []).forEach((id, i) => add(id, { edge: jamEdges({ ch }, p.writers.map((x) => WRITER_BY_ID[x]))[id], half: slotOf(p, i), wallW: 160 * ((p.writers || []).length + 1), word: p.theme || undefined }));
-    if (m.type === 'turnaus') [0, 1, 2].forEach((r) => p.field?.[r ? p.field.length - r : 0] && add(p.field[r ? p.field.length - r : 0], { edge: ROUND_EDGE[r], style: p.styles?.[r] || STYLE_POOL.slice(r * 5).find((id) => easyEnough(writerAt(WRITER_BY_ID.vorna, ch), id, targetFor(WRITER_BY_ID.vorna, ch, p, ROUND_EDGE[r]) - (WALL[p.walls?.[r]] || 0))), wall: p.walls?.[r], limitS: (p.limitsMin?.[r] || 6 - r) * 60, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 }));
+    if (m.type === 'turnaus') { // three draws of the bracket's styles; the later rounds take the strongest and a middle writer of the field
+      const match = { ch, params: p, m }, field = cupField(match), walls = (p.walls || []).slice(0, 3), draws = [1, 2, 3].map((q) => { let R = q * 7919; const r = () => (R = (R * 16807) % 2147483647) / 2147483647; return cupStyles(match, field, walls, STYLE_POOL.map((id) => [r(), id]).sort((x, y) => x[0] - y[0]).map((x) => x[1])); });
+      [0, 1, 2].forEach((r) => add(field[[0, 2, 6][r]], { round: r + 1, edge: ROUND_EDGE[r], draws: draws.map((d) => d[r]), wall: walls[r], limitS: ((p.limitsMin || p.limits)?.[r] || 6 - r) * 60, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 }));
+    }
     if (/^(paiva|tyyli)$/.test(m.type) && p.rival) add(p.rival, { style: p.style, word: p.word === 'tag' ? 'KIVI' : p.word, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 });
   }
   return out;
@@ -121,12 +124,18 @@ async function findRecipes(jobs, n, ppc) {
     const head = fs.readFileSync(new URL('../js/rivals/recipes.js', import.meta.url), 'utf8').split('\n').slice(0, 4).join('\n');
     fs.writeFileSync(new URL('../js/rivals/recipes.js', import.meta.url), `${head}\nexport const WALL = ${JSON.stringify(wall)};\nexport const RECIPES = {\n${Object.entries(out).map(([m, o]) => `  '${m}': ${JSON.stringify(o)},`).join('\n')}\n};\n`);
   };
+  // with --check: the plans on file are painted again first (at this --ppc), and those that moved out are dropped
+  if (process.argv.includes('--check')) await Promise.all(jobs.map(async (j) => {
+    const [lo, hi] = CHAPTER_BARS[j.ch], keep = [];
+    for (const r of out[j.m]?.[j.id] || []) { const s = (await C.run({ ...j, style: undefined, recipe: r, seed: 0 })).score; if (s >= Math.max(lo + 0.2, j.target - 0.6) && s <= Math.min(hi + 0.9, j.target + 0.5)) keep.push([r[0], r[1], r[2], s]); }
+    (out[j.m] ||= {})[j.id] = keep;
+  }));
   await Promise.all(jobs.map(async (j) => {
     if (out[j.m]?.[j.id]?.length >= 3) { left--; return; }
-    const w0 = writerAt(WRITER_BY_ID[j.id], j.ch), w = j.style ? { ...w0, styles: [j.style] } : w0, [lo, hi] = CHAPTER_BARS[j.ch], bias = {}, all = [], good = [];
+    const w0 = writerAt(WRITER_BY_ID[j.id], j.ch), w = j.style ? { ...w0, styles: [j.style] } : w0, [lo, hi] = CHAPTER_BARS[j.ch], bias = {}, all = [], good = [...(out[j.m]?.[j.id] || [])], from = good.length || process.argv.includes('--check') ? 40 : 0;
     const min = Math.max(lo + 0.3, j.target - 0.45), max = Math.min(hi + 0.9, j.target + 0.45);
     for (let k = 0; k < 10 && good.length < 3; k++) {
-      const seed = 3000 + k * 131, b = (id) => bias[id] ?? WALL[j.wall] ?? 0; let R = seed; const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
+      const seed = 3000 + (k + from) * 131, b = (id) => bias[id] ?? WALL[j.wall] ?? 0; let R = seed; const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
       // styles by how near they come on this wall; one that has been good already gives way to another a little
       const style = w.styles.map((id) => { const e = expectAt(w, id, handFor(w, id, j.target - b(id))); return e == null || !stylesNear({ ...w, styles: [id] }, 5).length ? null : { id, g: Math.abs(e + b(id) - j.target) + good.filter((x) => x[0] === id).length * 0.25 + all.filter((x) => x[0] === id && Math.abs(x[3] - j.target) > 0.45).length * 0.12 + rnd() * 0.15 }; }).filter(Boolean).sort((p, q) => p.g - q.g)[0].id;
       const hand = Math.round((handFor(w, style, j.target - b(style)) + (rnd() - 0.5) * 0.04) * 100) / 100, r = await C.run({ ...j, style: undefined, recipe: [style, hand, seed], seed }); tries++;
@@ -134,7 +143,7 @@ async function findRecipes(jobs, n, ppc) {
       const rec = [style, hand, seed, r.score]; all.push(rec); if (r.score >= min - 0.001 && r.score <= max + 0.001) good.push(rec);
     }
     // not three near ones: the closest that are not above the band and not over a point off fill in
-    for (const x of all.filter((x) => !good.includes(x) && x[3] <= max + 0.15 && x[3] >= j.target - 0.8).sort((p, q) => Math.abs(p[3] - j.target) - Math.abs(q[3] - j.target))) if (good.length < 3) good.push(x);
+    for (const x of all.filter((x) => !good.includes(x) && x[3] <= max + 0.15 && x[3] >= Math.max(lo + 0.15, j.target - 0.7)).sort((p, q) => Math.abs(p[3] - j.target) - Math.abs(q[3] - j.target))) if (good.length < 3) good.push(x);
     (out[j.m] ||= {})[j.id] = good; left--; if (left % 5 === 0) save();
     console.log(`ch${j.ch} ${j.m.padEnd(12)} ${j.id.padEnd(7)} ${(j.wall || 'buff').padEnd(9)} target ${j.target.toFixed(2)} got ${good.map((x) => `${x[3]} ${x[0].slice(2)}@${x[1]}`).join(', ') || 'NOTHING'}${good.length < 3 ? ` (${good.length}; tried ${all.map((x) => `${x[0].slice(2)}@${x[1]}=${x[3]}`).join(' ')})` : ''} · ${left} left, ${tries} plans, ${Math.round((Date.now() - t0) / 1000)} s`);
   }));
@@ -151,7 +160,7 @@ async function main() {
   } else if (flag('--career')) {
     const jobs = (await careerJobs()).filter((j) => !ids || ids.includes(j.id) || ids.includes(j.m));
     if (flag('--recipes')) return findRecipes(jobs.filter((j) => j.type !== 'turnaus'), n, ppc);
-    const plan = (j, k) => { const list = RECIPES[j.m]?.[j.id] || []; return list.length ? { ...j, recipe: list[k % list.length], seed: 0 } : { ...j, target: j.target - (WALL[j.wall] || 0), seed: 3000 + k * 131 }; };
+    const plan = (j, k) => { const list = RECIPES[j.m]?.[j.id] || []; return list.length ? { ...j, recipe: list[k % list.length], seed: 0 } : { ...j, ...(j.draws ? { style: j.draws[k % 3] } : {}), target: j.target - (WALL[j.wall] || 0), seed: 3000 + k * 131 }; };
     const res = await pool(jobs.flatMap((j) => Array.from({ length: seeds }, (_, k) => plan(j, k))), n, ppc);
     for (const [i, j] of jobs.entries()) {
       const r = res.slice(i * seeds, (i + 1) * seeds), sc = r.map((x) => x.score), md = med(sc), [lo, hi] = CHAPTER_BARS[j.ch], a = lo + 0.3, b = hi + 0.9;
