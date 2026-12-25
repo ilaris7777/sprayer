@@ -68,10 +68,11 @@ export function estimateS(strokes) {
 }
 
 // ---------- expected score: which style and which hand lands near a target ----------
-const KNOTS = [0.3, 0.6, 0.9];
+export const KNOTS = [0.2, 0.3, 0.4, 0.55, 0.75, 0.95]; // the hands measured for CURVE: most of the change is below 0.55
 function curveAt(styleId, skill) {
   const c = CURVE[styleId]; if (!c) return null;
-  const k = skill < KNOTS[1] ? 0 : 1, u = Math.max(-0.4, Math.min(1.3, (skill - KNOTS[k]) / (KNOTS[k + 1] - KNOTS[k])));
+  let k = 0; while (k < KNOTS.length - 2 && skill > KNOTS[k + 1]) k++;
+  const u = Math.max(0, Math.min(1, (skill - KNOTS[k]) / (KNOTS[k + 1] - KNOTS[k])));
   return c[k] + (c[k + 1] - c[k]) * u;
 }
 // the jury's score this writer is expected to get with a style at a skill; null = never measured
@@ -82,22 +83,27 @@ export function expectAt(writer, styleId, skill = writer.skill) {
   return c == null || c0 == null ? e : Math.max(1, Math.min(9.8, e + c - c0));
 }
 const REACH = 0.2; // how far a writer can be off their usual hand on a given day
+const REACH_SET = 0.4; // a style set by the job: nobody can choose an easier one, so the hand gives more
 // the skill that lands this style nearest to the target, within the writer's reach
 export function handFor(writer, styleId, target) {
   const mid = writer.skill; if (target == null || expectAt(writer, styleId, mid) == null) return mid;
   let best = mid, bd = 1e9;
-  for (let d = 0; d <= REACH + 1e-6; d += 0.02) for (const s of d ? [mid - d, mid + d] : [mid]) {
+  for (let d = 0; d <= (writer.styles.length > 1 ? REACH : REACH_SET) + 1e-6; d += 0.02) for (const s of d ? [mid - d, mid + d] : [mid]) {
     if (s < 0.2 || s > 0.98) continue;
     const g = Math.abs(expectAt(writer, styleId, s) - target) + d * 0.15; if (g < bd - 1e-6) { bd = g; best = s; }
   }
   return Math.round(best * 100) / 100;
 }
+// can the writer land near the target with a style set by the job?
+export function easyEnough(writer, styleId, target) {
+  const w = { ...writer, styles: [styleId] }, e = PLAN_EXCLUDED[styleId] ? null : expectAt(w, styleId, handFor(w, styleId, target)); return e != null && Math.abs(e - target) <= 0.5;
+}
 // the writer's styles, the best one for the target first; a near tie is settled by the seed.
-// want: a style the writer would rather use (Halla looks at the player's weak side)
+// want: styles the writer would rather use (Halla looks at the player's weak side)
 export function stylesNear(writer, target, R = Math.random, { limitS = Infinity, want } = {}) {
   return writer.styles.filter((id) => !PLAN_EXCLUDED[id]).map((id) => {
-    const e = expectAt(writer, id, handFor(writer, id, target)), slow = (CURVE[id]?.[3] || 0) > limitS * 2.6;
-    return { id, gap: (e == null ? 1.5 : Math.abs(e - target)) + (slow ? 5 : 0) + R() * 0.3 - (want === id ? 0.45 : 0) };
+    const e = expectAt(writer, id, handFor(writer, id, target)), slow = (CURVE[id]?.[KNOTS.length] || 0) > limitS * 2.6;
+    return { id, gap: (e == null ? 1.5 : Math.abs(e - target)) + (slow ? 5 : 0) + R() * 0.3 - (want?.includes(id) ? 0.45 : 0) };
   }).sort((a, b) => a.gap - b.gap).map((x) => x.id);
 }
 
@@ -177,12 +183,25 @@ export function planFor(writer, { half, limitS = 600, seed = 1, word, target, wa
   const estS = estimateS(strokes);
   // a writer who finishes early stands and looks at the wall for the rest of the battle
   const rate = Math.max(1, Math.min(c.still ? 4 : 3, estS / (limitS * (c.still ? 0.6 : 0.85))));
-  return { strokes, cans, word: tag, style: pick.title, styleId: pick.id, estS, rate, scale: s, skill, wobble: 0.04 + shake * 0.25, sign: writer.sign || null, still: !!c.still };
+  // letters: the word the jury may ask this work for; pictures and abstract work are never asked
+  return { strokes, cans, word: tag, letters: NO_LETTERS.has(pick.id) ? null : { word: tag }, template: letterMask(B, { x: cx - rg.w * s / 2, y: cy - rg.h * s / 2, w: rg.w * s, h: rg.h * s }, half), style: pick.title, styleId: pick.id, estS, rate, scale: s, skill, wobble: 0.04 + shake * 0.25, sign: writer.sign || null, still: !!c.still };
+}
+
+const NO_LETTERS = new Set(['s-abstrakti', 's-hahmo']);
+
+// The letters of a style as a 0/1 raster for the jury (ctx.template of the style battle). rect: where the region lies on
+// the wall in cm, half: the judged part of the wall. Tags and hollow letters have no area to fill: null, never asked.
+export function letterMask(B, rect, half = { x: 0, y: 0 }) {
+  const zones = new Set(B.phases.flatMap((ph) => (ph.show?.zones || []).map(([k]) => k)).filter((k) => B.shapes[k]));
+  const keys = zones.has('drop') ? ['d3', 'drop'].filter((k) => zones.has(k)) : [...zones].some((k) => !/^(outline|sketch|hl)$/.test(k)) && B.shapes.fill ? ['fill'] : [];
+  if (!keys.length) return null;
+  const Rs = keys.map((k) => rasterize(B.shapes[k], B.region, 2)), m = Rs[0].m.slice(); // drop shadows: the letters themselves stay bare wall
+  for (const r of Rs.slice(1)) for (let i = 0; i < m.length; i++) if (r.m[i]) m[i] = 1;
+  return { m, w: Rs[0].w, h: Rs[0].h, x: rect.x - half.x, y: rect.y - (half.y || 0), ppc: Rs[0].w / rect.w };
 }
 
 // The deepest shade of the quiet families is so near black that a 3D side painted with it melts
-// into the outline: on the wall the two make a grey mud, and the jury marks the whole piece down
-// (that is how Myrsky's wildstyle got 4.3 every time). One step lighter keeps it a colour.
+// into the outline, and the jury reads the two as one grey mud. One step lighter keeps it a colour.
 function cleanShades(cans) {
   const ids = new Set(cans.map((c) => c.colorId));
   return cans.map((c) => {

@@ -52,6 +52,6 @@ export default {
       fitThumb(app.viewer.comp, w, h).toBlob((b) => { if (b) done(URL.createObjectURL(b)); }, 'image/jpeg', q);
     };
 
-    addMenuItem({ go: 'jam', title: 'Jam', sub: 'Pitkä seinä, sinä ja 2–4 writeriä', order: 50, open: () => jam.open() });
+    addMenuItem({ go: 'jam', title: 'Jam', sub: 'Pitkä seinä, sinä ja 2–4 writeriä', order: 50, keepMenu: true, open: () => jam.open() });
   },
 };

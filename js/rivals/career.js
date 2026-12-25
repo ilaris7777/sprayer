@@ -1,0 +1,39 @@
+// The opponents of the career: how far a writer has come, which score they aim at and what Halla has noticed.
+// Free play gives null everywhere, and the writers paint at their own level as before.
+import { writerAt, targetFor, skillAt } from './writers.js';
+
+// jobs that come back all through the career follow the player, everything else its own chapter
+const moves = (m) => !!(m.repeat || m.daily || m.rivalOf || m.turnOf || /^(uu|d)-/.test(m.id || ''));
+export function careerMatch(app) {
+  const run = app?.ura?.runner?.active; if (!run?.m || run.ended) return null;
+  const career = run.ctx?.career || app.ura.career, m = run.m, own = m.chapter || 1;
+  return { career, m, params: m.params || {}, ch: moves(m) ? Math.max(own, career?.d.chapter || 1) : own };
+}
+export const ROUND_EDGE = [0.3, 0.55, 0.8]; // a tournament gets harder by the round
+
+// a jam has one writer to beat for the win and others within reach: { id: edge }
+export function jamEdges(match, writers) {
+  return Object.fromEntries(writers.slice().sort((a, b) => skillAt(b, match?.ch) - skillAt(a, match?.ch)).map((w, i) => [w.id, [0.8, 0.55, 0.4, 0.3][i] ?? 0.3]));
+}
+
+// Halla remembers the player's weakest side (career.d.rivals.halla.weak, js/career/rivalmem.js), picks a style that needs it and says so.
+export const COUNTER = {
+  muoto: { styles: ['s-dub', 's-3d-persp'], line: 'Sun kirjainten reunat horjuu. Mä teen tänään ihan suoraa.' },
+  flow: { styles: ['s-silver', 's-full'], line: 'Sun kirjaimet kulkee vielä eri tahtiin. Kato, miten mun kulkee.' },
+  tekniikka: { styles: ['s-fade', 's-irtovarjo'], line: 'Sulla on kiire, ja se näkyy jäljessä. Mä otan tänään rauhallisen häivytyksen.' },
+  vari: { styles: ['s-fade', 's-full'], line: 'Sun värit riitelee keskenään. Mun värit on vanhoja kavereita.' },
+  sommittelu: { styles: ['s-3d-persp', 's-full'], line: 'Sulla jää tila aina väärään paikkaan. Mä täytän omani.' },
+  omap: { styles: ['s-irtovarjo', 's-silver'], line: 'Siistiä jälkeä, mutta kenen? Mun työn tunnistaa kylmästä.' },
+  pinta: { styles: ['s-silver', 's-fade'], line: 'Sä et kuuntele seinää. Mä maalaan tänään sen mukaan.' },
+};
+export function grudge(match, id) {
+  if (!match || id !== 'halla') return null;
+  return COUNTER[match.career?.d.rivals?.halla?.weak] || null;
+}
+
+// a rival for this match: { w, target, want, line }. styles: the style is given by the job. edge: tournament rounds.
+export function rivalFor(match, w, { styles, edge } = {}) {
+  if (!match || !w) return { w: styles ? { ...w, styles } : w };
+  const g = styles ? null : grudge(match, w.id), at = writerAt(w, match.ch);
+  return { w: styles ? { ...at, styles } : at, target: targetFor(at, match.ch, match.params, edge), want: g?.styles, line: g?.line };
+}

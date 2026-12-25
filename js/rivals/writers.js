@@ -91,7 +91,7 @@ export function writerAt(w, ch) {
 export function targetFor(w, ch, params = {}, edge = w?.edge ?? 0.5) {
   if (Number.isFinite(params?.rivalTarget)) return params.rivalTarget;
   const [lo, hi] = CHAPTER_BARS[chOf(ch)], bar = Number.isFinite(params?.minScore) ? Math.max(lo, Math.min(hi, params.minScore)) : (lo + hi) / 2;
-  return Math.round((bar + edge) * 100) / 100;
+  return Math.min(8.2, Math.round((bar + edge) * 100) / 100); // clean honest work gets 8.2 to 8.6: nobody in the career asks for more
 }
 
 // A writer opens when the one before it in the list has been beaten once, or

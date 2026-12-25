@@ -1,4 +1,5 @@
-import { WRITERS, WRITER_BY_ID, RANKS } from '../rivals/writers.js';
+import { WRITERS, WRITER_BY_ID, RANKS7 } from '../rivals/writers.js';
+import { letterMask } from '../rivals/plan.js';
 import { BY_ID, styleWord } from '../lessons/catalog.js';
 import { cleanWord } from '../lessons/font.js';
 import { rasterize } from '../lessons/shapes.js';
@@ -95,7 +96,8 @@ export function buildTemplate(styleId, word, half = HALF_P) {
   }
   const s = Math.min(1, (half.w - 16) / rg.w, (half.h - 20) / rg.h);
   const cx = half.x + half.w / 2, cy = half.y + half.h / 2;
-  return { cv, cans: B.cans, rect: { x: cx - rg.w * s / 2, y: cy - rg.h * s / 2, w: rg.w * s, h: rg.h * s }, title: les.title };
+  const rect = { x: cx - rg.w * s / 2, y: cy - rg.h * s / 2, w: rg.w * s, h: rg.h * s };
+  return { cv, cans: B.cans, rect, mask: letterMask(B, rect, half), title: les.title }; // mask: the letters alone, the jury looks if they got paint (ctx.template)
 }
 
 export function createDaily(app, view, actions) {
@@ -255,7 +257,7 @@ export function createDaily(app, view, actions) {
     const hero = el('div', 'pvhero');
     const me = el('div', 'pvside me'); me.append(el('small', '', 'Sinä'), el('b', 'pvtag', styleWord(app.settings.writer)), el('span', 'muted small', 'Vasen puolisko'));
     const vs = el('div', 'pvvs', 'VS');
-    const them = el('div', 'pvside them'); them.append(el('small', '', `${RANKS[W.rank]} · taito ${Math.round(W.skill * 10)}/10`), el('b', 'pvtag', W.tag), el('span', '', W.name), el('p', 'muted small', W.bio));
+    const them = el('div', 'pvside them'); them.append(el('small', '', `${RANKS7[W.rank7]} · taito ${Math.round(W.skill * 10)}/10`), el('b', 'pvtag', W.tag), el('span', '', W.name), el('p', 'muted small', W.bio));
     hero.append(me, vs, them);
     const facts = el('div', 'pvfacts');
     for (const [k, v] of [['Tyyli', m.styleTitle], ['Sana', m.word], ['Seinä', m.wallName], ['Aika', `${m.limitMin} min`]]) { const f = el('div', 'pvfact'); f.append(el('small', '', k), el('b', '', v)); facts.append(f); }
@@ -325,7 +327,7 @@ export function createDaily(app, view, actions) {
     const wrow = el('div', 'pvrow'); wrow.append(wi, roll, own); wl.append(wrow);
     const rl = el('label'); rl.append(el('small', '', 'Vastustaja'));
     const rs = el('select'); rs.id = 'pvRival';
-    for (const w of open) { const o = el('option', '', `${w.name} · ${RANKS[w.rank]}`); o.value = w.id; if (w.id === sb.rival) o.selected = true; rs.append(o); }
+    for (const w of open) { const o = el('option', '', `${w.name} · ${RANKS7[w.rank7]}`); o.value = w.id; if (w.id === sb.rival) o.selected = true; rs.append(o); }
     rs.onchange = () => { sb.rival = rs.value; save('styleBattlePick', 1, sb); };
     rl.append(rs);
     const ll = el('label'); ll.append(el('small', '', 'Aikaraja'));

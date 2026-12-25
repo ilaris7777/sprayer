@@ -97,3 +97,20 @@
 .pvd b { font: 600 14px var(--f-ui); }
 .pvd.win b { color: #9be564; } .pvd.loss b { color: #ff8585; } .pvd.draw b { color: #f5c518; }
 .pvd.today { border-color: var(--pink); }
+
+/* ---- the rival's one-liner during a battle (js/rivals/shouts.js) and the theme line of the result ---- */
+.btshout { position: absolute; right: 12px; top: 62px; z-index: 6; max-width: min(320px, 40vw); padding: 8px 12px; border-radius: 12px 2px 12px 12px; background: rgba(14, 14, 16, .92); border: 1px solid var(--line); color: var(--ink); font: 500 14px/1.35 var(--f-body); pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .25s, transform .25s; }
+.btshout b { display: block; color: var(--pink); font: 700 13px var(--f-ui); }
+.btshout.on { opacity: 1; transform: none; }
+.btheme { margin: 6px 0 0; font-size: var(--t-s); color: var(--mute); }
+.btheme.miss { color: #ffb36b; }
+@media (prefers-reduced-motion: reduce) { .btshout { transition: none; } }
+
+/* ---- battle setup: a compact writer grid and the chosen writer's story under it ---- */
+.btgrid.compact { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; margin: 8px 0; }
+.btgrid.compact .btcard { padding: 7px 10px; gap: 1px; min-width: 0; }
+.btgrid.compact .bttag { font-size: 20px; line-height: 1.1; }
+.btgrid.compact .btrank, .btgrid.compact .btrec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btinfo { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; align-items: center; min-height: 48px; margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--pink); background: var(--bg3); border-radius: var(--r-s); }
+.btinfo p { margin: 0; font-size: var(--t-s); line-height: 1.35; }
+.btinfo .bttag { font-size: 26px; }

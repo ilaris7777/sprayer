@@ -124,15 +124,18 @@ const sh = await page.evaluate(async () => {
 });
 ok(sh.hist === 1, 'style battle history saved');
 ok(sh.battles === 0, 'daily and style battles stay out of the 1v1 record');
-// the style jury weighs the look: same measurements, mode flag changes the weights
+// the style jury looks at the ready letters: the same work, judged with a template it fills and with one it left empty
 const jw = await page.evaluate(async () => {
   const { judgeHalf, HALF_P } = await import('./js/compete/battle.js');
-  const e = window.__app.eng, L = window.__app.slog.active;
-  const a = judgeHalf(e, HALF_P, L, 0, 0), b = judgeHalf(e, HALF_P, L, 0, 0, { mode: 'style' });
-  return [a.total, b.total, a.refused, b.refused, JSON.stringify(a.judges?.map((j) => j.score)) !== JSON.stringify(b.judges?.map((j) => j.score))];
+  const e = window.__app.eng, L = window.__app.slog.active, k = Math.round(e.ppc / 2), w = Math.floor(200 * e.ppc / k), h = Math.floor(e.H / k), full = new Uint8Array(w * h), bare = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) (e.rgba[(y * k * e.W + x * k) * 4 + 3] > 120 ? full : bare)[y * w + x] = 1;
+  const T = (m) => ({ mode: 'style', template: { m, w, h, x: 0, y: 0, ppc: e.ppc / k } });
+  const a = judgeHalf(e, HALF_P, L, 0, 0, { mode: 'style' }), b = judgeHalf(e, HALF_P, L, 0, 0, T(full)), c = judgeHalf(e, HALF_P, L, 0, 0, T(bare));
+  const part = (v) => v.parts?.muoto.find((p) => p.k === 'template')?.v;
+  return { free: a.total, filled: b.total, empty: c.total, refused: !!a.refused, cover: [part(b), part(c)] };
 });
-console.log('  jury normal vs style (player half):', jw.join(' '));
-ok(jw[2] || jw[0] !== jw[1] || jw[4], 'style mode reweights the jury');
+console.log('  style jury (no template, filled, empty):', JSON.stringify(jw));
+ok(jw.refused || (jw.cover[0] >= 85 && jw.cover[1] <= 30 && jw.empty <= jw.filled && jw.empty <= 5), 'the style jury checks the letter template');
 
 console.log('errors:', errors.slice(0, 10));
 ok(!errors.length, 'no console errors');

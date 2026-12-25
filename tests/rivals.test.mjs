@@ -1,0 +1,66 @@
+// The opponents: growth, targets, plans that stay on their half, the theme and the template check. Plain Node, no browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PaintEngine, StrokeLog, paintNow, wallOf } from '../tools/nodepaint.mjs';
+
+const { WRITERS, WRITER_BY_ID, RANKS7, CHAPTER_BARS, writerAt, targetFor } = await import('../js/rivals/writers.js');
+const { planFor, expectAt, handFor, KNOTS } = await import('../js/rivals/plan.js');
+const { CURVE, EXP } = await import('../js/rivals/expect.js');
+const { careerMatch, rivalFor, jamEdges } = await import('../js/rivals/career.js');
+const { SHOUTS } = await import('../js/rivals/shouts.js');
+const { judgeHalf, HALF_R } = await import('../js/compete/battle.js');
+
+const H = { x: 0, y: 0, w: 200, h: 200 };
+function paint(plan, seed = 3) {
+  const eng = new PaintEngine(wallOf('buff', { ppc: 4 }), { seed: 9 }), log = new StrokeLog();
+  paintNow(eng, plan.strokes, plan.cans, { settle: 300, log, wobble: plan.wobble, seed });
+  return { eng, S: log.active };
+}
+
+test('every writer has a rank of seven, a voice and measured styles', () => {
+  for (const w of WRITERS) {
+    assert.ok(RANKS7[w.rank7], w.id); assert.ok(SHOUTS[w.id]?.start && SHOUTS[w.id].half && SHOUTS[w.id].ahead, `${w.id} shouts`);
+    for (const id of new Set([...w.styles, ...(w.learns || []).map((l) => l[1])])) { assert.ok(EXP[w.id]?.[id] > 0, `${w.id} ${id} has no expected score`); assert.equal(CURVE[id]?.length, KNOTS.length + 1, id); }
+  }
+});
+test('the career rival grows, free play stays as it was', () => {
+  const h = WRITER_BY_ID.halla; let last = 0;
+  for (let c = 1; c <= 7; c++) { const w = writerAt(h, c); assert.ok(w.skill >= last); last = w.skill; }
+  assert.ok(writerAt(h, 6).skill >= 0.9 && writerAt(h, 6).styles.includes('s-full') && !writerAt(h, 2).styles.includes('s-full'));
+  assert.equal(writerAt(h, 0), h); assert.equal(careerMatch({}), null); assert.deepEqual(rivalFor(null, h), { w: h });
+});
+test('the target follows the bar and is never out of reach', () => {
+  for (const w of WRITERS) for (let c = 1; c <= 7; c++) { const t = targetFor(w, c), [lo, hi] = CHAPTER_BARS[c]; assert.ok(t >= lo + 0.3 - 1e-9 && t <= hi + 0.9 && t <= 8.2, `${w.id} ${c} ${t}`); }
+  assert.equal(targetFor(WRITER_BY_ID.halla, 3, { rivalTarget: 5 }), 5);
+  const e = jamEdges({ ch: 3 }, ['halla', 'kiisu', 'utu'].map((id) => WRITER_BY_ID[id])); assert.ok(e.halla > e.kiisu && e.halla > e.utu);
+});
+test('the hand comes near the target within its reach', () => {
+  const w = writerAt(WRITER_BY_ID.vorna, 4), t = 6.8, k = handFor(w, 's-block', t);
+  assert.ok(Math.abs(k - w.skill) <= 0.21); assert.ok(Math.abs(expectAt(w, 's-block', k) - t) <= Math.abs(expectAt(w, 's-block', w.skill) - t) + 1e-9);
+});
+test('Halla looks at the weakest side', () => {
+  const match = { ch: 5, params: {}, career: { d: { rivals: { halla: { weak: 'muoto' } } } } }, r = rivalFor(match, WRITER_BY_ID.halla);
+  assert.ok(r.line && r.want.includes('s-dub')); assert.equal(rivalFor(match, WRITER_BY_ID.vorna).line, undefined);
+});
+test('plans stay on their half, Halla leaves ten centimetres at the line', () => {
+  for (const w of WRITERS) for (const seed of [1, 2]) {
+    const xs = planFor(w, { half: HALF_R, limitS: 600, seed }).strokes.flatMap((s) => s.pts || []).map((p) => p[0]);
+    assert.ok(Math.min(...xs) > HALF_R.x - 6 && Math.max(...xs) < 406, `${w.id} ${Math.min(...xs)} ${Math.max(...xs)}`);
+    if (w.id === 'halla') assert.ok(Math.min(...xs) >= HALF_R.x + 10, `halla ${Math.min(...xs)}`);
+  }
+});
+test('a missed theme costs up to a point, a painted one nothing', () => {
+  const p = planFor({ ...WRITER_BY_ID.vorna, styles: ['s-block'], skill: 0.9 }, { half: H, seed: 1, word: 'MERI' }), { eng, S } = paint(p);
+  const plain = judgeHalf(eng, H, S), hit = judgeHalf(eng, H, S, 0, 0, { brief: { word: 'MERI' } }); assert.ok(hit.theme.ok); assert.equal(hit.total, plain.total);
+  const cans = [{ colorId: 'c102', capId: 'superfat', line: 'matte' }, { colorId: 'g0', capId: 'skinny', line: 'matte' }], box = [], X = 30, Y = 60;
+  for (let y = Y; y <= Y + 80; y += 3) box.push({ can: 0, pts: [[X, y], [X + 140, y]], dist: 20, speed: 35 });
+  box.push({ can: 1, pts: [[X, Y], [X + 140, Y], [X + 140, Y + 80], [X, Y + 80], [X, Y]], dist: 8, speed: 30 });
+  const b = paint({ strokes: box, cans, wobble: 0.05 }), free = judgeHalf(b.eng, H, b.S), miss = judgeHalf(b.eng, H, b.S, 0, 0, { brief: { word: 'MERI' } });
+  assert.ok(!miss.theme.ok && miss.theme.cost > 0 && miss.theme.cost <= 1 && miss.total < free.total && miss.theme.line.includes('MERI'));
+});
+test('a style battle asks for the ready letters', () => {
+  const p = planFor({ ...WRITER_BY_ID.vorna, styles: ['s-block'], skill: 0.9, sign: null }, { half: H, seed: 1, word: 'MERI' }), { eng, S } = paint(p);
+  const full = judgeHalf(eng, H, S, 0, 0, { mode: 'style', template: p.template }), off = judgeHalf(eng, H, S, 0, 0, { mode: 'style', template: { ...p.template, y: p.template.y + 70 } });
+  assert.ok(full.parts.muoto.find((x) => x.k === 'template').v >= 85); assert.ok(off.total <= 5 && full.total - off.total >= 2, `${full.total} ${off.total}`);
+  assert.equal(planFor({ ...WRITER_BY_ID.nappi, styles: ['s-hollow'] }, { half: H, seed: 1 }).template, null);
+});
