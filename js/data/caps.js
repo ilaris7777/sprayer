@@ -1,3 +1,4 @@
+import { SECRET_CAPS } from '../secrets/maalit-varit.js'; // secret caps: always resolvable by id, in CAPS only when found
 // Spray caps (nozzles). Widths in cm (line width at ~2 cm .. ~40 cm distance),
 // based on manufacturer/shop charts; flow relative to a universal cap (1.0);
 // edge 0 = soft/dusty, 1 = hard. Values are tuning starting points.
@@ -28,6 +29,7 @@ export function dialCap(n = 3) {
     pr: { core: lerpA(DIAL_A.core, DIAL_B.core, t), ring: lerpA(DIAL_A.ring, DIAL_B.ring, t), halo: lerp(DIAL_A.halo, DIAL_B.halo, t) } });
 }
 export const CAP_BY_ID = Object.fromEntries(CAPS.map((c) => [c.id, c]));
+for (const c of SECRET_CAPS) Object.defineProperty(CAP_BY_ID, c.id, { value: c, enumerable: false });
 
 export const DIST_MIN = 2;   // cm
 export const DIST_MAX = 60;  // cm
