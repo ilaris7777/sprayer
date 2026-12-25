@@ -94,6 +94,9 @@ export function scatter(pat, n, x0, y0, mx, my, st, C, kern = 0) {
     const r = g.ringR * (p0 ? 1 + p1 * COS[(p0 * (a + pr)) & TM] : 1) + NRM[s & TM] * ringS;
     X[k] = COS[a] * r; Y[k] = SIN[a] * r; A[k] = 1;
   }
+  // right at the wall a fat cap's cone has had no room to open: the mark is a touch tighter
+  const tight = 1 - 0.04 * Math.max(0, 1 - pat.dn * 5) * Math.max(0, Math.min(1, (g.Rs - 2) / 3));
+  if (tight < 1) for (let j = 0; j < k; j++) { X[j] *= tight; Y[j] *= tight; }
   C.near = k;
   for (let j = 0; j < nf; j++, k++) { // dust
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
