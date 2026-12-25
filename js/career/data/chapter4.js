@@ -94,6 +94,7 @@ registerMissions([
         ['ossi', 'Se Varis teki naapurille seinän yhdessä päivässä. Ihan hyvä seinä. Mä en vaan muista, mitä siinä oli.', { route: 'muraali' }],
         ['ossi', 'Täällä kävi yksi Rasmus. Muisti mun nimen, koiran nimen ja oluen nimen. Koira tykkäsi siitä kovasti.', { route: 'valo' }],
         ['ossi', 'Se tunnelijuttu oli lehdessä. Mä kuljen siitä töihin. Mainosta mä en ole ikinä katsonut, mutta seinää mä katson.', { route: 'puhdas' }],
+        ['ossi', 'Ruostekuu myytiin loppuun kahdessa päivässä. Mä en väitä, että se johtui seinästä. Mutta olut oli sama kuin ennenkin.', { score: { 'c4-16': 7.5 }, noFlag: 'panimoSeina' }],
         ['ossi', 'Sun seinän edessä kuvattiin eilen häät. Kolmannet tässä kuussa. Mä olen taustalla kaikissa.', { flag: 'panimoSeina' }],
         ['ossi', 'Tässä palkka. Ja pullo panimon omenalimsaa, työvuorossa ei maistella muuta.'],
       ],
@@ -339,6 +340,7 @@ registerMissions([
       ['myrsky', 'Tuo liikkuu. Ei tilaustyötä, ei kylttiä. Sun oma.'],
       ['', 'Myrsky kirjoittaa tussilla nimesi aidan kulmaan kunniagallerian listaan.'],
       ['', 'Listan ylin rivi on kulunut melkein pois. Siitä erottaa enää kaksi H-kirjainta.'],
+      ['myrsky', 'Ja tuossa lukee {lastKing}. Mä en muista, kuka se oli. ...Muistan mä.', { meta: { kings: 1 } }],
     ],
     lose: [['myrsky', 'Jäykkä. Kirjaimet seisoo kuin ne odottaisi laskua.']],
     requires: { missions: ['c4-09'] },
@@ -405,6 +407,12 @@ registerMissions([
   {
     id: 'c4-finale', chapter: 4, type: 'tilaus', title: 'Panimon iso seinä', giver: 'ossi', client: 'kallioportti', district: 'tehdas', spot: 'tehdas-panimo', finale: true,
     brief: 'Kallioportin panimon koko sisäpihan seinä. Telapohja, siveltimellä tehdyt rajat ja kultaiset kirjaimet. Kymmenen vuoden työ, josta koko kortteli puhuu. Myrsky lupasi tulla.',
+    variants: [
+      { when: { route: 'crew' }, brief: 'Kallioportin panimon koko sisäpihan seinä. Telapohja, siveltimellä tehdyt rajat ja kultaiset kirjaimet. Myrsky lupasi tulla, ja {crew} on varannut seinän omiin nimiinsä, sillä nyt sekin onnistuu.' },
+      { when: { route: 'muraali' }, brief: 'Kallioportin panimon koko sisäpihan seinä. Telapohja, siveltimellä tehdyt rajat ja kultaiset kirjaimet. Koulun seinä on valmis, ja nyt koululaiset haluavat nähdä, miten maalataan kullalla. Myrsky lupasi tulla.' },
+      { when: { route: 'valo' }, brief: 'Kallioportin panimon koko sisäpihan seinä. Telapohja, siveltimellä tehdyt rajat ja kultaiset kirjaimet. Täällä ei ole lavaa eikä yleisöä, on vain Ossi, Myrsky ja Rasmus Hovi kameransa kanssa.' },
+      { when: { route: 'puhdas' }, brief: 'Kallioportin panimon koko sisäpihan seinä. Telapohja, siveltimellä tehdyt rajat ja kultaiset kirjaimet. Tunneli telataan harmaaksi maanantaina, mutta tämä seinä jää. Myrsky lupasi tulla. Halla tuli jo.' },
+    ],
     intro: [
       ['ossi', 'Panimo täyttää kymmenen vuotta. Mä haluan seinän, joka on täällä vielä kun me täytetään kaksikymmentä.'],
       ['ossi', 'Syvä vihreä pohja, kultaiset kirjaimet, valkoiset valot. Mä maksan kullan, sä laitat sen oikeisiin paikkoihin.'],

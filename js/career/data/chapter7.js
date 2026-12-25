@@ -20,6 +20,7 @@ registerMissions([
       ['pilkku', 'Miks se toinen puoli on valkonen? Loppuks maali kesken?', { flag: 'torniYksin' }],
       ['pilkku', 'Miks sillä toisella puolella lukee eri nimi? Hävisiksä vedon?', { flag: 'hallaKutsuttu' }],
       ['pilkku', 'Onks se totta, että toi mies maalas sen toisen puolen? Toi, joka vaan istuu ja juo kahvia?', { flag: 'raamiKutsuttu' }],
+      ['pilkku', 'Ja kuka on {lastKing}? Se lukee tossa pöydässä. Raami sano, että kysy joltain muulta.', { meta: { kings: 1 } }],
       ['raami', 'Mä en sano mitään. Mä vaan juon kahvia ja katson, miten sä pärjäät mun hommissa.'], ['', 'Pilkku pitelee purkkia kuin se voisi räjähtää. Muistat, miltä se tuntui.']],
     win: [['pilkku', 'Toi oli niin siisti. Kaukaa leveä ja sit ihan terävä. Mä yritän!'],
       ['pilkku', 'Voinks mä liittyä teidän crewiin? Mulla on oma lusikka!', { route: 'crew' }],

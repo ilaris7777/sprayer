@@ -279,7 +279,8 @@ registerMissions([
     id: 'c5-12', chapter: 5, type: 'tilaus', title: 'Torin pääty', giver: 'mirja', client: 'mirja', district: 'keskusta', spot: 'keskusta-tori',
     brief: 'Viisikerroksisen talon pääty torin laidalla. Kaupungin suurin muraalitilaus tänä vuonna: satamakaupunki, joka katsoo merelle. Tuhannet ihmiset ohittavat sen joka päivä.',
     intro: [
-      ['mirja', 'Tämä on se tilaus, josta lautakunta väitteli kolme kokousta. Mä puolustin sua jokaisessa.'],
+      ['mirja', 'Tämä on se tilaus, josta lautakunta väitteli kolme kokousta. Mä puolustin sua jokaisessa.', { not: { score: { 'c5-03': 7.8 } } }],
+      ['mirja', 'Lautakunta väitteli tästä kolme kokousta. Sitten mä vein ne sun alikulkuun. Ne palasi hiljaa ja äänesti.', { score: { 'c5-03': 7.8 } }],
       ['mirja', 'Syvä sininen meri, oranssi ilta, valkoiset valot. Koko pääty. Pohja telalla, rajat siveltimellä.'],
       ['@crew', 'Viisi kerrosta. Me pidetään tikkaita vuorotellen. Tuisku pitää vasemmasta jalasta.', { route: 'crew' }],
       ['mirja', 'Varis oli halvempi. Mä kysyin lautakunnalta, montako kertaa ne kävelee tästä ohi. Sitten äänestettiin.', { route: 'muraali', noFlag: 'varisRatkaisu' }],
@@ -389,6 +390,12 @@ registerMissions([
   {
     id: 'c5-finale', chapter: 5, type: 'festari', title: 'Valofestivaali: pääseinä', giver: 'aaro', district: 'keskusta', spot: 'keskusta-tori', finale: true,
     brief: 'Valofestivaalin pääseinä torin päädyssä. Neljä finalistia, koko tori yleisönä, projektorit ja lyhdyt. Tikkaat ovat pakolliset. Halla maalaa seinän toisesta päästä.',
+    variants: [
+      { when: { route: 'crew' }, brief: 'Valofestivaalin pääseinä torin päädyssä. Neljä finalistia ja koko tori yleisönä. Tikkaat ovat pakolliset. Oma jami on takana, ja {crew} on tullut katsomaan, miten yksi heistä pärjää ilman konttia. Halla maalaa seinän toisesta päästä.' },
+      { when: { route: 'muraali' }, brief: 'Valofestivaalin pääseinä torin päädyssä. Neljä finalistia ja koko tori yleisönä. Tikkaat ovat pakolliset. Torilta näkyy jo yksi sinun muraalisi, ja siihen kaikki tätä vertaavat. Halla maalaa seinän toisesta päästä.' },
+      { when: { route: 'valo' }, brief: 'Valofestivaalin pääseinä torin päädyssä. Neljä finalistia ja koko tori yleisönä. Tikkaat ovat pakolliset. Kiertue on ohi, mutta tämä on ainoa lava, joka ei lähde aamulla rekan kyydissä. Halla maalaa seinän toisesta päästä.' },
+      { when: { route: 'puhdas' }, brief: 'Valofestivaalin pääseinä torin päädyssä. Neljä finalistia ja koko tori yleisönä. Tikkaat ovat pakolliset. Tunnelin väki on tullut torille katsomaan, maalia vielä kynsien alla. Halla maalaa seinän toisesta päästä.' },
+    ],
     intro: [
       ['', 'Torilla on enemmän ihmisiä kuin koskaan. Lyhdyt syttyvät yksi kerrallaan.'],
       ['aaro', 'Tarvitsin pääseinälle nimen, joka kantaa. Nyt näytä, että valitsin oikein.'],

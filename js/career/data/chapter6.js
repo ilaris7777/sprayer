@@ -81,6 +81,9 @@ registerMissions([
       ['raami', 'Tämä on sun työhaastattelu. Laske purkit kahdesti.']],
     win: [
       ['kerttu', 'No niin. Tuon mä kehtaan näyttää johtoryhmälle. Luvat on mun pöydällä.'],
+      ['sora', 'Tämä muuri oli varattu meille torstaiksi. Siirsin varauksen. Ei tarvitse kiittää.', { flag: { hlnPaikka: 'jaettu' } }],
+      ['kerttu', 'Joku harmaa väki yritti varata mun muurin. Mä sanoin, ettei muuri lue kalenteria.', { flag: { hlnPaikka: 'kielletty' } }],
+      ['kerttu', 'Sulla ei ole missään yhtään logoa. Mun johtoryhmä luuli, että sulta on jäänyt takki kotiin.', { sponsor: false }],
       ['kerttu', 'Mun sisko asuu torilla sitä sun päätyä vastapäätä. Se otti verhot pois.', { score: { 'c5-12': 7.8 } }],
     ],
     lose: [['kerttu', 'Ei vakuuttanut. Torni on kaupungin näkyvin paikka, siihen ei laiteta keskeneräistä.']],
@@ -208,7 +211,9 @@ registerMissions([
         ['raami', 'Hovi soitti tännekin. Se tarjosi uutta kahvinkeitintä. Mä sanoin, että mulla on jo huono.', { route: 'valo', noFlag: ['paalleMaalattu', 'eiPaalle'] }],
         ['raami', 'Mä kävin palomuurilla. Mä seisoin siinä aika kauan. ...Juo se kahvi, ennen kuin se jäähtyy.', { flag: 'paalleMaalattu' }],
         ['raami', 'Mä kuulin, mitä sä sanoit Hoville. Mä en ole ikinä ollut noin ylpeä kahdesta kirjaimesta.', { flag: 'eiPaalle' }],
-        ['raami', 'Tunnelista puhutaan nyt joka pöydässä. Kukaan ei puhu mainosnäytöistä. Se on sun ja Hallan vika.', { route: 'puhdas' }],
+        ['raami', 'Tunnelista puhutaan nyt joka pöydässä. Kukaan ei puhu mainosnäytöistä. Se on sun ja Hallan vika.', { route: 'puhdas', noFlag: 'tunneliSopu' }],
+        ['raami', 'Kesäsopu loppuu elokuussa, ja koko kaupunki puhuu jo syyskuusta. Se on sun ja Hallan vika.', { flag: { tunneliSopu: 'kesa' } }],
+        ['raami', 'Tunnelissa ei ole lamppuja, ja silti siellä käy enemmän väkeä kuin ennen. Se on sun ja Hallan vika.', { flag: { tunneliSopu: 'ei' } }],
         ['raami', 'Mä haastoin Tähkän kerran. Mä olin nopeampi, mä olin rohkeampi ja mä hävisin silti.'],
         ['raami', 'Mä maalasin sitä vastaan. Mä katsoin koko ajan sen puolta seinää. Sä et tee sitä virhettä.'],
         ['raami', 'Hallan paperit on hyvät. Mutta kun aika alkaa, unohda ne. Maalaa niin kuin maalaat Haaralan seinään lauantaiaamuna, kun kukaan ei katso.'],
@@ -268,6 +273,11 @@ registerMissions([
   {
     id: 'c6-finale', chapter: 6, type: 'jury', title: 'Vesitornin kylki', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio', finale: true, trial: 6,
     brief: 'Kaupungin korkein seinä. Kaareva teräs, tuuli ja koko Kivisatama katsomassa. Tikkaat ja hengityssuojain mukaan, vähintään neljä väriä ja aikaa puoli tuntia.',
+    variants: [
+      { when: { flag: 'torniYksin' }, brief: 'Kaupungin korkein seinä. Kaareva teräs, tuuli ja koko Kivisatama katsomassa. Tikkaat ja hengityssuojain mukaan, vähintään neljä väriä ja aikaa puoli tuntia. Yksi torni, yksi nimi. Pohjoiskylki on telattu valkoiseksi.' },
+      { when: { flag: 'hallaKutsuttu' }, brief: 'Kaupungin korkein seinä. Kaareva teräs, tuuli ja koko Kivisatama katsomassa. Tikkaat ja hengityssuojain mukaan, vähintään neljä väriä ja aikaa puoli tuntia. Pohjoiskyljellä maalaa Halla, ja se on ensimmäinen kerta, kun torni jaetaan.' },
+      { when: { flag: 'raamiKutsuttu' }, brief: 'Kaupungin korkein seinä. Kaareva teräs, tuuli ja koko Kivisatama katsomassa. Tikkaat ja hengityssuojain mukaan, vähintään neljä väriä ja aikaa puoli tuntia. Pohjoiskyljellä maalaa Raami, jos polvet suostuvat.' },
+    ],
     intro: [['kerttu', 'Avaimet. Tikkaat on kiinnitetty, valjaat tarkistettu. Kolmekymmentä minuuttia, sitten säiliön huolto tarvitsee kylkensä takaisin.'], ['tahka', 'Mä toin sulle mun vanhat capit. Älä käytä niitä. Pidä ne muistona siitä, kuka oli täällä ennen sua.'],
       ['kerttu', 'Vanhan maalin alta tuli esiin kerros, jossa lukee {lastKing}. Mä jätin siitä yhden kulman näkyviin.', { meta: { kings: 1 } }],
       ['kerttu', 'Pohjoiskylki on valkoinen. Mä telasin sen eilen. Siitä tuli ihan hyvä, vaikka itse sanon.', { flag: 'torniYksin' }],
