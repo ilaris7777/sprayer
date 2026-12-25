@@ -78,14 +78,14 @@ await page.reload(); await ready(page); let m = await page.evaluate(() => window
 await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('muu')) localStorage.removeItem(k); }); await page.reload(); await ready(page);
 m = await page.evaluate(() => [window.__app.ura.state.loadCareer(0)?.money, JSON.parse(localStorage.getItem('sprayer6500:career')).data.slots[0].money]); check(m[0] === money[1] && m[1] === money[1], `room again: back in localStorage (${m})`);
 // ---- many unfinished walls: the game never throws one away by itself ----
-await page.evaluate(async () => { const { put } = await import('./js/shared/idb.js'); for (let i = 0; i < 6; i++) await put('walls', { id: `vanha${i}`, v: 1, rev: 1, created: 1, saved: 1e12 + i, wall: 'buff', seed: 500 + i, label: `Vanha ${i}`, W: 1, H: 1, ppc: 6, stats: { strokes: 1 } }, `vanha${i}`); });
+await page.evaluate(async () => { const { put } = await import('./js/shared/idb.js'); for (let i = 0; i < 6; i++) await put('walls', `vanha${i}`, { id: `vanha${i}`, v: 1, rev: 1, created: 1, saved: 1e12 + i, wall: 'buff', seed: 500 + i, label: `Vanha ${i}`, W: 1, H: 1, ppc: 6, stats: { strokes: 1 } }); });
 await page.reload(); await ready(page); await stroke(page, 0.3, 0.3, 0.5, 0.5); await kept(page);
 const rows = await page.evaluate(async () => { const { tx } = await import('./js/shared/idb.js'); return tx(['walls'], 'readonly', (s) => s('walls').count()); });
 await page.evaluate(() => window.__app.menu.openSpots()); await page.waitForTimeout(600); const few = await page.locator('#spGrid .kesken').count(); await page.screenshot({ path: `${out}/monta.png` });
 await page.click('#spGrid >> text=Näytä vanhemmat'); check(rows === 7 && few === 4 && await page.locator('#spGrid .kesken').count() === 7, `seven unfinished walls: ${rows} kept, ${few} shown first, the rest behind a button`);
 await page.evaluate(() => window.__app.menu.closeMenu?.()); await page.reload(); await ready(page);
 // ---- broken ----
-await page.evaluate(() => window.__app.ura.career.save()); await page.waitForTimeout(2200);
+await page.evaluate(() => window.__app.ura.state.loadCareer(0).save()); await page.waitForTimeout(2200);
 await page.evaluate(() => { const t = localStorage.getItem('sprayer6500:career'); localStorage.setItem('sprayer6500:career', t.slice(0, t.length / 2)); });
 await page.reload(); await ready(page); await page.waitForTimeout(1700); m = await page.evaluate(() => [window.__app.ura.state.loadCareer(0)?.money, document.getElementById('toast').textContent]);
 check(m[0] === money[1] && /varmuuskopio/.test(m[1]), `broken save: money ${m[0]}, "${m[1]}"`);

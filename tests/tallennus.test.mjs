@@ -159,6 +159,15 @@ test('caches never win over a career, and a value left in the safe place is foun
   r = await reload(); assert.equal(r.S.load('career', 1, null)?.slots[0].money, 3);
 });
 
+test('a first start does not wait for a database that has never been made; one that exists is always read', async () => {
+  wipe(); ls.limit = 0; let r = await reload(); assert.equal(r.S.save('career', 1, all(career('KIVI', { money: 8 }))), 'varalla'); await settle(); ls.limit = Infinity;
+  const open = indexedDB.open; let opened = 0; indexedDB.open = (...a) => { opened++; return open(...a); };
+  indexedDB.databases = async () => [{ name: 'sprayer6500-turva' }]; r = await reload(); assert.equal(r.S.load('career', 1, null)?.slots[0].money, 8, 'no mark, but the database is there');
+  wipe(); indexedDB.databases = async () => [{ name: 'muu' }]; opened = 0; r = await reload(); assert.equal(r.S.load('career', 1, null), null); assert.equal(opened, 0); assert.ok(ls.getItem('sprayer6500:varalla'), 'the next start knows there is nothing');
+  wipe(); indexedDB.databases = async () => { throw new Error('ei kerro'); }; r = await reload(); assert.equal(r.S.save('x', 1, 1), true);
+  delete indexedDB.databases; indexedDB.open = open;
+});
+
 // ---------- the unfinished wall as tiles ----------
 const L = await import('../js/tallennus/laatat.js');
 const engine = (W = 256, H = 200) => ({ W, H, rgba: new Uint8ClampedArray(W * H * 4), ov: new Uint8ClampedArray(W * H * 4), th: new Float32Array(W * H), fin: new Uint8Array(W * H) });

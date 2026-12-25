@@ -7,7 +7,7 @@
 //            false         could not be stored at all
 // Career saves also get safety copies (js/tallennus/kopiot.js); a broken career file is replaced with the newest whole copy.
 // onTrouble(fn) hears about all this: { kind: 'varalla' | 'ei', key }, { kind: 'palautettu', restored }, { kind: 'rikki' }.
-import { hasIdb, tx, put, del } from './idb.js';
+import { hasIdb, dbExists, tx, put, del } from './idb.js';
 import { noteCareer, startsSession, brokenCareer, restoreCareer } from '../tallennus/kopiot.js';
 
 const PREFIX = 'sprayer6500:', MARK = `${PREFIX}varalla`, CAREER = 'career', CACHES = `${PREFIX}lthumb:`;
@@ -71,6 +71,7 @@ function release(key) { held.delete(key); writeMark(heldKeys()); del('kv', `ls:$
 // ---------- start ----------
 // names: the marked keys; null = there is no mark (first start, or it could not be written), so everything in the safe place counts
 async function bringBack(names) {
+  if (!names && !(await dbExists())) return void writeMark([]);
   const got = await tx(['kv'], 'readonly', (s) => {
     const out = new Map(), rq = s('kv').openCursor(IDBKeyRange.bound('ls:', 'ls:\uffff'));
     rq.onsuccess = () => { const c = rq.result; if (!c) return; out.set(String(c.key).slice(3), c.value?.text); c.continue(); };

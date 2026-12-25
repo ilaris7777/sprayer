@@ -8,6 +8,10 @@ let opening = null, live = null;
 
 export function hasIdb() { try { return typeof indexedDB !== 'undefined' && !!indexedDB; } catch { return false; } }
 
+// false = this browser has never had the database, so nothing can be in it (a very first start need not wait for it to
+// be made). When the browser cannot tell, the answer is true.
+export async function dbExists() { try { return (await indexedDB.databases()).some((d) => d.name === DB); } catch { return true; } }
+
 export function openDb() {
   if (opening) return opening;
   const p = new Promise((res, rej) => {
