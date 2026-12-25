@@ -38,7 +38,7 @@ registerMissions([
     ...SIVU, chain: 'runot', id: 'sk-runot-1', chapter: 4, type: 'tilaus', title: 'Raskas sana', giver: 'pirkko', client: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
     brief: 'Pirkko Lind lukee tageja kuin runoja. Nyt hän haluaa kokeilla toisin päin: runon Sivupinon pihaseinään, yhden sanan kerrallaan, ja kirjainten pitää kuulostaa sanalta. Ensimmäinen on KIVI.',
     intro: [
-      ['pirkko', 'Sun tagi mun seinässä on seitsemän vetoa. Mä oon lukenut paksuja romaaneja, joissa tapahtuu vähemmän.'],
+      ['pirkko', 'Sun tagissa on muutama veto. Mä oon lukenut paksuja romaaneja, joissa tapahtuu vähemmän.'],
       ['pirkko', 'Mä haluan runon pihaan, sana kerrallaan. Ensimmäinen on KIVI. Kun mä luen sen, polvien pitää notkahtaa.'],
       ['raami', 'Raskas kirjain seisoo leveällä jalalla. Paino alas, reiät pieniksi, 3D maata kohti.'],
     ],
@@ -61,7 +61,7 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'runot', id: 'sk-runot-2', chapter: 4, type: 'jury', title: 'Lanka ei katkea', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Toinen sana on LANKA, ja se maalataan kutomon käytävään, missä lankaa kelattiin sata vuotta. Ohut viiva, pitkät vedot, niin vähän katkoja kuin käsi antaa. Leena Aho pitää ovea auki.',
+    brief: 'Toinen sana on LANKA, ja se maalataan kutomon käytävään, missä lankaa kelattiin sata vuotta. Ohut viiva, pitkät vedot, niin vähän katkoja kuin käsi sallii. Leena Aho pitää ovea auki.',
     intro: [
       ['aho', 'Täällä kävi sata konetta yhtä aikaa. Kun yksi lanka katkesi, koko sali hiljeni. Sitä pelättiin.'],
       ['pirkko', 'LANKA. Kuten kukaan ei ole vielä sanonut: ohut viiva on rohkeutta, jota ei ole täytetty.'],
@@ -69,7 +69,7 @@ registerMissions([
       ['pirkko', 'KIVI on muuten paikallaan. Mä pölytin sen aamulla.', { score: { 'sk-runot-1': 7.5 } }],
     ],
     win: [
-      ['aho', 'Mun mummo oli täällä kelaaja. Se olisi seurannut tuota sormella alusta loppuun.'],
+      ['aho', 'Mun mummo oli täällä kelaajana. Se olisi seurannut tuota sormella alusta loppuun.'],
       ['pirkko', 'Kaksi sanaa, ja asiakkaat kysyy jo kolmatta. Kirjoja ne ei ole ikinä kysyneet noin.'],
     ],
     lose: [['aho', 'Katkesi. Koko sali hiljeni.'], ['raami', 'Yksi hengitys, yksi veto. Lepää kirjainten välissä, älä niiden sisällä.']],
@@ -82,7 +82,7 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'runot', id: 'sk-runot-3', chapter: 5, type: 'jam', title: 'Purkki auki', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Sivupinon tiskillä on lasipurkki, johon asiakkaat jättävät sanoja. Pirkko nostaa niistä yhden, ja koko studiokäytävä maalaa saman sanan. Sama viisi kirjainta, neljä kättä.',
+    brief: 'Sivupinon tiskillä on lasipurkki, johon asiakkaat jättävät sanoja. Pirkko nostaa niistä yhden, ja koko studiokäytävä maalaa saman sanan. Samat viisi kirjainta, neljä kättä.',
     intro: [
       ['pirkko', 'Mä laitoin tiskille purkin ja lapun: jätä sana. Kaksi viikkoa, kaksisataa sanaa ja kolme nappia.'],
       ['pirkko', 'Yhdessä luki pelkkä EI. Tikkukirjaimilla. Mulla on aavistus, ketä siitä pitää kiittää.', { rel: { halla: 0 } }],
@@ -113,7 +113,7 @@ registerMissions([
       ['ossi', 'Tuo on tullut sisään kengät jalassa. Juuri noin se menee.'],
       ['', 'Ossi katsoo seinää vielä, kun tynnyrit on jo viety sisään.'],
     ],
-    lose: [['pirkko', 'Tämä on hereillä. Se kytee kulmista. Tehdään pehmeämpi.']],
+    lose: [['pirkko', 'Tämä on hereillä. Kulmat kuuntelee. Tehdään pehmeämpi.']],
     requires: { missions: ['sk-runot-3', 'c5-08'] },
     skills: { fade: 2 },
     params: { wall: 'render', seed: 8514, minScore: 6.5, criteria: { vari: 6.2 }, prove: ['fade'], theme: 'Sana UNI: pyöreät kirjaimet nojaavat toisiinsa, ja vähintään kaksi väriä häivyttyy toisiinsa.' },
@@ -128,7 +128,7 @@ registerMissions([
     ...SIVU, chain: 'runot', id: 'sk-runot-5', chapter: 5, type: 'battle', title: 'Kahden metrin riita', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
     brief: 'Ossi haluaa UNEN oluensa etikettiin, ja Pirkko sanoi ei. Nyt he seisovat pihalla ja puhuvat toisilleen sinun kauttasi. Seuraava sana on UKKONEN, ja Myrsky on kuullut siitä.',
     intro: [
-      ['pirkko', 'Sano Ossille, että runosta ei myydä yhtä riviä. Joku on tehnyt niin kerran aikaisemminkin.'],
+      ['pirkko', 'Sano Ossille, että runosta ei oteta yhtä riviä irti. Siitä on jo kerran otettu.'],
       ['ossi', 'Sano Pirkolle, että mä seison kahden metrin päässä.'],
       ['pirkko', 'Mä en ole eläissäni riidellyt, enkä siksi tiennyt, miltä UKKONEN kuulostaa. Nyt mä tiedän. Maalaa heti, ennen kuin mä lepyn.'],
       ['myrsky', 'Ukkonen tässä korttelissa, eikä kukaan kysynyt multa? Purkki käteen. Katsotaan, kumman taivas repeää.', { noFlag: 'myrskyAlly' }],
@@ -147,9 +147,9 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'runot', id: 'sk-runot-8', chapter: 5, type: 'luonnos', title: 'Kämmenen kokoinen seinä', giver: 'ossi', district: 'tehdas', spot: 'tehdas-panimo',
-    brief: 'Etiketti tarvitsee yhden kirjaimen, eikä Ossi enää kysy riviä keneltäkään. Hän pyytää O:n kuudella eri tavalla ja kertoo samalla enemmän kuin aikoi.',
+    brief: 'Etiketti tarvitsee yhden kirjaimen, eikä Ossi enää kysy riviä keneltäkään. Hän pyytää tagisi ensimmäisen kirjaimen kuudella eri tavalla ja kertoo samalla enemmän kuin aikoi.',
     intro: [
-      ['ossi', 'Yksi O. Se on mun nimestä, joten kenenkään ei tarvitse suuttua. Piirrä kuusi, mä valitsen yhden.'],
+      ['ossi', 'Sun tagin eka kirjain. Se on sun, joten kenenkään ei tarvitse suuttua. Piirrä kuusi, mä valitsen yhden.'],
       ['ossi', 'Mä oon ostanut Pirkolta kirjan joka perjantai yhdeksäntoista vuotta. Niitä on kohta tuhat.'],
       ['ossi', 'Mä oon lukenut niistä neljä. Älä kerro sille.'],
     ],
@@ -157,7 +157,7 @@ registerMissions([
       ['ossi', 'Tuo kolmas. Se on kuin humalan käpy, joka on juuri päättänyt aueta.'],
       ['ossi', 'Mulla on tuolla etikettikone, joka seisoo puolet viikosta. Kai sillä voisi painaa muutakin. Paperia. Jos joku pyytäisi.'],
     ],
-    lose: [['ossi', 'Nämä on kaikki sama O eri päivänä. Mulla on kuusi tynnyriä, ja jokainen niistä on eri mieltä asioista.']],
+    lose: [['ossi', 'Nämä on kaikki sama kirjain eri päivänä. Mulla on kuusi tynnyriä, ja jokainen niistä on eri mieltä asioista.']],
     requires: { missions: ['sk-runot-5'], tools: ['blackbook'] },
     skills: { kirjain: 2 },
     params: { task: 'kirjain6', pages: 2, minScore: 6.5 },
