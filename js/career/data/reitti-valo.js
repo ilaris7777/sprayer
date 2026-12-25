@@ -502,7 +502,7 @@ registerMissions([
         ['hovi', 'Mä sanon tämän suoraan, koska mä kunnioitan sua. Mä haluan hiutaleen sun piecen keskelle.'],
         ['hovi', 'Ei alakulmaan. Keskelle. Silloin se ei ole mainos, silloin se on osa työtä. Ja palkkio tuplaantuu.'],
         ['aaro', 'Se on sun piece. Mä en sano mitään. Mä sammutan vaan tuon lampun, se särisee.'],
-        ['', 'Ajattelet Jalmarin kylttejä. Kolmesataa, eikä yhtään nimeä.'],
+        ['', 'Ajattelet Jalmarin kylttejä. Kolmesataa, ei yhtään nimeä.'],
         ['', 'Ja sitten sitä lasta vaunun edessä.'],
       ],
       options: [
@@ -727,7 +727,7 @@ registerMissions([
       ['halla', 'Satamassa sä maalasit mun puolesta ilman nimeä. Mä muistan sen.', { flag: { hallaTarjous: 'kylla' } }],
       ['halla', 'Satamassa me maalattiin vierekkäin, omilla nimillä. Mä muistan sen.', { flag: { hallaTarjous: 'vierekkain' } }],
       ['halla', 'Sä tulit sanomaan sen itse. Senkin mä muistan.', { flag: { hallalleKertoi: 'mina' } }],
-      ['halla', 'Mä tunnistin sen hiljaisuuden. Se oli Raamin.', { flag: { hallalleKertoi: 'raami' } }],
+      ['halla', 'Eilen sä olit pitkään hiljaa. Mä tunnistin sen. Se oli Raamin hiljaisuus.', { flag: { hallalleKertoi: 'raami' } }],
       ['halla', 'Ne kukat oli värjättyjä. Väri jäi maljakkoon.', { flag: { hallalleKertoi: 'hovi' } }],
       ['halla', 'Mä näytän yhden kerran.'],
     ],
@@ -974,7 +974,7 @@ registerMissions([
         ['@crew', 'Me pidetään tikkaita, kaikki yhtä aikaa. Ne ei ole ikinä olleet näin suorassa.', { flag: { tikkaidenPitaja: 'crew' } }],
         ['taisto', 'Mä pidän tikkaita. Puhu mulle koko ajan jotain, niin täällä ei ole niin pimeää.', { flag: { tikkaidenPitaja: 'taisto' } }],
         ['hovi', 'Mä pidän tikkaita. Ne on kaksi senttiä vinossa. Mä en siirrä niitä. Katso, mä en siirrä.', { flag: { tikkaidenPitaja: 'hovi' } }],
-        ['', 'Sulla on mukana laatikko. Neljäkymmentä pyöränlamppua. Aaro laskee ne kahdesti, eikä sano hetkeen yhtään mitään.', { flag: 'teronLamput' }],
+        ['', 'Sulla on mukana laatikko. Neljäkymmentä pyöränlamppua. Aaro laskee ne kahdesti eikä sano hetkeen mitään. Se on Aarolle uutta.', { flag: 'teronLamput' }],
         ['', 'Käännyt katsomaan, onko Halla tullut. Ei ole.'],
       ],
       win: [
