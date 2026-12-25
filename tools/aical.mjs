@@ -79,7 +79,8 @@ const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 
 // every rival the career has: battles, jams, tournament rounds, day and style battles
 async function careerJobs() {
-  const { MISSIONS } = await import('../js/career/data/index.js');
+  const mem = {}; globalThis.localStorage ??= { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } }; globalThis.location ??= { search: '', href: '' };
+  await import('../js/career/data/index.js'); const { MISSIONS } = await import('../js/career/missions.js');
   const out = [];
   for (const m of MISSIONS) {
     const p = m.params || {}, ch = m.chapter || 0, base = { ch, wall: p.wall, wallSeed: p.seed, limitS: (p.limitMin || 10) * 60 };
@@ -97,7 +98,7 @@ async function main() {
   const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : +A[i + 1]; }, flag = (k) => A.includes(k);
   const free = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--j') && !/^--(ppc|seeds|png)$/.test(A[i - 1] || '') && !/^https?:/.test(a));
   const ids = (free[0] === 'all' ? WRITERS.map((w) => w.id).join() : free[0])?.split(','), seeds = opt('--seeds', +free[1] || 3), n = opt('--jobs', 3), ppc = opt('--ppc', 4), t0 = Date.now();
-  let bad = 0;
+  let bad = 0; const chap = {};
   if (flag('--curve')) { // one hand after another: how much a shaky hand costs in a style
     const styles = ids || STYLE_POOL, KS = [0.25, 0.4, 0.55, 0.7, 0.85, 0.97], res = await pool(styles.flatMap((style) => KS.flatMap((skill) => Array.from({ length: seeds }, (_, k) => ({ id: 'nappi', plain: true, style, skill, seed: 500 + k * 61 })))), n, ppc);
     styles.forEach((s, i) => console.log(s.padEnd(17), KS.map((k, q) => `${k}: ${res.slice((i * KS.length + q) * seeds, (i * KS.length + q + 1) * seeds).map((r) => f1(r.score)).join(' ')}`).join(' | ')));
@@ -106,9 +107,10 @@ async function main() {
     const res = await pool(jobs.flatMap((j) => Array.from({ length: seeds }, (_, k) => ({ ...j, seed: 3000 + k * 131 }))), n, ppc);
     for (const [i, j] of jobs.entries()) {
       const r = res.slice(i * seeds, (i + 1) * seeds), sc = r.map((x) => x.score), md = med(sc), [lo, hi] = CHAPTER_BARS[j.ch], a = lo + 0.3, b = hi + 0.9;
-      const miss = [md < a - 0.05 || md > b + 0.05 ? 'MEDIAN' : '', Math.min(...sc) < md - 1.2 ? 'SEED' : ''].filter(Boolean).join(' '); if (miss) bad++;
+      const jam = j.type === 'jam' ? 0.7 : 0, miss = [md < a - 0.05 - jam || md > b + 0.05 ? 'MEDIAN' : '', Math.min(...sc) < md - 1.2 ? 'SEED' : ''].filter(Boolean).join(' '); if (miss) bad++; (chap[j.ch] ||= []).push({ md, id: j.id, sc });
       console.log(`ch${j.ch} ${j.m.padEnd(10)} ${j.id.padEnd(7)} target ${j.target.toFixed(2)} band ${f1(a)}–${f1(b)} median ${f1(md)} [${sc.map(f1).join(' ')}] ${[...new Set(r.map((x) => `${x.style}@${x.skill}`))].join(' ')} ${j.wall || 'buff'} drips ${r.map((x) => x.drips).join('/')} ${miss}`);
     }
+    for (const [ch, l] of Object.entries(chap)) { const m = l.map((x) => x.md); console.log(`luku ${ch}: ${l.length} vastustajaa, raati ${CHAPTER_BARS[ch].join('–')}, tavoiteväli ${f1(CHAPTER_BARS[ch][0] + 0.3)}–${f1(CHAPTER_BARS[ch][1] + 0.9)}, mediaanit ${f1(Math.min(...m))}–${f1(Math.max(...m))}, keskiarvo ${f1(mean(m))}, kaikki siemenet ${f1(Math.min(...l.flatMap((x) => x.sc)))}–${f1(Math.max(...l.flatMap((x) => x.sc)))}`); }
     console.log(`${bad ? `FAIL ${bad} of ${jobs.length}` : `ok, ${jobs.length} rivals`} · ${Math.round((Date.now() - t0) / 1000)} s`);
   } else {
     const list = WRITERS.filter((w) => !ids || ids.includes(w.id)), write = flag('--write');

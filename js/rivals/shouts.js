@@ -30,6 +30,10 @@ export function createShouts(host, random = Math.random) {
   function say(text, name) {
     if (!box) { box = document.createElement('div'); box.className = 'btshout'; box.setAttribute('role', 'status'); box.append(document.createElement('b'), document.createElement('span')); host.append(box); }
     box.children[0].textContent = name; box.children[1].textContent = text;
+    // under the battle bar and, in the career, under the mission's card when it sits on the same side
+    const at = host.getBoundingClientRect(); let y = 8;
+    for (const q of ['#battleBar', '.ura-hud']) { const e = document.querySelector(q), r = e && !e.hidden && e.getBoundingClientRect(); if (r?.width && r.right > at.right - 60 && r.top < at.top + 140) y = Math.max(y, r.bottom - at.top); }
+    box.style.top = `${Math.round(y + 8)}px`;
     void box.offsetWidth; box.classList.add('on'); clearTimeout(t); t = setTimeout(hide, 5200);
   }
   return {
