@@ -38,7 +38,8 @@ export function halfView(eng, h) {
 }
 // The theme of a jam (a word) and the style of a tournament round are looked at too, softly: a miss costs up to one point
 // and the result says it aloud (verdict.theme = { word | style, ok, cost, line }). brief: { word, style }
-const STYLE_MARK = { 's-fade': ['fade', 'häivytys'], 's-3d-persp': ['d3', '3D'], 's-3d-valo': ['d3', '3D'], 's-block': ['d3', 'varjo'], 's-blockc': ['d3', 'varjo'], 's-dub': ['d3', 'varjo'], 's-throw': ['outline', 'outline'], 's-throw2l': ['outline', 'outline'], 's-kuplat': ['outline', 'outline'], 's-freestyle': ['outline', 'outline'], 's-wild': ['outline', 'outline'], 's-wildfull': ['outline', 'outline'], 's-piece': ['outline', 'outline'], 's-silver': ['chrome', 'kromi'], 's-neonputki': ['neon', 'neon'] };
+// (block and dub: their black shadow melts into the black outline, so the outline is what can be asked)
+const STYLE_MARK = { 's-fade': ['fade', 'häivytys'], 's-3d-persp': ['d3', '3D'], 's-3d-valo': ['d3', '3D'], 's-block': ['outline', 'outline'], 's-blockc': ['d3', 'varjo'], 's-dub': ['outline', 'outline'], 's-throw': ['outline', 'outline'], 's-throw2l': ['outline', 'outline'], 's-kuplat': ['outline', 'outline'], 's-freestyle': ['outline', 'outline'], 's-wild': ['outline', 'outline'], 's-wildfull': ['outline', 'outline'], 's-piece': ['outline', 'outline'], 's-silver': ['chrome', 'kromi'], 's-neonputki': ['neon', 'neon'] };
 export function themeCheck(M, v, brief) {
   if (!brief || v.refused) return v;
   let t = null;

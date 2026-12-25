@@ -112,7 +112,7 @@ export function createJam(app, view, actions) {
     rnd.onclick = () => { const o = THEMES.filter((t) => t !== cfg.theme); cfg.theme = o[Math.floor(Math.random() * o.length)]; inp.value = cfg.theme; saveCfg(); hint.textContent = themeHint(); };
     const clr = el('button', 'btn ghost', 'Ei teemaa'); clr.type = 'button';
     clr.onclick = () => { cfg.theme = ''; inp.value = ''; saveCfg(); hint.textContent = themeHint(); };
-    const themeHint = () => (cfg.theme ? `Kaikki maalaavat sanan ${cfg.theme}. Sinäkin.` : 'Jokainen maalaa oman nimensä.');
+    const themeHint = () => (cfg.theme ? `Kaikki maalaavat sanan ${cfg.theme}. Sinäkin: jos sanaa ei löydy, lähtee enintään piste.` : 'Jokainen maalaa oman nimensä.');
     const hint = el('small', 'muted', themeHint());
     tw.append(inp, rnd, clr); th.append(tw);
     const thw = el('div', 'jrow sub'); thw.append(el('span', 'jlab', ''), hint);
