@@ -1,1 +1,44 @@
-/* Secrets: reveal and notebook tab. See docs/ura2-sopimus.md. */
+/* Secrets: the reveal, the notebook tab Löydöt, the old marks on the map and an overheard line. See docs/ura2-sopimus.md. */
+.sx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the reveal: the light goes down and one line is written with a pencil */
+.sx-reveal { position: fixed; inset: 0; z-index: 400; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; display: grid; place-items: center; pointer-events: none;
+  background: linear-gradient(transparent 26%, #070708d9 41%, #070708d9 51%, transparent 66%), radial-gradient(ellipse 66% 44% at 50% 46%, #070708f2, #070708cc 52%, #0707088c); opacity: 0; transition: opacity .5s ease; }
+.sx-reveal.on { opacity: 1; }
+.sx-line { translate: 0 -4vh; rotate: -1.1deg; }
+.sx-tag { position: absolute; opacity: .5; }
+
+/* the notebook tab: a spread of dotted paper */
+.sx-book { display: grid; gap: 10px; justify-items: center; padding: 4px 0 2px; }
+.sx-spread { display: grid; grid-template-columns: repeat(2, 366px); border-radius: 6px; box-shadow: 0 14px 34px #000a, 0 1px 0 #fff3 inset; color: #2b2520; }
+.sx-page { position: relative; box-sizing: border-box; min-height: 440px; padding: 20px 28px 16px; display: flex; flex-direction: column; align-items: flex-start;
+  background: radial-gradient(#5b4a2f26 .8px, transparent 1.2px) 9px 11px / 18px 18px, linear-gradient(90deg, #efe5cd, #eadfc4 82%, #cdbf9f); border-radius: 6px 0 0 6px; }
+.sx-page:nth-child(2) { background: radial-gradient(#5b4a2f26 .8px, transparent 1.2px) 9px 11px / 18px 18px, linear-gradient(270deg, #efe5cd, #ebe0c6 84%, #cbbd9c); border-radius: 0 6px 6px 0; }
+.sx-pic { align-self: center; rotate: -.6deg; }
+.sx-page:nth-child(2) .sx-pic { rotate: .5deg; }
+.sx-hand { margin: 8px 0 2px -2px; }
+.sx-text { margin: 4px 0 0; font: 500 15.5px/1.42 var(--f-body, Barlow, sans-serif); color: #33291f; text-wrap: pretty; }
+.sx-foot { margin-top: auto; padding-top: 12px; align-self: stretch; display: flex; justify-content: space-between; gap: 16px; font: 600 13px/1.3 var(--f-ui, "Barlow Condensed", sans-serif); letter-spacing: .3px; color: #6d5c44; }
+.sx-foot time { margin-left: auto; white-space: nowrap; }
+.sx-page.old { opacity: 1; }
+.sx-page.old canvas { opacity: .3; }
+.sx-page.hh { justify-content: center; gap: 10px; padding: 14px 20px 14px 18px; }
+.sx-hh { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
+.sx-hh .sx-hand { margin: 0 0 1px -2px; }
+.sx-hh p { margin: 0; font: 500 13.5px/1.36 var(--f-body, Barlow, sans-serif); color: #43372a; text-wrap: pretty; }
+.sx-gap { align-self: center; }
+.sx-riddle { margin: auto; rotate: -1.4deg; }
+.sx-nav { display: flex; gap: 10px; }
+
+[data-tab="loydot"] .ura-tabn { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 7px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--tape, #e2d09e); color: #1b1b1f; font: 700 12px/1 var(--f-ui, "Barlow Condensed", sans-serif); }
+
+/* small old marks on the map */
+.sx-marks { position: absolute; pointer-events: none; }
+
+/* somebody passing by says something after a job */
+.sx-ohi { margin-top: 14px; opacity: .88; }
+.sx-ohi .ura-face { width: 28px !important; height: 28px !important; }
+.sx-ohi .ura-face b { font-size: 14px; }
+.sx-ohi .ura-say { background: none; border-color: #ffffff1c; }
+
+@media (prefers-reduced-motion: reduce) { .sx-reveal { transition-duration: .2s; } }

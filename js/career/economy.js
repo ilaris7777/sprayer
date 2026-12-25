@@ -10,8 +10,12 @@ import { COLOR_BY_ID, paintTypeFor } from '../data/palette.js';
 export const PRICE_MODS = [];
 export function registerPriceMod(fn) { PRICE_MODS.push(fn); }
 export function modPrice(career, q) { let p = q.price; for (const f of PRICE_MODS) { try { p = f(career, { ...q, price: p }) ?? p; } catch (e) { console.error(e); } } return Math.round(p * 100) / 100; }
-export const CAN_PRICE = { matte: 5.9, gloss: 6.9, neon: 8.9, chrome: 9.9, candy: 10.9 };
+export const CAN_PRICE = { matte: 5.9, gloss: 6.9, neon: 8.9, chrome: 9.9, candy: 10.9, halpis: 3.9 };
 export const BULK = { n: 6, off: 0.1 }; // a six-pack is 10 % cheaper
+// Halpis: the cheap can of the flea corner. A real paint line for the engine (less pressure, thinner cover), not enumerable
+// so that the free studio's lists stay as they are. Sold in ten plain colours (see kirppis.js).
+if (!PAINTS.halpis) Object.defineProperty(PAINTS, 'halpis', { value: { id: 'halpis', name: 'Halpis', finish: 0, pressure: 0.62, cover: 0.82, dotAlpha: 0.9, drip: 1.15, dryTau: 16, note: 'heikko paine ja ohut peitto, halpa hinta' } });
+export const HALPIS = ['g0', 'g3', 'g7', 'c102', 'c106', 'c110', 'c126', 'c130', 'c138', 'c146'];
 export function lineOf(colorId, line = 'matte') { const c = COLOR_BY_ID[colorId]; return c ? paintTypeFor(c, line) : line; }
 export function canPrice(colorId, line = 'matte') { return CAN_PRICE[lineOf(colorId, line)] ?? 6.9; }
 export function packPrice(colorId, line, n) { const p = canPrice(colorId, line) * n; return Math.round((n >= BULK.n ? p * (1 - BULK.off) : p) * 100) / 100; }
@@ -39,6 +43,7 @@ export const TOOLS = [
   { id: 'blackbook', name: 'Blackbook', price: 8, kind: 'gear', desc: 'Luonnoskirja. Luonnostehtävät vaativat sen.' },
   { id: 'reppu8', name: 'Isompi reppu (8 purkkia)', price: 35, kind: 'gear', desc: 'Mahtuu kahdeksan purkkia seinälle mukaan.' },
   { id: 'reppu10', name: 'Pro-kassi (10 purkkia)', price: 79, kind: 'gear', desc: 'Kymmenen purkkia ja capit omiin taskuihinsa.', needs: 'reppu8' },
+  { id: 'lamporeppu', name: 'Lämpöreppu', price: 129, kind: 'gear', desc: 'Purkit pysyvät lämpiminä ja lähtevät vyöltä valmiiksi ravistettuina.', needs: 'reppu10' },
   { id: 'tikkaat', name: 'Tikkaat', price: 69, kind: 'gear', desc: 'Korkeat seinät ja vesitornin kylki.' },
   { id: 'tela', name: 'Tela ja jatkovarsi', price: 24, kind: 'gear', desc: 'Pohjamaalaus ja isot pinnat muraaleissa.' },
   { id: 'sivellin', name: 'Sivellinsarja', price: 14, kind: 'gear', desc: 'Kirjaimet ja tarkat reunat muraaleissa.' },
@@ -93,18 +98,93 @@ export function rankProgress(rep, rank = rankFor(rep)) {
   return { rank, cur, next: null, frac: 1, step, steps: KING_STEPS, roman: ROMAN[step], name: `${cur.name} ${ROMAN[step]}`, stepFrac: step >= KING_STEPS ? 1 : (over / KING_STEP) % 1, trialDue: false };
 }
 
-// Payout: the full reward at the minimum score scales up to +40 % at a perfect 10.
-// A replay of a done mission pays REPLAY of that; daily events have their own numbers.
-export const REPLAY = 0.35;
-export function payout(reward = {}, { score = 0, min = 0, replay = false } = {}) {
-  const q = Math.max(0, Math.min(1, (score - min) / Math.max(0.5, 10 - min)));
-  const k = (1 + 0.4 * q) * (replay ? REPLAY : 1);
-  return { money: Math.round((reward.money || 0) * k), rep: Math.round((reward.rep || 0) * k), q };
+// Payout: the full reward at the minimum score scales up to +40 % at a perfect 10. Daily events have their own numbers.
+// A replay of a done mission pays falling money (REPLAY_STEPS by times done) and reputation only for beating your own best:
+// half of the mission's reputation times the climb. Replayed exams and sketches pay no money (the school gives the cans),
+// and a replayed story scene pays nothing: there is nothing to beat in it.
+export const REPLAY = 0.35, REPLAY_STEPS = [REPLAY, 0.2, 0.12];
+export const replayFactor = (done = 1) => REPLAY_STEPS[Math.min(REPLAY_STEPS.length, Math.max(1, done)) - 1];
+const SCHOOL = ['exam', 'mentori', 'apurina', 'harjoitus', 'luonnos'], STORY = ['tarina', 'keikka', 'valinta', 'kutsu', 'sopimus'];
+const quality = (score, min) => Math.max(0, Math.min(1, ((score ?? 0) - min) / Math.max(0.5, 10 - min)));
+const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+export function payout(reward = {}, { score = 0, min = 0, replay = false, done = 1, best = null, type = '' } = {}) {
+  const q = quality(score, min), k = 1 + 0.4 * q;
+  if (!replay) return { money: Math.round((reward.money || 0) * k), rep: Math.round((reward.rep || 0) * k), q };
+  if (STORY.includes(type)) return { money: 0, rep: 0, q };
+  const up = best == null ? 0 : Math.round((score - best) * 10) / 10; // the climb over the old best, as the player sees it
+  const rep = up > 0 ? Math.max(1, Math.round((reward.rep || 0) * 0.5 * (q - quality(best, min)))) : 0;
+  const money = SCHOOL.includes(type) ? 0 : Math.round((reward.money || 0) * k * replayFactor(done));
+  const why = up > 0 ? `Oma ennätys parani ${f1(up)}. Siitä tulee mainetta.`
+    : best == null ? '' : up === 0 ? `Tasan oma ennätyksesi, ${f1(best)}. Mainetta tulee, kun ylität sen.` : `Oma ennätyksesi ${f1(best)} jäi voimaan. Mainetta tulee, kun ylität sen.`;
+  return { money, rep: reward.rep ? rep : 0, q, up, why };
 }
-// Unfinished or aborted: penalty is given in the mission, default 25 % of the reward money and 30 % of its rep.
+// what a replay offers, for the cards and the brief: [[chip kind, text], ...]
+export function replayOffer(m, ms = {}) {
+  const rw = m.reward || {}, k = replayFactor(ms.done), out = [];
+  if (STORY.includes(m.type)) return [['replay', 'Uusinta']];
+  const school = SCHOOL.includes(m.type);
+  if (!school && rw.money) out.push(['money', `${Math.round(rw.money * k)}–${Math.round(rw.money * 1.4 * k)} €`]);
+  if (rw.rep) out.push(['rep', 'Mainetta uudesta ennätyksestä']);
+  out.push(['replay', school ? 'Uusinta ilman rahaa' : `Uusinta ${Math.round(k * 100)} %`]);
+  return out;
+}
+// what the player can count on from a mission right now (the minimum), for the broke check and the tests
+export function sureMoney(m, ms = {}) {
+  const v = m.reward?.money || 0;
+  return !ms.done || m.repeat || m.daily ? v : SCHOOL.includes(m.type) || STORY.includes(m.type) ? 0 : Math.round(v * replayFactor(ms.done));
+}
+
+// ---------- the pay curve ----------
+// Missions made before the routes update paid 7 to 26 times their paint. This one table sets them right: the money of every
+// old mission (chapter1-7.js and daily.js) is multiplied by its chapter's number, once, in memory, when talous.js loads.
+// The data files keep their own numbers. New missions follow docs/ura2-sopimus.md section 8 and are never touched.
+export const PAY_CURVE = { 1: 0.65, 2: 0.52, 3: 0.44, 4: 0.34, 5: 0.34, 6: 0.32, 7: 0.36 };
+export const PAY_ONLY = { 'c4-08': 0, 'c5-09': 0, 'c5-finale': 0.26, 'c6-11': 0.26 }; // a deal pays with its perk; one finale and one battle were far over the rest
+export const DAILY_PAY = { base: 0.8, step: 0.12 }; // dailies: 80 % of the listed price, and 12 % more for every chapter the player has gone past them
+export const isOldPay = (m) => /^(c\d-(?!v)|d-)/.test(m.id) && m.id !== 'd-apu';
+export function payFactor(m, chapter = 1) {
+  if (!isOldPay(m)) return 1;
+  if (PAY_ONLY[m.id] != null) return PAY_ONLY[m.id];
+  return m.daily ? DAILY_PAY.base * (1 + DAILY_PAY.step * Math.max(0, chapter - m.chapter)) : PAY_CURVE[m.chapter] ?? 1;
+}
+const scaled = (v, k) => (v > 0 && k > 0 ? Math.max(1, Math.round(v * k)) : 0);
+const priced = new WeakSet(); // reward objects can be shared, each is scaled once
+export function applyPayCurve(list, chapterNow = () => 1) {
+  let n = 0;
+  for (const m of list) {
+    if (m.listPay != null || !isOldPay(m) || Object.getOwnPropertyDescriptor(m, 'reward')?.get) continue;
+    m.listPay = m.reward?.money || 0; n++; // the price in the data file
+    for (const o of [m.reward, m.penalty, m.params?.winBonus, m.params?.champBonus]) {
+      if (!o || !(o.money > 0) || priced.has(o)) continue;
+      priced.add(o); const v = o.money;
+      if (m.daily) Object.defineProperty(o, 'money', { enumerable: true, configurable: true, get: () => scaled(v, payFactor(m, chapterNow())) }); // grows with the player
+      else o.money = scaled(v, payFactor(m));
+    }
+  }
+  return n;
+}
+
+// Lifts and scaffolds of big walls: params.rent = { name: 'Telineet', money: 30 }, or false for none. Paid from the pay after the
+// first try, never more than the wallet holds. Paid once per job: a new try and a replay use the same ones. With the hall of the
+// studio the player has an own set. Old walls get theirs from this table, new big ones (ladders needed) by chapter.
+export const RENTS = {
+  'c4-finale': { name: 'Telineet', money: 20 }, 'c5-03': { name: 'Telineet', money: 25 }, 'c5-12': { name: 'Telineet', money: 25 }, 'c5-14': { name: 'Telineet', money: 25 },
+  'c5-finale': { name: 'Saksinostin', money: 35 }, 'c6-finale': { name: 'Korinostin', money: 45 }, 'c7-08': { name: 'Telineet', money: 25 },
+};
+export function applyRents(list) {
+  for (const m of list) {
+    if (Object.getOwnPropertyDescriptor(m, 'params')?.get || m.params?.rent != null) continue;
+    const big = !isOldPay(m) && !m.repeat && !m.daily && m.chapter >= 5 && (m.reward?.money || 0) >= 120 && (m.requires?.tools || []).includes('tikkaat'), rent = RENTS[m.id] || (big ? { name: 'Telineet', money: m.chapter > 5 ? 35 : 25 } : null);
+    if (rent) (m.params ||= {}).rent = rent;
+  }
+}
+// Unfinished or aborted: penalty is given in the mission, default 25 % of the reward money and 30 % of its rep. On top of the money
+// comes the clean-up of the wall, which grows with it (WALL_FEE). A mission with a zero penalty stays free, and so does an empty wall.
+export const WALL_FEE = { kaappi: 2, buff: 3, shutter: 3, wood: 4, blocks: 4, brick: 7, container: 7, wagon: 8, underpass: 9, ratapiha: 9, yotiili: 10, render: 12, tower: 30 };
 export function penaltyOf(m) {
-  const p = m.penalty || {};
-  return { money: p.money ?? Math.round((m.reward?.money || 0) * 0.25), rep: p.rep ?? Math.round((m.reward?.rep || 0) * 0.3) };
+  const p = m.penalty || {}, pay = m.reward?.money || 0, money = p.money ?? Math.round(pay * 0.25);
+  const wall = money > 0 ? WALL_FEE[m.params?.wall] || 0 : 0;
+  return { money: Math.max(money, Math.min(money + wall, Math.round(pay * 0.6))), rep: p.rep ?? Math.round((m.reward?.rep || 0) * 0.3) };
 }
 export const fmtMoney = (v) => `${(Math.round(v * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '')} €`;
 export const fmtMl = (ml) => (ml >= 1000 ? `${(ml / 1000).toFixed(1).replace('.', ',')} l` : `${Math.round(ml)} ml`);
