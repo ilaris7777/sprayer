@@ -250,6 +250,9 @@ registerMissions([
     win: [
       ['raami', 'Syvä kuin karamelli. Kauppakujan yrittäjät tulee tykkäämään.'],
       ['@crew', 'Sä tuoksut karkilta. Kontissa on nyt ampiainen. Me annettiin sille nimi.', { route: 'crew' }],
+      ['mirja', 'Mä kirjoitin lomakkeeseen värin nimeksi karkki. Lomake palautettiin. Mä kirjoitin uudestaan karkki, nyt isommalla.', { route: 'muraali' }],
+      ['aaro', 'Valo menee maalin läpi, käy hopeassa ja tulee takaisin! Kolme matkaa yhdestä lampusta! Mä itkin vähän.', { route: 'valo' }],
+      ['halla', 'Kolme ohutta kerrosta ja kaksi odotusta. Odotus on mun laji.', { route: 'puhdas' }],
       ['@crew', 'Sun kuppi on yhä kontin hyllyssä. Se ei pölyty. En tiedä miksi.', { crew: true, not: { route: 'crew' } }],
     ],
     lose: [['raami', 'Liian paksu candy muuttuu mustaksi. Kevyesti.']],
