@@ -214,7 +214,7 @@ export function bindInput(app, view, actions) {
       else if (app.tool === 'stencil') app.ghostScale = Math.min(4, Math.max(0.2, (app.ghostScale || 1) * Math.exp(-dy * 0.002)));
       return;
     }
-    if (e.ctrlKey || (app.distLocked && !e.shiftKey && !e.altKey)) { view.zoomTo(app.view.s * Math.exp(-dy * 0.0018), sx, sy); return; }
+    if (e.ctrlKey || (app.distLocked && !e.shiftKey && !e.altKey)) { view.zoomBy(Math.exp(-dy * 0.0018), sx, sy); return; }
     if (e.shiftKey) {
       const step = Math.sign(dy) * Math.PI / 18;
       if (app.tool === 'spray') { app.angle += step; app.ghostT = performance.now(); }
@@ -243,11 +243,11 @@ export function bindInput(app, view, actions) {
     if (ctrl) {
       if (k === 'KeyZ') { e.preventDefault(); e.shiftKey ? app.redo() : app.undo(); }
       else if (k === 'KeyY') { e.preventDefault(); app.redo(); }
-      else if (k === 'Digit0' || k === 'Numpad0') { e.preventDefault(); view.fit(); }
+      else if (k === 'Digit0' || k === 'Numpad0') { e.preventDefault(); view.fit(true); }
       else if (k === 'Digit1' || k === 'Numpad1') { e.preventDefault(); view.zoomTo(1, app.cursor.inside ? app.cursor.sx : undefined, app.cursor.inside ? app.cursor.sy : undefined); }
       else if (k === 'KeyS') { e.preventDefault(); e.shiftKey ? actions.saveWork() : actions.savePng(); }
-      else if (k === 'Equal' || k === 'NumpadAdd') { e.preventDefault(); view.zoomTo(app.view.s * 1.25); }
-      else if (k === 'Minus' || k === 'NumpadSubtract') { e.preventDefault(); view.zoomTo(app.view.s / 1.25); }
+      else if (k === 'Equal' || k === 'NumpadAdd') { e.preventDefault(); view.zoomBy(1.25); }
+      else if (k === 'Minus' || k === 'NumpadSubtract') { e.preventDefault(); view.zoomBy(1 / 1.25); }
       return;
     }
     if (e.altKey && /^Digit[123]$/.test(k)) {

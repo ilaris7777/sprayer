@@ -107,10 +107,12 @@ export class View {
     this.cssW = 1; this.cssH = 1; this.k = 1;
     this.wallAll = this.topAll = this.miniDirty = true; // what has to be drawn again
     this.rects = new Int32Array(8 * 4); this.nRects = 0;  // changed parts of the wall layer (device px: x0 y0 x1 y1)
+    this.goal = { on: false, s: 1, ox: 0, oy: 0, s0: 0, ox0: 0, oy0: 0, t: 0 }; // where a zoom is gliding to
+    this.moving = false; this.moveT = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)');
     this.at = { s: 0, ox: 0, oy: 0, comp: null };        // the zoom the wall layer was drawn with
     this.N = new Float64Array(NW); this.N0 = new Float64Array(NW); this.R = new Array(NR).fill(null); this.R0 = new Array(NR).fill(null);
     this.G = new Array(NG).fill(null); this.G0 = new Array(NG).fill(null);
-    this.wallT = this.topT = this.miniT = this.flushT = this.lastT = this.hotT = 0;
+    this.wallT = this.topT = this.miniT = this.flushT = this.lastT = this.hotT = this.stirT = 0;
     this.battle0 = null; this.wasCovered = false; this.beat = true; // beat: the safety redraws (the stale test turns them off)
     this.stats = { wall: 0, part: 0, over: 0 };          // drawn frames, for the measuring tools
     this.dialogs = document.getElementsByTagName('dialog'); this.ends = document.getElementsByClassName('ura-end');
@@ -128,6 +130,7 @@ export class View {
     const ui = (e) => { this.topAll = true; this.hotT = performance.now() + 250; if (e.target !== this.cv && !/^(key|pointer)/.test(e.type)) this.wallAll = true; };
     for (const t of ['click', 'input', 'change', 'close', 'keydown', 'keyup', 'pointerdown', 'pointerup']) window.addEventListener(t, ui, true);
     for (const t of ['wheel', 'pointercancel', 'blur', 'focus']) window.addEventListener(t, () => { this.topAll = true; }, { capture: true, passive: true });
+    this.cv.addEventListener('pointerdown', () => this.land(), true);
     this.cv.addEventListener('pointermove', () => { this.topAll = true; }, { passive: true });
     document.addEventListener('visibilitychange', () => this.invalidate());
     document.fonts?.addEventListener?.('loadingdone', () => { this.lcache = null; this.invalidate(); });
@@ -142,6 +145,7 @@ export class View {
     this.cctx = this._comp.getContext('2d');
     this.img = this.cctx.createImageData(W, H);
     this.invalidate(); this.miniDirty = true;
+    if (!this.grain) (window.requestIdleCallback || setTimeout)(() => { this.grain ||= this.ctx.createPattern(grainTile(), 'repeat'); });
     this.fit();
   }
   resize() {
@@ -155,11 +159,11 @@ export class View {
     this.invalidate();
   }
   fitScale() { const { W, H } = this.app.eng; return Math.min((this.cssW - 40) / W, (this.cssH - 40) / H); }
-  fit() {
+  // the whole wall; ease = glide there (buttons and keys), otherwise at once
+  fit(ease = false) {
     if (!this.app.eng) return;
-    const { W, H } = this.app.eng; const v = this.app.view;
-    v.s = this.fitScale(); v.ox = (this.cssW - W * v.s) / 2; v.oy = (this.cssH - H * v.s) / 2;
-    this.app.emit('zoom');
+    const { W, H } = this.app.eng, s = this.fitScale();
+    this.moveTo(s, (this.cssW - W * s) / 2, (this.cssH - H * s) / 2, ease);
   }
   // frame a wall rectangle (cm); leaves room for the lesson card on the left
   fitRect(r) {
@@ -171,20 +175,48 @@ export class View {
     v.oy = this.cssH / 2 - (r.y + r.h / 2) * ppc * v.s;
     this.app.emit('zoom');
   }
-  zoomTo(s, cx = this.cssW / 2, cy = this.cssH / 2) {
+  // Zoom to a scale so that the wall under (cx, cy) stays there. Glides for about 120 ms unless `now` is true.
+  zoomTo(s, cx = this.cssW / 2, cy = this.cssH / 2, now = false) {
     const v = this.app.view;
     const min = Math.min(0.25, this.fitScale() * 0.8), max = 8;
     s = Math.min(max, Math.max(min, s));
-    const px = (cx - v.ox) / v.s, py = (cy - v.oy) / v.s;
-    v.s = s; v.ox = cx - px * s; v.oy = cy - py * s;
-    this.clampPan(); this.app.emit('zoom');
+    this.moveTo(s, cx - (cx - v.ox) / v.s * s, cy - (cy - v.oy) / v.s * s, !now, true);
   }
-  clampPan() {
-    const v = this.app.view, { W, H } = this.app.eng;
+  // wheel and +/-: quick turns add up on the zoom we are heading for, so no notch is lost
+  zoomBy(f, cx, cy) { this.zoomTo((this.gliding() ? this.goal.s : this.app.view.s) * f, cx, cy); }
+  // put this wall point (paint px) in the middle of the screen
+  panTo(px, py) { const s = this.gliding() ? this.goal.s : this.app.view.s; this.moveTo(s, this.cssW / 2 - px * s, this.cssH / 2 - py * s, true, true); }
+  clampPan(v = this.app.view) {
+    const { W, H } = this.app.eng;
     const m = 120;
     v.ox = Math.min(this.cssW - m, Math.max(m - W * v.s, v.ox));
     v.oy = Math.min(this.cssH - m, Math.max(m - H * v.s, v.oy));
   }
+  moveTo(s, ox, oy, ease, clamp = false) {
+    const g = this.goal, v = this.app.view, was = this.gliding();
+    g.s = s; g.ox = ox; g.oy = oy; if (clamp) this.clampPan(g);
+    if (ease && this.smooth()) {
+      if (!was) { g.on = true; g.t = performance.now() - 8; g.s0 = v.s; g.ox0 = v.ox; g.oy0 = v.oy; }
+      return;
+    }
+    g.on = false; v.s = g.s; v.ox = g.ox; v.oy = g.oy; this.app.emit('zoom');
+  }
+  // gliding takes frames: not when the player wants less motion or has set a low frame rate
+  smooth() { const cap = this.app.settings.fpsCap; return !this.still.matches && !(cap && cap <= 30) && !this.covered(); }
+  // still on the way, and nobody else (a new wall, a lesson, a drag) has moved the wall since
+  gliding() { const g = this.goal, v = this.app.view; if (g.on && (v.s !== g.s0 || v.ox !== g.ox0 || v.oy !== g.oy0)) g.on = false; return g.on; }
+  // one step of the glide: the scale eases, the place follows it in a straight line, so the point under the cursor stands still
+  glide(now) {
+    if (!this.gliding()) return;
+    const g = this.goal, v = this.app.view, a = 1 - Math.exp(-Math.max(1, Math.min(60, now - g.t)) / 32); g.t = now;
+    const s = v.s * Math.pow(g.s / v.s, a), u = g.s === v.s ? a : (s - v.s) / (g.s - v.s);
+    const ox = v.ox + (g.ox - v.ox) * u, oy = v.oy + (g.oy - v.oy) * u;
+    if (Math.abs(g.s / s - 1) < 0.0015 && Math.abs(g.ox - ox) < 0.4 && Math.abs(g.oy - oy) < 0.4) return this.land();
+    const pct = Math.round(v.s * 100); g.s0 = v.s = s; g.ox0 = v.ox = ox; g.oy0 = v.oy = oy;
+    if (Math.round(s * 100) !== pct) this.app.emit('zoom');
+  }
+  // be there now: a stroke never starts on a moving wall
+  land() { if (!this.gliding()) return; const g = this.goal, v = this.app.view; g.on = false; v.s = g.s; v.ox = g.ox; v.oy = g.oy; this.app.emit('zoom'); }
 
   // Is the whole wall hidden behind a screen? Then there is nothing to draw.
   covered() {
@@ -262,14 +294,17 @@ export class View {
     this.lastT = now;
     if ((window.devicePixelRatio || 1) !== this.dpr) this.resize(); // moved to another screen
     const v = app.view, at = this.at;
+    this.glide(now);
     this.flush();
     if (v.s !== at.s || v.ox !== at.ox || v.oy !== at.oy || this._comp !== at.comp) {
       at.s = v.s; at.ox = v.ox; at.oy = v.oy; at.comp = this._comp;
-      this.invalidate(); this.miniDirty = true;
+      this.invalidate(); this.miniDirty = true; this.moving = true; this.moveT = now;
       const c = app.cursor; if (c.inside) { c.px = (c.sx - v.ox) / v.s; c.py = (c.sy - v.oy) / v.s; } // the wall moved under a still cursor
-    }
+    } else if (this.moving && now - this.moveT > 80) { this.moving = false; if (v.s * this.k > 1.5) this.wallAll = true; } // standing still again: the finest scaling
     this.look(now);
-    if (this.wallAll || (this.beat && Math.abs(now - this.wallT) > 1000)) {
+    if (this.wallAll || this.nRects || this.topAll) this.stirT = now;
+    const beat = !this.beat ? Infinity : now - this.stirT > 4000 ? 2000 : 500; // the safety redraws are rarer when nothing has happened for a while
+    if (this.wallAll || Math.abs(now - this.wallT) > beat * 2) {
       this.wallAll = false; this.nRects = 0; this.wallT = now; this.stats.wall++;
       this.drawWall(now, 0, 0, this.cv.width, this.cv.height);
     } else if (this.nRects) {
@@ -277,7 +312,7 @@ export class View {
       for (let i = 0; i < this.nRects; i++) this.drawWall(now, R[i * 4], R[i * 4 + 1], R[i * 4 + 2], R[i * 4 + 3]);
       this.nRects = 0;
     }
-    if (this.topAll || (this.beat && Math.abs(now - this.topT) > 500)) { this.topAll = false; this.topT = now; this.stats.over++; this.drawTop(now); }
+    if (this.topAll || Math.abs(now - this.topT) > beat) { this.topAll = false; this.topT = now; this.stats.over++; this.drawTop(now); }
     if (this.miniDirty && Math.abs(now - this.miniT) > 90) { this.miniDirty = false; this.miniT = now; this.drawMini(); }
   }
 

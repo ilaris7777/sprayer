@@ -1,5 +1,5 @@
 // Main-thread load when nothing happens, and frame times while painting. node idleperf.mjs [port] [parts]
-// parts: comma list of studio,lesson,menu,hub,paint (default all). Prints one JSON line per part.
+// parts: comma list of studio,lesson,menu,hub,paint (default all, also: move). Prints one JSON line per part.
 import { chromium } from 'playwright';
 const port = process.argv[2] || 8765, parts = (process.argv[3] || 'studio,lesson,menu,hub,paint').split(',');
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
@@ -21,7 +21,7 @@ async function measure({ p, cdp }, label, secs = 4, act = null) {
 }
 const load = async () => (await import('node:fs')).readFileSync('/proc/loadavg', 'utf8').slice(0, 5);
 console.log('load', await load());
-if (parts.some((x) => ['studio', 'lesson', 'paint'].includes(x))) {
+if (parts.some((x) => ['studio', 'lesson', 'paint', 'move'].includes(x))) {
   const S = await open('?studio'), { p } = S; await p.waitForTimeout(2500);
   if (parts.includes('studio')) await measure(S, 'studio, idle');
   if (parts.includes('paint')) {
@@ -33,11 +33,20 @@ if (parts.some((x) => ['studio', 'lesson', 'paint'].includes(x))) {
     await measure(S, 'superfat, 4x', 4, stroke);
     await p.evaluate(() => window.__app.viewer.fit());
   }
-  if (parts.includes('lesson')) {
+  if (parts.includes('lesson') || parts.includes('move')) {
     await p.evaluate(() => { window.__app.learn.start('p3-routa'); }); await p.waitForTimeout(400);
     if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click().catch(() => {});
     await p.waitForFunction(() => window.__app.lesson?.les.id === 'p3-routa', null, { timeout: 120000 }); await p.waitForTimeout(3000);
-    await measure(S, 'lesson, idle');
+    if (parts.includes('lesson')) await measure(S, 'lesson, idle');
+    if (parts.includes('move')) {
+      const box = await p.locator('#view').boundingBox(), cx = box.x + box.width * 0.6, cy = box.y + box.height / 2;
+      await p.mouse.move(cx, cy);
+      await measure(S, 'lesson, wheel zoom in and out', 4, async (p, secs) => { const t0 = Date.now(); let i = 0; await p.keyboard.down('Control'); while (Date.now() - t0 < secs * 1000) { await p.mouse.wheel(0, Math.floor(i++ / 14) % 2 ? 120 : -120); await p.waitForTimeout(40); } await p.keyboard.up('Control'); });
+      await p.evaluate(() => { const v = window.__app.view, V = window.__app.viewer; v.s = 4; v.ox = V.cssW / 2 - 1200 * 4; v.oy = V.cssH / 2 - 600 * 4; }); await p.waitForTimeout(500);
+      await measure(S, 'lesson, pan at 4x', 4, async (p, secs) => { const t0 = Date.now(); let i = 0; await p.mouse.move(cx, cy); await p.mouse.down({ button: 'middle' }); while (Date.now() - t0 < secs * 1000) { i++; await p.mouse.move(cx + Math.sin(i / 20) * 300, cy + Math.cos(i / 26) * 150); await p.waitForTimeout(8); } await p.mouse.up({ button: 'middle' }); });
+      const g = await p.evaluate(() => { const V = window.__app.viewer, v = window.__app.view, o = {}; for (const z of [0.5, 2, 4, 8]) { v.s = z; v.ox = V.cssW / 2 - 1200 * z; v.oy = V.cssH / 2 - 600 * z; const T = []; for (let i = 0; i < 7; i++) { V.lcache = null; const L = window.__app.lesson; const t = performance.now(); V.drawLesson(V.ctx, t); V.lcache.cv.getContext('2d').getImageData(0, 0, 1, 1); T.push(performance.now() - t); } T.sort((a, b) => a - b); o[z] = +T[3].toFixed(1); } V.fit(); return o; });
+      console.log('lesson guides, ms to draw at zoom', JSON.stringify(g));
+    }
   }
   await p.close();
 }
