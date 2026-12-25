@@ -30,6 +30,7 @@ export const hasLesson = (id) => !!BY_ID[id];
 export const lessonOf = (p = {}) => (hasLesson(p.lesson2) ? p.lesson2 : p.lesson);
 export function lessonsOf(p = {}) { const l = [].concat(p.lessons || []).filter(hasLesson); return l.length ? l : [lessonOf(p)].filter(hasLesson); }
 export const bar100 = (v, d = 60) => { const n = Number(v ?? d) || d; return Math.round(n <= 10 ? n * 10 : n); }; // 6 and 60 mean the same
+export const skillOf = (p = {}) => Object.fromEntries(Object.entries(p.skill || {}).map(([k, n]) => [k, Math.min(2, n)])); // a lesson never gives level 3, only a wall does
 export const titleOf = (id) => BY_ID[id]?.title || id;
 const PH = new Map();
 export function phaseTitles(id, writer = '') {
@@ -148,7 +149,7 @@ export function open(ctx, who) {
   soften(m); run.prevWriter = app.settings.writer; app.settings.writer = career.tag; // style lessons are painted with the career tag
   // the first pass: the skill and the note go through the same reward as everything else
   const note = p.note && { id: `taito-${m.id}`, title: `${who.name}: ${titleOf(lessonsOf(p)[0])}`, text: p.note, npc: who.npc || undefined, skill: Object.keys(p.skill || {})[0] };
-  if (p.skill || note) m.reward = { ...m.reward, ...(p.skill ? { skill: { ...p.skill, ...m.reward?.skill } } : {}), ...(note ? { note: [note, ...[].concat(m.reward?.note || [])] } : {}) };
+  if (p.skill || note) m.reward = { ...m.reward, ...(p.skill ? { skill: { ...skillOf(p), ...m.reward?.skill } } : {}), ...(note ? { note: [note, ...[].concat(m.reward?.note || [])] } : {}) };
   ctx.actions.closeMenu(); ctx.ui.hideHub?.(); // the lesson is played in the studio, not behind the map
   const hud = ctx.ui.hud?.el; if (hud && !hud.dataset.seat) hud.classList.add('lesson'); // the lesson card owns the lower left corner
   run.beside = beside(app, who);

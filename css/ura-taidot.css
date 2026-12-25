@@ -53,6 +53,7 @@
 .taidot-ensin { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
 .taidot-ensin small { min-width: 0; color: var(--mute); font-size: 13px; line-height: 1.3; }
 .taidot-ensin .btn { flex: none; }
+.taidot-voit { margin: 5px 0 0; font-size: 14px; color: var(--tape); }
 .taidot-lupaus { display: grid; gap: 4px; margin: 0; }
 .taidot-nimi { display: flex; align-items: center; gap: 9px; }
 .taidot-nimi small { color: var(--mute); font-size: 13.5px; }

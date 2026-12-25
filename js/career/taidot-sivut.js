@@ -5,7 +5,7 @@ import { registerTab, openNotebook } from './notebook.js';
 import { boardFor, MISSION_BY_ID } from './missions.js';
 import { getCareer } from './state.js';
 import { SKILLS, SKILL_BY_ID, STAMPS, TECH, techList, missingTech, verdictOf, skillsOfLesson } from './skills.js';
-import { LESSON_TYPES, hasLesson, lessonOf, lessonsOf, titleOf, playLesson, weakest, talk, joinFi } from './types/oppitunti.js';
+import { LESSON_TYPES, hasLesson, lessonOf, lessonsOf, skillOf, titleOf, playLesson, weakest, talk, joinFi } from './types/oppitunti.js';
 import { say, fixLine } from './mentorit.js';
 import { bookOf, practiceList, dropSuggestion, drillOfTech, side } from './taidot.js';
 import { pips, stamp, doodle } from './taidot-kuvat.js';
@@ -26,7 +26,7 @@ export function nextStep(career, id) {
   const lv = career.skill(id), s = SKILL_BY_ID[id], board = boardFor(career), open = (x) => x.s.st === 'open', lesson = lessonFor(career, id);
   if (lv >= 3) return { level: 0, text: 'Kaikki kolme leimaa on paikallaan. Tämä on nyt sun käsialaa.' };
   if (lv === 2) {
-    const m = board.find((x) => open(x) && WALL.has(x.m.type) && techList(x.m.params?.prove || []).some((t) => s.tech.includes(t)))?.m;
+    const m = board.find((x) => open(x) && WALL.has(x.m.type) && (x.m.reward?.skill?.[id] >= 3 || techList(x.m.params?.prove || []).some((t) => s.tech.includes(t))))?.m;
     return { level: 3, mission: m?.id, text: m ? 'Tällä keikalla raati etsii juuri tätä. Hyväksytty työ riittää.' : `${s.wall} Mikä tahansa hyväksytty seinä kelpaa.` };
   }
   const rank = (x) => teaches(x.m, id) * 2 + (lv === (x.m.type === 'harjoitus' ? 1 : 0) ? 1 : 0);
@@ -72,15 +72,17 @@ function briefPart({ m, career, status, right, dialog }) {
   const need = {}; for (const [k, n] of [...Object.entries(m.skills || {}), ...Object.entries(m.requires?.skills || {}), ...techList(m.params?.prove || []).map((t) => [TECH[t].skill, 1])]) if (SKILL_BY_ID[k]) need[k] = Math.max(need[k] || 0, n);
   const old = right.querySelector('.ura-skills') || dialog.querySelector('.ura-skills'), box = el('section', 'taidot-tarve'), ids = Object.keys(need);
   if (LESSON_TYPES.has(m.type)) {
-    const s = Object.keys(m.params?.skill || {}).filter((k) => SKILL_BY_ID[k] && career.skill(k) < m.params.skill[k]); if (!s.length) return;
-    box.append(el('h4', '', 'Tästä jää käteen')); const l = el('p', 'taidot-lupaus'); l.append(...s.map((k) => { const x = el('span', 'taidot-nimi'); x.append(pips(career.skill(k), m.params.skill[k]), el('b', '', SKILL_BY_ID[k].name), el('small', '', `leima: ${STAMPS[Math.min(3, m.params.skill[k])].toLowerCase()}`)); return x; })); box.append(l);
+    const give = skillOf(m.params), s = Object.keys(give).filter((k) => SKILL_BY_ID[k] && career.skill(k) < give[k]); if (!s.length) return;
+    box.append(el('h4', '', 'Tästä jää käteen')); const l = el('p', 'taidot-lupaus'); l.append(...s.map((k) => { const x = el('span', 'taidot-nimi'); x.append(pips(career.skill(k), give[k]), el('b', '', SKILL_BY_ID[k].name), el('small', '', `leima: ${STAMPS[give[k]].toLowerCase()}`)); return x; })); box.append(l);
   } else {
-    if (!ids.length) return;
-    box.append(el('h4', '', m.requires?.skills ? 'Tähän tarvitset' : 'Näistä taidoista on apua'));
+    const win = [...new Set([...Object.keys(m.reward?.skill || {}).filter((k) => SKILL_BY_ID[k] && career.skill(k) < m.reward.skill[k] && !career.isDone(m.id)), ...techList(m.params?.prove || []).map((t) => TECH[t].skill).filter((k) => career.skill(k) === 2)])]; // stamps a pass brings
+    if (!ids.length && !win.length) return;
+    box.append(el('h4', '', m.requires?.skills ? 'Tähän tarvitset' : ids.length ? 'Näistä taidoista on apua' : 'Muistikirjaan'));
     const gap = (k) => need[k] - career.skill(k), miss = ids.filter((k) => gap(k) > 0 && career.skill(k) < 2).sort((a, b) => gap(b) - gap(a));
     for (const k of ids) { const lv = career.skill(k), r = el('div', `taidot-rivi${gap(k) > 0 ? ' puuttuu' : ''}`); r.append(pips(lv, need[k]), el('b', '', SKILL_BY_ID[k].name), el('small', '', gap(k) <= 0 ? 'hallussa' : lv ? `sinulla: ${STAMPS[lv].toLowerCase()}` : 'ei vielä opittu')); box.append(r); }
     const les = miss[0] && lessonFor(career, miss[0]);
     if (les && status.st !== 'done') { const b = el('button', 'btn ghost small', 'Harjoittele ensin'); b.type = 'button'; b.title = `${SKILL_BY_ID[miss[0]].name}: ${titleOf(les)}`; b.onclick = () => practise(les, { mission: m.id }); const p = el('div', 'taidot-ensin'); p.append(b, el('small', '', titleOf(les))); box.append(p); }
+    if (win.length) box.append(el('p', 'taidot-voit', `Hyväksytty työ tuo leiman: ${byName(win)}.`));
   }
   if (old) { if (old.previousElementSibling?.tagName === 'H4') old.previousElementSibling.remove(); old.replaceWith(box); } else { const g = right.querySelector('.ura-goals'); if (g) g.after(box); else right.append(box); }
 }
@@ -92,7 +94,7 @@ function resultPart({ out, m, career, left, right, dialog }) {
   if (up.length) box.append(el('h4', '', up.length > 1 ? 'Uudet leimat muistikirjaan' : 'Uusi leima muistikirjaan'), stampRow(career, up.slice(-4)));
   if (p?.tech.length) {
     const asked = techList(m.params?.prove || []), t = [...p.tech].sort((a, b) => asked.includes(b) - asked.includes(a)).slice(0, 6), row = el('p', 'taidot-naytit'); row.append(el('span', '', 'Näytit seinällä: '), el('b', '', joinFi(t.map((x) => TECH[x].name)))); box.append(row);
-    const pen = p.pencil.filter((s) => career.skill(s) < 2).slice(0, 2); if (pen.length) box.append(el('p', 'taidot-kyna', `Raati huomasi: ${byName(pen)}. Kun harjoittelet sen ensin, seuraava seinä tuo leiman.`));
+    const pen = p.pencil.filter((s) => career.skill(s) < 2).slice(0, 2); if (pen.length) box.append(el('p', 'taidot-kyna', `Raati huomasi myös: ${byName(pen)}. ${pen.length > 1 ? 'Kun harjoittelet ne ensin, seuraava seinä tuo leimat.' : 'Kun harjoittelet sen ensin, seuraava seinä tuo leiman.'}`));
   }
   const note = out.ok && m.params?.note, seen = note && dialog.textContent.includes(note);
   if (note && !seen && career.d.notes.some((n) => n.id === `taito-${m.id}` && n.t > Date.now() - 6e4)) { const n = el('div', 'taidot-lappu'); n.append(el('small', '', 'Muistikirjaan'), el('p', '', note)); box.append(n); }

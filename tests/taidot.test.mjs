@@ -76,6 +76,7 @@ test('helpers of the learning missions', () => {
   assert.equal(O.lessonOf({ lesson: 'p1-vaaka', lesson2: 'ei-ole' }), 'p1-vaaka'); assert.equal(O.lessonOf({ lesson: 'p1-vaaka', lesson2: 't-vaaka' }), 't-vaaka'); assert.deepEqual(O.lessonsOf({ lessons: ['t-vaaka', 'ei-ole', 't-pysty'] }), ['t-vaaka', 't-pysty']); assert.deepEqual(O.lessonsOf({ lesson: 't-fill' }), ['t-fill']);
   assert.deepEqual(O.splitPhases(['Luonnos', 'Fill', 'Outline', 'Varjo']), { mine: [1, 3], theirs: [0, 2] }); assert.equal(O.splitPhases(['Fill', 'Outline']), null); assert.deepEqual(O.splitPhases(['Fill', 'Outline'], [1]), { mine: [1], theirs: [0] }); assert.deepEqual(O.splitPhases(['a', 'b', 'c'], [0, 1, 2]), { mine: [1, 2], theirs: [0] });
   const w = O.weakest({ 0: { score: 40, rows: [{ name: 'Peitto', s: 0.9, w: 1, msg: 'hyvä' }, { name: 'Valumat', s: 0.2, w: 1, msg: '4 valumaa – liikaa' }] } }, [{ title: 'Fill', checks: [{ type: 'cover' }, { type: 'drips' }] }]); assert.equal(w.length, 1); assert.equal(w[0].kind, 'drips'); assert.equal(w[0].what, '4 valumaa');
+  assert.deepEqual(O.skillOf({ skill: { fade: 3, viiva: 1 } }), { fade: 2, viiva: 1 }); assert.deepEqual(O.skillOf({}), {});
   const m = { type: 'mentori', fee: 10, reward: { money: 40, rep: 10 } }; O.soften(m); assert.equal(m.fee, 0); assert.deepEqual(m.penalty, { money: 0, rep: 0 }); const h = { type: 'harjoitus' }; O.soften(h); assert.equal(h.repeat, true);
   for (const id of Object.keys(BY_ID)) for (const s of K.skillsOfLesson(id)) assert.ok(K.SKILL_BY_ID[s]);
 });

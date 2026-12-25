@@ -14,7 +14,7 @@ export function pips(level, need = 0) {
 let uid = 0;
 export function stamp(level, { on = true, day = null, seed = 0, size = 96, slam = false } = {}) {
   const words = STAMPS[level].toUpperCase().split(' '), two = words.length > 1, ink = INK[level], id = `tl${++uid}`, turn = on ? ((seed * 37 + level * 53) % 23) - 11 : 0;
-  const lines = two ? [words[0], words.slice(1).join(' ')] : words, fs = two ? 17 : words[0].length > 8 ? 16.5 : 21;
+  const lines = two ? [words[0], words.slice(1).join(' ')] : words, fs = (two ? 17 : words[0].length > 8 ? 16.5 : 21) * (on ? 1 : 0.86);
   const text = (fill) => lines.map((w, i) => `<text x="50" y="${two ? 47.5 + i * 15.5 : 50 + fs * 0.35}" font-size="${fs}" fill="${fill}">${w}</text>`).join('');
   const stars = Array.from({ length: level }, (_, i) => `<path transform="translate(${50 + (i - (level - 1) / 2) * 13} 23)" d="M0-5.6 1.6-1.8 5.6-1.6 2.5 1 3.5 5 0 2.8-3.5 5-2.5 1-5.6-1.6-1.6-1.8z"/>`).join('');
   const body = on
