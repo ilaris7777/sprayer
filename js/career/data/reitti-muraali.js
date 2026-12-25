@@ -11,8 +11,9 @@
 //   - Riina Varis looks at the clock in every scene until she draws a line of her own.
 // Flags: kissanMaali 'halpa'|'kunnon'|'pohja', koulunNimet 'oma'|'kaikki'|'kissa', varisRatkaisu 'haastettu'|'opetettu',
 //   lisapaiva 'ei'|'maksettu'|'talkoot', koulunSeina, kuittiLoytyi, arkistoLeima, kuuRatkesi, torinSeina, nelosenSeina, kaupunginKasiala.
-import { registerMissions } from '../missions.js';
+import { registerMissions, registerPayMod } from '../missions.js';
 import { registerNpc, registerSpot, SPOT_BY_ID, NPCS } from '../world.js';
+import { withBrief } from './brief.js';
 
 const R = 'muraali';
 [
@@ -22,6 +23,7 @@ const R = 'muraali';
 ].forEach((n) => { if (!NPCS[n.id]) registerNpc(n); });
 [
   ['haarala', { id: 'haarala-koulu', name: 'Haaralan koulun piha', wall: 'blocks', dx: -55, dy: 38, blurb: 'Neljäkymmentä metriä harkkomuuria, pyöräkatos ja kaksi välituntia päivässä.' }],
+  ['keskusta', { id: 'keskusta-pysakki', name: 'Nelosen pysäkki', wall: 'render', dx: -64, dy: -40, blurb: 'Ratikkakadun vanha pysäkki. Ratikka lopetti viisikymmentä vuotta sitten, penkki ei.' }],
 ].forEach(([d, s]) => { if (!SPOT_BY_ID[s.id]) registerSpot(d, s); });
 
 // ====================================================================================================================
@@ -291,4 +293,309 @@ registerMissions([
     estimateCans: [4, 6], consumes: { hanskat: 1 },
     reward: { money: 150, rep: 35, rel: { sanni: 1, mirja: 1, vilja: 1 }, flags: { koulunSeina: true }, note: { id: 'rm-muuri', title: 'Neljäkymmentä metriä', text: 'Kissa nimeltä Pertti kulkee koulun muurissa portista roskakatokseen. Sama päivä, huonompi uutinen: Mirja löysi mun vanhan luonnoksen, eikä siinä ole päivää.', npc: 'vilja' } }, penalty: { money: 38, rep: 10 },
   },
-]);
+].map(withBrief));
+
+// ====================================================================================================================
+// Chapter 5: Kenen luonnos
+// ====================================================================================================================
+const H = { flag: { varisRatkaisu: 'haastettu' } }, O = { flag: { varisRatkaisu: 'opetettu' } }; // the two tones after rm-5-v
+// the honest yellow of chapter 4 pays back here: the board went to look at the school wall
+registerPayMod((career, m, out) => {
+  if (m.id !== 'rm-5-k' || out.replay) return null;
+  const v = career.d.flags.kissanMaali;
+  return v === 'kunnon' ? { label: 'Koulun keltainen piti, lautakunta lisäsi', money: 90 } : v === 'pohja' ? { label: 'Koulun keltainen piti, lautakunta lisäsi', money: 40 } : null;
+});
+registerMissions([
+  {
+    id: 'rm-5-1', chapter: 5, route: R, type: 'tarina', title: 'Kaksi samaa kuvaa', giver: 'mirja', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Mirja on varannut kirjastosta pöydän, lampun ja tunnin. Pöydällä on kaksi paperia, ja ne ovat sama paperi.',
+    params: {
+      goal: 'Selvitä, miksi sun kansio on kiinni',
+      scene: [
+        ['', 'Kirjaston alakerta. Kaksi luonnosta vierekkäin lampun alla. Sama aalto, samat talot, sama luukku.'],
+        ['mirja', 'Toisessa on keltainen kuu. Toisessa on samassa kohdassa tahra. Muuten mä en erota näitä.'],
+        ['mirja', 'Mä uskon sua. Mutta mun uskolla ei ole leimaa.'],
+        ['mirja', 'Koulun muurissa on kaksikymmentäviisi nimeä ja vuosi. Jos tässä olisi ollut edes yksi, me ei istuttaisi täällä.', { flag: { koulunNimet: 'kaikki' } }],
+        ['mirja', 'Koulun muurissa on sun nimi isolla. Tässä paperissa sitä ei ole ollenkaan. Olisi voinut olla toisin päin.', { flag: { koulunNimet: 'oma' } }],
+        ['mirja', 'Koulun muurissa lukee PERTTI. Mä yritin kirjata hänet tekijäksi. Järjestelmä pyysi henkilötunnusta.', { flag: { koulunNimet: 'kissa' } }],
+        ['varis', 'Varis. Mulla on seitsemän minuuttia. Meidän luonnos on tehty meidän toimistossa, ja siitä on päivätty tiedosto.'],
+        ['varis', 'Ei tässä ole mitään henkilökohtaista. Mulla on kolme seinää viikossa ja perjantaina palkkapäivä.'],
+        ['', 'Varis katsoo kelloa. Sitten hän katsoo sun paperia, vähän liian pitkään.'],
+        ['mirja', 'Torin vastapäinen seinä on vuoden isoin yksittäinen tilaus. Sun nimi on siinä jo, lyijykynällä. Mutta kansio on kiinni, kunnes mä tiedän, kenen aalto tämä on.'],
+        ['mirja', 'Kuitti, leima ja päivätyt sivut. Kolme asiaa, joissa on päivä. Tuo ne.'],
+      ],
+      after: 'Kansio on kiinni. Avaimia on kolme.',
+    },
+    requires: { missions: ['rm-4-k'] },
+    reward: { money: 0, rep: 10, note: { id: 'rm-kolme', title: 'Kolme paperia', text: 'Mirja tarvitsee kuitin, leiman ja päivätyt sivut. Riina Varis sanoo, että aalto on tehty heidän toimistossaan.', npc: 'mirja' } },
+  },
+  {
+    id: 'rm-5-2', chapter: 5, route: R, type: 'luonnos', title: 'Sama viiva uudestaan', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Se, joka on piirtänyt kuvan, osaa piirtää sen uudestaan. Se, joka on kopioinut, ei muista, miksi viiva kääntyy. Raami haluaa nähdä saman aallon tyhjältä sivulta, neljällä väriparilla ja päivän kanssa.',
+    intro: [
+      ['raami', 'Älä katso vanhaa. Piirrä se muistista. Jos se on sun, se on kädessä.'],
+      ['raami', 'Ja päivä kulmaan. Mä en ole ikinä kirjoittanut päivää mihinkään, ja katso, missä mä olen. ...No, on huonompiakin paikkoja.'],
+    ],
+    win: [
+      ['raami', 'Aalto nousee samassa kohdassa. Ei siksi, että sä muistit, vaan siksi, että siinä on luukku.'],
+      ['', 'Raami on laskemassa kupin sivun kulmaan. Hän näkee päiväyksen, pysähtyy ja laskee kupin polvelleen.'],
+    ],
+    lose: [['raami', 'Sä piirsit sen paperin. Piirrä se seinä.']],
+    requires: { missions: ['rm-5-1'] },
+    params: { task: 'varit', minScore: 6.0 },
+    reward: { money: 10, rep: 16, rel: { raami: 1 }, flags: { paivatytSivut: true } }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'rm-5-3', chapter: 5, route: R, type: 'tilaus', title: 'Räntää', giver: 'pirkko', client: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Pirkko käyttää kuitteja kirjanmerkkeinä. Kirjoja on neljätuhatta. Hän lupaa etsiä sun kuitin, jos sä sillä aikaa maalaat kaupan päätyyn hyllyn, joka ei ole koskaan täynnä.',
+    intro: [
+      ['pirkko', '"Kuitti on maailman lyhyin päiväkirja." Niin sanoi joku, joka maksoi aina käteisellä.'],
+      ['pirkko', 'Mä etsin hyllystä, sä maalaat hyllyn. Selät pystyyn tiilien tahdissa ja yksi kirja vinoon. Aina on yksi vinossa.'],
+      ['tilda', 'Älä tee pelkkää ruskeaa. Yksi selkä mustikkakeittoa ja yksi sellaista juustoa, jota ei enää uskalla syödä.', { crew: 'savykartta' }],
+      ['kajo', 'Mä voin pitää lamppua, jos menee iltaan. Kirjat näyttää paremmilta hämärässä. Niin kuin useimmat.', { crew: 'yovuoro' }],
+    ],
+    win: [
+      ['pirkko', 'Täällä! Rikosromaanin välissä, sillä sivulla, jolla syyllinen paljastuu. Yksi luonnoskirja, tiistai, kello kymmenen, räntää.'],
+      ['kerttu', 'Vesilaitos pitää sadepäiväkirjaa. Räntää on tullut tänä vuonna yhtenä päivänä, ja se oli tiistai. Mulla oli silloin uudet kengät.'],
+    ],
+    lose: [['pirkko', 'Kaunis, mutta mä luulin sitä aidaksi. Anna yhdelle kirjalle nimi, niin loputkin muuttuu kirjoiksi.']],
+    requires: { missions: ['rm-5-1'] },
+    skills: { kirjain: 2, pinta: 2 },
+    params: {
+      wall: 'brick', seed: 8503, theme: 'Kirjahylly tiiliseinään: värikkäitä selkiä tiilien tahdissa ja yksi kirja vinossa. Yhdessä selässä lukee jotain, vaikka tagisi.', prove: ['letters'],
+      client: { name: 'Kirjakauppa Sivupino', colors: ['c112', 'c130', 'g0'], size: 'kutomon pääty kaupan oven vieressä, noin 5 x 3 m', minScore: 6.6,
+        wants: [['Selät kulkee tiilien tahdissa', 'pinta', 6.2], ['Yhden kirjan nimi luetaan kadulta', 'muoto', 6.0], 'Yksi kirja vinossa'] },
+    },
+    constraints: { timeMin: 26, minColors: 4, maxColors: 8 },
+    estimateCans: [4, 7], consumes: { hanskat: 1 },
+    reward: { money: 120, rep: 32, rel: { pirkko: 1, kerttu: 1 }, flags: { kuittiLoytyi: true } }, penalty: { money: 30, rep: 10 },
+  },
+  {
+    id: 'rm-5-4', chapter: 5, route: R, type: 'tilaus', title: 'Kello 15.58', giver: 'leena', client: 'leena', district: 'ratavarsi', spot: 'rata-museo',
+    brief: 'Kaupungin tarjousliitteet arkistoidaan rautatiemuseoon, koska kaupungintalon kellari kastui kerran. Leena Hiekkala päästää arkistoon vain sen, joka saa museon ratikkaan suoran raidan.',
+    intro: [
+      ['leena', 'Tämä on nelonen. Viimeinen ratikka, joka tässä kaupungissa kulki. Numero, raita ja vaakuna, alkuperäisellä leveydellä.'],
+      ['leena', 'Se vaunu, jonka sä maalasit keväällä, on nyt sisällä vitriinissä. Mä en ole sanonut sitä kenellekään, joten älä säkään.', { score: { 'c2-06': 7.5 } }],
+      ['leena', 'Mä leimaan kaiken, mikä tulee ovesta sisään. Kerran mä leimasin pizzan. Kun raita on suora, mä etsin sun paperin.'],
+    ],
+    win: [
+      ['leena', 'Saapunut tiistaina kello 15.58. Se on asemakello, sillä lähetettiin junat. Se ei pyöristä.'],
+      ['leena', 'Variksen liite tuli kahdeksan päivää myöhemmin. Ja sun paperissa on tahra. Yleensä mä hylkään tahraiset, mutta tuo oli niin tasaisen pyöreä.'],
+    ],
+    lose: [['leena', 'Raita elää kolme milliä. Ratikka ei elänyt kolmea milliä. Hengitä ulos ja vedä uudestaan.']],
+    requires: { missions: ['rm-5-1'] },
+    skills: { viiva: 2, valine: 1 },
+    params: {
+      wall: 'wagon', seed: 8504, theme: 'Ratikan kylki: iso numero 4, suora raita koko matkalla ja kaupungin vaakuna omalla tavallasi. Viimeistely siveltimellä.', prove: ['clean'],
+      client: { name: 'Kivisataman rautatiemuseo', colors: ['c111', 'c101', 'g1'], size: 'ratikan kylki, noin 8 x 2 m', minScore: 6.7,
+        wants: [['Raita on suora alusta loppuun', 'tekniikka', 6.3], ['Numero luetaan laiturilta', 'muoto', 6.0], 'Viimeistely siveltimellä', 'Ruuvit jää näkyviin, niitä on 312'] },
+    },
+    constraints: { timeMin: 26, maxColors: 5, useTools: ['brush'] },
+    estimateCans: [3, 5], consumes: { hanskat: 1 },
+    reward: { money: 130, rep: 34, rel: { leena: 1 }, flags: { arkistoLeima: true } }, penalty: { money: 32, rep: 10 },
+  },
+  {
+    id: 'rm-5-5', chapter: 5, route: R, type: 'apurina', title: 'Samat pilvet', giver: 'sumu', district: 'satama', spot: 'satama-halli',
+    brief: 'Sumu soittaa aamukuudelta. Yksi Variksen maalareista on kuumeessa, seinä on luvattu tänään ja taivaalta puuttuu kaksikymmentä pilveä. Sä voisit jättää vastaamatta.',
+    intro: [
+      ['sumu', 'Mä tiedän, miltä tämä näyttää. Mutta jos tämä jää kesken, Riina maksaa sakon ja me ei saada perjantaina palkkaa.'],
+      ['sumu', 'Sä voitit mut kerran. Ota se nyt niin, että mä pyydän parempaa apua kuin mä itse olen.', { done: 'rm-4-7' }],
+      ['sumu', 'Pilvi tehdään revityllä pahvilla. Mä teen isot, sä teet pienet ja varjot. Eikä kahta samanlaista, jooko. Edes kerran.'],
+    ],
+    win: [
+      ['sumu', 'Kaksikymmentä pilveä, eikä yksikään ole sama. Mä en tiennyt, että mä osaan vielä.'],
+      ['varis', 'Valmis kahdeltatoista. Hyvä. Kuka sä... Ai. Sinä.'],
+      ['', 'Varis avaa lompakon, sulkee sen ja avaa uudestaan. Sitten hän maksaa sulle saman kuin muillekin. Sentilleen.'],
+    ],
+    lose: [['sumu', 'Pahvi liikahti ja pilvistä tuli perunoita. Ne on hyviä perunoita, mutta meiltä tilattiin pilviä.']],
+    requires: { missions: ['rm-5-1'] },
+    params: { lesson: 'p3-pilvet', with: 'sumu', minScore: 64, note: 'Sumu: revi pahvi, älä leikkaa. Siirrä sitä joka suihkauksella, niin kahta samaa pilveä ei synny.', skill: { valine: 2 } },
+    reward: { money: 40, rep: 16, rel: { sumu: 1, varis: 1 } }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'rm-5-6', chapter: 5, route: R, type: 'tarina', title: 'Kuussa on lovi', giver: 'sanni', district: 'satama', spot: 'satama-halli',
+    brief: 'Haaralan koulun 3B on retkellä satamassa. Sanni laskee lapsia, lapset laskee lokkeja, ja Vilja katsoo hallin päätyä.',
+    params: {
+      goal: 'Lähde luokan mukaan satamaan',
+      scene: [
+        ['sanni', 'Kaksikymmentäkaksi, kaksikymmentäkolme. ...Kaksikymmentäkolme. Missä Vilja on?'],
+        ['', 'Vilja seisoo hallin päädyn edessä ja katsoo ylös. Raami seisoo vieressä, kuppi kädessä.'],
+        ['vilja', 'Toi ei oo kuu.'],
+        ['raami', 'Se on pyöreä ja se on taivaalla.'],
+        ['vilja', 'Siinä on lovi. Samassa kohdassa kuin sun kupissa.'],
+        ['', 'Raami katsoo kuuta. Sitten kuppia. Sitten taas kuuta. Lokki huutaa.'],
+        ['raami', 'Se on mun kahvirengas. Ne on heittäneet mun kahvirenkaan seinään neljän metrin korkuisena ja maalanneet sen keltaiseksi.'],
+        ['raami', 'Kolmekymmentä vuotta mä oon maalannut. Ensimmäinen työ, jota lautakunta kehuu, on kuppi.'],
+        ['sanni', 'Kaksikymmentäneljä. Hyvä. ...Miksi kaikki on hiljaa?'],
+      ],
+      after: 'Kuu nostaa aallon. Kuun teki Raamin kuppi.',
+    },
+    requires: { missions: ['rm-5-2', 'rm-5-3', 'rm-5-4'] },
+    reward: { money: 0, rep: 14, rel: { vilja: 1, raami: 1 }, flags: { kuuRatkesi: true }, note: { id: 'rm-kuu', title: 'Kuussa on lovi', text: 'Hallin kuu on Raamin kahvirengas. Sama lovi, sama kohta. Koko lautakunta on katsonut sitä, mutta sen näki Vilja.', npc: 'vilja' } },
+  },
+  {
+    id: 'rm-5-v', chapter: 5, route: R, type: 'valinta', title: 'Kenen luonnos', giver: 'mirja', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Kuitti, leima, päivätyt sivut ja yksi kuppi. Mirja on kutsunut Riina Variksen kirjastoon, ja lautakunta haluaa tietää, mitä sä haluat.',
+    params: {
+      goal: 'Päätä, mitä Riina Varikselle tapahtuu',
+      ask: 'Mitä sanot Riina Varikselle?',
+      lead: 'Luonnos on nyt todistetusti sun. Tämä ei enää koske paperia.',
+      scene: [
+        ['', 'Kirjaston pöydällä on kuitti, leima, päivätyt sivut ja tyhjä kahvikuppi. Riina Varis on tullut kolme minuuttia etuajassa.'],
+        ['varis', 'Mä luulin sitä kuuksi. Kun mä vedin sen ikkunaa vasten. Mä ajattelin vielä, että hieno kuu.'],
+        ['varis', 'Sinä iltana mä avasin ensin tyhjän paperin. Mä istuin sen edessä kaksi tuntia. Siihen ei tullut mitään.'],
+        ['varis', 'Yhdeksän vuotta sitten mä piirsin kaikki itse. Sitten yksi tilaaja sanoi, että seinässä on eri hymy kuin paperissa, eikä maksanut. Projektorissa hymy on aina sama.'],
+        ['varis', 'Ja se aamu, kun sä tulit tekemään pilviä. Mä en nukkunut sen jälkeen. Mä laskin, että se maksoi mulle kolme työpäivää.', { done: 'rm-5-5' }],
+        ['mirja', 'Paperit riittää. Aalto on sun, {tag}. Mutta lautakunta kysyy multa, mitä Varikselle tehdään, ja mä kysyn sulta.'],
+        ['raami', 'Toisen työn päälle ei mennä. Se koskee kyllä molempia suuntia.'],
+      ],
+      options: [
+        { id: 'haastettu', name: 'Avoin vertailu torilla', short: 'VERTAILU', color: '#c0563b', body: ['Yksi seinä, kaksi puolikasta, ei projektoria.', 'Kaupunki katsoo itse, kumpi osaa. Oikeutta kaikkien nähden.'],
+          set: { flags: { varisRatkaisu: 'haastettu' }, rep: 10, rel: { mirja: 1, varis: -1 } }, line: 'Haastoit Seinäpalvelu Variksen. Koko tori on kutsuttu.',
+          after: [['varis', 'Lauantai, kello kaksitoista. Mulla on silloin tunti.'], ['mirja', 'Mä varaan seinän, lakimiehen ja pullaa. Siinä järjestyksessä.']] },
+        { id: 'opetettu', name: 'Näytä, miten viiva vedetään', short: 'TYHJÄ PAPERI', color: '#9be564', body: ['Viikko samalla telineellä, ilman valoa.', 'Kukaan ei maksa siitä eikä kukaan taputa.'],
+          set: { flags: { varisRatkaisu: 'opetettu' }, rel: { varis: 2, sumu: 1 } }, line: 'Lupasit opettaa. Sääennuste lupaa sadetta koko viikoksi.',
+          after: [['varis', 'Viikko? Kuka sen maksaa? ...Miksi sä tekisit niin?'], ['raami', 'Se ei osaa ottaa vastaan mitään, missä ei ole hintalappua. Aloittakaa siitä.']] },
+      ],
+    },
+    requires: { missions: ['rm-5-5', 'rm-5-6'] },
+    reward: { money: 0, rep: 15 },
+  },
+  // ---------- challenged: right in front of everyone, and a little cold afterwards ----------
+  {
+    id: 'rm-5-7h', chapter: 5, route: R, show: H, type: 'battle', title: 'Kaksi puolikasta', giver: 'varis', district: 'keskusta', spot: 'keskusta-tori',
+    brief: 'Torilla on yksi seinä ja sen keskellä teipistä vedetty viiva. Vasen puoli on sun, oikea Seinäpalvelu Variksen. Projektori on autossa, ja auton avaimet on Mirjan taskussa.',
+    intro: [
+      ['varis', 'Mun puolen maalaa Vorna. Hän on meillä töissä perjantaisin.'],
+      ['vorna', 'Tänään on lauantai.'],
+      ['varis', 'Hän saa lauantailisän.'],
+    ],
+    win: [
+      ['vorna', 'Hyvä puolikas. Mä tein suoria viivoja, koska kukaan ei ole piirtänyt mulle mitään muuta.'],
+      ['varis', 'Viisitoista ihmistä kysyi mun puolen hintaa. Sun puolesta ne kysyi, kuka sen on tehnyt.'],
+      ['', 'Riina Varis katsoo kelloa, mutta ei näytä näkevän sitä.'],
+    ],
+    lose: [['mirja', 'Paperit on sun puolella, mutta yleisö ei lue liitteitä. Mä varasin seinän myös ensi lauantaiksi. Varmuuden vuoksi.']],
+    requires: { missions: ['rm-5-v'] },
+    skills: { outline: 2, d3: 2 },
+    params: { rival: 'vorna', limitMin: 14, mustWin: false, minScore: 6.4, wall: 'render', seed: 8557 },
+    estimateCans: [3, 5], consumes: { hanskat: 1 },
+    reward: { money: 110, rep: 28, rel: { vorna: 1 } }, penalty: { money: 28, rep: 9 },
+  },
+  {
+    id: 'rm-5-8h', chapter: 5, route: R, show: H, type: 'tilaus', title: 'Perjantai', giver: 'sumu', client: 'samu', district: 'keskusta', spot: 'keskusta-kellohalli',
+    brief: 'Satama perui Varikselta kaksi seinää heti vertailun jälkeen. Perjantaina pakettiauto seisoo tyhjänä kellohallin kujan suulla, ja Sumu istuu sen astinlaudalla pahvinpala sylissä.',
+    intro: [
+      ['sumu', 'Sä olit oikeassa. Kaikki sanoo niin. Mulla ei silti ole tänään palkkapäivä.'],
+      ['samu', 'Mä avaan kujalle iltakahvilan. Lämmin valo, kiitos. Täällä on niin pimeää, että mä olen kahdesti avannut naapurin oven.'],
+      ['sumu', 'Jos sä otat tämän seinän, otatko sä mut mukaan? Mä osaan muutakin kuin pilviä.'],
+    ],
+    win: [
+      ['sumu', 'Kaksi nimeä. Toinen on mun. Mä en ole kirjoittanut sitä seinään kertaakaan. Onko siinä oikea määrä U-kirjaimia?'],
+      ['', 'Variksen pakettiauto ajaa kujan ohi. Se hidastaa, mutta ei pysähdy.'],
+    ],
+    lose: [['samu', 'Nyt mä avasin naapurin oven kolmannen kerran. Enemmän valoa.']],
+    requires: { missions: ['rm-5-7h'] },
+    skills: { fade: 2, d3: 2 },
+    params: {
+      wall: 'yotiili', seed: 8558, theme: 'Ikkuna, josta tulee lämmin valo pimeälle kujalle. Sumu tekee varjot, sä valon. Sana AUKI käy ikkunan alle.', prove: ['fade'],
+      client: { name: 'Kahvila Paahteen iltapiste', colors: ['c103', 'c105', 'c124'], size: 'kujan tiiliseinä, noin 5 x 3 m, illalla', minScore: 6.8,
+        wants: [['Valo tuntuu lämpimältä', 'vari', 6.4], ['Varjot putoaa samaan suuntaan', 'tekniikka', 6.0], 'Näkyy kujan päähän asti'] },
+    },
+    constraints: { timeMin: 18, maxColors: 7 },
+    estimateCans: [3, 5], consumes: { hanskat: 1 },
+    reward: { money: 120, rep: 32, rel: { sumu: 2 }, flags: { sumuMukana: true }, note: { id: 'rm-perjantai', title: 'Perjantai', text: 'Mä voitin vertailun, ja kolme ihmistä jäi ilman palkkapäivää. Sumu maalaa nyt mun kanssa. Riinan auto hidasti kujan kohdalla.', npc: 'sumu' } }, penalty: { money: 30, rep: 10 },
+  },
+  // ---------- taught: nobody claps, and it rains all week ----------
+  {
+    id: 'rm-5-7o', chapter: 5, route: R, show: O, type: 'mentori', title: 'Yksi viiva', giver: 'varis', district: 'tehdas', spot: 'tehdas-ratapiha',
+    brief: 'Maanantai, sataa. Riina Varis seisoo telineellä purkki kädessä ja etsii aidasta viivaa, jota siinä ei ole. Näytä hänelle ensin itse: yksi viiva alusta loppuun, eikä nappi nouse välissä.',
+    intro: [
+      ['varis', 'Mistä mä aloitan? Siinä ei ole mitään.'],
+      ['raami', 'Niin. Siitä.'],
+      ['varis', 'Mä varasin tähän neljäkymmentä minuuttia.'],
+    ],
+    win: [
+      ['varis', 'Se ei ole suora.'],
+      ['', 'Riina katsoo omaa viivaansa pitkään. Sade rummuttaa telineen kattoon, eikä kukaan kysy kelloa.'],
+      ['varis', 'Se on mun.'],
+    ],
+    lose: [['varis', 'Nappi nousi kolme kertaa. Mä laskin. Se on ainoa asia, jonka mä tällä telineellä osaan.']],
+    requires: { missions: ['rm-5-v'] },
+    params: { lesson: 'p2-oneliner', minScore: 68, note: 'Mä opetin Riinalle yhden viivan. Päätä loppupiste ensin, sitten ei tarvitse kuin mennä sinne.', skill: { viiva: 2 } },
+    reward: { money: 20, rep: 20, rel: { varis: 1 } }, penalty: { money: 0, rep: 0 },
+  },
+  {
+    id: 'rm-5-8o', chapter: 5, route: R, show: O, type: 'tilaus', title: 'Sadeviikko', giver: 'varis', client: 'varis', district: 'tehdas', spot: 'tehdas-ratapiha',
+    brief: 'Perjantai. Viisi päivää sadetta, yksi teline ja yksi aita, johon ei ole osunut projektorin valoa. Riina piirtää, sä täytät, ja Sumu odottaa lupaa tehdä jotain muuta kuin pilven.',
+    intro: [
+      ['varis', 'Nainen, joka odottaa bussia. Sillä on eri hymy kuin paperissa. Mä seisoin sen edessä tunnin ja päätin, että se saa olla.'],
+      ['sumu', 'Se vähän itki. Tai sitten se oli sade. Mä en kysynyt, mä tein taustaa.'],
+    ],
+    win: [
+      ['varis', 'Joku pysähtyi ja kysyi, kuka tämän on piirtänyt. Mä olin jo antamassa puhelinnumeroa.'],
+      ['', 'Aidan kulmaan tulee kaksi nimeä. Riinan nimi on vähän vinossa, ja hän jättää sen niin.'],
+    ],
+    lose: [['varis', 'Täyttö jäi jälkeen viivasta. Otetaan uudestaan, mulla on aikaa. ...Kuulitko sä, mitä mä sanoin?']],
+    requires: { missions: ['rm-5-7o'] },
+    skills: { fade: 2, taytto: 2 },
+    params: {
+      wall: 'ratapiha', seed: 8568, theme: 'Nainen odottaa bussia sateessa, ja iso väri täyttää taustan. Riinan viiva, sun täyttö. Jos hahmo ei taivu, kirjoita SADE ja anna sen sataa.', prove: ['fade'],
+      client: { name: 'Riina Varis, ensimmäinen oma', colors: ['c127', 'c129', 'c110'], size: 'kaksi aidan elementtiä, noin 5 x 2 m', minScore: 6.8,
+        wants: [['Täyttö elää viivan mukana', 'flow', 6.2], ['Yksi lämmin väri, muut kylmiä', 'vari', 6.2], 'Hymyä ei korjata'] },
+    },
+    constraints: { timeMin: 28, minColors: 4, maxColors: 7 },
+    estimateCans: [4, 6], consumes: { hanskat: 1 },
+    reward: { money: 210, rep: 40, rel: { varis: 2, sumu: 1 }, note: { id: 'rm-sadeviikko', title: 'Sadeviikko', text: 'Riina piirsi viikon ilman projektoria. Ensimmäinen viiva kesti neljäkymmentä minuuttia, viimeisen kohdalla hän unohti kellon kotiin.', npc: 'varis' } }, penalty: { money: 50, rep: 12 },
+  },
+  {
+    id: 'rm-5-9', chapter: 5, route: R, type: 'festari', title: 'Tunti ilman projektoria', giver: 'aaro', district: 'keskusta', spot: 'keskusta-kontit', optional: true,
+    brief: 'Valofestivaalilla on neljäkymmentä projektoria, ja Aaro on kyllästynyt niihin. Hän sammuttaa ne tunniksi ja antaa sulle torin laidalta kontin. Yksi seinä, joka syntyy käsin yleisön edessä.',
+    intro: [
+      ['aaro', 'Valo on ihanaa, mutta aamulla se on poissa! Mä haluan edes yhden asian, joka on aamulla vielä siinä!'],
+      ['aaro', 'Pääkytkin on tässä. Kukaan ei ole ikinä pyytänyt mua sammuttamaan mitään. Mä vähän tärisen.'],
+      ['aaro', 'Ja Kiden neonit saa jäädä reppuun, jos sulla on niitä. Tai saa tulla mukaan. Mä en osaa sanoa ei neonille.', { sponsor: 'kide' }],
+    ],
+    win: [
+      ['aaro', 'Kolmesataa ihmistä! Ja ne kuiskasi! Ne sanoi toisilleen, että hiljaa, se piirtää!'],
+      ['vilja', 'Mä en räpäyttänyt silmiä kertaakaan. Paitsi kun mulla oli leipä.'],
+      ['', 'Takarivissä seisoo Riina Varis. Hänellä on kello kädessä, mutta hän katsoo seinää.'],
+    ],
+    lose: [['aaro', 'Yleisö alkoi katsoa puhelimiaan. Isompaa, kirkkaampaa ja reunat mukaan!']],
+    requires: { missions: ['rm-5-3'] },
+    skills: { sommittelu: 2 },
+    params: { wall: 'container', seed: 8509, round: 'valiera', minScore: 7.2, writers: ['kuura', 'hiisi', 'virta'], theme: 'Iso, kirkas kuva, jonka synty näkyy eturiviin asti: tagisi tai sana KÄSIN.' },
+    constraints: { timeMin: 24, minColors: 4 },
+    estimateCans: [4, 7], consumes: { hanskat: 1 },
+    reward: { money: 160, rep: 38, rel: { aaro: 1, vilja: 1 } }, penalty: { money: 40, rep: 12 },
+  },
+  {
+    id: 'rm-5-k', chapter: 5, route: R, type: 'tilaus', title: 'Toria vastapäätä', giver: 'mirja', client: 'mirja', district: 'keskusta', spot: 'keskusta-palomuuri',
+    brief: 'Palomuurin torin puoli, vuoden isoin yksittäinen tilaus. Kansio on taas auki. Kaupunki haluaa oman aaltonsa, ja tällä kertaa kuu on luvallinen.',
+    intro: [
+      ['mirja', 'Aihe on vapaa. Mä taistelin siitä sanasta kaksi kokousta.'],
+      ['mirja', 'Varis oli jättänyt tarjouksen tästäkin. Hän veti sen pois. Kirjeessä oli yksi lause: "Tämä ei ole mun."', H],
+      ['sumu', 'Mä tulin. Mulla on pahvit mukana. Ja yksi mielipide, jos sellaisia saa täällä olla.', H],
+      ['varis', 'Mä toin nosturin. Se on maksettu perjantaihin. Älä kysy paljonko, mä yritän olla sanomatta.', O],
+      ['raami', 'Laita siihen jotain, mikä on susta. Vaikka tahra.'],
+    ],
+    win: [
+      ['', 'Aamulla torikauppiaat kääntävät kojunsa niin, että näkevät seinän. Kukaan ei ollut pyytänyt.'],
+      ['raami', 'Hyvä kuu. ...Siis hyvä kuppi.'],
+      ['mirja', 'Lautakunta kävi välillä koululla. Pertti on yhä keltainen. Ne kirjasi sen ylös ja lisäsi sulle siitä vähän.', { not: { flag: { kissanMaali: 'halpa' } } }],
+      ['mirja', 'Mulla on yksi vielä isompi seinä. Niin iso, ettei siihen riitä yksi tekijä. Kenen kanssa sä maalaisit, jos saisit valita kenet tahansa?'],
+    ],
+    lose: [['mirja', 'Torin toiselta laidalta se on kaunis viltti. Mä haluaisin nähdä siinä aallon.'], ['raami', 'Kävele torin yli ja katso taakse. Sieltä se maalataan.']],
+    requires: { missions: ['rm-5-v'], when: { any: [{ done: 'rm-5-8h' }, { done: 'rm-5-8o' }] }, why: 'Asia Riina Variksen kanssa on vielä kesken' },
+    skills: { fade: 2, sommittelu: 2, valine: 2 },
+    params: {
+      wall: 'brick', seed: 8599, theme: 'Aalto, joka kantaa taloja torin yli. Yläkulmaan kuu, jossa on lovi. Tagisi saa olla osa kuvaa, ja tällä kertaa se on siinä.', prove: ['roller', 'brush', 'fade'],
+      client: { name: 'Kivisataman kulttuuritoimi', colors: ['c126', 'c133', 'c102'], size: 'palomuurin torin puoli, noin 10 x 6 m', minScore: 6.8,
+        wants: [['Kantaa torin toiselle laidalle', 'sommittelu', 6.4], ['Näyttää yhdeltä ihmiseltä, ei yritykseltä', 'omap', 6.0], 'Pohja telalla, reunat siveltimellä', 'Kuu, jossa on lovi'] },
+      startToast: 'Pohja telalla, aalto purkilla, reunat siveltimellä. Muista kuu.',
+    },
+    constraints: { timeMin: 28, minColors: 4, maxColors: 8, useTools: ['roller', 'brush'] },
+    estimateCans: [5, 8], consumes: { hanskat: 1 },
+    reward: { money: 220, rep: 42, rel: { mirja: 1, raami: 1 }, flags: { torinSeina: true }, note: { id: 'rm-tori', title: 'Toria vastapäätä', text: 'Aalto on nyt torin seinässä ja kuu on luvallinen. Siinä on lovi. Kukaan muu ei tiedä, että se on kuppi, paitsi koko 3B.', npc: 'raami' } }, penalty: { money: 55, rep: 13 },
+  },
+].map(withBrief));
