@@ -104,7 +104,8 @@ export function openShop(career, { tab = 'maalit', color = null, onClose } = {})
       const mem = Object.values(career.d.belts || {}).at(-1)?.keys || [], keys = [...new Set(mem)].filter((k) => COLOR_BY_ID[k.split('|')[0]]).slice(0, 6), row = el('div', 'ura-again-r'); if (!keys.length) return;
       more.replaceChildren(el('h4', '', 'Viimeksi vyöllä'), row);
       for (const k of keys) {
-        const [id, l] = k.split('|'), ln = lineOf(id, l), c = COLOR_BY_ID[id], ml = career.mlOf(id, ln), p = career.priceCans(id, ln, 1), bt = el('button', `ura-more1${ml < CAN_ML * .35 ? ' low' : ''}`); bt.type = 'button'; bt.dataset.k = `a-${k}`; bt.style.setProperty('--c', c.hex);
+        const [id, l] = k.split('|'), c = COLOR_BY_ID[id], ln = linesFor(c).includes(l) ? l : linesFor(c)[0], // a line this counter does not sell is offered in its usual one
+           ml = career.mlOf(id, ln), p = career.priceCans(id, ln, 1), bt = el('button', `ura-more1${ml < CAN_ML * .35 ? ' low' : ''}`); bt.type = 'button'; bt.dataset.k = `a-${k}`; bt.style.setProperty('--c', c.hex);
         bt.append(el('i', ''), el('b', '', c.name), el('small', '', ml ? `jäljellä ${fmtMl(ml)}` : 'loppu'), el('span', '', `+1 · ${fmtMoney(p)}`)); bt.disabled = !career.canAfford(p); bt.title = `Osta yksi: ${c.name}, ${PAINTS[ln].name}`; bt.onclick = () => buy(id, ln, 1, bt); row.append(bt);
       }
     }
