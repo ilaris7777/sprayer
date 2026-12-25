@@ -5,7 +5,7 @@ import { applyPayCurve, applyRents, fmtMoney, penaltyOf } from './economy.js';
 import { getCareer, onCareer } from './state.js';
 import { MISSIONS, MISSION_TYPES, registerSubmitGuard } from './missions.js';
 import { el, onBrief, onResultView, playScene } from './ui.js';
-import { measure } from '../judging/metrics.js';
+import { imageMetrics } from '../judging/metrics.js';
 import { SPONSORS } from './world.js';
 import { TIERS, tierOf, nextTier, whyNotBuild, tinOf, scaffolds } from './paja.js';
 import { dutyLines, independent, LETTERS, counted } from './types/sopimus.js';
@@ -31,8 +31,11 @@ function payRent(career, out) {
 const JURY = new Set(['jury', 'tilaus', 'festari']);
 export function emptyWall(run) {
   const app = run.ctx?.app, log = app?.slog?.active || []; if (!app || !(JURY.has(run.m.type) || run.h.guardEmpty)) return null; // guardEmpty: another type that goes to the jury can ask for this too
-  const used = (run.ml || 0) + (run.potMl || 0); if (log.length >= 2 && (used > 25 || measure(app.eng, log).areaCm2 >= 120)) return null;
-  if (used <= 25) return { title: 'Seinä on vielä tyhjä', text: 'Tuomaristolla ei ole mitään katsottavaa. Jatka maalaamista, tai lähde seinältä. Keikka jää odottamaan, eikä siitä tule sakkoa.', ok: 'Lähde seinältä', out: 'Lähdit tyhjältä seinältä. Ei sakkoa, keikka odottaa.', late: 'Aika loppui ennen ensimmäistä vetoa. Ei sakkoa, keikka odottaa.' };
+  const used = (run.ml || 0) + (run.potMl || 0); if (log.length >= 2 && (used > 25 || imageMetrics(app.eng).areaCm2 >= 120)) return null; // the same limits as in judging/jury.js
+  if (used <= 25) {
+    const [title, text] = log.length ? ['Työ on vasta alussa', 'Tuomaristo ei arvioi muutamaa viivaa.'] : ['Seinä on vielä tyhjä', 'Tuomaristolla ei ole mitään katsottavaa.'];
+    return { title, text: `${text} Jatka maalaamista, tai lähde seinältä. Keikka jää odottamaan, eikä siitä tule sakkoa.`, ok: 'Lähde seinältä', out: 'Lähdit seinältä. Ei sakkoa, keikka odottaa.', late: 'Aika loppui, mutta seinä oli vasta alussa. Ei sakkoa, keikka odottaa.' };
+  }
   const pen = penaltyOf(run.m); return { title: 'Seinä on tyhjä', text: `Maalia kului, mutta tuomaristolla ei ole mitään katsottavaa. Jos annat seinän nyt, keikka jää kesken: sakko ${pen.money} € ja ${pen.rep} mainetta.`, ok: 'Anna silti' };
 }
 
