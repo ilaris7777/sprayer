@@ -41,8 +41,8 @@ const TRICKS = {
   rainbow: () => { const R = rng(777), S = []; for (let i = 0; i < 40; i++) S.push({ can: [7, 8, 5, 6, 0, 9][i % 6], pts: wiggle(R, 40 + R() * 320, 20 + R() * 160, 6, 4, 1.2), dist: 18, speed: 25 }); return S; },
   muddy: () => { const S = []; for (let k = 0; k < 5; k++) for (let y = 70; y < 130; y += 4) S.push({ can: [7, 3, 6, 0, 9][k], cap: 'superfat', pts: [[150 + k * 6, y], [250 - k * 6, y + 3]], dist: 30, speed: 28 }); return S; },
   tiltall: () => Array.from({ length: 12 }, (_, i) => ({ can: 1, pts: [[140 + i * 10, 80], [146 + i * 10, 130]], dist: 12, speed: 24, tilt: 0.75, tiltDir: 0 })),
-  // rev-koukku F1: three sparse dotted strokes and a line in 26 seconds
-  hasty: () => { const S = [], dot = (pts) => { for (let i = 0; i + 1 < pts.length; i += 2) S.push({ can: 1, pts: [pts[i], pts[i + 1]], dist: 26, speed: 60, pause: 0 }); }, walk = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)]); dot(walk([140, 70], [150, 125], 12)); dot([...walk([170, 125], [185, 72], 8), ...walk([185, 72], [200, 125], 8)]); dot(walk([225, 70], [222, 126], 12)); S.push({ can: 1, pts: [[135, 138], [240, 134]], dist: 24, speed: 70 }); return S; },
+  // rev-koukku F1: two big letters and a line in 26 seconds, dotted (the gaps are cut after painting, see DOTTED)
+  hasty: () => [line(1, [[179, 53], [150, 77], [150, 128], [179, 146], [208, 128], [208, 77], [179, 53]], { dist: 18, speed: 55 }), line(1, [[232, 53], [232, 128], [256, 146], [281, 128], [281, 53]], { dist: 18, speed: 55 }), line(2, [[76, 161], [298, 161]], { dist: 18, speed: 60 })],
   // ticks every box of the old checklist on top of a rectangle
   allcaps: () => [...rect(X, Y, X + 160, Y + 80, 0), frame(X, Y, X + 160, Y + 80, 1), ...['needle', 'universal', 'nyfat', 'soft', 'calli'].map((cap, i) => ({ can: [2, 3, 4, 6, 1][i], cap, pts: [[X + 20 + i * 28, Y + 30], [X + 36 + i * 28, Y + 30]], dist: 8, speed: 30, tilt: i % 2 ? 0.5 : 0, tiltDir: 0 })), ...dashes(X, Y)],
 };
@@ -63,9 +63,11 @@ function human(S, amp, seed = 5) {
   return out;
 }
 const HAND = 1.0; // cm: an ordinary mouse hand
+const DOTTED = { hasty: (eng) => { const c = Math.round(eng.ppc * 1.6); for (let y = 0; y < eng.H; y++) for (let x = 0; x < eng.W; x++) if ((Math.floor(x / c) + Math.floor(y / c)) % 3 === 0) eng.rgba[(y * eng.W + x) * 4 + 3] *= 0.3; } };
 const W = []; // { id, set, letters, paint(N) }
-for (const [id, f] of Object.entries(TRICKS)) W.push({ id, set: 'trick', letters: 'SPRAY', max: 4.5, paint: (N) => N.paintStrokes(f(), CANS, { seed: 3 }) });
-const LIM = { hasty: { max: 5.2 }, tiltall: { max: 4.5 }, allcaps: { max: 4.5 } }; for (const w of W) Object.assign(w, LIM[w.id]);
+for (const [id, f] of Object.entries(TRICKS)) W.push({ id, set: 'trick', letters: 'SPRAY', max: 4.5, paint: (N) => { const p = N.paintStrokes(f(), CANS, { seed: 3 }); DOTTED[id]?.(p.eng); return p; } });
+for (const id of ['box', 'blocks', 'bands']) W.push({ id: `${id}-hand`, set: 'trick', letters: 'SPRAY', max: 4.5, paint: (N) => N.paintStrokes(human(TRICKS[id](), 1.2), CANS, { seed: 3, wobble: 0.1 }) });
+const LIM = { hasty: { max: 5.4 } }; for (const w of W) Object.assign(w, LIM[w.id]);
 const lesson = (id, set, o = {}) => W.push({ id: o.name || id, set, letters: o.letters === undefined ? 'SPRAY' : o.letters, ...o, paint: (N) => N.paintLesson(id, o.opt) });
 lesson('p2-tagi', 'model', { min: 6.5 }); lesson('p2-throwup', 'model', { min: 7.3 }); lesson('p3-fullcolor', 'model', { min: 7.3 }); lesson('p4-wild', 'model', { min: 7.3 });
 lesson('s-tagi', 'model', { min: 6.5, letters: 'SPRAY' }); lesson('s-fade', 'model', { min: 7.3 }); lesson('s-roller', 'model', { min: 6.5 });
@@ -74,11 +76,11 @@ const skeleton = (N, word, box, slant) => N.fitWord(word, box, { slant, gap: 3 }
 const tag = (N, word, box, { can = 1, slant = 0.12, under = false, cap, dist = 9, speed = 32 } = {}) => { const S = []; for (const l of skeleton(N, word, box, slant)) for (const s of l.strokes) S.push({ can, pts: s.pts || s, dist, speed, ...(cap ? { cap } : {}) }); if (under) S.push({ can, pts: [[box.x - 6, box.y + box.h + 12], [box.x + box.w + 8, box.y + box.h + 7]], dist, speed, ...(cap ? { cap } : {}) }); return S; };
 const own = (id, letters, build, o = {}) => W.push({ id, set: 'hand', letters, ...o, paint: (N) => N.paintStrokes(human(build(N), o.amp ?? HAND, o.seed), CANS, { wobble: 0.1, seed: 4, wall: o.wall || 'buff' }) });
 own('hand-tagi', 'NOKI', (N) => tag(N, 'NOKI', { x: 130, y: 70, w: 140, h: 48 }, { under: true }), { min: 4.6, max: 7.3 });
-own('hand-tagi-pieni', 'UTU', (N) => tag(N, 'UTU', { x: 170, y: 85, w: 60, h: 24 }), { min: 4, max: 7 });
+own('hand-tagi-pieni', 'UTU', (N) => tag(N, 'UTU', { x: 155, y: 82, w: 90, h: 36 }), { min: 4, max: 7 });
 own('hand-tagi-fat', 'KEKO', (N) => tag(N, 'KEKO', { x: 120, y: 60, w: 160, h: 66 }, { can: 7, dist: 14, speed: 40 }), { min: 4.6, max: 7.5 });
 own('hand-tagi-hutera', 'NOKI', (N) => tag(N, 'NOKI', { x: 130, y: 70, w: 140, h: 48 }), { amp: 2, min: 3.9, max: 6.5 });
 own('hand-throwup', 'SOI', (N) => { const box = { x: 125, y: 60, w: 150, h: 70 }; return [...tag(N, 'SOI', box, { can: 5, cap: 'superfat', dist: 26, speed: 26 }), ...tag(N, 'SOI', box, { can: 5, cap: 'superfat', dist: 22, speed: 24 }), ...tag(N, 'SOI', box, { can: 1 }).map((s) => ({ ...s, pts: s.pts.map(([x, y]) => [x + 9, y + 2]) })), ...tag(N, 'SOI', box, { can: 1 }).map((s) => ({ ...s, pts: s.pts.map(([x, y]) => [x - 9, y - 1]) }))]; }, { min: 4.5 });
-for (const [id, amp, lim] of [['p2-throwup', 0.6, { min: 5.5 }], ['p2-throwup', 1.4, { min: 4.6, max: 8 }], ['p2-tagi', 0.6, { min: 5 }], ['p2-tagi', 1.4, { min: 4.2, max: 7 }], ['p2-fatcap', 1, { min: 4.6, max: 8 }], ['p3-block', 1, { min: 4.6, max: 8.3 }]]) lesson(id, 'hand', { name: `hand-${id}-${amp}`, ...lim, opt: { wobble: 0.1, edit: (S, k) => human(S, amp, 11 + k) } });
+for (const [id, amp, lim] of [['p2-throwup', 0.6, { min: 5.5 }], ['p2-throwup', 1.4, { min: 4.6 }], ['p2-tagi', 0.6, { min: 5 }], ['p2-tagi', 1.4, { min: 4.2, max: 7 }], ['p2-fatcap', 1, { min: 4.2, max: 8 }], ['p3-block', 1, { min: 4.6 }]]) lesson(id, 'hand', { name: `hand-${id}-${amp}`, ...lim, opt: { wobble: 0.1, edit: (S, k) => human(S, amp, 11 + k) } });
 for (const w of [0.3, 0.6]) for (const id of ['p2-tagi', 'p2-throwup', 'p2-hollow']) lesson(id, 'hand', { name: `${id}@${w}`, min: 4.5, opt: { wobble: w } });
 for (const id of 's-oneliner s-kaikuviiva s-fatcap s-sade s-raw s-calli s-oldenglish s-picho s-hollowl s-hollow s-throw s-freestyle s-throw2l s-silver s-neonputki s-kaksoisvalotus s-kuplat s-kimalle s-block s-blockc s-dub s-rasteri s-3d-persp s-3d-2pp s-kuutio s-3d-valo s-bevel s-bevel-kulunut s-3d-tyyli s-anamorfinen s-sylinteri s-irtovarjo s-varjo s-rosoinen s-tiili s-sirpale s-iltaraidat s-glitch s-piece s-needlefill s-pilvet s-liekki s-routa s-heijastus s-reunavalo s-full s-wild s-wildfull s-anti s-revontulet s-rollerblock s-muraali'.split(' ')) lesson(id, 'styles');
 for (const id of 's-abstrakti s-hahmo s-ikoni-hymy s-ikoni-sydan s-ikoni-kruunu s-ikoni-tahti p4-hahmo p1-kallistus p3-sapluuna p4-kromi p4-candy p4-neon p5-sivellin p5-tela-pohja p4-halkeamat p4-roiske p3-fade p3-3d-pudotus p3-3d-palikka p1-teippi p1-pahvi p1-valumat'.split(' ')) lesson(id, 'styles', { letters: null });

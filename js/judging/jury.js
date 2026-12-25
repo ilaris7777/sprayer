@@ -2,6 +2,7 @@ import { HOT_WORD, sigDistance } from './metrics.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { JUDGES, commentFor, tasteOf } from './bank.js';
 import { techSignals } from './techsignals.js';
+import { letterEvidence } from './letters.js';
 
 // The jam jury: seven criteria scored 1–10 from the measurements, five
 // fictional judges who weight them differently, and comments from a local
@@ -27,10 +28,26 @@ export const CRITERIA = [
   { id: 'pinta', name: 'Pinnan käyttö' },
 ];
 
+export const isLineWork = (m) => m.solid < 0.15 || m.fillOfBox < 0.2; // tags, hollows, line drawings
+// earlier works: plain signatures or { sig, id } with the mission where it was painted
+const nearestOf = (m, ctx) => { let d = 1, id; for (const p of ctx.previous || []) { const v = sigDistance(m.sig, p?.sig || p); if (v < d) { d = v; id = p?.id; } } return { d, id }; };
+// How much work there is, 0–1, whatever the work shows. Lines: how far they run without gaps and how big they are.
+// Filled work: something drawn (edges along the shapes, letters, a fade), not one filled box with a frame.
+function effort(M, lineWork) {
+  const { img: m, st: s, seen: o } = M, L = m.letters; if (!o) return 1;
+  if (lineWork) {
+    const e = Math.max(band(s.lenCm * o.cont, [120, 0.3], [250, 0.62], [500, 0.88], [700, 1]), band(m.areaCm2, [120, 0.3], [220, 0.58], [400, 0.82], [600, 1])) * band(o.cont, [0.45, 0.3], [0.75, 0.6], [0.93, 1]);
+    const rows = L && !L.marks && L.one > 0.96, chaos = L && L.one < 0.5 && L.tall < 0.5; // hatching, or marks without any order
+    return e * (rows ? 0.35 : chaos ? 0.5 : 1);
+  }
+  const drawn = o.edgeLen / Math.sqrt(m.areaCm2), rolled = (o.kinds.roller || 0) + (o.kinds.brush || 0);
+  return Math.max(band(drawn, [4.8, 0], [7, 0.85], [9, 1]), letterEvidence(L, 'XXXX', false), band(m.fadeWide || 0, [0.035, 0], [0.06, 1]), rolled > 0.5 && o.layers >= 3 ? 1 : 0);
+}
+
 function criteria(M, ctx) {
-  const { img: m, st: s, surface } = M;
+  const { img: m, st: s, surface } = M, seen = M.seen || null;
   const C = {};
-  const lineWork = m.solid < 0.15 || m.fillOfBox < 0.2; // tags, hollows, line drawings
+  const lineWork = isLineWork(m);
   // forms
   C.muoto = [
     { k: 'solid', s: band(m.holes, [0, 10], [0.03, 9], [0.08, 7], [0.18, 4], [0.35, 1.5]), w: lineWork ? 0 : 2, v: Math.round(m.holes * 100) },
@@ -38,6 +55,9 @@ function criteria(M, ctx) {
     { k: 'smooth', s: band(s.jitter, [0.035, 10], [0.06, 8.5], [0.09, 5.5], [0.13, 3], [0.2, 1.5]), w: s.lines ? (lineWork ? 2.5 : 1.5) : 0 },
     { k: 'outline', s: m.nColors >= 2 ? band(m.outline * (0.5 + m.outlineContrast), [0.05, 3], [0.15, 6], [0.3, 8.5], [0.45, 10]) : 4, w: lineWork ? 0 : 1.5 },
   ];
+  // the career asked for the tag: are there letters at all?
+  const letters = ctx.letters && !ctx.abstract ? letterEvidence(m.letters, ctx.letters.word, lineWork) : null;
+  if (letters != null) C.muoto.push({ k: 'letters', s: band(letters, [0, 1], [0.4, 3], [0.75, 8], [1, 9.5]), w: letters < 0.75 ? 2.5 : 1, v: ctx.letters.word });
   // flow
   C.flow = s.lines ? [
     { k: 'slant', s: s.slantSD == null ? 6 : band(s.slantSD, [6, 10], [11, 8.5], [17, 6], [25, 3.5], [35, 1.5]), w: s.slantSD == null || ctx.abstract ? 0 : 2, v: s.slantSD == null ? 0 : Math.round(s.slantSD) },
@@ -91,11 +111,11 @@ function criteria(M, ctx) {
   let variety = 3.5 + Math.min(3.5, s.caps.length * 0.9) + (tools.size - 1) * 1.2 + (s.masks.length ? 1 : 0) + Math.min(1.5, s.special.length * 0.8) + (s.softUse ? 1 : 0) + (s.tiltN >= 2 && s.tiltShare <= 0.6 ? 1 : 0) + (m.blend > 0.03 ? 0.8 : 0);
   variety = clamp(variety);
   const layers = clamp(3 + (s.fillThenLine && !lineWork ? 3 : 0) + Math.min(2, s.highlights * 0.7) + Math.min(2, s.colorChanges * 0.25) + (m.outline > 0.2 ? 1 : 0));
-  const nearest = ctx.previous?.length ? Math.min(...ctx.previous.map((p) => sigDistance(m.sig, p))) : 1;
+  const near = nearestOf(m, ctx), nearest = near.d;
   C.omap = [
     { k: 'variety', s: variety, w: 1.5 },
     { k: 'layers', s: layers, w: 1.5 },
-    ...(nearest < 0.12 ? [{ k: 'repeat', s: nearest < 0.05 ? 1 : 4, w: 3 }] : ctx.previous?.length ? [{ k: 'repeat', s: 8.5, w: 0.5 }] : []),
+    ...(nearest < 0.12 ? [{ k: 'repeat', s: nearest < 0.05 ? 1 : 4, w: 3, v2: near.id }] : ctx.previous?.length ? [{ k: 'repeat', s: 8.5, w: 0.5 }] : []),
   ];
   // surface
   const feats = m.features || [];
@@ -136,8 +156,24 @@ function criteria(M, ctx) {
   const Q = (0.5 * Math.min(craft, tech, ambition) + 0.5 * (craft + tech + ambition) / 3) * Math.sqrt(mudQ);
   const cap = band(Q, [0.3, 2], [0.45, 3.5], [0.6, 5.5], [0.75, 7.5], [0.9, 9.3], [1, 10]);
   for (const c of CRITERIA) { const o = out[c.id]; if (o.score > cap) o.score = clamp(cap + (o.score - cap) * 0.2); }
-  out._q = { craft, tech, ambition, Q, cap };
+  // ceilings of the whole verdict: [points, reason]
+  const work = effort(M, lineWork), top = [[lineWork ? band(work, [0, 3.6], [0.4, 5], [0.75, 6.7], [1, 10]) : band(work, [0, 5.4], [0.3, 6], [0.7, 7.6], [1, 10]), 'effort']];
+  if (letters != null && letters < 0.75) top.push([band(letters, [0.45, 4.5], [0.75, 8]), 'letters']);
+  if (ctx.career && nearest < 0.05 && !lineWork) top.push([6, 'repeat']);
+  if (ctx.template) { const t = templateFit(M, ctx.template); if (t) { C.muoto.push({ k: 'template', s: band(t.cover, [0.3, 1], [0.6, 5], [0.85, 9], [0.95, 10]), w: 1.5, v: Math.round(t.cover * 100) }); if (t.cover < 0.6) top.push([band(t.cover, [0.3, 3.5], [0.6, 5]), 'template']); } }
+  const [lim, why] = top.reduce((a, b) => (b[0] < a[0] ? b : a));
+  for (const c of CRITERIA) { const o = out[c.id]; if (o.score > lim) o.score = clamp(lim + Math.min(1, (o.score - lim) * 0.15)); }
+  out._q = { craft, tech, ambition, Q, cap, effort: work, ...(letters != null ? { letters } : {}), lim, why: lim < cap ? why : null };
   return out;
+}
+
+// Style battle: how much of the ready letters got paint (0–1), and how much paint is far outside them. t = { m, w, h, x, y, ppc }: a 0/1 raster of the
+// letters, x and y = its corner in cm in the judged picture, ppc = cells per cm.
+export function templateFit(M, t) {
+  const m = M.img; if (!t?.m || !t.w || !m.paint) return null;
+  const { P, gw, gh, cm } = m.paint, st = Math.max(1, Math.round(t.ppc / 2)); let n = 0, hit = 0;
+  for (let y = st >> 1; y < t.h; y += st) for (let x = st >> 1; x < t.w; x += st) { if (!t.m[y * t.w + x]) continue; const gx = Math.floor(((t.x || 0) + x / t.ppc) / cm), gy = Math.floor(((t.y || 0) + y / t.ppc) / cm); if (gx < 0 || gy < 0 || gx >= gw || gy >= gh) continue; n++; if (P[gy * gw + gx]) hit++; }
+  return n < 20 ? null : { cover: hit / n };
 }
 
 function hashSig(sig) { let h = 2166136261; for (const v of sig || []) { h ^= v; h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -153,6 +189,14 @@ export const TITLES = [
   [3.5, 'Ihan ok', 'Suunta on oikea, harjoittele perusteita.'],
   [0, 'Toy-taso', 'Kaikki aloittavat tästä. Tunneilla pääsee eteenpäin.'],
 ];
+
+// why the work met a ceiling, in place of the line under the title
+const NOTES = {
+  letters: 'Raati ei löytänyt kirjaimia. Tämä työ pyysi niitä, joten maalaa ne isosti ja selvästi, muu tulee perässä.',
+  effort: 'Pohja on hyvä, mutta seinälle jäi vielä vähän katsottavaa. Lisää kokoa, kerroksia tai viimeistelyä.',
+  repeat: 'Raati on nähnyt tämän työn jo toisella seinällä. Tee samasta ideasta uusi versio.',
+  template: 'Kirjainpohja jäi suurelta osin tyhjäksi. Täytä kirjaimet ensin ja lisää tyyli sitten.',
+};
 
 // mode: 'style' (opt-in, tyylibattle): the letters came from a ready template, so the
 // judges weigh visual impression and style over letter structure.
@@ -173,11 +217,14 @@ export function verdict(M, ctx = {}) {
     const score = clamp(Math.round((sc / sw + J.bias + tasteOf(J, M, ctx) + (R() - 0.5) * 0.5) * 10) / 10);
     return { id: J.id, name: J.name, role: J.role, score, comment: commentFor({ J, crit, ids: CRITERIA.map((c) => c.id), R, score, pick, fill, shared, M, ctx }) };
   });
+  const mean = judges.reduce((a, j) => a + j.score, 0) / judges.length, { lim, why } = crit._q;
+  if (mean > lim) for (const j of judges) j.score = clamp(Math.round((j.score - (mean - lim)) * 10 - 0.2) / 10); // no judge talks a trick over its ceiling
   const total = Math.round(judges.reduce((a, j) => a + j.score, 0) / judges.length * 10) / 10;
-  const [, title, line] = TITLES.find(([t]) => total >= t);
+  let [, title, line] = TITLES.find(([t]) => total >= t);
+  if (why && NOTES[why]) line = NOTES[why];
   const criteriaOut = CRITERIA.map((c) => ({ id: c.id, name: c.name, score: Math.round(crit[c.id].score * 10) / 10 }));
   const parts = Object.fromEntries(CRITERIA.map((c) => [c.id, crit[c.id].parts])); // [{ k, s: 1–10, w, v }] per criterion
-  return { total, title, line, judges, criteria: criteriaOut, parts, tech: techSignals(M, crit, ctx), q: crit._q, sig: m.sig, at: Date.now() };
+  return { total, title, line, judges, criteria: criteriaOut, parts, tech: techSignals(M, crit, ctx), q: crit._q, ceiling: why ? { why, max: Math.round(lim * 10) / 10 } : null, sig: m.sig, at: Date.now() };
 }
 
 export const fmtScore = (v) => fmt(v, 1);
