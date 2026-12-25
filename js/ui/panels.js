@@ -23,6 +23,7 @@ export { $, h };
 export const tidy = (t) => String(t).replace(/ [–—] /g, ', ');
 
 const LINE_TAG = { matte: 'M', gloss: 'K', chrome: 'KR', neon: 'N', candy: 'C' };
+LINE_TAG.halpis = 'H'; // the career's cheap cans (talous)
 const TOOL_HINT = {
   spray: 'Spray: vasen painike suihkuttaa · rulla etäisyys · W/S kesken vedon · A+hiiri kallistus · Shift+klikkaus suora veto',
   tape: 'Teippi: vedä teippi seinään · Shift lukitsee 15° · Ctrl+veto päästä jatkaa · P irrottaa',

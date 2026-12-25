@@ -76,10 +76,10 @@ const st = await page.evaluate(async () => {
   const fin = M.MISSION_BY_ID['c6-finale'];
   return {
     errs, dash, unreachable, cyc,
-    c6: count(by((m) => m.chapter === 6 && !m.daily)), c7: count(by((m) => m.chapter === 7 && !m.daily)), daily: count(by((m) => m.daily)),
-    n6: by((m) => m.chapter === 6 && !m.daily).length, n7: by((m) => m.chapter === 7 && !m.daily).length, nd: by((m) => m.daily && m.pool === 'paiva').length,
-    money6: sum(by((m) => m.chapter === 6 && !m.daily), 'money'), rep6: sum(by((m) => m.chapter === 6 && !m.daily), 'rep'),
-    money7: sum(by((m) => m.chapter === 7 && !m.daily), 'money'), rep7: sum(by((m) => m.chapter === 7 && !m.daily), 'rep'),
+    c6: count(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id))), c7: count(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id))), daily: count(by((m) => m.daily)),
+    n6: by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)).length, n7: by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)).length, nd: by((m) => m.daily && m.pool === 'paiva').length,
+    money6: sum(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'money'), rep6: sum(by((m) => m.chapter === 6 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'rep'),
+    money7: sum(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'money'), rep7: sum(by((m) => m.chapter === 7 && !m.daily && /^c\d-(?!v)/.test(m.id)), 'rep'),
     finale: fin && { finale: fin.finale, rank: fin.requires.rank, tools: fin.requires.tools, wall: fin.params.wall, min: fin.params.minScore },
     tahka: M.MISSION_BY_ID['c6-11']?.params, picks: M.dailyPicks('paiva'),
     types: ['jam', 'turnaus', 'paiva', 'tyyli'].filter((t) => M.MISSION_TYPES[t]),

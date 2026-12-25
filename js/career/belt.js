@@ -28,9 +28,9 @@ export function mountBelt(app, career, run, opts = {}) {
   const onBelt = () => new Set(app.cans.map((c) => c.invId));
   const sparesOf = (c) => career.cansOf(c.colorId, c.line).filter((x) => !onBelt().has(x.id)).length;
   const capOk = (id) => career.hasCap(id);
-  const make = (ic, k) => {
+  const make = (ic, k) => { // canShake (talous): the storage room and the warm backpack hand over cans that are already shaken
     const cap = run.capPref?.[ic.colorId] && capOk(run.capPref[ic.colorId]) ? run.capPref[ic.colorId] : defaultCap(career, ic);
-    return Object.assign(new Can({ colorId: ic.colorId, line: ic.line, capId: cap, fill: ic.ml, shake: 0.3 }), { invId: ic.id, slot: k });
+    return Object.assign(new Can({ colorId: ic.colorId, line: ic.line, capId: cap, fill: ic.ml, shake: career.canShake?.(ic) ?? 0.3 }), { invId: ic.id, slot: k });
   };
   app.beltLock = true; // saveBelt() leaves the free-mode belt alone
   app.cans = inv.length ? inv.map(make) : [Object.assign(new Can({ colorId: 'g7', line: 'matte', capId: 'universal', fill: 0 }), { invId: null, slot: 0 })];
@@ -45,7 +45,7 @@ export function mountBelt(app, career, run, opts = {}) {
 
   const writeBack = (c) => { const ic = c.invId && career.canById(c.invId); if (ic) ic.ml = Math.max(0, c.fill); };
   const refreshSpares = () => app.cans.forEach((c) => (c.spares = sparesOf(c)));
-  const swapTo = (c, ic) => { writeBack(c); c.invId = ic.id; c.colorId = ic.colorId; c.line = ic.line; c.fill = ic.ml; c.shake = 0.3; c.sustain = 1; c.clogged = false; last.set(c, c.fill); run.swaps++; refreshSpares(); app.emptyWarned = false; app.emit('belt'); };
+  const swapTo = (c, ic) => { writeBack(c); c.invId = ic.id; c.colorId = ic.colorId; c.line = ic.line; c.fill = ic.ml; c.shake = career.canShake?.(ic) ?? 0.3; c.sustain = 1; c.clogged = false; last.set(c, c.fill); run.swaps++; refreshSpares(); app.emptyWarned = false; app.emit('belt'); };
 
   const hooks = {
     run,

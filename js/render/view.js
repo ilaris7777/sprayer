@@ -276,7 +276,7 @@ export class View {
       }
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, R, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = d.color.hex; ctx.beginPath(); ctx.arc(X + R + 14, Y - R - 14, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      this.tag(ctx, `${d.wet ? `Malli · ${d.wet.name}` : `Malli · ${d.cap.name} · ${Math.round(d.dist)} cm${d.tilt > 0.02 ? ` · kallistus ${Math.round(d.tilt * 180 / Math.PI)}°` : ''}`} · ${Math.round(d.sp || 0)} cm/s${app.demoFF ? ' · pikakelaus' : ''}`, X + R + 26, Y - R - 22, false);
+      this.tag(ctx, `${app.lesson?.helping ? app.lesson.helper.name : 'Malli'} · ${d.wet ? d.wet.name : `${d.cap.name} · ${Math.round(d.dist)} cm${d.tilt > 0.02 ? ` · kallistus ${Math.round(d.tilt * 180 / Math.PI)}°` : ''}`} · ${Math.round(d.sp || 0)} cm/s${app.demoFF ? ' · pikakelaus' : ''}`, X + R + 26, Y - R - 22, false);
     }
     ctx.restore();
   }
