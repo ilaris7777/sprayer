@@ -36,13 +36,13 @@ registerMissions([
     brief: 'Pirkko Lind lukee tageja kuin runoja. Nyt hän haluaa kokeilla toisin päin: runon Sivupinon pihaseinään, yhden sanan kerrallaan, ja kirjainten pitää kuulostaa sanalta. Ensimmäinen on KIVI.',
     intro: [
       ['pirkko', 'Sun tagi mun seinässä on seitsemän vetoa. Mä oon lukenut paksuja romaaneja, joissa tapahtuu vähemmän.'],
-      ['pirkko', 'Mä tahdon runon pihaan, sana kerrallaan. Ensimmäinen on KIVI. Kun mä luen sen, polvien pitää notkahtaa.'],
+      ['pirkko', 'Mä haluan runon pihaan, sana kerrallaan. Ensimmäinen on KIVI. Kun mä luen sen, polvien pitää notkahtaa.'],
       ['raami', 'Raskas kirjain seisoo leveällä jalalla. Paino alas, reiät pieniksi, 3D maata kohti.'],
     ],
     win: [
       ['pirkko', 'Postinkantaja kiersi sen. Kaukaa.'],
       ['', 'Pirkko nostaa hyllystä kirjan, haistaa sitä ja laittaa hinnaksi kaksi euroa.'],
-      ['pirkko', 'Mä haistan jokaisen ennen kuin ostan. Paperi ei osaa valehdella.'],
+      ['pirkko', 'Mä haistan ne kaikki. Paperi ei osaa valehdella.'],
     ],
     lose: [['pirkko', 'Tämä on hohkakiveä. Kaunista, mutta se kelluu. Tehdään painavampi.']],
     requires: { missions: ['c4-10'] },
@@ -67,7 +67,7 @@ registerMissions([
     ],
     win: [
       ['aho', 'Mun mummo oli täällä kelaaja. Se olisi seurannut tuota sormella alusta loppuun.'],
-      ['pirkko', 'Kaksi sanaa. Nyt joku on jo kysynyt, mikä on kolmas. Mä sanoin, että sitä kysytään kolmannelta.'],
+      ['pirkko', 'Kaksi sanaa, ja asiakkaat kysyy jo kolmatta. Kirjoja ne ei ole ikinä kysyneet noin.'],
     ],
     lose: [['aho', 'Katkesi. Koko sali hiljeni.'], ['raami', 'Yksi hengitys, yksi veto. Lepää kirjainten välissä, älä niiden sisällä.']],
     requires: { missions: ['sk-runot-1', 'c4-14'] },
@@ -87,7 +87,7 @@ registerMissions([
       ['', 'Pirkko nostaa lapun. ODOTA. Lyijykynällä, vanhan bussilipun taakse, siistillä käsialalla.'],
     ],
     win: [
-      ['kiisu', 'Neljä kertaa ODOTA ja mä en malttanut odottaa yhtäkään fillin kuivumista!'],
+      ['kiisu', 'Neljä kertaa ODOTA, enkä mä malttanut odottaa edes oman fillin kuivumista!'],
       ['pirkko', 'Sama sana, ja jokainen teistä odottaa eri asiaa. Tuon mä painatan kirjanmerkkiin.'],
       ['', 'Pirkko ei laita bussilippua takaisin purkkiin. Hän laittaa sen taskuun.'],
     ],
@@ -127,7 +127,7 @@ registerMissions([
     intro: [
       ['pirkko', 'Sano Ossille, että runosta ei myydä yhtä riviä. Joku on tehnyt niin kerran aikaisemminkin.'],
       ['ossi', 'Sano Pirkolle, että mä seison kahden metrin päässä.'],
-      ['pirkko', 'Mä en ole eläissäni riidellyt. Kolme kuukautta mä etsin vihaista sanaa, ja Ossi löysi sen vartissa. UKKONEN. Nyt heti, ennen kuin mä lepyn.'],
+      ['pirkko', 'Mä en ole eläissäni riidellyt, enkä siksi tiennyt, miltä UKKONEN kuulostaa. Nyt mä tiedän. Maalaa heti, ennen kuin mä lepyn.'],
       ['myrsky', 'Ukkonen tässä korttelissa, eikä kukaan kysynyt multa? Purkki käteen. Katsotaan, kumman taivas repeää.', { noFlag: 'myrskyAlly' }],
       ['myrsky', 'Me ollaan samaa säärintamaa, sinä ja minä. Siksi mä en anna tätä sulle ilmaiseksi.', { flag: 'myrskyAlly' }],
     ],
@@ -173,13 +173,13 @@ registerMissions([
         ['', 'Viides rivi puuttuu. Kulma on revitty pois.'],
         ['pirkko', 'Mä ostan jokaisen laatikon avaamatta. Kaikki luulee, että mä rakastan kirjoja. Mä etsin tuota kulmaa.'],
         ['pirkko', 'Viime viikolla mä katsoin reunaa kunnolla. Se on siisti. Sitä ei revitty vahingossa, vaan joku tuli toisiin ajatuksiin.'],
-        ['pirkko', 'Mulla ei ole sille riville enää muuta paikkaa kuin sinä. Miten se loppuu?'],
+        ['pirkko', 'Mä oon kokeillut siihen neljääkymmentä loppua, ja ne kuulostaa kaikki multa. Miten se sun mielestä menee?'],
       ],
       options: [
         { id: 'mina', name: 'Minä jäin vielä hetkeksi.', short: 'M', color: '#f5c518', body: ['Bussi tuli ja meni. Joku istui yhä penkillä.'], perk: 'Pihaan maalataan MINÄ',
           set: { note: runoNote('Minä jäin vielä hetkeksi.') }, line: 'Viides rivi: Minä jäin vielä hetkeksi.',
           after: [['pirkko', 'Niin. Koko runon ajan mä oon ajatellut, että se nousi bussiin.'], ['pirkko', 'Entä jos ei noussut.']] },
-        { id: 'sina', name: 'Sinä tulit kävellen.', short: 'S', color: '#ff2d95', body: ['Neljä riviä aikataulua, ja sitten joku, joka ei tarvinnut sitä.'], perk: 'Pihaan maalataan SINÄ',
+        { id: 'sina', name: 'Sinä tulit kävellen.', short: 'S', color: '#ff2d95', body: ['Neljä riviä odotusta, ja sitten joku, joka ei tarvinnut bussia.'], perk: 'Pihaan maalataan SINÄ',
           set: { note: runoNote('Sinä tulit kävellen.') }, line: 'Viides rivi: Sinä tulit kävellen.',
           after: [['', 'Pirkko lukee rivin ääneen kahdesti. Toisella kerralla hän katsoo ulos.'], ['pirkko', 'Siihen ei saa lisätä mitään. Mä yritin jo.']] },
         { id: 'me', name: 'Me myöhästyttiin yhdessä.', short: 'ME', color: '#9be564', body: ['Kaksi ihmistä, yksi pysäkki eikä mitään kiirettä.'], perk: 'Pihaan maalataan ME',
@@ -192,11 +192,11 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'runot', id: 'sk-runot-7', chapter: 6, type: 'tilaus', title: 'Viides sana', giver: 'pirkko', client: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
-    brief: 'Runon viimeinen sana tulee pihaseinän keskelle, isoimmaksi kaikista. Pirkko on teettänyt kuvista vihon: viisi sanaa, viisi seinää, sinun kirjaimesi. Se painettiin panimon etikettikoneella.',
+    brief: 'Runon viimeinen sana tulee pihaseinän keskelle, isoimmaksi kaikista. Seinistä tehdään vihko, ja sen neljä ensimmäistä sivua on jo painettu panimon etikettikoneella. Viides sivu odottaa sinua.',
     intro: [
       ['pirkko', 'Neljä sanaa mä osasin neuvoa. Painava, ohut, uninen, vihainen. Tästä mä en tiedä, miltä se kuulostaa.'],
       ['pirkko', 'Joten tee se omalla käsialallasi. Niin kuin tagisi, mutta niin isona, että sen lukee pihan toiselta puolelta.'],
-      ['ossi', 'Mä painoin sen vihon etikettipaperille. Kestää kosteutta. Ei me tästä mitään laskuta.'],
+      ['ossi', 'Mä painan ne etikettipaperille. Kestää kosteutta. Haisee tietysti humalalta, sille mä en voi mitään.'],
       ['raami', 'Nyt kukaan ei kerro, mitä kirjainten pitää tehdä. Se on vaikein tilaus, mitä on.'],
     ],
     win: loppu('Ei se noin mennyt. Jätä se silti.', 'Seuraavana aamuna kirjakaupan tiskillä on kaksi kuppia.'),
@@ -249,7 +249,7 @@ registerMissions([
         ['', 'Kiristät kaksitoista pulttia. Halla tarkistaa ne. Sitten hän tarkistaa ne uudestaan.'],
         ['halla', 'Yhdeksäs oli löysä. Mä tarkistan kaikkien pultit kahdesti. Se ei ole epäluottamusta, se on painovoima.'],
         ['', 'Tauolla hän kaataa termoksesta kahvia ja pitää kuppia kaksin käsin, kunnes se on jäähtynyt. Sitten hän kaataa sen viemäriin.'],
-        ['vorna', 'Viides syksy sillä. Koko tori roikkuu sen pulteissa. Kysy siltä joskus, miksi se ei ole ikinä telineen edessä.'],
+        ['vorna', 'Viides syksy sillä. Se on pystyttänyt pääseinän joka kerta ja saanut maalata sen ei kertaakaan. Kysy siltä joskus, miksi.'],
         ['halla', 'Mä kuulin. Sun kymmenes on löysä, Vorna.'],
       ],
       after: 'Yövuoro tehty. Kiintoavain jäi sinulle lainaan.',
@@ -298,7 +298,7 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'telineet', id: 'sk-telineet-3', chapter: 5, type: 'apurina', title: 'Kylmät kädet', giver: 'halla', district: 'keskusta', spot: 'keskusta-kellohalli',
-    brief: 'Valokangas on pingotettu kellohallin tiiliseinän eteen, ja kaupunki katsoo sitä edestä. Halla nostaa kankaan reunaa. Takana on seinä, jota telineporukka on maalannut viisi syksyä, luvalla ja ilman yhtäkään nimeä.',
+    brief: 'Valokangas on pingotettu kellohallin päädyn eteen, ja kaupunki katsoo sitä edestä. Halla nostaa kankaan reunaa. Takana on seinä, jota telineporukka on maalannut viisi syksyä, luvalla ja ilman yhtäkään nimeä.',
     intro: [
       ['halla', 'Lupa on kiinteistöltä, kirjallisena. Ehtoja on kaksi. Ei nimiä, eikä kukaan kysy, kuka teki.'],
       ['halla', 'Pidä kuppia. Älä juo, se on pahaa. Se on käsiä varten.'],
@@ -328,7 +328,7 @@ registerMissions([
     ],
     win: [
       ['', 'Vasemmassa reunassa maali on paksua kuin kaarna. Halla painaa siihen kynnen. Viisi väriä päällekkäin, yksi joka syksyltä.'],
-      ['', 'Sama käsi, sama kohta, aina oman edellisen päälle. Alimman viereen on liidulla merkitty mitat: kaksitoista kertaa viisi. Torin pääty.'],
+      ['', 'Sama käsi, sama kohta, aina oman edellisen päälle. Viereen on liidulla merkitty mitat: kaksitoista kertaa viisi. Torin pääty.'],
       ['halla', 'Ne on harjoituksia.'],
     ],
     lose: [['vorna', 'Tuosta tunnistaa sut nosturiin asti. Uudestaan, ja vähemmän sinua.']],
@@ -346,11 +346,12 @@ registerMissions([
       ['aaro', 'Kaksikymmentätuhatta ihmistä! Missä Halla on? Mä haluaisin kiittää sitä, mutta se on aina jonkin takana!'],
       ['', 'Halla irrottaa pultteja samassa järjestyksessä kuin hän ne laittoi.'],
       ['vorna', 'Purkuyön sana on aina PULTTI. Häviäjä kantaa painot. Neljäkymmentä kappaletta, kaksikymmentäviisi kiloa kappale.'],
+      ['kajo', 'Täällä on yövuoro, eikä Yövuorolle sanottu mitään. Mä toin oman termoksen. Mä juon sen.', { crew: 'yovuoro' }],
     ],
     win: [
       ['utu', 'Hyvä pultti.'],
       ['vorna', 'Utu puhui. Merkitkää päivä muistiin.'],
-      ['', 'Halla alkaa kantaa painoja, vaikka ei hävinnyt. Sä kannat vieressä. Siitä ei puhuta.'],
+      ['', 'Halla alkaa kantaa painoja, vaikka ei hävinnyt. Kannat hänen vieressään. Siitä ei puhuta.'],
     ],
     lose: [['halla', 'Painot on tuolla. Nosta jaloilla, älä selällä.']],
     requires: { missions: ['sk-telineet-4', 'c6-01'] },
@@ -366,6 +367,7 @@ registerMissions([
       ask: 'Aaro kysyy: tunnetko sä tän käden?',
       lead: 'Halla pyysi, ettet kerro. Aaro on kysynyt samaa viisi syksyä.',
       scene: [
+        ['', 'Katsot kehystä vähän liian pitkään.'],
         ['aaro', 'Ai se! Se tuli ensimmäisenä syksynä! Paras luonnos, jonka mä oon ikinä saanut, eikä kukaan ollut allekirjoittanut sitä!'],
         ['aaro', 'Mä huusin koko torille, että kenen tämä on. Kukaan ei vastannut. Pääseinä meni seuraavalle, ja mä ostin kehykset.'],
         ['', 'Luonnoksen reunassa on mitat: kaksitoista kertaa viisi. Samat numerot, sama käsiala kuin liidulla kankaan takana.'],
@@ -446,14 +448,14 @@ registerChain({
 // the last picture: what happened at the opening, then the photographer steps into her own series
 const kuvanLoppu = (avajaiset) => [
   ...avajaiset,
-  ['', 'Kerttu laittaa kameran sinun käsiisi, seisoo sinut kivelle ja kävelee itse muurin eteen.'],
+  ['', 'Kerttu laittaa kameran sinun käsiisi, neuvoo sinut kivelle ja kävelee itse muurin eteen.'],
   ['kerttu', 'Kolmekymmentä vuotta, enkä mä ole yhdessäkään. Paina, ennen kuin mä muutan mieleni.'],
 ];
 
 registerMissions([
   {
     ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-1', chapter: 6, type: 'tilaus', title: 'Sama kivi', giver: 'kerttu', client: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
-    brief: 'Kerran vuodessa Kerttu lukee mittarit ja ottaa samalla kuvan vesitornista, aina samalta kiveltä. Nyt kuvista tulee näyttely pumppuhuoneeseen. Oven viereiseen kaappiin tarvitaan sana TORNI, että joku löytää perille.',
+    brief: 'Kerran vuodessa Kerttu lukee mittarit ja ottaa samalla kuvan vesitornista, aina samalta kiveltä. Nyt kuvista tulee näyttely pumppuhuoneeseen. Oven viereiseen kaappiin tarvitaan sana TORNI, jotta joku löytää perille.',
     intro: [
       ['kerttu', 'Kolmekymmentä vuotta, yksi kuva vuodessa. Muut kerää postimerkkejä, mutta ne ei kestä sadetta.'],
       ['kerttu', 'Näyttely on pumppuhuoneessa. Viisitoista astetta ja kova ääni. Kukaan ei jää turhaan seisomaan.'],
@@ -510,9 +512,10 @@ registerMissions([
   },
   {
     ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-3', chapter: 6, type: 'jury', title: 'Morsiamen helma', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
-    brief: 'Yhdessä kuvassa on häät. Morsian nojasi tukimuuriin ennen kuin maali oli kuivunut, ja puolet piecestä lähti kirkkoon hänen helmassaan. Muuriin jäi HÄ. Maalaa se kokonaisena: HÄÄT.',
+    brief: 'Yhdessä kuvassa on häät. Morsian nojasi tukimuuriin ennen kuin maali oli kuivunut, ja puolet piecestä lähti kirkkoon hänen helmassaan. Muuriin jäi kaksi kirjainta. Maalaa sana kokonaisena: HÄÄT.',
     intro: [
-      ['kerttu', 'Pinkkiä ja valkoista. Se hame on yhä kaupungin paras piece, ja se on jonkun vaatekaapissa.'],
+      ['kerttu', 'Kuvassa lukee HÄ. Johtoryhmä luuli sitä pitkään asiakaspalautteeksi.'],
+      ['kerttu', 'Loput on hameessa, pinkillä ja valkoisella. Kaupungin paras piece, ja se on jonkun vaatekaapissa.'],
       ['raami', 'Vaalein sävy keskelle, tummin reunaan. Ja anna kerrosten kuivua. Siitähän tämä juttu alkoi.'],
       ['tilda', 'Mansikkaa ja kermaa. Jos sä laitat siihen ruskeaa, mä en puhu sulle viikkoon.', { crew: 'savykartta' }],
     ],
@@ -559,7 +562,7 @@ registerMissions([
       ['raami', 'Pelti on liukas. Ohut kerros, kaksi hengitystä, ohut kerros. Paksu maali lähtee kävelemään.'],
     ],
     win: [
-      ['', 'Kun avaat luukun maalataksesi reunan, kiila putoaa lattialle. Se ei ole puuta. Se on taiteltu pahvitasku, ja taskussa on yksi negatiivi.'],
+      ['', 'Avaat luukun maalataksesi reunan. Kiila putoaa ja valot sammuvat. Kiila ei ole puuta, se on taiteltu pahvitasku, ja taskussa on yksi negatiivi.'],
       ['kerttu', 'Mä oon painanut sen kiilan paikalleen joka maanantai kolmekymmentä vuotta.'],
       ['kerttu', 'Älä nosta sitä valoa vasten. Mulla on pimiö. Se on siivouskomero, mutta ovi menee kiinni.'],
     ],
@@ -589,7 +592,7 @@ registerMissions([
         ['', 'Keskellä ne menevät toistensa läpi, eikä saumaa löydy. Kulmassa on kaksi pientä kirjainta: HH.'],
         ['kerttu', 'Samalta vuodelta kuin se lupapaperi, jota Leena museolla säilyttää. Ensimmäinen luvallinen vuosi.', { flag: 'tagiRatkesi' }],
         ['kerttu', 'Mä muistan sen päivän. Ne nauroi niin, että tikkaat heilui.'],
-        ['kerttu', 'Molemmat käy täällä vieläkin. Istuvat samalla portaalla ja katsoo ylös. Ei koskaan yhtä aikaa.'],
+        ['kerttu', 'Molemmat käy täällä vieläkin. Istuu samalla portaalla ja katsoo ylös. Ei koskaan yhtä aikaa.'],
         ['kerttu', 'Mä en ole kysynyt. Se ei ole mun putki. Mutta naula on tyhjä.'],
       ],
       options: [
