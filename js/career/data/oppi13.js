@@ -400,7 +400,7 @@ oppi(2, [
     win: [['utu', 'Nyt toisinpäin.'], ['kiisu', 'Kolme! Se innostui!']],
     lose: [['utu', 'Katso uudestaan.']],
     requires: { missions: ['c2-04'] },
-    params: { lesson: 'p2-flare', minScore: 64, note: 'Kaukaa sisään, vauhti päälle ja irti liikkeessä. Kärki syntyy vauhdista.', skill: { viiva: 1 } },
+    params: { lesson: 'p2-flare', minScore: 66, note: 'Kaukaa sisään, vauhti päälle ja irti liikkeessä. Kärki syntyy vauhdista.', skill: { viiva: 1 } },
     reward: { money: 0, rep: 7 }, penalty: FREE,
   },
   {
