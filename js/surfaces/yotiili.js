@@ -1,6 +1,6 @@
 import { makeNoise } from '../shared/noise.js';
 import { hash2 } from '../shared/random.js';
-import { makeCanvas, seeded, range, clamp, smooth, weather, HOT } from './kit.js';
+import { makeCanvas, rowsOf, tooth, pits, seeded, range, clamp, smooth, weather, fq, HOT, TS, TM } from './kit.js';
 
 // Old brick wall of a clock hall (kellohalli) at night under a wall-mounted
 // street lamp: sooty industrial brick, a bricked-up arched window, iron tie
@@ -31,10 +31,13 @@ export const yotiili = {
       const d = Math.hypot(xc - cx, yc - top);
       return d < R ? 1 : d < R + BH * 1.6 ? 2 : 0; // 2 = the arch's soldier ring
     };
+    const R = rowsOf(W, ppc), jF = R.noise(noise, 1.3, 0, 1.3), spF = R.fbm(noise, 0.35, 0, 0.35, 0, 3), soF = R.fbm(noise, 0.015, 0, 0.03, 0, 3), saF = R.fbm(noise, 0.05, 30, 0.04, 0, 3), hzF = R.fbm(noise, 0.07, 80, 0.09, 0, 3);
+    const J = jF.row, SP = spF.row, SO = soF.row, SA = saF.row, HZ = hzF.row, sand = tooth(seed + 1, ppc, 0.14), clay = tooth(seed + 2, ppc, 0.42);
+    let key = NaN, hb = 0, hb2 = 0, hb3 = 0, shift = 0; // the current brick's own numbers
     c.all((i, xc, yc, x, y) => {
-      const fine = noise(xc * 8, yc * 8) - 0.5, grain = noise(xc * 4.5, yc * 4.5) - 0.5;
+      const t1 = ((y & TM) << TS) | (x & TM), cl = clay[t1], fine = sand[t1] * 0.2, grain = cl * 0.2;
       if (yc >= py0) { // concrete plinth, damp and dark
-        const n = fbm(xc * 0.04, yc * 0.08, 3) - 0.5, grit = noise(xc * 17, yc * 17) - 0.5;
+        const n = fbm(xc * 0.04, yc * 0.08, 3) - 0.5, grit = grain;
         let k = 0.4 + n * 0.08 + fine * 0.05 + grit * 0.05;
         if (yc - py0 < 1.2) k *= 1.25; else if (yc - py0 < 2.4) k *= 0.7;
         k *= 1 - smooth(py0, Hc, yc) * 0.2;
@@ -57,14 +60,14 @@ export const yotiili = {
         bx = Math.floor((xc + off) / BW); lx2 = xc + off - bx * BW; rowSeed = ar === 1 ? 11 : 0;
       }
       const bh2 = ar === 2 ? BH * 1.6 : BH;
-      const jit = (noise(xc * 1.3, yc * 1.3) - 0.5) * 0.5;
+      const jit = (J[x] - 0.5) * 0.34 + cl * 0.01 - (cl > 1.8 ? (cl - 1.8) * 0.3 : 0); // a worn arris with small chips
       const edge = Math.min(lx2, bw - M - lx2, ly2, bh2 - M - ly2) + jit;
       const t = edge <= -0.04 ? 0 : edge >= 0.24 ? 1 : (edge + 0.04) / 0.28, tb = t * t * (3 - 2 * t);
       // mortar: dark, sooty lime, raked back
       const jd = Math.min(1, Math.max(0, -edge / (M * 0.5)));
       const mk = (0.36 + grain * 0.06 + fine * 0.06) * (1 - 0.2 * jd);
       const mh = 0.2 - 0.12 * jd + fine * 0.08;
-      const hb = hash2(bx + rowSeed * 101, row, seed), hb2 = hash2(bx + 99, row + rowSeed, seed), hb3 = hash2(bx, row + 77 + rowSeed, seed);
+      const id = (row * 40 + rowSeed) * 512 + bx; if (id !== key) { key = id; hb = hash2(bx + rowSeed * 101, row, seed); hb2 = hash2(bx + 99, row + rowSeed, seed); hb3 = hash2(bx, row + 77 + rowSeed, seed); shift = (hb * W) | 0; }
       let r, g, b;
       if (ar === 1) { // infill: paler, more even machine bricks
         const s = 0.85 + hb * 0.15; r = 0.6 * s; g = 0.36 * s; b = 0.28 * s;
@@ -72,21 +75,22 @@ export const yotiili = {
         const s = 0.74 + hb * 0.34; r = (0.5 + hb2 * 0.12) * s; g = (0.25 + hb3 * 0.06) * s; b = (0.18 + hb * 0.04) * s;
         if (hb3 > 0.86) { r *= 0.58; g *= 0.6; b *= 0.66; } // overburnt clinker
       }
-      const spot = fbm(xc * 0.35 + hb * 50, yc * 0.35, 3) - 0.5;
+      const spot = SP[x + shift < W ? x + shift : x + shift - W] - 0.5, speck = cl < -1.5 ? (cl + 1.5) * 0.045 : cl > 1.9 ? (cl - 1.9) * 0.05 : 0;
       const rim = edge < 1.1 ? (1.1 - edge) * 0.06 : 0;
-      r += spot * 0.14 + grain * 0.07 - rim; g += spot * 0.08 + grain * 0.04 - rim; b += spot * 0.05 + grain * 0.035 - rim * 0.8;
+      r += spot * 0.14 + grain * 0.07 + fine * 0.05 + speck - rim; g += spot * 0.08 + grain * 0.04 + fine * 0.035 + speck * 0.7 - rim; b += spot * 0.05 + grain * 0.035 + fine * 0.03 + speck * 0.6 - rim * 0.8;
       // a century of soot and efflorescence
-      const soot = Math.max(0, fbm(xc * 0.015, yc * 0.03, 3) - 0.52) * 1.1 * sootAmt;
-      const salt = Math.max(0, fbm(xc * 0.05 + 30, yc * 0.04, 3) - 0.66) * 1.4 * smooth(py0 - 60, py0, yc);
+      const soot = Math.max(0, SO[x] - 0.52) * 1.1 * sootAmt;
+      const salt = SA[x] > 0.66 ? (SA[x] - 0.66) * 1.4 * smooth(py0 - 60, py0, yc) : 0, haze = HZ[x] > 0.55 ? Math.min(0.3, (HZ[x] - 0.55) * 1.6) * smooth(3, 0.2, edge + cl * 0.3) : 0; // old mortar wiped over the faces
       r = r * (1 - soot) + salt * 0.45; g = g * (1 - soot) + salt * 0.45; b = b * (1 - soot) + salt * 0.43;
+      if (haze > 0) { r += (0.3 - r) * haze; g += (0.28 - g) * haze; b += (0.26 - b) * haze; }
       const chip = edge < 0.7 ? (0.7 - edge) * 0.55 : 0;
-      const pit = noise(xc * 2.6 + 9, yc * 2.6) > 0.83 ? 0.25 : 0;
-      const bhh = 0.82 + grain * 0.14 + fine * 0.1 + (hb - 0.5) * (ar === 1 ? 0.03 : 0.1) - chip - pit;
+      const bhh = 0.82 + grain * 0.12 + fine * 0.1 + (hb - 0.5) * (ar === 1 ? 0.03 : 0.1) - chip;
       const m2 = mk * 255;
       c.albedo[i * 3] = (m2 + (r * 255 - m2) * tb) / 255; c.albedo[i * 3 + 1] = (m2 * 0.97 + (g * 255 - m2 * 0.97) * tb) / 255; c.albedo[i * 3 + 2] = (m2 * 0.93 + (b * 255 - m2 * 0.93) * tb) / 255;
       c.height[i] = mh + (bhh - mh) * tb;
       if (ar === 2) c.hot[i] = HOT.edge;
-    });
+    }, (yc) => { if (yc >= py0) return; jF(yc); spF(yc); soF(yc); saF(yc); hzF(yc); });
+    pits(c, seeded(seed, 0x4d17), { n: Math.round(Wc * Hc * 0.07), r: [0.07, 0.36], depth: 0.24, dark: 0.3 });
     // iron tie plates with rust tears
     const tyY = range(rng, 55, 80), nT = 2 + Math.floor(rng() * 2);
     for (let k = 0; k < nT; k++) {
@@ -112,7 +116,7 @@ export const yotiili = {
       const d = (xc - pipeX) / pipeR;
       if (Math.abs(d) > 1) { const s = Math.abs(xc - pipeX) - pipeR; if (s < 2) c.mul(i, 0.7 + 0.15 * s); return; }
       const nz = Math.sqrt(1 - d * d);
-      const band = ((yc + 7) % 95) < 3 ? 0.65 : 1, rust = clamp((noise(xc * 0.5, yc * 0.04) - 0.55) * 5) * (0.5 + 0.5 * noise(xc * 3, yc * 0.8));
+      const band = ((yc + 7) % 95) < 3 ? 0.65 : 1, rust = clamp((noise(xc * 0.5, yc * 0.04) - 0.55) * 5) * (0.5 + 0.5 * noise(xc * fq(3, ppc), yc * 0.8));
       const side = lx < pipeX ? -d : d, sheen = Math.pow(clamp(1 - Math.abs(side + 0.45) * 3), 2) * 0.12;
       const k = (0.17 + 0.08 * nz) * band + sheen;
       c.set(i, k * 0.95 + (0.3 - k) * rust, k + (0.17 - k) * rust, k * 1.05 + (0.1 - k) * rust); c.height[i] = 0.9 + nz * 0.7; c.hot[i] = HOT.pipe;
@@ -171,7 +175,7 @@ export const yotiili = {
         I *= clamp(ndl / flat, 0.25, 2.2);
         // the downpipe stands off the wall and throws a long shadow away from the lamp
         if (pipeX !== null && yc < py0) { const xs = xc + dx * pipeZ / dz; if (Math.abs(xs - pipeX) < pipeR && Math.abs(xc - pipeX) > pipeR * 0.9) I *= 0.18; }
-        const hot = Math.max(0, 1 - Math.hypot(x - lpx, (y - lpy) * 1.4) / (ppc * 26)); // halo around the head
+        const hot = Math.abs(x - lpx) < ppc * 26 && Math.abs(y - lpy) < ppc * 19 ? Math.max(0, 1 - Math.hypot(x - lpx, (y - lpy) * 1.4) / (ppc * 26)) : 0; // halo around the head
         const L = amb * (0.85 + 0.15 * ndl * nl) + I * 1.45 + hot * hot * hot * 1.2;
         lightMul[i] = L;
         glow[i] = Math.min(255, (I * 1.5 + hot * hot * 0.8) * 255);
