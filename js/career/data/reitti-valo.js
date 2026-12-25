@@ -6,14 +6,14 @@
 // name from vanishing. Aaro turns the lights off before he shows anything. Taisto drives the stage truck and is afraid of the dark.
 //
 // Things that come back later (flag: where it is chosen, where it is read):
-//   kuvanPurkki 'purkki' | 'kasi' | 'seina'      rv-4-5 the poster: rv-4-10, rv-5-1, rv-5-9, rv-6-8, rv-7-k
-//   viidesSivu  'kiireessa' | 'luettu' | 'aaro'  rv-4-11 the contract page: rv-6-2, rv-6-v, rv-6-9, rv-7-1
+//   kuvanPurkki 'purkki' | 'kasi' | 'seina'      rv-4-5 the poster: rv-4-10, rv-5-1, rv-5-9, rv-7-k (golden)
+//   viidesSivu  'kiireessa' | 'luettu' | 'aaro'  rv-4-11 the contract page: rv-6-2, rv-6-v, rv-7-1
 //   teronLamput true                              rv-4-9 forty yellow lamps: rv-6-7, rv-6-k
-//   kiertuePuhelu 'vastasit' | 'myohemmin' | 'taisto'  rv-5-4 Raami calls: rv-5-k, rv-6-9, rv-7-k
-//   hoviLogo    'kylla' | 'ei'                    rv-5-v the logo in the middle: rv-5-9 to rv-5-12, rv-5-k, chapters 6 and 7
-//   hallalleKertoi 'mina' | 'hovi' | 'raami'      rv-6-2 who tells Halla: rv-6-3, rv-6-v, rv-6-k
+//   kiertuePuhelu 'vastasit' | 'myohemmin' | 'taisto'  rv-5-4 Raami calls: rv-5-k, rv-6-9
+//   hoviLogo    'kylla' | 'ei'                    rv-5-v the logo in the middle: which two missions follow, rv-5-k, rv-6-1
+//   hallalleKertoi 'mina' | 'hovi' | 'raami'      rv-6-2 who tells Halla: rv-6-3, rv-6-k
 //   paalleMaalattu | eiPaalle                     rv-6-v the firewall: everything after it, and the ending
-//   tikkaidenPitaja 'raami' | 'crew' | 'taisto' | 'hovi'  rv-6-9 who you call: rv-6-k, rv-7-k
+//   tikkaidenPitaja 'raami' | 'crew' | 'taisto' | 'hovi'  rv-6-9 who you call: rv-6-k
 //   pilkunSopimus 'luettu' | 'seina' | 'nimi'     rv-7-1 the same contract, five pages, for Pilkku: rv-7-k
 import { registerMissions, registerCheck } from '../missions.js';
 import { registerNpc, registerSpot, SPOT_BY_ID } from '../world.js';
@@ -58,8 +58,8 @@ registerMissions([
       goal: 'Vastaa puhelimeen ja mene kellohallille, kun on pimeää',
       scene: [
         ['hovi', 'Rasmus Hovi, Kide Colors. Sano Rasmus vaan. Mä soitan Aaron puolesta, koska Aaro soittaisi itse vasta jouluna.'],
-        ['hovi', 'Sulla jäähtyy kahvi. Paljon maitoa, ei sokeria. Raami ei kertonut sitä, mutta se ei myöskään kieltänyt.'],
-        ['hovi', 'Mä näin sun tunneliseinän kaupungin esitteessä. Sivu kaksitoista, alareuna. Mä käänsin sen heti pystyyn.', { picked: { 'c2-v1': 'kuva' } }],
+        ['hovi', 'Sulla jäähtyy kahvi. Paljon maitoa, ei sokeria. Raami ei kertonut sitä, mutta se ei myöskään kieltänyt.', { not: { picked: { 'c2-v1': 'kuva' } } }],
+        ['hovi', 'Sulla jäähtyy kahvi. Paljon maitoa. Ja sun tunneliseinä on kaupungin esitteessä, sivu kaksitoista. Mä käänsin sen heti pystyyn.', { picked: { 'c2-v1': 'kuva' } }],
         ['', 'Illalla kellohallin kulmalla joku sammuttaa lamppuja, yhden kerrallaan, kunnes et näe omia käsiäsi.'],
         ['aaro', 'Älä säikähdä! Mä sammutan aina ensin. Valoa ei maista, jos suu on jo täynnä valoa.'],
         ['', 'Naps. Tiiliseinän juurella syttyy yksi violetti putki. Tiilet katoavat, ja sun kengännauhat loistavat kuin kaksi pientä majakkaa.'],
@@ -181,7 +181,7 @@ registerMissions([
     id: 'rv-4-7', chapter: 4, route: V, type: 'festari', title: 'Ensimmäinen lava', giver: 'aaro', district: 'satama', spot: 'satama-halli',
     brief: 'Varastohallissa on sun ensimmäinen oikea lava: kolmesataa ihmistä, savukone ja kuuluttaja, joka ei osaa sanoa sun nimeä. Valot syttyvät, kun astut seinän eteen.',
     intro: [
-      ['', 'Verhon takana tuoksuu pöly ja pulla. Toisella puolella huojuu kolmesataa ihmistä.'],
+      ['', 'Verhon takana tuoksuu pölyltä ja pullalta. Toisella puolella huojuu kolmesataa ihmistä.'],
       ['aaro', 'Ne ei ole tulleet katsomaan sua. Ne on tulleet katsomaan valoa. Sun tehtävä on olla se, mihin valo osuu.'],
       ['raami', 'Mä lähetin sulle eväät. Syö ne. Katkaravuilla ei elä.'],
       ['hovi', 'Hengitä. Hymyile. Ja jos unohdat kaiken, käännä vaan purkki yleisöön päin.'],
@@ -423,7 +423,7 @@ registerMissions([
   },
   {
     id: 'rv-5-6', chapter: 5, route: V, type: 'jam', title: 'Savukoneen nappi', giver: 'aaro', district: 'tehdas', spot: 'tehdas-studio', optional: true,
-    brief: 'Savukone on jäänyt päälle, eikä kukaan löydä nappia. Aaro tekee siitä jamin: neljä writeriä, yksi sana ja näkyvyys kaksi metriä. Yhden heistä pitäisi olla Sumu, mutta kukaan ei ole varma, onko se jo paikalla.',
+    brief: 'Savukone on jäänyt päälle, eikä kukaan löydä nappia. Aaro tekee siitä jamin: yksi sana ja kaksi metriä näkyvyyttä. Sumun pitäisi olla jo paikalla, mutta kukaan ei ole varma.',
     intro: [
       ['aaro', 'Mä en saa tätä kiinni! Se on kaunis! Mutta mä en saa tätä kiinni!'],
       ['taisto', 'Mä taputan sitten, kun mä näen jotain.'],
@@ -439,7 +439,7 @@ registerMissions([
   },
   {
     id: 'rv-5-7', chapter: 5, route: V, type: 'tilaus', title: 'Vähän pienempi', giver: 'hovi', client: 'leena', district: 'ratavarsi', spot: 'rata-museo',
-    brief: 'Kolmas pysäkki, Ratavarsi. Museovaunun kylki, luvat kunnossa ja Leena vieressä vahtimassa ruuveja. Vaunuun tulee sana VALO, ja sun tagille on varattu oma paikka. Se on pienempi kuin viimeksi.',
+    brief: 'Kolmas pysäkki, Ratavarsi. Museovaunun kylki, luvat kunnossa ja Leena vahtii ruuveja. Vaunuun tulee sana VALO, ja sun tagilla on oma paikka. Se on pienempi kuin viimeksi.',
     intro: [
       ['leena', 'Vaunu neljätoista on seissyt tässä yli kuusikymmentä vuotta. Se on nähnyt pahempaakin. Mutta ruuveihin ette koske.'],
       ['hovi', 'Hei, voisko tagi olla vähän pienempi? Ihan vähän. Muuten ne lukee sun nimen ennen kuin kiertueen.'],
@@ -464,7 +464,7 @@ registerMissions([
   },
   {
     id: 'rv-5-8', chapter: 5, route: V, type: 'tilaus', title: 'Piste perässä', giver: 'jonna', client: 'jonna', district: 'satama', spot: 'satama-halli',
-    brief: 'Varastohallin kulmassa on vanha käsin maalattu kyltti, KETJUJA, ja rappaus irtoaa sen alta. Jonna haluaa saman sanan viereen uuteen rappaukseen, siveltimellä ja samalla käsialalla. Piste mukaan.',
+    brief: 'Varastohallin kulmassa on vanha käsin maalattu kyltti, KETJUJA, ja rappaus irtoaa sen alta. Jonna haluaa saman sanan viereen, siveltimellä ja samalla käsialalla. Piste mukaan.',
     intro: [
       ['jonna', 'Rappari tulee torstaina ja ottaa vanhan alas. Mä en kestä ajatusta, että siinä ei sen jälkeen lue mitään.'],
       ['taisto', 'Hovin Jalmarin kyltti. Se maalasi koko rannan. Yhdellä vedolla ja aina piste perään.'],
@@ -472,10 +472,9 @@ registerMissions([
       ['', 'Teron oven yllä oli samanlainen piste.', { done: 'rv-4-9' }],
     ],
     win: [
-      ['', 'Rasmus seisoo kyltin edessä kädet taskuissa. Se ei siirrä mitään.'],
+      ['', 'Rasmus seisoo kyltin edessä pitkään ja kysyy sitten, saako tästä ottaa kuvan. Purkkia se ei siirrä kuvaan.'],
       ['hovi', 'Isä maalasi tähän kaupunkiin kolmesataa kylttiä. Niitä on jäljellä kolme. Mä olen laskenut.'],
-      ['hovi', 'Ei koskaan nimeä, vain piste. Kukaan ei ikinä kysynyt, mikä piste se on. Siksi mä laitan logon, {tag}. Logoa ei kukaan maalaa yli.'],
-      ['', 'Sitten se kysyy, saako tästä ottaa kuvan. Purkkia se ei siirrä kuvaan.'],
+      ['hovi', 'Nimen paikalla aina vain piste. Kukaan ei ikinä kysynyt, kenen se on. Siksi mä laitan logon, {tag}. Logoa ei kukaan maalaa yli.'],
     ],
     lose: [['jonna', 'Jalmari teki tämän tuolilla seisten ja tupakka suussa. Hengitä ja vedä hitaammin. Torstaihin on aikaa.']],
     requires: { missions: ['rv-5-7'], tools: ['sivellin'] },
@@ -499,7 +498,7 @@ registerMissions([
       ask: 'Mitä sun piecen keskellä on?',
       lead: 'Loppukiertue menee sen mukaan, mitä sanot nyt.',
       scene: [
-        ['', 'Rekka mahtuu Torikadulle kahden sentin varalla. Taisto hymyilee ensimmäistä kertaa koko kesänä.'],
+        ['', 'Rekka mahtuu Torikadulle. Varaa jää kaksi senttiä. Taisto hymyilee ensimmäistä kertaa koko kesänä.'],
         ['hovi', 'Mä sanon tämän suoraan, koska mä kunnioitan sua. Mä haluan hiutaleen sun piecen keskelle.'],
         ['hovi', 'Ei alakulmaan. Keskelle. Silloin se ei ole mainos, silloin se on osa työtä. Ja palkkio tuplaantuu.'],
         ['aaro', 'Se on sun piece. Mä en sano mitään. Mä sammutan vaan tuon lampun, se särisee.'],
@@ -727,6 +726,9 @@ registerMissions([
       ['halla', 'Satamassa sä sanoit, että sun nimi tai ei mitään. Mä muistan sen.', { flag: { hallaTarjous: 'ei' } }],
       ['halla', 'Satamassa sä maalasit mun puolesta ilman nimeä. Mä muistan sen.', { flag: { hallaTarjous: 'kylla' } }],
       ['halla', 'Satamassa me maalattiin vierekkäin, omilla nimillä. Mä muistan sen.', { flag: { hallaTarjous: 'vierekkain' } }],
+      ['halla', 'Sä tulit sanomaan sen itse. Senkin mä muistan.', { flag: { hallalleKertoi: 'mina' } }],
+      ['halla', 'Mä tunnistin sen hiljaisuuden. Se oli Raamin.', { flag: { hallalleKertoi: 'raami' } }],
+      ['halla', 'Ne kukat oli värjättyjä. Väri jäi maljakkoon.', { flag: { hallalleKertoi: 'hovi' } }],
       ['halla', 'Mä näytän yhden kerran.'],
     ],
     win: [['halla', 'Noin. Nyt kaksi ihmistä osaa sen.'], ['', 'Halla pakkaa purkkinsa. Se ei kysy, mitä sä aiot. Se jättää skinny capin sun puolelle.']],
@@ -781,6 +783,7 @@ registerMissions([
       ['', 'Tela nousee ensimmäisen kerran. Jäänsininen katoaa kolmessa vedossa. Siitä ei kuulu mitään ääntä.'],
       ['', 'Yhdestä kohdasta rappaus on lohjennut. Sinisen alta näkyy valkoista, ja valkoisen alta vanha musta kirjain. Iso H.'],
       ['hovi', '...Rullaa vaan. Ihan pikkujuttu.'],
+      ['', 'Viimeisenä telan alle jää sun oma lyhtymuraali. Kukaan ei pyytänyt peittämään sitä. Se vaan on samassa seinässä.'],
     ],
     win: [
       ['', 'Kauppakuja taputtaa. Kuva on oikeasti hieno. Se näkyy laivoille asti.'],
@@ -828,7 +831,7 @@ registerMissions([
   // ---- left alone ----
   {
     id: 'rv-6-5', chapter: 6, route: V, show: KEPT, type: 'tilaus', title: 'Hovin kyltit', giver: 'pirkko', client: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
-    brief: 'Pirkon sanakirjan välistä putosi valokuva: kauppakujan palomuuri kauan sitten, ja siinä Jalmari Hovin oma mainos. Kirjakaupan takaseinä on tyhjä, ja Pirkko saa päättää, mitä siinä lukee.',
+    brief: 'Pirkon sanakirjan välistä putosi vanha valokuva: kauppakujan palomuuri ja siinä Jalmari Hovin oma mainos. Kirjakaupan takaseinä on tyhjä, ja Pirkko saa päättää, mitä siinä lukee.',
     intro: [
       ['pirkko', 'HOVIN KYLTIT, ja piste. Kaunein runo, jonka olen lukenut tänä vuonna. Se oli k-kirjaimen kohdalla.'],
       ['pirkko', 'Takaseinä on mun, ja siihen saa kirjoittaa. Viimeksi siihen kirjoitti joku kadonneesta papukaijasta.'],
@@ -949,7 +952,10 @@ registerMissions([
       ['@crew', 'Me pidetään tikkaita, kaikki yhtä aikaa. Ne ei ole ikinä olleet näin suorassa.', { flag: { tikkaidenPitaja: 'crew' } }],
       ['taisto', 'Mä pidän tikkaita. Puhu mulle koko ajan jotain, niin täällä ei ole niin pimeää.', { flag: { tikkaidenPitaja: 'taisto' } }],
       ['hovi', 'Mä pidän tikkaita. Ne on kaksi senttiä vinossa. Mä en siirrä niitä. Katso, mä en siirrä.', { flag: { tikkaidenPitaja: 'hovi' } }],
-      ['halla', 'Mä tulin katsomaan, mitä sä teet, kun kukaan ei maksa.'],
+      ['halla', 'Sä tulit silloin itse. Niin mäkin.', { flag: { hallalleKertoi: 'mina' } }],
+      ['halla', 'Raami käski mun sanoa jotain nättiä. Mä mietin sitä vielä.', { flag: { hallalleKertoi: 'raami' } }],
+      ['halla', 'Mä en tuonut kukkia.', { flag: { hallalleKertoi: 'hovi' } }],
+      ['halla', 'Näytä mulle, mitä sä teet, kun kukaan ei maksa.'],
     ],
     win: [
       ['', 'Seinä syttyy keltaisena ja vähän vinona. Kukaan ei puhu mitään pitkään aikaan.'],
@@ -968,6 +974,7 @@ registerMissions([
         ['@crew', 'Me pidetään tikkaita, kaikki yhtä aikaa. Ne ei ole ikinä olleet näin suorassa.', { flag: { tikkaidenPitaja: 'crew' } }],
         ['taisto', 'Mä pidän tikkaita. Puhu mulle koko ajan jotain, niin täällä ei ole niin pimeää.', { flag: { tikkaidenPitaja: 'taisto' } }],
         ['hovi', 'Mä pidän tikkaita. Ne on kaksi senttiä vinossa. Mä en siirrä niitä. Katso, mä en siirrä.', { flag: { tikkaidenPitaja: 'hovi' } }],
+        ['', 'Sulla on mukana laatikko. Neljäkymmentä pyöränlamppua. Aaro laskee ne kahdesti, eikä sano hetkeen yhtään mitään.', { flag: 'teronLamput' }],
         ['', 'Käännyt katsomaan, onko Halla tullut. Ei ole.'],
       ],
       win: [
@@ -1078,6 +1085,10 @@ registerMissions([
       ['', 'Kolme sekuntia ihan pimeää. Sitten pääseinä syttyy, ja koko tori lukee saman sanan. Sen perässä on pieni punainen piste.'],
       ['', 'Kukaan ei aloita taputusta. Taisto seisoo pimeässä kädet taskuissa ja hymyilee. Sitten se alkaa, eikä se lopu.'],
       ['hovi', '{tag}, piste. Isä olisi lukenut tuon ääneen.'],
+      ['pilkku', 'Mä luin sen ääneen! Ihan loppuun asti! Pisteenkin!', { flag: { pilkunSopimus: 'luettu' } }],
+      ['pilkku', 'Mä tein siitä paperista lentokoneen! Viisi sivua! Se lentää tosi huonosti!', { flag: { pilkunSopimus: 'seina' } }],
+      ['pilkku', 'Mustakin tulee juliste! Ne siirsi sitä purkkia ihan vähän! Kaks senttiä vaan!', { flag: { pilkunSopimus: 'nimi' } }],
+      ['hovi', 'Kaksi senttiä. ...Mä soitan niille huomenna. Mä tiedän, miten ne puhuu.', { flag: { pilkunSopimus: 'nimi' } }],
       ['raami', 'Tästä kuvasta tulee juliste. Mä laitan sen kahvinkeittimen päälle. En taakse.'],
       ['aaro', 'Mä kysyin sulta kerran, mitä sä tekisit, jos saisit koko kaupungin pimeäksi ja yhden lampun. Tuon. Sä tekisit tuon.'],
     ],
@@ -1096,7 +1107,10 @@ registerMissions([
       win: [
         ['', 'Pääseinä syttyy, ja samaan aikaan syttyvät palomuuri, pysäkit ja torin kaapit. Koko kaupunki on täynnä sun kuvia.'],
         ['', 'Kaikki huutavat. Enää sun ei tarvitse kuunnella, mitä.'],
-        ['', 'Se lapsi vaunun edestä osaa nyt lukea ihan kaiken. Se lukee seinän kahteen kertaan. "Missä sun nimi on?"'],
+        ['pilkku', 'Mä tein siitä paperista lentokoneen! Viisi sivua! Se lentää tosi huonosti!', { flag: { pilkunSopimus: 'seina' } }],
+        ['pilkku', 'Mustakin tulee juliste! Ne siirsi sitä purkkia ihan vähän! Kaks senttiä vaan!', { flag: { pilkunSopimus: 'nimi' } }],
+        ['pilkku', 'Mä luin koko seinän! Kahteen kertaan, niin kuin sä opetit! Missä sun nimi on?', { flag: { pilkunSopimus: 'luettu' } }],
+        ['', 'Se lapsi vaunun edestä osaa nyt lukea ihan kaiken. Se lukee seinän kahteen kertaan. "Missä sun nimi on?"', { not: { flag: { pilkunSopimus: 'luettu' } } }],
         ['raami', 'Tuolla alhaalla. Se yksi valuma. Se on sun. Mä tunnen sen.'],
         ['hovi', 'Ai tuo? Se siistitään maanantaina. Ihan pikkujuttu.'],
       ],
