@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-await page.goto('http://127.0.0.1:8765/index.html?studio');
+await page.goto(`http://127.0.0.1:${/^\d+$/.test(process.argv[2] || '') ? process.argv[2] : 8765}/index.html?studio`);
 await page.waitForFunction(() => window.__app && window.__app.eng);
 await page.evaluate(async () => { const a = window.__app; const { paintNow } = await import('./js/lessons/painter.js'); const S = []; for (let y = 60; y < 120; y += 3) S.push({ can: 0, pts: [[150, y], [250, y]], dist: 20, speed: 35 }); S.push({ can: 1, pts: [[148, 58], [252, 58], [252, 122], [148, 122], [148, 58]], dist: 10, speed: 20 }); paintNow(a.eng, S, [{ colorId: 'c106', capId: 'superfat', line: 'matte' }, { colorId: 'g0', capId: 'nyfat', line: 'matte' }], { log: a.slog }); a.stats.strokes = S.length; a.fullRedraw = true; });
 await page.click('#saveWork'); await page.waitForTimeout(400);
