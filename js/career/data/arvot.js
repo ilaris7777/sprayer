@@ -12,6 +12,7 @@
 import { registerMissions } from '../missions.js';
 import { registerCond } from '../cond.js';
 import { registerNpc, NPCS } from '../world.js';
+import { getCareer } from '../state.js';
 
 // { fails: { missionId: n } }: the mission has been painted and failed at least n times
 registerCond('fails', (v, c) => Object.entries(v).every(([id, n]) => (c.ms(id).fails || 0) >= n), () => 'Ei vielä auki');
@@ -632,7 +633,8 @@ registerMissions([
     requires: { missions: ['ar-4-3'], when: { step: [4, 2] } }, skills: { sommittelu: 2, fade: 2 },
     params: { wall: 'brick', seed: 9144, minScore: 6.7, criteria: { sommittelu: 6.2 }, theme: 'Meri, joka on myös kiinteistö: sininen häivytys ja yksi selvä muoto', client: { name: 'Pölkky Kiinteistöt', wants: ['Enemmän sinistä', 'Vähemmän väriä', 'Meri, mutta kiinteistö'] } },
     constraints: { timeMin: 24, minColors: 3, maxColors: 5, requireColors: ['c126', 'c128'] }, estimateCans: [4, 6], consumes: G,
-    reward: { money: 210, rep: 34 }, penalty: { money: 50, rep: 10 },
+    get reward() { return getCareer()?.d.picks['ar-4-3'] === 'nakyvyys' ? { money: 0, rep: 48 } : { money: 210, rep: 34 }; }, // paid in visibility, as agreed
+    penalty: { money: 50, rep: 10 },
   },
   {
     id: 'ar-4-5', chapter: 5, lane: 'arvo', optional: true, type: 'exam', title: 'Raami on kipeä', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
@@ -650,5 +652,208 @@ registerMissions([
     requires: { missions: ['c4-04'], when: { step: [4, 3] } }, skills: { d3: 2 },
     params: { lesson: 'p3-3d-valo', minScore: 78 },
     reward: { money: 60, rep: 26, rel: { raami: 1 } }, penalty: free,
+  },
+]);
+
+// ---------- 5 Mestari: sinua verrataan. To two masters, to a student, to the paper's other half, and to yourself ----------
+registerMissions([
+  {
+    id: 'ar-5-1', chapter: 6, lane: 'arvo', optional: true, type: 'jury', title: 'Kahden mestarin väli', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Mäen tukimuurissa on kolme ruutua. Vasen on Tähkän, oikea Myrskyn. Keskimmäinen on ollut tyhjä yhdeksän vuotta, koska kukaan ei ole halunnut siihen väliin.',
+    intro: [
+      ['kerttu', 'Lupa on ollut koko ajan. Ottaja puuttui. Mä pesin sen joka kevät, ihan toiveikkaana.'],
+      ['myrsky', 'Se on myrskyn silmä! Siellä on tyyntä! Ja hirveää!'],
+      ['tahka', 'Mä en katso, mitä sä maalaat. Mä katson, mitä se tekee mun seinälle.'],
+    ],
+    win: [
+      ['tahka', 'Mun piti oikaista yksi reuna. En ole koskenut siihen yhdeksään vuoteen.'],
+      ['kerttu', 'Mä vaihdan kyltin. Siinä on lukenut kaksi mestaria ja paikka.'],
+    ],
+    lose: [['kerttu', 'Hyvähän tuo on. Mutta silmä hyppää yli, vasemmalta oikealle, niin kuin lätäkön yli.'], ['tahka', 'Väli on vaikein ruutu. Siksi se on tyhjä.']],
+    requires: { missions: ['c6-05'], when: { step: [5, 1] } }, skills: { sommittelu: 2, d3: 3 },
+    params: { wall: 'blocks', seed: 9151, minScore: 7.2, criteria: { tekniikka: 6.8, sommittelu: 6.5 }, theme: 'Piece, joka kestää mestarin kummallakin puolellaan' },
+    constraints: { timeMin: 27, minColors: 5 }, estimateCans: [5, 8], consumes: G,
+    reward: { money: 220, rep: 42, rel: { tahka: 1, kerttu: 1 } }, penalty: { money: 55, rep: 12 },
+  },
+  {
+    id: 'ar-5-2', chapter: 6, lane: 'arvo', optional: true, type: 'exam', title: 'Parempi kuin sä', giver: 'sirkka', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Kaikki sanovat, että Sirkka on sun oppilas. Yhdessä asiassa se on ohittanut sut jo kauan sitten, ja nyt se haluaa opettaa sen sulle.',
+    intro: [
+      ['sirkka', 'Okei. Yksi veto, koko nimi. Purkki ei nouse. Sä nostat sitä aina toisen kirjaimen jälkeen, tiesitkö?'],
+      ['', 'Et tiennyt.'],
+      ['sirkka', 'Mä olen tehnyt sun tagin varmaan tuhat kertaa. Mä tiedän siitä juttuja.', { any: [{ flag: { kopioija: 'opetettu' } }, { flag: { kopioija: 'ohitettu' } }] }],
+      ['sirkka', 'Sä sanoit kerran, että viiva on mun. Mä laitoin sen vihkoon. Nyt mä lainaan sen sulle.', { flag: { kopioija: 'viiva' } }],
+      ['sirkka', 'Mä löysin sen nimen, muuten. Se oli koko ajan Sirkka. Hölmöä.', { flag: { kopioija: 'oma' } }],
+      ['raami', 'Istu alas, mestari. Nyt sä kuuntelet.'],
+    ],
+    win: [
+      ['sirkka', 'Toi oli hyvä! Ei niin hyvä kuin mun. Mut hyvä!'],
+      ['raami', 'Tuota hetkeä varten mä pidän koulua. Oppilas sanoo noin, eikä edes huomaa sanoneensa mitään.'],
+    ],
+    lose: [['sirkka', 'Sä nostit sen taas. Ei se mitään. Mullakin meni kaksi vuotta.'], ['raami', 'Kerrankin joku muu kuin minä sanoo sen.']],
+    requires: { missions: ['ar-2-2'], when: { step: [5, 1] } }, skills: { viiva: 3 },
+    params: { lesson: 'p2-oneliner', minScore: 82 },
+    reward: { money: 40, rep: 30, rel: { sirkka: 2 }, flags: { sirkkaOpetti: true }, items: [{ cap: 'calli' }] }, penalty: free,
+  },
+  {
+    id: 'ar-5-3', chapter: 6, lane: 'arvo', optional: true, type: 'battle', title: 'Peilikuva', giver: 'virta', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Virta maalaa joen rannassa ja kääntää kaiken ylösalaisin. Lehdessä kirjoitettiin, että se on sun peilikuva. Kumpikaan teistä ei pitänyt siitä.',
+    intro: [
+      ['virta', 'Minusta sanotaan, että olen hitaampi sinä.'],
+      ['virta', 'Sinusta sanotaan, että olet kiireisempi minä. Katsotaan, kumpi on vesi ja kumpi ranta.'],
+      ['raami', 'Vertaaminen on toisten työ. Sun työ on tämä seinä.'],
+    ],
+    win: [['virta', 'Sinä olit tänään ranta. Minä virtasin ohi.'], ['', 'Se kumartaa seinälle, ei sulle. Raamin mielestä se on kohteliaampaa.']],
+    lose: [['virta', 'Vesi voitti. Se ei tarkoita, että ranta olisi huono.']],
+    requires: { missions: ['c6-02'], when: { step: [5, 2] } }, skills: { sommittelu: 2, fade: 3 },
+    params: { rival: 'virta', limitMin: 15, mustWin: true, wall: 'ratapiha', seed: 9153 }, estimateCans: [4, 6], consumes: G,
+    reward: { money: 230, rep: 44, rel: { virta: 1 }, lossRep: 8 }, penalty: { money: 58, rep: 13 },
+  },
+  {
+    id: 'ar-5-4', chapter: 6, lane: 'arvo', optional: true, type: 'jam', title: 'Kumpi on parempi', giver: 'jonna', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Paikallislehti haluaa selvittää, kuka kaupungin mestareista on paras. Jonna suostui järjestämään jamin yhdellä ehdolla: kaikki maalaavat sanan KUMPI.',
+    intro: [
+      ['jonna', 'Yleisö täyttää lomakkeen. Mä painoin niitä neljäkymmentä. Yhdessä on kahviläiskä, se on lehden kappale.'],
+      ['virta', 'Kysymys on väärin asetettu. Siksi se on hyvä sana.'],
+      ['', 'Rautio mittaa ruutuaan silmällä. Sumu repii pahvia. Kukaan ei katso ketään, ja kaikki huomaavat sen.'],
+    ],
+    win: [
+      ['jonna', 'Lomakkeita palautui kolmekymmentäyhdeksän. Kolmessakymmenessä lukee, että molemmat.'],
+      ['', 'Yhdessä lukee sun nimi. Käsiala on Raamin.'],
+    ],
+    lose: [['jonna', 'Lehti kirjoitti, että ilta oli kaunis. Se on niiden tapa sanoa, että kukaan ei voittanut.']],
+    requires: { missions: ['ar-5-1'], when: { step: [5, 2] } }, skills: { kirjain: 3, d3: 2 },
+    params: { wall: 'blocks', seed: 9154, writers: ['virta', 'sumu', 'rautio'], limitMin: 18, theme: 'KUMPI', place: 2, minScore: 7.2, winBonus: { money: 60, rep: 10 } }, estimateCans: [4, 7], consumes: G,
+    reward: { money: 210, rep: 42, rel: { jonna: 1 } }, penalty: { money: 52, rep: 12 },
+  },
+  {
+    id: 'ar-5-5', chapter: 6, lane: 'arvo', optional: true, type: 'jury', title: 'Sä ennen, sä nyt', giver: 'sanni', district: 'haarala', spot: 'haarala-nuta',
+    brief: 'Sanni löysi löytölaatikosta valokuvan sun ihan ensimmäisestä vuorosta. Seinä on sama, tagi on sama. Maalaa se uudestaan ja katso, kumpi voittaa.',
+    intro: [
+      ['sanni', 'Tässä sä pidät purkkia niin kuin se voisi purra.'],
+      ['tero', 'Toivo on kasvanut.', { done: 'ar-0-2', noFlag: 'toivo' }],
+      ['tero', 'Toivo on kasvanut. Siis {tag}. Anteeksi. Tapa.', { flag: { toivo: 'oikaistu' } }],
+      ['tero', 'Toivo on kasvanut. Mulla on siitä kuva kehyksissä.', { any: [{ flag: { toivo: 'pidetty' } }, { flag: { toivo: 'molemmat' } }] }],
+      ['sanni', 'Nuoret kysyy koko ajan, oletko sä parempi kuin Tähkä. Mä sanoin, että kysykää, oletko sä parempi kuin tuo.'],
+    ],
+    win: [
+      ['', 'Kuva ja seinä on vierekkäin. Kirjaimet on samat. Mikään muu ei ole.'],
+      ['sanni', 'Ja silti sen tunnistaa. Se tässä on outoa.'],
+    ],
+    lose: [['sanni', 'Hieno. Mutta tuossa kuvassa on jotain, mitä tässä ei ole. Pieni pelko ehkä.'], ['raami', 'Sä teit sen niin kuin et muistaisi, miltä se tuntui.']],
+    requires: { missions: ['c1-05'], when: { step: [5, 3] } }, skills: { kirjain: 3, viiva: 3 },
+    params: { wall: 'buff', seed: 1101, minScore: 7.3, criteria: { flow: 6.8, muoto: 6.8 }, theme: 'Oma tagi pieceksi samalle seinälle, jolta kaikki alkoi' },
+    constraints: { timeMin: 25, minColors: 4 }, estimateCans: [4, 7], consumes: G,
+    reward: { money: 180, rep: 46, rel: { sanni: 1 } }, penalty: { money: 45, rep: 13 },
+  },
+]);
+
+// ---------- 6 King: mitä sillä tekee. Five ordinary Tuesdays of a king; the last ones open by step or after the ending ----------
+const kingStep = (n) => ({ any: [{ step: [6, n] }, { ending: true, step: [6, 1] }] });
+registerMissions([
+  {
+    id: 'ar-6-1', chapter: 7, lane: 'arvo', optional: true, type: 'valinta', title: 'Tiistai: oma seinä', giver: 'mirja', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Kaupungin seinäkartassa on yksi ruutu, jonka kohdalla lukee sun nimi. Se on paras ruutu koko mäellä. Mirja kysyy, pidetäänkö se siinä.',
+    params: {
+      goal: 'Päätä, kenen nimi seinäkarttaan tulee',
+      ask: 'Kenen vuoro on?',
+      lead: 'Kuninkaalla on vakiovuoro. Se on sun, kunnes toisin sanot.',
+      scene: [
+        ['', 'Tiistai. Mirjan pöydällä on kartta, ja sun nimen päällä kahvikuppi.'],
+        ['mirja', 'Siihen osuu aamuaurinko. Tähkällä se oli yhdeksän vuotta, eikä se ikinä sanonut toisin.'],
+        ['tahka', 'Ei kukaan kysynyt. Mä olisin sanonut.'],
+        ['raami', 'Kun saa kaupungin parhaan seinän, sillä voi tehdä kaksi asiaa. Toinen on maalata se.'],
+      ],
+      options: [
+        { id: 'sirkka', name: 'Sirkan', short: 'SIRKKA', color: '#ff9f6e', when: { done: 'ar-1-3' }, why: 'Et ole vielä puhunut Sirkan kanssa', body: ['Se oli ensin melkein sun nimi. Nyt siinä lukisi sen oma.'],
+          set: { flags: { seinanPerija: 'sirkka' }, rel: { sirkka: 2 } }, line: 'Seinäkartassa lukee nyt SIRK.',
+          after: [['sirkka', 'Mun? Siis mun mun? Siihen missä on aurinko?'], ['', 'Se tekee koko nimen yhdellä vedolla. Purkki nousee vasta, kun nimi on valmis.']] },
+        { id: 'nappi', name: 'Napin', short: 'NAPPI', color: '#ff8a1e', body: ['Haaralan toinen toy. Se puhuu paljon, koska se pelkää, ettei kukaan kysy.'],
+          set: { flags: { seinanPerija: 'nappi' }, rel: { nappi: 2 } }, line: 'Seinäkartassa lukee nyt Nappi.',
+          after: [['nappi', 'Tää on joku pila. Onks tää pila? Missä kamera?'], ['', 'Se on hiljaa kokonaisen minuutin. Raami katsoo kelloa ja merkitsee ajan ylös.']] },
+        { id: 'jono', name: 'Sen, joka on jonossa ensimmäisenä', short: 'JONO', color: '#7fd1ff', body: ['Et tiedä, kuka se on. Se on koko ajatus.'],
+          set: { flags: { seinanPerija: 'jono' }, rel: { mirja: 1, raami: 1 } }, line: 'Seinäkartassa lukee nyt: seuraava.',
+          after: [['mirja', 'Mä kirjoitan tähän, että seuraava. Mun esimies tulee kysymään, onko se etunimi.'], ['raami', 'Tuo on ainoa nimi, joka ei vanhene.']] },
+        { id: 'pida', name: 'Sun', short: 'SUN', color: '#f5c518', body: ['Sä teit sen eteen töitä vuosia. Siinä ei ole mitään hävettävää.'],
+          set: { flags: { seinanPerija: 'minä' }, rel: { tahka: 1 } }, line: 'Seinäkarttaan jäi sun nimi.',
+          after: [['tahka', 'Mäkin pidin sen. Kerron sulle joskus, miltä se tuntui kahdeksantena vuonna.'], ['mirja', 'Selvä. Kysyn uudestaan ensi tiistaina. Se on mun työ.']] },
+      ],
+    },
+    requires: { when: { step: [6, 1] } }, reward: { money: 0, rep: 30 },
+  },
+  {
+    id: 'ar-6-2', chapter: 7, lane: 'arvo', optional: true, type: 'jury', title: 'Tiistai: jonossa', giver: 'sanni', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
+    brief: 'Isoilla seinillä on koululaisten viikko, ja kaapeille jonotetaan. Kuningas ottaa vuoronumeron niin kuin muutkin. Numero on neljäkymmentäseitsemän.',
+    intro: [
+      ['sanni', 'Sun edessä on yksitoista. Haluatko, että mä vähän...'],
+      ['', 'Et halua. Otat lapun.'],
+      ['', 'Edessä seisoo kahdeksanvuotias, jolla on oma purkki ja isän hanskat. Se katsoo sua ja siirtyy lähemmäs seinää, varmuuden vuoksi.'],
+    ],
+    win: [['', 'Kahdeksanvuotias katsoo sun kaappia pitkään. Ihan hyvä, se sanoo. Mun on isompi.'], ['sanni', 'Se ei tiennyt, kuka sä oot. Musta sun ilme oli paras, mitä mä oon nähnyt koko vuonna.']],
+    lose: [['', 'Kahdeksanvuotias taputtaa sua kyynärpäähän. Mullakin meni eka pilalle, se sanoo.']],
+    requires: { when: { step: [6, 1] } }, skills: { kirjain: 2, outline: 3 },
+    params: { wall: 'kaappi', seed: 9162, minScore: 7.3, criteria: { tekniikka: 7 }, theme: 'Pieni kaappi, kaksi väriä, ei yhtään turhaa vetoa' },
+    constraints: { timeMin: 18, minColors: 2, maxColors: 2 }, estimateCans: [2, 3],
+    reward: { money: 120, rep: 36, rel: { sanni: 1 } }, penalty: { money: 30, rep: 10 },
+  },
+  {
+    id: 'ar-6-3', chapter: 7, lane: 'arvo', optional: true, type: 'exam', title: 'Tiistai: kahdeksan mittaa', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Raami opettaa sulle vihdoin sen ainoan asian, jota ei vielä ole opettanut. Sen jälkeen paja on sun iltaan asti, ja oppilaat haluaa nähdä kaikkein ensimmäisen jutun.',
+    intro: [
+      ['raami', 'Kahdeksan mittaa ja vähän liian kuumaa vettä. Nyt sä tiedät kaiken, mitä mä tiedän.'],
+      ['pilkku', 'Näytä se ihan eka juttu! Se, mistä sä alotit!', { done: 'c7-01' }],
+      ['nappi', 'Näytä se ihan eka. Mä sanoin niille, että mä olin paikalla.', { notDone: 'c7-01' }],
+      ['raami', 'Se on kaikista vaikein. Mestarit on unohtaneet, miten tasainen pinta tehdään.'],
+    ],
+    win: [
+      ['pilkku', 'Eli siinä ei ollutkaan mitään temppua? Ei mitään?', { done: 'c7-01' }],
+      ['raami', 'Ei mitään. Mulla meni sen tajuamiseen kolmekymmentä vuotta.'],
+      ['', 'Kahvi on kamalaa. Kaikki hakee lisää.'],
+    ],
+    lose: [['raami', 'Kiire kuuluu. Mä istuin selkä päin ja kuulin sen silti.']],
+    requires: { when: kingStep(2) }, skills: { taytto: 3 },
+    params: { lesson: 'p1-tayttö', minScore: 86 },
+    reward: { money: 50, rep: 34, rel: { raami: 1 }, items: [{ tool: 'liuote', n: 5, label: 'Raamin kahviohje ja viisi annosta liuotetta (älä sekoita)' }] }, penalty: free,
+  },
+  {
+    id: 'ar-6-4', chapter: 7, lane: 'arvo', optional: true, type: 'tilaus', title: 'Tiistai: Toivo', giver: 'tero', district: 'haarala', spot: 'haarala-pyora',
+    brief: 'Tero jää perjantaina eläkkeelle ja paja menee nuorille. Hän haluaa oveen sen nimen, jolla hän sua ensimmäisenä päivänä kutsui.',
+    intro: [
+      ['tero', 'Kuule. Mä olen miettinyt sitä nimiasiaa. Sähän et ole Toivo.'],
+      ['tero', 'Lehtikin oikaisi sen. Mä luin sen kyllä. Mä en vaan uskonut lehteä.', { flag: { toivo: 'oikaistu' } }],
+      ['tero', 'Sanni kertoi mulle jo vuosia sitten. Mä en kehdannut vaihtaa. Se sopi sulle.', { not: { flag: { toivo: 'oikaistu' } } }],
+      ['tero', 'Kirjoita oveen TOIVO. Ne nuoret luulee, että se on sana.'],
+      ['raami', 'Se on sana.'],
+    ],
+    win: [
+      ['', 'Tero nostaa ja laskee ovea kaksi kertaa. Se haluaa nähdä, miten nimi liikkuu.'],
+      ['tero', 'Kiitos, {tag}.'],
+      ['', 'Se on ensimmäinen kerta, kun se sanoo sen oikein. Kumpikaan ei tee siitä numeroa.'],
+    ],
+    lose: [['tero', 'Hyvä se on. Mutta sä teit sen kuninkaana. Tee se niin kuin silloin, kun sulla oli lainapurkit.']],
+    requires: { missions: ['ar-0-2'], when: kingStep(3) }, skills: { kirjain: 3, d3: 3, fade: 3 },
+    params: { wall: 'shutter', seed: 9164, minScore: 7.4, criteria: { muoto: 7 }, theme: 'Sana TOIVO: oranssia ja turkoosia, niin kuin ensimmäisellä kerralla', client: { name: 'Haaralan Pyöräpaja, etuovi', wants: ['Oranssi ja turkoosi, koska niin se alkoi', 'Viisi kirjainta, jotka kestävät oven liikkeen', 'Ei mitään kuninkaallista'] } },
+    constraints: { timeMin: 28, minColors: 4, requireColors: ['c106', 'c130'] }, estimateCans: [4, 7], consumes: G,
+    reward: { money: 160, rep: 46, rel: { tero: 2 }, flags: { toivoOvessa: true } }, penalty: { money: 40, rep: 13 },
+  },
+  {
+    id: 'ar-6-5', chapter: 7, lane: 'arvo', optional: true, type: 'jury', title: 'Tiistai: vasen puoli', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
+    brief: 'Tiistai, tunneli, koko seinä. Maalaat siitä vain oikean puolen. Vasen jää sille, joka tulee sun jälkeen eikä vielä tiedä tulevansa.',
+    intro: [
+      ['mirja', 'Koko tunneli on sun. Miksi sä varasit siitä puolet?'],
+      ['raami', 'Se oppi.'],
+      ['tuisku', 'Vasen reuna on hyvä reuna. Mä voin suositella sitä kenelle vaan.', { route: 'crew' }],
+      ['halla', 'Vasen on tyhjä. Hyvä.', { rel: { halla: 2 } }],
+    ],
+    win: [
+      ['', 'Keskiviikkoaamuna vasemmassa reunassa on tagi. Se vapisee, ja yksi kirjain on väärin päin. Siitä ei saa silmiä irti.'],
+      ['raami', 'Kukas se on?'],
+      ['sanni', 'Joku uusi.'],
+    ],
+    lose: [['mirja', 'Se on hieno, mutta se nojaa. Tuntuu kuin siitä puuttuisi puolet.'], ['raami', 'Siitä puuttuukin. Sen pitää näyttää siltä, että se kestää odottaa.']],
+    requires: { missions: ['ar-0-1'], when: kingStep(4) }, skills: { sommittelu: 3 },
+    params: { wall: 'underpass', seed: 9165, minScore: 7.5, criteria: { sommittelu: 7 }, theme: 'Puolikas seinä: työ oikealle, vasen reuna tyhjäksi seuraavalle' },
+    constraints: { timeMin: 30, minColors: 4 }, estimateCans: [5, 8], consumes: G,
+    reward: { money: 200, rep: 50, rel: { raami: 1 }, flags: { vasenPuoli: true } }, penalty: { money: 50, rep: 15 },
   },
 ]);
