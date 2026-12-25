@@ -78,3 +78,18 @@ test('tested plans: the writer knows the style, the score is in the band and the
 test('one line is never a single stroke: the jury refuses those as unfinished', () => {
   for (let seed = 1; seed <= 12; seed++) assert.ok(planFor({ ...WRITER_BY_ID.sirkka, styles: ['s-hollow'] }, { half: H, seed }).strokes.filter((s) => s.pts).length >= 2, `seed ${seed}`);
 });
+test('rematches and tournament rounds always get a tested plan', async () => {
+  const { MISSIONS } = await import('../js/career/missions.js'); await import('../js/career/data/index.js');
+  const { RIVALS } = await import('../js/career/kaupunki/kilpailijat.js'), { SPOT_BY_ID } = await import('../js/career/world.js'), { STYLE_POOL } = await import('../js/compete/daily.js');
+  const C = await import('../js/rivals/career.js');
+  for (const [id, r] of Object.entries(RIVALS)) for (const spot of r.spots) for (let ch = r.ch; ch <= 7; ch++) {
+    const got = C.rivalFor({ ch, params: {}, m: { id: `uu-${id}`, rivalOf: id, chapter: r.ch } }, WRITER_BY_ID[id], { wall: SPOT_BY_ID[spot].wall }); assert.ok(got.recipe, `${id} ch ${ch} ${spot}`);
+  }
+  let cups = 0;
+  for (const m of MISSIONS.filter((x) => x.type === 'turnaus')) for (let q = 0; q < 6; q++) {
+    const match = { ch: m.chapter, params: m.params, m }, field = C.cupField(match), pool = STYLE_POOL.slice(q * 3).concat(STYLE_POOL.slice(0, q * 3)), styles = C.cupStyles(match, field, m.params.walls, pool); cups++;
+    assert.equal(new Set(styles).size, 3);
+    field.forEach((id, i) => { const k = i > 2 ? 2 : i ? 1 : 0; assert.ok(C.rivalFor(match, WRITER_BY_ID[id], { styles: [styles[k]], edge: C.ROUND_EDGE[k], wall: m.params.walls[k] }).recipe, `${m.id} ${id} ${styles[k]}`); });
+  }
+  assert.ok(cups >= 24, `${cups}`);
+});
