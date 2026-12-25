@@ -72,7 +72,7 @@
 .taidot-lappu small { font: 700 13px var(--f-ui); color: #a3125f; }
 .taidot-lappu p { margin: 0; font-size: 15px; line-height: 1.4; }
 .taidot-luku { margin-top: 14px; padding: 10px 14px 12px; background: #efe8d8; color: #24222a; border-radius: 1px; box-shadow: 0 6px 16px #0009; }
-.taidot-luku h4 { margin: 0 0 6px; color: #24222a; }
+dialog.ura-dlg .taidot-luku h4 { margin: 0 0 6px; font: 700 16px var(--f-ui); color: #24222a; text-transform: none; letter-spacing: 0; }
 .taidot-luku ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
 .taidot-luku li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .taidot-luku li b { font: 700 16px var(--f-ui); }
@@ -121,7 +121,7 @@
 .taidot-opit p { margin: 0; font-size: 14.5px; line-height: 1.38; }
 .taidot-opit cite { font: 700 13px var(--f-ui); color: var(--puna); }
 .taidot-askel { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 9px 0 2px; border-top: 1.5px solid #24222a2e; }
-.taidot-kirja h4 { margin: 0; font: 700 15px var(--f-ui); color: var(--muste); text-transform: none; letter-spacing: 0; }
+dialog.ura-dlg .taidot-kirja h4 { margin: 0; font: 700 16px var(--f-ui); color: var(--muste); text-transform: none; letter-spacing: 0; }
 .taidot-askel p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.4; }
 .taidot-kirja .taidot-kyna { color: var(--kyna); font-size: 13.5px; }
 .taidot-napit { display: grid; gap: 6px; flex: none; max-width: 46%; }

@@ -90,7 +90,7 @@ function briefPart({ m, career, status, right, dialog }) {
 // ---------- the result: new stamps, what was shown on the wall, what was missing; at the end of a chapter the sum-up ----------
 function resultPart({ out, m, career, left, right, dialog }) {
   const p = out.taidot, up = Object.entries(out.stamps || {}).flatMap(([s, x]) => Array.from({ length: x.to - x.from }, (_, i) => ({ s, n: x.from + 1 + i }))), box = el('section', 'taidot-tulos'), v = verdictOf(out.res);
-  for (const c of dialog.querySelectorAll('.ura-chip.skill')) { const q = c.parentElement; c.remove(); if (q && !q.children.length) q.remove(); } // the stamps say it better
+  for (const c of dialog.querySelectorAll('.ura-chip.skill')) { const q = c.parentElement, h = q?.previousElementSibling; c.remove(); if (q && !q.children.length) { q.remove(); if (h?.tagName === 'H4') h.remove(); } } // the stamps say it better
   if (up.length) box.append(el('h4', '', up.length > 1 ? 'Uudet leimat muistikirjaan' : 'Uusi leima muistikirjaan'), stampRow(career, up.slice(-4)));
   if (p?.tech.length) {
     const asked = techList(m.params?.prove || []), t = [...p.tech].sort((a, b) => asked.includes(b) - asked.includes(a)).slice(0, 6), row = el('p', 'taidot-naytit'); row.append(el('span', '', 'Näytit seinällä: '), el('b', '', joinFi(t.map((x) => TECH[x].name)))); box.append(row);
