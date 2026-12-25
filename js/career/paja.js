@@ -1,9 +1,11 @@
 // Oma paja: the player's own studio in the old pumping station of Haarala, in four stages. Data in d.studio:
 //   { tier: 0-4, at: { n: time }, week: city week of the last emptied coffee tin, show: index of the work on the show wall,
-//     wall: surface of the practice wall, refilled: empty cans used, fill: { day, n }, party: 1, flea: {...} (kirppis.js) }
+//     wall: surface of the practice wall, refilled: empty cans used, fill: { day, n }, party: 1, shows: { n, at: jobs done then },
+//     guests: [indexes of VISITORS in the guest book], flea: {...} (kirppis.js) }
 // Every stage does something real: storage keeps opened cans ready, the practice wall, the mixing table and the filling machine,
 // own scaffolds (no rent) and a show wall whose visitors leave coins. Pure logic and texts, no DOM: the screens are in talous.js.
 import { COLOR_BY_ID, PALETTE } from '../data/palette.js';
+import { hslToHex } from '../shared/color.js';
 import { CAN_ML, canPrice, lineOf, modPrice } from './economy.js';
 import { Career } from './state.js';
 import { met } from './cond.js';
@@ -14,9 +16,9 @@ export const TIERS = [null,
   { n: 2, name: 'Paja', price: 450, chapter: 3, blurb: 'Vanha pyykkitupa ja sen pitkä seinä.',
     gives: ['Oma harjoitusseinä, omilla tai koulun purkeilla', 'Paras työsi esillä ja kahvipurkki, johon vieraat jättävät kolikoita'] },
   { n: 3, name: 'Studio', price: 1200, chapter: 4, blurb: 'Laboratorio, jossa mitattiin veden väriä.',
-    gives: ['Sekoituspöytä: kahdesta emulsiosta kolmas sävy', 'Täyttökone: tyhjästä purkista uusi matta'] },
+    gives: ['Sekoituspöytä: kahdesta emulsiosta kolmas sävy', 'Täyttökone: tyhjästä purkista uusi matta puoleen hintaan'] },
   { n: 4, name: 'Halli', price: 2900, chapter: 5, blurb: 'Pumppusali, jossa ääni kiertää kolme kertaa.',
-    gives: ['Omat telineet: isojen seinien vuokrat jäävät pois', 'Näyttelyseinä, enemmän vieraita ja omat avajaiset'] },
+    gives: ['Omat telineet: isojen seinien vuokrat jäävät pois', 'Omat avajaiset ja näyttelyt: rahasta mainetta', 'Enemmän vieraita, enemmän kolikoita'] },
 ];
 export const studio = (career) => { const s = (career.d.studio ||= {}); s.tier ||= 0; s.at ||= {}; return s; };
 export const tierOf = (career) => career?.d.studio?.tier || 0;
@@ -55,7 +57,7 @@ export const works = (career) => career.d.dx?.wall || [];
 export const shown = (career) => { const w = works(career); return w.length ? w[(career.d.studio?.show || 0) % w.length] : null; };
 export function weekly(career) { const t = tierOf(career); return t < 2 ? 0 : Math.round(TIN[t] * (0.5 + (works(career)[0]?.score || 0) / 10)); }
 export function tinOf(career) { const s = career.d.studio; return tierOf(career) < 2 ? 0 : Math.min(TIN_WEEKS, Math.max(0, weekOf(career) - (s.week ?? weekOf(career)))) * weekly(career); }
-export function emptyTin(career) { const n = tinOf(career); if (!n) return 0; studio(career).week = weekOf(career); career.addMoney(n, 'Bonus: pajan kahvipurkki'); career.save(); return n; }
+export function emptyTin(career) { const n = tinOf(career); if (!n) return 0; signGuest(career, visitor(career)); studio(career).week = weekOf(career); career.addMoney(n, 'Bonus: pajan kahvipurkki'); career.save(); return n; }
 export const VISITORS = [
   ['raami', 'Mä kävin. Join kahvin, jonka toin itse. Seinä on suorassa, ja se on jo jotain.'],
   ['kerttu', 'Kävin katsomassa lämpömittaria. Katsoin sitten seinääkin. Kumpikin oli plussan puolella.'],
@@ -83,30 +85,66 @@ export const VISITORS = [
   ['tahka', 'Mä ostin joskus tuolin, jotta voisin istua omien kuvieni edessä. En istunut siinä kertaakaan.', { done: 'c6-07' }],
   ['pilkku', 'Mä toin kolme kaveria ja ne kaikki sanoi vau ja sitten yksi niistä sanoi sen uudestaan!', { flag: 'oppilas' }],
 ];
-export function visitor(career) { // one a week, the same one until the week turns
-  const list = VISITORS.filter((v) => v[2] == null || met(v[2], career));
-  return list[(weekOf(career) * 7 + (career.d.created || 0) % 97) % list.length];
+const guestsOf = (career) => VISITORS.filter((v) => v[2] == null || met(v[2], career));
+export function visitor(career, k = 0) { // one a week, the same one until the week turns; k = the next ones on the same evening
+  const list = guestsOf(career); return list[(weekOf(career) * 7 + (career.d.created || 0) % 97 + k * 5) % list.length];
 }
+export function signGuest(career, v) { const g = (studio(career).guests ||= []), i = VISITORS.indexOf(v); if (i >= 0 && !g.includes(i)) g.push(i); return v; } // the guest book of the notebook
+export const guestBook = (career) => (career.d.studio?.guests || []).map((i) => VISITORS[i]).filter(Boolean);
 export const PARTY = { need: 3, money: 80, rep: 20 };
 export const canParty = (career) => tierOf(career) >= 4 && !career.d.studio.party && works(career).length >= PARTY.need;
 export function party(career) { if (!canParty(career)) return false; career.d.studio.party = 1; career.addMoney(PARTY.money, 'Bonus: hallin avajaiset'); career.addRep(PARTY.rep, 'Hallin avajaiset'); career.addNote({ id: 'paja-avajaiset', title: 'Avajaiset', text: 'Halli oli täynnä. Raami sanoi, että kahvi loppui. Se on häneltä pitkä puhe.', npc: 'raami' }); career.save(); return true; }
 export const scaffolds = (career) => tierOf(career) >= 4;
+// exhibitions of the hall: the open-ended way to turn money into reputation, a few painted jobs apart
+export const SHOWS = [
+  { id: 'ovet', name: 'Avoimet ovet', price: 90, rep: 8, say: 'Kahvia, keksejä ja ovi raollaan.' },
+  { id: 'nayttely', name: 'Näyttely', price: 220, rep: 18, say: 'Kutsukortit, kehykset ja oikeat lasit.' },
+  { id: 'juhla', name: 'Juhlanäyttely', price: 480, rep: 36, say: 'Valot, musiikki ja puhe, jota kukaan ei kuuntele loppuun.' },
+];
+export const SHOW_GAP = 6; // painted jobs between two exhibitions
+export const showRep = (career, id) => { const x = SHOWS.find((q) => q.id === id), top = works(career).slice(0, 3); return x ? Math.round(x.rep * (0.6 + top.reduce((a, w) => a + (w.score || 0), 0) / Math.max(1, top.length) / 12.5)) : 0; };
+export function whyNotShow(career, id) {
+  const x = SHOWS.find((q) => q.id === id), s = career.d.studio || {};
+  if (!x || tierOf(career) < 4) return 'Näyttelyihin tarvitaan halli';
+  if (works(career).length < PARTY.need) return `Seinälle tarvitaan ensin ${PARTY.need} työtä`;
+  if (!s.party) return 'Ensin avajaiset';
+  const left = s.shows ? SHOW_GAP - (career.d.stats.done - s.shows.at) : 0;
+  return left > 0 ? `Seuraava ${left} työn päästä` : career.canAfford(x.price) ? '' : 'Raha ei riitä';
+}
+export function holdShow(career, id) {
+  const x = SHOWS.find((q) => q.id === id); if (whyNotShow(career, id) || !career.spend(x.price, `Paja: ${x.name}`)) return null;
+  const s = studio(career), rep = showRep(career, id); s.shows = { n: (s.shows?.n || 0) + 1, at: career.d.stats.done };
+  career.addRep(rep, `Bonus: ${x.name}`); career.emit('studioShow', { id, rep }); career.save();
+  return { rep, name: x.name };
+}
+
+// surfaces of the practice wall: Kerttu keeps a stack of old wall panels, more of them chapter by chapter
+export const PRACTICE = [['buff', 'Buffattu seinä', 1], ['blocks', 'Harkko', 1], ['shutter', 'Rullaovi', 1], ['underpass', 'Tunnelibetoni', 2], ['wood', 'Aitalauta', 2], ['container', 'Kontti', 3], ['brick', 'Tiili', 4], ['render', 'Rappaus', 4]];
+export const practiceWalls = (career) => PRACTICE.filter(([, , ch]) => career.d.chapter >= ch);
+export const practiceWall = (career) => { const l = practiceWalls(career), id = career.d.studio?.wall; return (l.find((x) => x[0] === id) || l[0])[0]; };
 
 // ---------- 3: the mixing table and the filling machine ----------
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const ks = (r) => { const x = Math.min(0.985, Math.max(0.012, r)); return (1 - x) ** 2 / (2 * x); }, back = (k) => 1 + k - Math.sqrt(k * k + 2 * k);
-const lab = (l) => { // from linear rgb
-  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const lab = (hex) => {
+  const l = rgbOf(hex).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
   const x = f((0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.95047), y = f(0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]), z = f((0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.08883);
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 };
-const STD = PALETTE.filter((c) => c.type === 'std').map((c) => ({ id: c.id, lab: lab(rgbOf(c.hex).map(lin)) }));
-// paints mix like paints, not like light: blue and yellow give green (absorption and scatter per channel), then the nearest shade on the shelf
+const hsl = (hex) => { const [r, g, b] = rgbOf(hex), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; const h = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+// the painter's colour wheel (red, yellow and blue a third apart) against the screen's: [screen hue, wheel angle]
+const WHEEL = [[0, 0], [28, 60], [50, 120], [82, 150], [135, 180], [168, 205], [188, 220], [212, 240], [245, 262], [285, 300], [335, 335], [360, 360]];
+const bend = (v, i, o) => { const k = WHEEL.findIndex((p) => p[i] >= v), q = WHEEL[k], p = WHEEL[Math.max(0, k - 1)]; return q[i] === p[i] ? q[o] : p[o] + ((v - p[i]) * (q[o] - p[o])) / (q[i] - p[i]); };
+const STD = PALETTE.filter((c) => c.type === 'std').map((c) => ({ id: c.id, lab: lab(c.hex) }));
+// mixing as it is taught: blue and yellow give green, red and blue violet, opposite colours go brown, white lifts and black eats.
+// The answer is the nearest shade on the shelf that is not one of the two.
 export function mixOf(aId, bId, a = 1, b = 1) {
-  const A = COLOR_BY_ID[aId], B = COLOR_BY_ID[bId]; if (A?.type !== 'std' || B?.type !== 'std') return null;
-  const x = rgbOf(A.hex).map(lin), y = rgbOf(B.hex).map(lin), m = x.map((v, i) => back((ks(v) * a + ks(y[i]) * b) / (a + b))), l = lab(m);
-  let best = null, d = 1e9; for (const c of STD) { const e = Math.hypot(c.lab[0] - l[0], c.lab[1] - l[1], c.lab[2] - l[2]); if (e < d) { d = e; best = c.id; } }
+  const A = COLOR_BY_ID[aId], B = COLOR_BY_ID[bId]; if (A?.type !== 'std' || B?.type !== 'std' || aId === bId) return null;
+  const P = [[hsl(A.hex), a / (a + b)], [hsl(B.hex), b / (a + b)]]; let x = 0, y = 0, L = 0, w = 0, S = 0;
+  for (const [[h, s, l], k] of P) { const t = (bend(h, 0, 1) * Math.PI) / 180, c = s * (1 - Math.abs(2 * l - 1) * 0.35); x += Math.cos(t) * c * k; y += Math.sin(t) * c * k; S += c * k; const dark = k * (1.5 - 0.7 * l); L += l * dark; w += dark; }
+  const len = Math.hypot(x, y), pure = S > 0.01 ? len / S : 1; let h = bend(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360, 1, 0), s = Math.min(0.95, Math.sqrt(pure) * S * 1.12), l = L / w - 0.1 * (1 - pure);
+  if (S > 0.25 && pure < 0.42) { h = 24; s = 0.32; } // opposites meet in brown
+  const to = lab(hslToHex(h, s * 100, Math.max(3, l * 100)));
+  let best = null, d = 1e9; for (const c of STD) { if (c.id === aId || c.id === bId) continue; const e = Math.hypot(c.lab[0] - to[0], c.lab[1] - to[1], c.lab[2] - to[2]); if (e < d) { d = e; best = c.id; } }
   return best;
 }
 export const potColors = (career) => [...new Set(career.d.inv.pots.map((p) => p.colorId))].map((id) => ({ id, ml: career.potMl(id) })).filter((p) => p.ml >= 1);
@@ -117,7 +155,7 @@ export function mix(career, aId, bId, a = 1, b = 1) {
   career.usePot(aId, (ml * a) / (a + b)); career.usePot(bId, (ml * b) / (a + b)); career.addPot(to, ml); career.save();
   return { id: to, ml };
 }
-export const FILL = { ml: 500, perDay: 3 };
+export const FILL = { ml: 300, perDay: 3 }; // 300 ml of emulsion and an empty can make a full matte can: about half of the shop price
 export const empties = (career) => Math.max(0, (career.d.stats.cansEmptied || 0) - (career.d.studio?.refilled || 0));
 export const fillsLeft = (career) => { const f = career.d.studio?.fill, day = career.d.clock?.day || 0; return FILL.perDay - (f && f.day === day ? f.n : 0); };
 export function whyNotFill(career, colorId) {
@@ -189,3 +227,21 @@ export const PARTY_SCENE = [
   ['kerttu', 'Neljäkymmentä vuotta täällä oli melua, eikä kukaan tullut kuuntelemaan. Katso nyt.'],
   ['raami', 'Kahvi loppui. Se on hyvä merkki.'],
 ];
+// an exhibition evening: the doors, two or three guests of the week, and how it ended
+const SHOW_START = {
+  ovet: [['', 'Ovi on raollaan ja termari oven suussa. Se riittää kutsuksi.']],
+  nayttely: [['', 'Kutsukortit ovat käsin leikattuja, ja jokainen on vähän vino. Kukaan ei kysy, onko se tarkoitus.']],
+  juhla: [['', 'Pumppusalin valot syttyvät yksi kerrallaan. Hiljaisuus kestää kaksi sekuntia ja on illan paras puhe.']],
+};
+const SHOW_END = [
+  ['raami', 'Viimeinen vieras lähti. Mä en lähtenyt. Mä en oo vieras.'],
+  ['kerttu', 'Laskin väen ovella. Lopetin, kun sormet loppui.'],
+  ['', 'Lattialla on kuivunut askel, jossa on kolmea eri väriä. Kukaan ei tunnusta.'],
+  ['raami', 'Ne puhui sun kuvista vielä bussipysäkillä. Mä seisoin vieressä ja olin kuin en tuntisi.'],
+  ['kiisu', 'Mä kiersin kolme kertaa! Kolmannella mä näin sen linnun! Onko siinä lintu?'],
+  ['sanni', 'Kaksi kerholaista kysyi, koska he saavat oman näyttelyn. Mä sanoin, että kysykää teiltä.'],
+];
+export function showScene(career, id) {
+  const guests = [0, 1, 2].slice(0, id === 'ovet' ? 1 : id === 'nayttely' ? 2 : 3).map((k) => signGuest(career, visitor(career, k)));
+  return [...(SHOW_START[id] || []), ...guests.filter((g, i, a) => a.indexOf(g) === i).map(([npc, text]) => [npc, text]), SHOW_END[(career.d.studio?.shows?.n || 1) % SHOW_END.length]];
+}
