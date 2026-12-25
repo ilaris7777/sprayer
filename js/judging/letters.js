@@ -114,7 +114,7 @@ export function sideBand(L, groups, reach = 13) {
 // 0 = no letters, 1 = clearly letters. word: what the work should say (only its length counts), lines: a tag or other line work
 export function letterEvidence(L, word, lines) {
   if (!L) return 1;
-  const n = Math.max(1, [...String(word || '')].length), need = n <= 2 ? 1 : n === 3 ? 2 : 3;
+  const n = Math.max(1, [...String(word || '')].length), need = n <= 2 ? 1 : n === 3 ? 2 : 2.7; // a two-letter throw-up of a longer tag will do
   const spread = need > 1 && L.span < 0.12 ? 0.5 : 1, solid = L.conv > 0.9 ? Math.max(0.4, 1 - (L.conv - 0.9) * 20) : 1;
   let e = Math.min(1, (L.marks * spread * solid + (L.dips || 0) * 0.6) / need);
   if (lines && L.one < 0.5 && L.tall < 0.6) e *= Math.max(0, (L.tall - 0.35) / 0.25); // marks here and there, not a row of letters

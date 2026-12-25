@@ -163,7 +163,7 @@ function criteria(M, ctx) {
   for (const c of CRITERIA) { const o = out[c.id]; if (o.score > cap) o.score = clamp(cap + (o.score - cap) * 0.2); }
   // ceilings of the whole verdict: [points, reason]
   const work = effort(M, lineWork), top = [[lineWork ? band(work, [0, 3.6], [0.4, 5], [0.75, 6.7], [1, 10]) : band(work, [0, 5.4], [0.3, 6], [0.7, 7.6], [1, 10]), 'effort']];
-  if (letters != null && letters < 0.75) top.push([band(letters, [0.45, 4.5], [0.75, 8]), 'letters']);
+  if (letters != null && letters < 0.75) top.push([band(letters, [0.2, 3.6], [0.45, 4.3], [0.75, 8]), 'letters']); // under the first bars of the career (4.0)
   if (ctx.career && nearest < 0.04 && !lineWork) top.push([6, 'repeat']); // the same tag again is what a tag is for
   if (ctx.template) { const t = templateFit(M, ctx.template); if (t) { C.muoto.push({ k: 'template', s: band(t.cover, [0.3, 1], [0.6, 5], [0.85, 9], [0.95, 10]), w: 1.5, v: Math.round(t.cover * 100) }); if (t.cover < 0.6) top.push([band(t.cover, [0.3, 3.5], [0.6, 5]), 'template']); } }
   const [lim, why] = top.reduce((a, b) => (b[0] < a[0] ? b : a));
