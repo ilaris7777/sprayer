@@ -76,7 +76,7 @@ L([
     win: [
       ['rautio', 'Sun valo pysyi paikallaan koko matkan. Mä mittasin.'],
       ['vorna', 'Katso sen R:ää! Kaksi milliä vinossa. Joka ikinen!'],
-      ['rautio', 'Niin kuuluu ollakin. Sä maalasit joskus muurin mun bussipysäkin viereen. Mä mittasin sen, kun mä olin kaksitoista.'],
+      ['rautio', 'Niin kuuluu ollakin, Vorna. Sä maalasit joskus muurin mun bussipysäkin viereen. Mä mittasin sen, kun mä olin kaksitoista.'],
       ['', 'Vorna avaa suunsa ja sulkee sen. Sitten hän työntää oman viivaimensa sinun reppuusi.'],
     ],
     lose: [['rautio', 'Valo vaihtoi puolta kesken sanan. Sitä ei tarvitse mitata, sen näkee.'], ['vorna', 'Uudestaan. Mä en ehtinyt nähdä, miten se pitää sitä vatupassia.']],
@@ -139,7 +139,7 @@ L([
       client: { name: 'Kahvila Paahde', colors: ['c145', 'c147', 'c148'], size: 'terassin lauta-aita, noin 4 x 2 m', wants: ['Vaalein ja tummin vierekkäin', 'Yksi oma väri, vain ripaus', 'Lukee vielä silmät sirrissä'] },
     },
     constraints: { timeMin: 18, minColors: 4, maxColors: 5, requireColors: ['c145', 'c147', 'c148'] }, estimateCans: [2, 4],
-    reward: { money: 95, rep: 26, rel: { samu: 1 }, flags: { samuNakee: true }, note: { id: 'oq-samu', npc: 'samu', title: 'Samun silmät', text: 'Punaisen ja vihreän eron näkee moni, vaalean ja tumman eron jokainen. Rakenna työ vaalean ja tumman varaan.' } },
+    reward: { money: 95, rep: 26, rel: { samu: 1 }, flags: { samuNakee: true }, note: { id: 'oq-samu', npc: 'samu', title: 'Samun silmät', text: 'Punaisen ja vihreän eron näkee moni, vaalean ja tumman eron melkein jokainen. Rakenna työ vaalean ja tumman varaan.' } },
     penalty: { money: 24, rep: 8 },
   },
   // --- Ruusu counts: roller, budget, the last can
@@ -147,7 +147,7 @@ L([
     id: 'oq-4-7', chapter: 4, type: 'mentori', title: 'Kirvesmiehen tela', giver: 'ruusu', district: 'tehdas', spot: 'tehdas-ratapiha',
     brief: 'Ruusu on saanut pistoraiteen aidasta kolme elementtiä ja yhden apulaisen. Apulainen olet sinä. Purkkeja hän ei ole tuonut lainkaan, pelkän ämpärin.',
     intro: [
-      ['ruusu', 'Kuusi neliötä pohjaa. Purkilla se on neljä purkkia, telalla yksi litra. Kumman sä haluat kantaa?'],
+      ['ruusu', 'Kuusi neliötä pohjaa. Purkilla se on kolme purkkia, telalla yksi litra. Kumman sä haluat kantaa?'],
       ['ruusu', 'Kostuta tela ja purista se melkein kuivaksi. Kuiva nukka juo ensimmäisen desin eikä anna sitä takaisin.'],
       ['ruusu', 'Meidän porukassa kukaan ei avaa purkkia ennen kuin pohja on kuiva. Nyt sä näet miksi.', { crew: 'betonikukat' }],
       ['ruusu', 'Sä et tullut mun porukkaan, ja se on kunnossa. Tela ei kysy jäsenkorttia.', { not: { crew: 'betonikukat' } }],
@@ -176,7 +176,7 @@ L([
   },
   {
     id: 'oq-4-9', chapter: 4, type: 'tilaus', title: 'Viimeiseen purkkiin', giver: 'ruusu', district: 'satama', spot: 'satama-halli',
-    brief: 'Kannas on vuokrannut varastohallin, eikä kukaan löydä oikealle ovelle. Ruusu otti urakan ja laski sen purkin tarkkuudella: pohja telalla, rajat siveltimellä ja spraytä enintään kolme purkkia.',
+    brief: 'Kannaksella on satamassa varastohalli, eikä kukaan löydä sen oikealle ovelle. Ruusu otti urakan ja laski sen purkin tarkkuudella: pohja telalla, rajat siveltimellä ja spraytä enintään kolme purkkia.',
     intro: [
       ['kannas', 'Kyltti, mutta semmoinen, jota joku jaksaa katsoa. Ja sen piti olla valmis eilen.'],
       ['ruusu', 'Kolme purkkia. Mä laskin sen kahdesti päivällä ja kerran yöllä.'],
@@ -231,7 +231,7 @@ L([
       ['raami', 'Tuossa on jo kaikki. Nyt sun pitää enää tehdä se uudestaan kaksikymmentä kertaa isompana.'],
       ['raami', 'Ota kahvi. Se on pahaa, mutta se on lämmintä.'],
     ],
-    lose: [['raami', 'Kolme kirjainta sä tiedät ja kahta arvaat. Tiedä nekin ensin paperilla.']],
+    lose: [['raami', 'Kolme kirjainta sä tiedät ja loput arvaat. Tiedä nekin ensin paperilla.']],
     requires: { missions: ['c4-04'], tools: ['blackbook'] },
     params: { task: 'piece3d', minScore: 5.5 },
     reward: { money: 10, rep: 10 },
@@ -245,7 +245,7 @@ L([
       ['raami', 'Haaralan seinäpäivässä sulla oli melkein sama järjestys. Sä vaan et tiennyt sitä itse.', { score: { 'c1-13': 6.5 } }],
     ],
     win: [['raami', 'Kukaan ei näe enää sun pohjaa eikä luonnosta. Ne näkee vaan, että kaikki pitää.'], ['raami', 'Syö jotain. Illalla sama, mutta mä en ole avuksi.']],
-    lose: [['raami', 'Sä menit outlineen, kun fill oli vielä märkä. Nyt musta on vihreää ja vihreä on mustaa. Odota.']],
+    lose: [['raami', 'Sä menit outlineen, kun fill oli vielä märkä. Nyt musta on oranssia ja oranssi on mustaa. Odota.']],
     requires: { missions: ['oq-4-11'] },
     params: { lesson: 'p3-fullcolor', minScore: 62, note: 'Rakenna takaa eteen: pohja, fill, tausta, outline, kolmedee, valot. Seuraava kerros vasta, kun edellinen on kuiva sormelle.', skill: { outline: 2 } },
     reward: { money: 0, rep: 12 },
@@ -288,7 +288,7 @@ L([
       ['', 'Kun lamppu kääntyy, seinästä nousee esiin vanha pinkki kirjain. Joku on harjoitellut täällä ennen sinua.'],
       ['aaro', 'Toi on Hallan, viime syksyltä. Se kävi täällä yhden kerran. Se ei sanonut mitään, se nyökkäsi lampulle.'],
     ],
-    lose: [['aaro', 'Kajo ja putki on yhtä kirkkaita, joten kumpikaan ei hehku. Kajo kauempaa ja kevyemmin!']],
+    lose: [['aaro', 'Hehku ja putki on yhtä kirkkaita, joten kumpikaan ei loista. Hehku kauempaa ja kevyemmin!']],
     requires: { missions: ['c5-01'] },
     params: { lesson: 'p4-neonputki', minScore: 64, note: 'Hehku on kolme kerrosta: tumma ympärille, pehmeä kajo kaukaa ja vaalea ydin viimeisenä. Ilman tummaa mikään ei hehku.', skill: { erikois: 2 } },
     reward: { money: 0, rep: 12, rel: { aaro: 1 } },
@@ -333,7 +333,7 @@ L([
     id: 'oq-5-4', chapter: 5, type: 'mentori', title: 'Pakoputki', giver: 'kalevi', district: 'haarala', spot: 'haarala-pyora',
     brief: 'Teron pyöräpajan naapurissa on autotalli, jonka ovi on ollut kiinni kymmenen vuotta. Nyt se on raollaan. Sisällä on eläkkeellä oleva automaalari ja pakoputki, joka kiiltää kuin uusi.',
     intro: [
-      ['kalevi', 'Sinäkö se maalaat purkeilla? Pyyhi hihat, ennen kuin tulet sisään.'],
+      ['kalevi', 'Sinäkö se maalaat purkeilla? Pudista takki ulkona, ennen kuin tulet sisään.'],
       ['kalevi', 'Katso tätä putkea. Siinä ei ole yhtään harmaata. Siinä on taivas, räystäs ja mun vanha naama.'],
       ['kalevi', 'Pyöreä pinta on neljä raitaa. Valo, väri, tumma, ja ihan reunassa vielä vähän valoa takaisin. Sen viimeisen kaikki unohtaa.'],
     ],
@@ -348,7 +348,7 @@ L([
     brief: 'Kalevi on kastellut autotallin lattian, ettei pöly nouse. Kromi, candy ja kymmenen minuuttia kerrosten välissä. Hänellä on munakello, eikä hän myönnä sen olevan munakello.',
     intro: [
       ['kalevi', 'Pöly on ainoa vihollinen, jota mä olen ikinä kunnioittanut. Siksi lattia on märkä.'],
-      ['kalevi', 'Lakka on kolme ohutta kerrosta. Yksi paksu on valuma, joka ei vain vielä tiedä sitä.'],
+      ['kalevi', 'Lakka on kolme ohutta kerrosta. Yksi paksu on valuma, joka ei vielä tiedä sitä.'],
       ['kalevi', 'Kun kello soi, saat jatkaa. Mä olen istunut tässä tuolissa kaksi vuotta, kymmenen minuuttia kerrallaan.'],
     ],
     win: [['kalevi', 'Syvä. Tuohon voisi pudota. Tuollaisia ovia mä tein, kun sua ei vielä ollut.'], ['kalevi', 'Tunnetko sä museon Leenan? Siellä on yksi vaunu, jota mä en ole käynyt katsomassa.']],
@@ -535,7 +535,7 @@ L([
   },
   {
     id: 'oq-6-2', chapter: 6, type: 'apurina', title: 'Myrskykoulu: sade', giver: 'myrsky', district: 'vesitorni', spot: 'vesitorni-muuri',
-    brief: 'Myrsky piirtää luurangon ja vetää lopuksi outlinen. Kaikki siltä väliltä on sinun: paksuus, nuolet ja syvyys. Hän vannoo, ettei neuvo. Hän neuvoo.',
+    brief: 'Myrsky piirtää luurangon, vetää outlinen ja sytyttää kipinät. Kaikki muu on sinun: paksuus, nuolet ja syvyys. Hän vannoo, ettei neuvo. Hän neuvoo.',
     intro: [
       ['myrsky', 'Toinen myrsky on sade. Pisarat osuu toisiinsa ja niistä tulee joki. Niin käy kirjaimillekin.'],
       ['myrsky', 'Mä piirrän luut, sä kasvatat lihan. Kirjaimet saa mennä päällekkäin, mutta joka luun pitää löytyä.'],
@@ -620,7 +620,7 @@ L([
   // --- Kerttu's curve: a spare tank, a plumb line and a key
   {
     id: 'oq-6-7', chapter: 6, type: 'mentori', title: 'Tornin pikkuveli', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
-    brief: 'Pumppaamon pihalla makaa vanha varasäiliö kyljellään kuin sukellusvene. Kerttu ei päästä torniin ketään, joka ei ole ensin pärjännyt sen kanssa. Avainnipussa on kolmekymmentäyksi avainta, ja yksi niistä sopii porttiin.',
+    brief: 'Pumppaamon pihalla makaa vanha varasäiliö kyljellään kuin sukellusvene. Kertun mielestä kukaan ei ole valmis torniin ennen kuin pärjää sen kanssa. Avainnipussa on kolmekymmentäyksi avainta, ja yksi niistä sopii porttiin.',
     intro: [
       ['kerttu', 'Sama kaari ja sama pelti kuin tornissa, mutta tästä ei putoa kuin kenkä.'],
       ['kerttu', 'Kaareva pinta huijaa silmää. Tikkailta kaikki on suorassa, maasta mikään.'],
@@ -761,7 +761,7 @@ L([
   },
   {
     id: 'oq-7-2', chapter: 7, type: 'mentori', title: 'Miks se tihkuu?', giver: 'pilkku', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Opettaminen on helppoa niin kauan, kunnes oppilas kysyy miksi. Tee Pilkulle mallisuoritus ja selitä samalla, mitä kätesi tekee. Hän kirjoittaa kaiken ylös, myös yskäisyt.',
+    brief: 'Opettaminen on helppoa siihen asti, kunnes oppilas kysyy miksi. Tee Pilkulle mallisuoritus ja selitä samalla, mitä kätesi tekee. Hän kirjoittaa kaiken ylös, myös yskäisyt.',
     intro: [
       ['pilkku', 'Mulla tihkuu aina ja sulla ei ikinä. Onks sulla joku eri purkki? Onks se salaisuus? Mä en kerro!'],
       ['raami', 'Älä sano, että niin se vain on. Mä sanoin sulle kerran niin, ja sä uskoit.'],
@@ -785,7 +785,7 @@ L([
         when: EKA('katse'), title: 'Ovi oli auki',
         intro: [
           ['pilkku', 'Mä piirsin tagin ja se ei mahtunut. Se meni oven päälle. Ja se ovi oli auki. Nyt siellä lukee PIL ja sisällä KKU.'],
-          ['raami', 'Älä naura. Sulla meni kerran pesukoneen päälle.'],
+          ['raami', 'Älä naura. Sun eka viiva meni pahvin yli mun lattialle. Se on siellä vieläkin.'],
         ],
         win: [['pilkku', 'Eli seinä päättää ensin ja mä vasta sitten. Epistä. Mut okei.'], ['raami', 'Se selitti sen paremmin kuin sä. Niin sen kuuluukin mennä.']],
         params: { lesson: 'p1-vaaka', lesson2: 'p1-seina', note: 'Katso seinä ennen purkkia: missä ovat reunat, mihin jää tyhjää ja mahtuuko viimeinenkin kirjain.', skill: { sommittelu: 2 } },
@@ -865,9 +865,9 @@ L([
       ['pirkko', 'Jättäkää se auki. Alikulku täyttää sen itse.'],
     ],
     win: [
-      ['mirja', 'Buffausauto soitti alikulusta. Ne kysyi, saako sun työn päälle maalata.'],
-      ['mirja', 'Mä sanoin, että siinä ei ole nimeä. Että mistä te tiedätte, kenen se on.'],
-      ['', 'Puhelimessa oli ollut hetken hiljaista. Sitten joku oli sanonut: "No kyllähän sen nyt näkee."'],
+      ['mirja', 'Buffausauton kuski soitti alikulusta. Se kysyi, saako sun työn päälle maalata.'],
+      ['mirja', 'Mä sanoin, että siinä ei ole nimeä. Että mistä sä tiedät, kenen se on.'],
+      ['', 'Puhelimessa oli ollut hetken hiljaista. Sitten kuski oli sanonut: "No kyllähän sen nyt näkee."'],
     ],
     lose: [['pirkko', 'Kaunis sana, mutta sen olisi voinut kirjoittaa kuka tahansa. Etsi se mutka ja anna sen olla.']],
     requires: { missions: ['oq-7-5'] }, skills: { kirjain: 3 },
@@ -879,14 +879,14 @@ L([
   // --- Raami's last exam: the questions went into the coffee, and one light is still open
   {
     id: 'oq-7-7', chapter: 7, type: 'mentori', title: 'Viimeinen tentti', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Raami on kutsunut sinut viimeiseen tenttiin. Pöydällä on kaksi tuolia, yksi purkki ja kahvinsuodatin, johon hän kirjoitti kysymykset. Sitten hän keitti kahvia.',
+    brief: 'Raami on kutsunut sinut viimeiseen tenttiin. Kaksi tuolia, yksi purkki ja kahvinsuodatin, johon hän kirjoitti kysymykset. Sitten hän keitti kahvia.',
     intro: [
       ['raami', 'Kolmekymmentä vuotta mä olen kysynyt ihmisiltä asioita. Nyt mä join ne kysymykset.'],
       ['raami', 'Se on muuten parempaa kuin yleensä.'],
       ['raami', 'Yhden mä muistan. Purkki on kädessä ja seinä edessä. Mitä sä teet ensin?'],
     ],
     win: [
-      ['raami', 'Ravistat. Vaikka olisit kuningas ja koko tori katsoisi. Kaikki muu mitä mä opetin on tullut sen jälkeen.'],
+      ['raami', 'Ravistat. Se oli sun ensimmäinen tentti, ja tää on viimeinen. Kaikki siltä väliltä on ollut vain maalia.'],
       ['raami', 'Loput kysymykset on nyt sun. Kysy ne joltain.'],
     ],
     lose: [['raami', 'Sä painoit ennen kuin ravistit. Kuninkaille käy niin. Sitten ne ihmettelee, miksi väri on vetistä.']],
