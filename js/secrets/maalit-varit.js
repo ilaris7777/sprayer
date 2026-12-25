@@ -10,23 +10,24 @@ const toHex = (rgb) => `#${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v
 // ---------- paint types: own lines with the engine's existing finishes (0 matte, 1 gloss, 3 neon) ----------
 // Not enumerable, so lists of paint lines (the help page) stay as they were.
 export const SECRET_PAINTS = {
-  sakka: { id: 'sakka', name: 'Sekoite', finish: 0, pressure: 0.85, cover: 1.05, dotAlpha: 1.0, drip: 1.15, dryTau: 17, note: 'kaiken muun loput, matta ja sameaa' },
+  sakka: { id: 'sakka', name: 'Pohjasakka', finish: 0, pressure: 0.85, cover: 1.05, dotAlpha: 1.0, drip: 1.15, dryTau: 17, note: 'monen purkin viimeiset tipat, matta ja sameaa' },
   betoni: { id: 'betoni', name: 'Kivisatama', finish: 1, pressure: 0.85, cover: 1.0, dotAlpha: 0.95, drip: 0.9, dryTau: 15, note: 'sama harmaa kuin kaupungissa, kiiltää vasta sivuvalossa' },
   liitu: { id: 'liitu', name: 'Liitu', finish: 0, pressure: 0.62, cover: 0.82, dotAlpha: 0.72, drip: 0.12, dryTau: 5, note: 'pölyävä matta, ei juuri valu, kuivuu heti' },
   nimeton: { id: 'nimeton', name: 'Ei etikettiä', finish: 1, pressure: 1.0, cover: 1.2, dotAlpha: 1.05, drip: 1.0, dryTau: 15, note: 'kukaan ei tiedä, kuka tämän on tehnyt' },
   revontuli: { id: 'revontuli', name: 'Revontuli', finish: 3, pressure: 0.85, cover: 0.85, dotAlpha: 0.85, drip: 0.85, dryTau: 13, note: 'sävy vaihtuu viivan matkalla' },
-  kingi: { id: 'kingi', name: 'Vanha satsi', finish: 1, pressure: 0.95, cover: 1.35, dotAlpha: 1.05, drip: 1.1, dryTau: 18, note: 'paksua, vanhaa ja hyvää. Tällaista ei enää tehdä' },
+  kingi: { id: 'kingi', name: 'Vanha satsi', finish: 1, pressure: 0.95, cover: 1.35, dotAlpha: 1.05, drip: 1.1, dryTau: 18, note: 'paksua ja vanhaa, satsi jota kukaan ei kirjannut' },
 };
 for (const [k, value] of Object.entries(SECRET_PAINTS)) if (!PAINTS[k]) Object.defineProperty(PAINTS, k, { value, enumerable: false, configurable: true, writable: true });
 
 // ---------- Pohjasakka: what is left when the last drops of many cans are poured together ----------
 // The colour depends on the emptied cans, so the possible mixes are a fixed set of muddy tones with ids that never change.
 const HUE_WORDS = ['tiili', 'ruoste', 'sinappi', 'oliivi', 'sammal', 'havu', 'lampi', 'myrsky', 'yö', 'mustikka', 'marja', 'puolukka'];
-const SATS = [9, 22, 38], LIGHTS = [20, 31, 42, 54], LIGHT_WORDS = [' syvä', ' tumma', '', ' vaalea'];
+const SATS = [9, 22, 38], LIGHTS = [20, 31, 42, 54], LIGHT_WORDS = ['syvä ', 'tumma ', '', 'vaalea '];
+const first = (t) => t[0].toUpperCase() + t.slice(1);
 const sakkaId = (h, s, l) => `ss-ps-${h}-${s}-${l}`;
 const SAKKA = [];
 for (let h = 0; h < 12; h++) for (let s = 0; s < SATS.length; s++) for (let l = 0; l < LIGHTS.length; l++) {
-  SAKKA.push({ id: sakkaId(h, s, l), code: `P-${h + 1}${'abc'[s]}${l + 1}`, name: `Pohjasakka ${HUE_WORDS[h]}${LIGHT_WORDS[l]}`, family: 'Ruskea', hex: hslToHex(h * 30 + 8, SATS[s], LIGHTS[l]), type: 'sakka', secret: 'pohjasakka' });
+  SAKKA.push({ id: sakkaId(h, s, l), code: `P-${h + 1}${'abc'[s]}${l + 1}`, name: first(LIGHT_WORDS[l] + HUE_WORDS[h]), family: 'Ruskea', hex: hslToHex(h * 30 + 8, SATS[s], LIGHTS[l]), type: 'sakka', secret: 'pohjasakka' });
 }
 const lin = (v) => ((v / 255) <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const srgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
@@ -61,7 +62,7 @@ const LIITU = [
   { id: 'ss-liitu-s', name: 'Liitu sininen', hex: '#9fc3dc' }, { id: 'ss-liitu-p', name: 'Liitu pinkki', hex: '#e8a9b8' },
 ].map((c, i) => ({ code: `L-${i + 1}`, family: 'Liitu', type: 'liitu', secret: 'liitu', ...c }));
 const NIMETON = ['#c5b4ea', '#ff9d78', '#78d6ba', '#b5482a', '#5b86ad', '#d98cae', '#a9c552', '#e0b45a']
-  .map((hex, i) => ({ id: `ss-nimeton-${i}`, code: '?', name: 'Nimetön', family: 'Löydetyt', hex, type: 'nimeton', secret: 'nimeton' }));
+  .map((hex, i) => ({ id: `ss-nimeton-${i}`, code: '?', name: 'Nimetön purkki', family: 'Löydetyt', hex, type: 'nimeton', secret: 'nimeton' }));
 // a new career finds another colour, the same career always the same one
 export function namelessOf(created) {
   let h = 2166136261; for (const ch of String(created || 0)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -84,7 +85,7 @@ export function auroraRgb(cm = 0) {
 }
 let reach = () => 0; // cm painted so far in the live stroke, set by maalit-tyokalut.js
 export const setAuroraReach = (fn) => { reach = fn; };
-const REVONTULI = { id: 'ss-revontuli', code: 'R-0', name: 'Revontuli', family: 'Löydetyt', get hex() { return toHex(auroraRgb(reach())); }, type: 'revontuli', secret: 'revontuli' };
+const REVONTULI = { id: 'ss-revontuli', code: 'R-0', name: 'Revontuli', family: 'Löydetyt', rgbAt: auroraRgb, get hex() { return toHex(auroraRgb(reach())); }, type: 'revontuli', secret: 'revontuli' };
 
 export const SECRET_COLORS = [...SAKKA, BETONI, ...LIITU, ...NIMETON, REVONTULI, ...KINGIT];
 export const isSecretColor = (id) => typeof id === 'string' && id.startsWith('ss-');
@@ -95,5 +96,5 @@ export const SECRET_CAPS = [
   { id: 'ss-sulka', pr: { core: [0.9, 0.4, 0.78], ring: [0.03, 1.0, 0.1], halo: 0.06 }, name: 'Sulkacap', cls: 'käsin leikattu', minW: 1.6, maxW: 6.2, flow: 1.6, edge: 0.9, clog: 0.6, shape: 'flat', aspect: 0.15, use: 'ohut sivulle, leveä alas', secret: 'sulkacap' },
 ];
 // shop numbers: price of a can by line, price and life of a cap (set into economy.js by maalit-tyokalut.js)
-export const SECRET_CAN_PRICE = { sakka: 0, betoni: 7.9, liitu: 6.4, nimeton: 4.0, revontuli: 14.9, kingi: 9.9 };
+export const SECRET_CAN_PRICE = { sakka: 4.9, betoni: 7.9, liitu: 6.4, nimeton: 4.0, revontuli: 14.9, kingi: 9.9 };
 export const SECRET_CAP_SHOP = { 'ss-proto': { price: 3, life: 1100 }, 'ss-sulka': { price: 4, life: 1600 } };
