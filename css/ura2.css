@@ -399,6 +399,15 @@
 @keyframes uraLeafBack { 0% { opacity: 0; transform: rotateY(-100deg); } 14% { opacity: 1; } 74% { opacity: 1; transform: rotateY(-2deg); } 100% { opacity: 0; transform: rotateY(0); } }
 @keyframes uraCover { 0%, 34% { transform: perspective(1700px) rotateY(0); opacity: 1; } 88% { opacity: 1; } 100% { transform: perspective(1700px) rotateY(-108deg); opacity: 0; } }
 
+/* ---------- 12 the job strip on the wall: with the lesson card it is the card's own head, elsewhere it keeps to a free corner ---------- */
+.ura-hud { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 14px; border-left: 4px solid var(--lane, var(--pink)); border-radius: var(--rm); padding: 7px 9px 7px 12px; background: #121215f0; max-width: min(640px, calc(100% - 24px)); }
+.ura-hud-ico { grid-row: auto; width: 34px; height: 34px; font-size: 16px; border-color: var(--lane, var(--pink)); } .ura-hud-tx { min-width: 0; max-width: 230px; } .ura-hud-row { grid-column: 3; gap: 10px; } .ura-hud-tx b { font: 700 16px/1.2 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ura-hud-tx small { display: block; font: 600 13.5px/1.25 var(--f-ui); color: var(--soft); }
+.ura-hud-ml { min-width: 0; font-size: 13.5px; white-space: nowrap; } .ura-hud-row .btn { min-height: 32px; white-space: nowrap; }
+.ura-hud.lesson { right: auto; max-width: none; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 7px 8px 7px 12px; }
+.ura-hud.lesson .ura-hud-ico, .ura-hud[data-seat="wait"] .ura-hud-ico, .ura-hud[data-seat="bar"] .ura-hud-ico { display: none; } .ura-hud.lesson .ura-hud-tx b { font-size: 15px; } .ura-hud.lesson .ura-hud-row, .ura-hud[data-seat="wait"] .ura-hud-row, .ura-hud[data-seat="bar"] .ura-hud-row { grid-column: 2; } .ura-hud.lesson .ura-hud-ml:empty { display: none; }
+.ura-hud[data-seat="wait"] { top: 46px; bottom: auto; width: 320px; grid-template-columns: minmax(0, 1fr) auto; } .ura-hud[data-seat="bar"] { left: auto; bottom: auto; grid-template-columns: minmax(0, 1fr) auto; }
+#stage.ura-lessonhud > .lcard-stage { margin-top: var(--ura-strip, 0px); max-height: calc(100% - 58px - var(--ura-strip, 0px)); }
+
 @media (max-width: 1500px) {
   .ura-top { gap: 14px; padding: 0 14px; } .ura-logo { font-size: 21px; } .ura-tagname { font-size: 16px; } .ura-brand { gap: 9px; }
   .ura-topbtns { gap: 5px; } .ura-topbtns .btn { padding: 4px 9px; font-size: 14.5px; }
