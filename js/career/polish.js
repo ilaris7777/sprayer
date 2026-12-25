@@ -90,8 +90,9 @@ function mapExtras(state) {
       const [x0, y0] = toPx(a.x, a.y), [x1, y1] = toPx(b.x, b.y), [mx, my] = toPx((a.x + b.x) / 2 + jx, (a.y + b.y) / 2 + jy);
       const done = chain[i + 1].n <= c.d.chapter, next = chain[i].n === c.d.chapter;
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1);
-      if (done) { ctx.strokeStyle = '#ff2d95b0'; ctx.lineWidth = 4 * Math.max(0.7, s); ctx.setLineDash([]); }
-      else if (next) { ctx.strokeStyle = '#ff2d95'; ctx.lineWidth = 2.2; ctx.setLineDash([9, 7]); ctx.lineDashOffset = reduced() ? 0 : -now / 50; }
+      // the road of the chapters stays in the background: the moving pink line belongs to the next job (map.js)
+      if (done) { ctx.strokeStyle = '#ff2d9548'; ctx.lineWidth = 3 * Math.max(0.7, s); ctx.setLineDash([]); }
+      else if (next) { ctx.strokeStyle = '#2b2520a0'; ctx.lineWidth = 1.8; ctx.setLineDash([8, 6]); }
       else { ctx.strokeStyle = '#2b252040'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 6]); }
       ctx.stroke();
     }

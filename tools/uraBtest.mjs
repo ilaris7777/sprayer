@@ -29,13 +29,15 @@ const SPEC = {
   4: { n: 17, types: { tilaus: 6, exam: 5, jury: 2, battle: 2, sopimus: 1, keikka: 1 }, band: [6, 6.5], money: 3200, rep: 1100, rank: 3, enterRep: 1730, lessons: ['p3-3d-palikka', 'p3-fade', 'p3-piece', 'p5-tela-pohja', 'p5-sivellin'], rivals: ['myrsky'] },
   5: { n: 16, types: { festari: 3, tilaus: 3, exam: 4, jury: 2, battle: 2, sopimus: 1, keikka: 1 }, band: [6.5, 7], money: 4500, rep: 1100, rank: 4, lessons: ['p4-neon', 'p4-kromi', 'p4-candy', 'p5-muraali'], rivals: ['halla'] },
 };
+// The trunk of the first version (c4-01 …). Routes, side stories and learning jobs are checked by uracheck.mjs.
+const TRUNK = (m) => /^c\d-(?!v|00)/.test(m.id);
 const PAINTING = ['jury', 'tilaus', 'festari', 'battle'];
 const texts = (m) => [m.title, m.brief, ...[m.intro, m.win, m.lose, m.params?.scene].flatMap((ls) => (ls || []).map((l) => l[1])), ...(m.params?.client?.wants || []), m.params?.theme, m.params?.goal].filter(Boolean);
 const seeds = new Set();
 let enterRep = SPEC[4].enterRep;
 
 for (const n of [4, 5]) {
-  const S = SPEC[n], all = MISSIONS.filter((m) => m.chapter === n), story = all.filter((m) => !m.optional);
+  const S = SPEC[n], all = MISSIONS.filter((m) => m.chapter === n && TRUNK(m)), story = all.filter((m) => !m.optional);
   console.log(`-- luku ${n}: ${story.length} keikkaa + ${all.length - story.length} valinnaista`);
   check(story.length === S.n, `chapter ${n}: ${story.length} story missions (spec ${S.n})`);
   const byType = {}; story.forEach((m) => (byType[m.type] = (byType[m.type] || 0) + 1));
