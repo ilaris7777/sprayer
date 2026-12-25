@@ -2,11 +2,14 @@
 // Each arc: somebody shows it, the player tries it, then proves it on a real wall, and the last mission turns.
 // In this half the player stops copying and starts deciding: planning, colour, reading a wall, style, teaching.
 // Arcs, ch 4: Vorna and Rautio (1-3), Samu's three browns (4-6), Ruusu counts (7-9), one can (10), Raami's big piece (11-13).
+// Arcs, ch 5: Aaro's dark room (1-3), the chrome king (4-6), Mirja's tape measure (7-8), two vanishing points (9-10), double exposure (11-13).
 import { registerMissions, registerCheck } from '../missions.js';
 import { registerNpc } from '../world.js';
 import { CAN_ML } from '../economy.js';
 
 registerNpc({ id: 'rautio', name: 'Rautio', role: 'Kilpailija', color: '#b8743f', writer: 'rautio', bio: 'Takoo viistekirjaimensa kuin raudasta. Ei ole koskaan omistanut viivainta.' });
+registerNpc({ id: 'taiga', name: 'Taiga', role: 'Kilpailija', color: '#4f9f8a', writer: 'taiga', bio: 'Rakentaa kirjaimet kahdella pakopisteellä. Ei arvaa mitään, ei edes säätä.' });
+registerNpc({ id: 'taisto', name: 'Lakka-Taisto', role: 'Eläkkeellä oleva automaalari', color: '#c7ced6', bio: 'Maalasi ovia ja lokasuojia neljäkymmentä vuotta. Ei ole koskaan myöntänyt, että pinnassa olisi roska.' });
 
 // constraints.purkkiaMax: 3 = at most three cans of spray for the whole job (the emulsion of roller and brush is not counted)
 const cans = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -96,12 +99,12 @@ L([
     brief: 'Tilda kuuli kolmesta ruskeasta ja tuli käymään sata värimallia laukussa. Hänen mielestään ruskea ilman oikeaa naapuria on perunaa ilman suolaa.',
     intro: [
       ['tilda', 'Kolme ruskeaa! Mä melkein itkin bussissa. Siitä tulee joko pataa tai mutaa.'],
-      ['tilda', 'Yksi väri on pääruoka, toinen lisuke ja kolmatta vain ripaus. Jos kaikki on pääruokaa, kukaan ei maista mitään.'],
+      ['tilda', 'Vaalea, keskisävy ja tumma samasta padasta. Ja päälle ripaus jotain ihan muuta, muuten kukaan ei maista mitään.'],
       ['tilda', 'Omalle porukalle tää on ilmaista. Muilta mä pyytäisin pullan.', { crew: 'savykartta' }],
       ['tilda', 'Sä et tullut meidän pöytään, mutta reseptit ei ole salaisia. Pullan saat silti maksaa.', { not: { crew: 'savykartta' } }],
     ],
     win: [
-      ['tilda', 'Maistuu! Vaalea ja tumma tekee työn, keskisävy vain pitää niitä kädestä.'],
+      ['tilda', 'Maistuu! Vaalea ja tumma tekee työn, keskisävy pitää niitä kädestä ja ripaus saa kehut.'],
       ['tilda', 'Siristä silmiä ennen kuin ostat purkin. Jos kaksi väriä sulaa yhteen, sä tarvitset niistä vain toisen.'],
     ],
     lose: [['tilda', 'Nyt kaikki on yhtä suolaista. Yksi väri saa hallita, muut kumartaa.']],
@@ -259,5 +262,249 @@ L([
     constraints: { timeMin: 24, minColors: 4 }, estimateCans: [3, 5],
     reward: { money: 80, rep: 30, rel: { raami: 1 }, flags: { viimeinenValo: true }, skill: { outline: 3 }, note: { id: 'oq-valo', npc: 'raami', title: 'Yksi valo auki', text: 'Pajakoulun takaseinässä on sinun piecesi, josta puuttuu yksi valkoinen piste. Raami sanoo, että se kuuluu seuraavalle.' } },
     penalty: { money: 20, rep: 9 },
+  },
+]);
+
+// ---------------------------------------------------------------- chapter 5
+L([
+  // --- Aaro's dark room: what glows, and what only thinks it does
+  {
+    id: 'oq-5-1', chapter: 5, type: 'mentori', title: 'Aaron pimiö', giver: 'aaro', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Aaro on pimentänyt alikulun huoltokopin mustalla kankaalla. Sisällä on lamppu, jonka hän osti suljetusta tanssipaikasta. Sen valossa maalit kertovat, mitä ne oikeasti ovat.',
+    intro: [
+      ['aaro', 'Ovi kiinni! Hyvä. Tää on ultraviolettia. Tää on ainoa lamppu, joka ei imartele ketään.'],
+      ['aaro', 'Katso! Neon hehkuu ja sun kengännauhat hehkuu, mutta valkoinen maali sammuu. Se vain luuli hehkuvansa.'],
+      ['aaro', 'Tavallisessa valossa hehku pitää rakentaa itse. Tumma ympärille, pehmeä kajo, vaalea ydin. Tee mulle putki, joka surisee.'],
+    ],
+    win: [
+      ['aaro', 'Se surisi! Mä melkein hain sähkömiehen.'],
+      ['', 'Kun lamppu kääntyy, seinästä nousee esiin vanha pinkki kirjain. Joku on harjoitellut täällä ennen sinua.'],
+      ['aaro', 'Toi on Hallan, viime syksyltä. Se kävi täällä yhden kerran. Se ei sanonut mitään, se nyökkäsi lampulle.'],
+    ],
+    lose: [['aaro', 'Kajo ja putki on yhtä kirkkaita, joten kumpikaan ei hehku. Kajo kauempaa ja kevyemmin!']],
+    requires: { missions: ['c5-01'] },
+    params: { lesson: 'p4-neonputki', minScore: 64, note: 'Hehku on kolme kerrosta: tumma ympärille, pehmeä kajo kaukaa ja vaalea ydin viimeisenä. Ilman tummaa mikään ei hehku.', skill: { erikois: 2 } },
+    reward: { money: 0, rep: 12, rel: { aaro: 1 } },
+  },
+  {
+    id: 'oq-5-2', chapter: 5, type: 'mentori', title: 'Lyhdyn alla', giver: 'kajo', district: 'keskusta', spot: 'keskusta-kellohalli',
+    brief: 'Kellohallin kujalla palaa yksi lyhty ja Kajon termari höyryää. Hän on maalannut tässä satoja öitä ja tietää, millä tavalla värit valehtelevat lyhdyn alla.',
+    intro: [
+      ['kajo', 'Tän lyhdyn alla keltainen ja valkoinen on sama väri. Sininen on musta. Vihreästä ei tiedä kukaan.'],
+      ['kajo', 'Mä kirjoitan purkin kylkeen teipille värin nimen ennen kuin aurinko laskee. Ekana yönä mä en kirjoittanut.'],
+      ['kajo', 'Mä toin sun kupin kontista. Se kulkee nyt mukana.', { crew: 'yovuoro' }],
+      ['kajo', 'Kahvia riittää, vaikka sä nukut öisin.', { not: { crew: 'yovuoro' } }],
+    ],
+    win: [['kajo', 'Valo tulee vain tuolta, ja sä uskoit sitä. Moni maalaa yöllä niin kuin olisi päivä.']],
+    lose: [['kajo', 'Sä laitoit valoa joka puolelle. Lyhtyjä on yksi. Kaikki muu on yötä.']],
+    requires: { missions: ['oq-5-1'] },
+    params: { lesson: 'p4-reunavalo', lesson2: 'p4-yovalo', minScore: 64, note: 'Lyhdyn valo syö värejä: keltainen ja valkoinen näyttää samalta, sininen mustalta. Merkitse purkit, kun on vielä valoisaa.', skill: { fade: 2 } },
+    reward: { money: 0, rep: 12, rel: { kajo: 1 } },
+  },
+  {
+    id: 'oq-5-3', chapter: 5, type: 'jury', title: 'Yksi sulake', giver: 'aaro', district: 'keskusta', spot: 'keskusta-kellohalli',
+    brief: 'Aaro pitää kellohallin kujalla valoharjoituksen ennen välierää. Kolmekymmentä lamppua, yleisöä ja vanha sulaketaulu. Maalaa työ, joka hehkuu, kun kaikki palaa.',
+    intro: [
+      ['aaro', 'Kolmekymmentä lamppua ja yksi sulake. Se on kestänyt jo kymmenen vuotta!'],
+      ['kajo', 'Kymmenen vuotta on sulakkeelle pitkä aika.'],
+      ['aaro', 'Kide lähetti sulle terveisiä. Ne haluaa, että hehkuu niin kuin mainoksessa.', { sponsor: 'kide' }],
+    ],
+    win: [
+      ['', 'Kesken aplodien napsahtaa. Kuja pimenee, neon sammuu seinään ja yleisö kaivaa puhelimet esiin.'],
+      ['aaro', 'Mä näen sen silti! Vaalea ja tumma kantaa, vaikka hehku meni. Sä rakensit siihen varavirran!'],
+      ['kajo', 'Nyt sä osaat maalata yöllä.'],
+    ],
+    lose: [['aaro', 'Lamput palaa, mutta siristä silmiä. Pelkkää pinkkiä sumua. Muoto ensin, hehku vasta sitten!']],
+    requires: { missions: ['oq-5-2', 'c5-04'] }, skills: { erikois: 2, fade: 2 },
+    params: { wall: 'yotiili', seed: 47503, minScore: 6.5, theme: 'Hehkuva piece omalla tagillasi. Sen pitää pysyä luettavana, vaikka lamput sammuisivat.', prove: ['neon', 'highlight'] },
+    constraints: { timeMin: 22, minColors: 4, maxColors: 7 }, estimateCans: [2, 4],
+    reward: { money: 110, rep: 30, rel: { aaro: 1 }, items: [{ can: 'n3', line: 'neon', n: 1 }], flags: { sulake: true }, note: { id: 'oq-varavirta', npc: 'aaro', title: 'Varavirta', text: 'Neon tarvitsee lampun, vaalea ja tumma eivät tarvitse mitään. Rakenna ensin työ, joka kestää sähkökatkon.' } },
+    penalty: { money: 28, rep: 9 },
+  },
+  // --- the chrome king: an old car painter, three thin coats and a name nobody asked for
+  {
+    id: 'oq-5-4', chapter: 5, type: 'mentori', title: 'Pakoputki', giver: 'taisto', district: 'haarala', spot: 'haarala-pyora',
+    brief: 'Teron pyöräpajan naapurissa on autotalli, jonka ovi on ollut kiinni kymmenen vuotta. Nyt se on raollaan. Sisällä on eläkkeellä oleva automaalari ja pakoputki, joka kiiltää kuin uusi.',
+    intro: [
+      ['taisto', 'Sinäkö se maalaat purkeilla? Pyyhi hihat, ennen kuin tulet sisään.'],
+      ['taisto', 'Katso tätä putkea. Siinä ei ole yhtään harmaata. Siinä on taivas, räystäs ja mun vanha naama.'],
+      ['taisto', 'Pyöreä pinta on neljä raitaa. Valo, väri, tumma, ja ihan reunassa vielä vähän valoa takaisin. Sen viimeisen kaikki unohtaa.'],
+    ],
+    win: [['taisto', 'No niin. Se on pyöreä. Mä luulin, että purkilla saa vain sotkua.'], ['taisto', 'Älä kerro Terolle, että mä kehuin.']],
+    lose: [['taisto', 'Tummin on sulla ihan reunassa. Siirrä sitä vähän sisemmäs. Reunaan kimpoaa valo takaisin.']],
+    requires: { chapter: 5 },
+    params: { lesson: 'p3-sylinteri', minScore: 64, note: 'Pyöreässä pinnassa tummin kohta ei ole reunassa vaan vähän sen sisäpuolella. Reunaan palaa valo, joka kimpoaa ympäristöstä.', skill: { fade: 2 } },
+    reward: { money: 0, rep: 12, rel: { taisto: 1 } },
+  },
+  {
+    id: 'oq-5-5', chapter: 5, type: 'harjoitus', title: 'Kolme ohutta', giver: 'taisto', district: 'haarala', spot: 'haarala-pyora',
+    brief: 'Taisto on kastellut autotallin lattian, ettei pöly nouse. Kromi, candy ja kymmenen minuuttia kerrosten välissä. Hänellä on munakello, eikä hän myönnä sen olevan munakello.',
+    intro: [
+      ['taisto', 'Pöly on ainoa vihollinen, jota mä olen ikinä kunnioittanut. Siksi lattia on märkä.'],
+      ['taisto', 'Lakka on kolme ohutta kerrosta. Yksi paksu on valuma, joka ei vain vielä tiedä sitä.'],
+      ['taisto', 'Kun kello soi, saat jatkaa. Mä olen istunut tässä tuolissa kaksi vuotta, kymmenen minuuttia kerrallaan.'],
+    ],
+    win: [['taisto', 'Syvä. Tuohon voisi pudota. Tuollaisia ovia mä tein, kun sua ei vielä ollut.'], ['taisto', 'Tunnetko sä museon Leenan? Siellä on yksi vaunu, jota mä en ole käynyt katsomassa.']],
+    lose: [['taisto', 'Kiire näkyy. Kello ei soinut, ja sä koskit siihen silti.']],
+    requires: { missions: ['oq-5-4', 'c5-10'] },
+    params: { lessons: ['p4-kromi', 'p4-candy'], min: 8 },
+    reward: { money: 5, rep: 8, note: { id: 'oq-kello', npc: 'taisto', title: 'Munakello', text: 'Kolme ohutta kerrosta, kymmenen minuuttia välissä. Candy tummuu joka kerroksella, joten pidä käsi tasaisena.' } },
+  },
+  {
+    id: 'oq-5-6', chapter: 5, type: 'tilaus', title: 'Nimetön kromi', giver: 'leena', district: 'ratavarsi', spot: 'rata-museo',
+    brief: 'Museovaunun kyljessä on ollut kromikirjaimet ja punainen lakka. Vanhassa valokuvassa niistä näkyy puolet. Leena haluaa ne takaisin, ja Taisto tuli kantamaan purkkeja.',
+    intro: [
+      ['leena', 'Puolet näkyy kuvassa. Loput on valitettavasti arvailua.'],
+      ['taisto', 'Ei ole.'],
+      ['leena', 'Anteeksi, kuka te olettekaan?'],
+      ['taisto', 'Mä vain kannan purkkeja.'],
+    ],
+    win: [
+      ['leena', 'Arkistossa on joka ruuvin hinta. Maalarin kohdalla lukee vain "maalari".'],
+      ['taisto', 'Kesätyö. Mä olin kuudentoista. Ei kukaan kysynyt.'],
+      ['', 'Leena ojentaa sinulle tussin ja vaunun kulman. Annat tussin eteenpäin. Taiston käsi tärisee vähän, mutta teksti on suora.'],
+    ],
+    lose: [['taisto', 'Kromi on harmaata, jos se ei saa mustaa viereensä. Ja lakka meni kerralla. Kello, muistatko.']],
+    requires: { missions: ['oq-5-5', 'c2-06'] }, skills: { erikois: 2 },
+    params: {
+      wall: 'wagon', seed: 47506, minScore: 6.6, theme: 'Sana RATA tai oma tagisi: kromikirjaimet, candy punainen lakka ja yksi valkoinen välähdys.', prove: ['chrome', 'candy', 'highlight'],
+      client: { name: 'Rautatiemuseo', colors: ['m0', 'k0'], size: 'museovaunun kylki, noin 5 x 2 m', wants: ['Kromi, musta raja ja välähdys', 'Lakka ohuina kerroksina', 'Ei valumia pellillä'] },
+    },
+    constraints: { timeMin: 22, minColors: 3, maxColors: 6, requireColors: ['m0', 'k0'] }, estimateCans: [2, 4],
+    reward: { money: 150, rep: 34, rel: { leena: 1, taisto: 2 }, items: [{ can: 'k0', line: 'candy', n: 1 }, { can: 'm0', line: 'chrome', n: 1 }], flags: { taistonNimi: true }, skill: { erikois: 3 }, note: { id: 'oq-taisto', npc: 'taisto', title: 'Vaunun kulma', text: 'Kulmassa lukee nyt pienellä: T., kesätyö. Se odotti yli viisikymmentä vuotta, että joku ojentaa tussin.' } },
+    penalty: { money: 38, rep: 10 },
+  },
+  // --- Mirja's tape measure: grid, scale, ten steps back
+  {
+    id: 'oq-5-7', chapter: 5, type: 'mentori', title: 'Mirjan mittanauha', giver: 'mirja', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Mirjalla on kansiossa pieni luonnos ja laukussa mittanauha, jota hän ei lainaa kenellekään. Tänään hän näyttää, miten arkin kokoisesta kuvasta tulee kymmenen metriä.',
+    intro: [
+      ['mirja', 'Paperi on arkin kokoinen ja seinä kymmenen metriä. Siinä välissä on ruudukko ja aika paljon kävelyä.'],
+      ['mirja', 'Yhtä monta ruutua molempiin. Sitten sä siirrät yhden ruudun kerrallaan etkä mieti koko kuvaa ollenkaan.'],
+      ['mirja', 'Ja joka rivin jälkeen kymmenen askelta taakse. Mä lasken ne ääneen. Se kuuluu virkaan.'],
+    ],
+    win: [
+      ['mirja', 'Se on sama kuva. Lautakunnassa on kolme ihmistä, jotka ei uskoisi tätä, ja yksi niistä on insinööri.'],
+      ['', 'Mittanauhan kotelossa on kulunut nimilappu: M. Saarela, kuvataidelinja.'],
+    ],
+    lose: [['mirja', 'Kolmas rivi lähti vaeltamaan. Tarkista ensin ruudun kulmat, sitten vasta viiva.']],
+    requires: { missions: ['c5-01'] },
+    params: { lesson: 'p5-muraali', lesson2: 'p4-luonnoksesta', minScore: 62, note: 'Piirrä luonnokseen ja seinään sama ruudukko ja siirrä yksi ruutu kerrallaan. Joka rivin jälkeen kymmenen askelta taakse.', skill: { sommittelu: 2 } },
+    reward: { money: 0, rep: 12, rel: { mirja: 1 } },
+  },
+  {
+    id: 'oq-5-8', chapter: 5, type: 'tilaus', title: 'Hakemus neljätoista', giver: 'mirja', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Kulttuuritoimen kaapista löytyi vanha hakemus: luonnos ilman nimeä, yksi sana, kaksi sinistä ja paljon tyhjää. Se hylättiin aikanaan. Mirja haluaa nähdä sen vihdoin seinällä.',
+    intro: [
+      ['mirja', 'Perustelu oli, että se ei kanna kauas. Mä haluaisin nyt vain tarkistaa asian.'],
+      ['raami', 'Kuka sen piirsi?'],
+      ['mirja', 'Hakija oli unohtanut nimensä. Semmoista sattuu.'],
+      ['mirja', 'Sulla on muutenkin kansio täynnä mun papereita. Tää on niistä vanhin.', { route: 'muraali' }],
+    ],
+    win: [
+      ['', 'Kymmenen askelta taakse. Tällä kertaa Mirja ei laske ääneen.'],
+      ['mirja', 'Se kantaa. Se olisi kantanut silloinkin.'],
+      ['', 'Luonnoksen reunassa on sama käsiala kuin mittanauhan kotelossa. Et sano siitä mitään. Mirja huomaa, ettet sano.'],
+    ],
+    lose: [['mirja', 'Läheltä kaunis, mutta kymmenen askeleen päässä se hajoaa. Isommat muodot ja enemmän tyhjää. Niin siinä luonnoksessakin on.']],
+    requires: { missions: ['oq-5-7'], tools: ['tela'] }, skills: { sommittelu: 2, valine: 2 },
+    params: {
+      wall: 'underpass', seed: 47508, minScore: 6.6, criteria: { sommittelu: 6 }, theme: 'Sana MERI tai oma tagisi isona: telapohja, kaksi sinistä ja reilusti tyhjää ympärille.', prove: ['roller', 'layers'],
+      client: { name: 'Kivisataman kulttuuritoimi', colors: ['c128', 'c125'], size: 'alikulun toinen seinä, noin 10 x 3 m', wants: ['Luettava kymmenen askeleen päästä', 'Pohja telalla', 'Tyhjä tila on osa kuvaa'] },
+    },
+    constraints: { timeMin: 24, maxColors: 5, useTools: ['roller'], requireColors: ['c128', 'c125'] }, estimateCans: [2, 4],
+    reward: { money: 150, rep: 34, rel: { mirja: 1 }, items: [{ pot: 'c128', ml: 1000 }], flags: { mirjanLuonnos: true }, skill: { sommittelu: 3 }, note: { id: 'oq-mirja', npc: 'mirja', title: 'Hakemus neljätoista', text: 'Hylätty kerran, maalattu nyt. Mirja sanoo, että kaapissa on vielä kolmetoista muuta.' } },
+    penalty: { money: 38, rep: 10 },
+  },
+  // --- two vanishing points: Taiga does not guess
+  {
+    id: 'oq-5-9', chapter: 5, type: 'mentori', title: 'Kaksi pakopistettä', giver: 'taiga', district: 'keskusta', spot: 'keskusta-kaappi',
+    brief: 'Taiga on vetänyt sähkökaapista narun kadun yli lyhtypylvääseen ja toisen kukkakaupan ovelle. Ohikulkijat hyppivät yli. Taigan mielestä he voisivat myös kiertää.',
+    intro: [
+      ['taiga', 'Pakopiste ei ole tässä. Se on tuolla pylväässä. Toinen on kukkakaupan oven yläkulmassa.'],
+      ['taiga', 'Muut arvaa kulman ja korjaa sitä sitten tunnin. Mä en arvaa. Mä laitan narun.'],
+      ['taiga', 'Sulla on Vornan viivain. Mä tunnen ton naarmun. Se ei anna sitä kenellekään.', { flag: 'vornanViivain' }],
+    ],
+    win: [['taiga', 'Joka särmä osuu pylvääseen. Mä tarkistin kahdesti, koska eka kerta olisi voinut olla tuuria.']],
+    lose: [['taiga', 'Vasen puoli menee pisteeseen ja oikea sinne, minne sattuu. Naru on tuossa. Käytä sitä.']],
+    requires: { missions: ['c5-06'] },
+    params: { lesson: 'p3-3d-2pp', minScore: 64, note: 'Vie pakopisteet kauas toisistaan, vaikka seinän ulkopuolelle. Pystyviivat pysyy pystyssä, kaikki muu menee kohti pistettä.', skill: { d3: 2 } },
+    reward: { money: 0, rep: 12, rel: { taiga: 1 } },
+  },
+  {
+    id: 'oq-5-10', chapter: 5, type: 'battle', title: 'Kolme astetta', giver: 'taiga', district: 'keskusta', spot: 'keskusta-kaappi',
+    brief: 'Taiga haluaa battlen sähkökaapilla, jossa on oikea kulma valmiina. Kaksitoista minuuttia ja ensimmäistä kertaa ilman narua. Se ei ollut hänen ideansa.',
+    intro: [
+      ['taiga', 'Kaupunki vei narun. Joku oli kompastunut siihen kesken puhelun.'],
+      ['taiga', 'Mä tiedän, missä pisteet on. Mä en vain näe niitä. Se on eri asia, ja mä inhoan sitä.'],
+      ['taiga', 'Harmaa Linja maksaa mulle battleista. Tästä ei maksa kukaan. Tää on mukavampaa.', { route: 'crew' }],
+    ],
+    win: [
+      ['taiga', 'Mä arvasin oikean laidan. Ekaa kertaa elämässä. Se meni kolme astetta pieleen.'],
+      ['', 'Se vino kirjain on koko kaapin paras. Se näyttää siltä kuin se olisi juuri lähdössä jonnekin.'],
+      ['taiga', 'Älä kerro Vornalle.'],
+    ],
+    lose: [['taiga', 'Sun pisteet liikkui kesken battlen. Päätä ne ennen ensimmäistä vetoa ja luota niihin.']],
+    requires: { missions: ['oq-5-9'] }, skills: { d3: 2 },
+    params: { rival: 'taiga', limitMin: 12, mustWin: true, wall: 'kaappi', seed: 47510, prove: ['d3'] }, estimateCans: [1, 3],
+    reward: { money: 100, rep: 30, lossRep: 6, rel: { taiga: 1 }, items: [{ cap: 'needle', n: 1 }, { cap: 'pocket', n: 1 }], flags: { taigaArvasi: true }, skill: { d3: 3 } },
+    penalty: { money: 25, rep: 9 },
+  },
+  // --- double exposure: two names on one wall, and whose the other one is
+  {
+    id: 'oq-5-11', chapter: 5, type: 'mentori', title: 'Rikkinäinen kamera', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Raami etsi suodatinpusseja ja löysi kenkälaatikon. Siinä on valokuva, jossa on kaksi seinää päällekkäin, koska kamera ei kelannut. Se on hänestä ainoa hyvä kuva, jonka hän on ottanut.',
+    intro: [
+      ['raami', 'Filmi jäi jumiin. Kaksi kuvaa samassa ruudussa. Mä luulin, että mä pilasin molemmat.'],
+      ['raami', 'Sullakin on yksi seinä, joka on olemassa enää kuvassa. Sä tiedät siis, mistä mä puhun.', { picked: { 'c2-v1': 'kuva' } }],
+      ['raami', 'Sä buffasit kerran oman seinäsi itse. Mulla ei ole ikinä ollut pokkaa siihen.', { picked: { 'c2-v1': 'buffaa' } }],
+      ['', 'Kuvassa on kaksi nimeä. Toinen on Raamin. Toisen päällä on Raamin peukalo.'],
+    ],
+    win: [['raami', 'Kumpikaan ei peitä toista. Se on vaikeampaa kuin miltä se kuulostaa, enkä mä nyt puhu maalista.']],
+    lose: [['raami', 'Toinen meni liian paksuksi ja söi ensimmäisen. Ohuemmin. Kummankin pitää saada hengittää.']],
+    requires: { missions: ['c5-10'] },
+    params: { lesson: 'p4-kaksoisvalotus', minScore: 64, note: 'Kaksi nimeä mahtuu samaan kohtaan, jos pohja on kirkas ja kerrokset ohuita. Kumpikaan ei peitä toista, ne sekoittuu.', skill: { kirjain: 2 } },
+    reward: { money: 0, rep: 12 },
+  },
+  {
+    id: 'oq-5-12', chapter: 5, type: 'valinta', title: 'Toinen nimi', giver: 'raami', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Alikulun vapaa seinä on sinun yhden illan. Luonnoksessa on sinun tagisi ja sen alla kohta, johon mahtuu toinen nimi.',
+    params: {
+      goal: 'Päätä, kenen nimi tulee sinun nimesi alle', ask: 'Kenen nimi tulee sun nimen alle?', lead: 'Kaksi nimeä samassa kohdassa. Molemmat voi lukea, jos niin haluaa.',
+      scene: [
+        ['', 'Raami katsoo luonnosta pitkään ja kääntää sen toisin päin. Se ei auta.'],
+        ['raami', 'Oma nimi on helppo. Sen osaa jokainen toy.'],
+        ['raami', 'Toisen nimi pitää tarkoittaa.'],
+      ],
+      options: [
+        { id: 'raami', name: 'Raami', short: 'R', color: '#e2d09e', body: ['Hän antoi sulle ensimmäisen purkin.', 'Hän tulee sanomaan, että se on liikaa.'], perk: 'Raami muistaa tämän', set: { flags: { kaksoisnimi: 'raami' }, rel: { raami: 1 } }, line: 'Alle tulee Raami.', after: [['raami', 'Älä nyt. Laita joku nuorempi.'], ['', 'Hän ei kuitenkaan lähde pois.']] },
+        { id: 'halla', name: 'Halla', short: 'H', color: '#9fd3e6', body: ['Samat seinät, eri puolet.', 'Hänen nimeään ei ole kukaan muu maalannut.'], perk: 'Halla muistaa tämän', when: { rel: { halla: 1 } }, why: 'Halla ei vielä luota sinuun', set: { flags: { kaksoisnimi: 'halla' }, rel: { halla: 1 } }, line: 'Alle tulee Halla.', after: [['halla', 'Satamassa mä pyysin sua maalaamaan mun crewin nimen. Sä sanoit ei. Nyt sä maalaat mun.', { flag: { hallaTarjous: 'ei' } }], ['halla', 'Kaksi ällää. Tarkista ne.']] },
+        { id: 'crew', name: '{crew}', short: 'CR', color: '#7fd1ff', body: ['Yksi sana, monta kättä.', 'Siitä tulee ahdas, ja niin kuuluukin.'], perk: 'Crew muistaa tämän', when: { crew: true }, why: 'Vaatii crewin', set: { flags: { kaksoisnimi: 'crew' }, rel: { crew: 1 } }, line: 'Alle tulee {crew}.', after: [['@crew', 'Meidän kaikkien nimi sun alla? Ahdasta. Tee se silti.']] },
+        { id: 'tyhja', name: 'Jätä se tyhjäksi', short: '?', color: '#b4b5b8', body: ['Joku puuttuu vielä.', 'Sä et tiedä, kuka se on. Seinä voi odottaa.'], perk: 'Kohta pysyy auki', set: { flags: { kaksoisnimi: 'tyhja' } }, line: 'Alle jää tyhjä kohta.', after: [['raami', 'Tyhjäkin on nimi. Se vain odottaa kantajaansa.']] },
+      ],
+    },
+    requires: { missions: ['oq-5-11'] },
+    reward: { money: 0, rep: 8 },
+  },
+  {
+    id: 'oq-5-13', chapter: 5, type: 'jury', title: 'Kaksi nimeä', giver: 'raami', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Yksi ilta, yksi seinä ja kaksi nimeä samassa kohdassa. Kirkas pohja, ohuet kerrokset ja hermot, jotka kestävät sen, että kumpikaan ei ole päällimmäisenä.',
+    intro: [
+      ['raami', 'Kromi tai valkoinen alle ja läpikuultava päälle. Aloita siitä, jonka haluat nähdä toisena.'],
+      ['raami', 'Mä menen tohon portaille. En mä katso. Mä juon kahvia siihen suuntaan.'],
+    ],
+    win: [
+      ['', 'Alikulkuun tulija lukee ensin sinun nimesi. Kolmen askeleen päässä siitä tulee toinen.'],
+      ['raami', 'Sä laitoit mut alle. Sieltä mä olen aina katsonutkin.', { flag: { kaksoisnimi: 'raami' } }],
+      ['halla', 'Molemmat voi lukea. Se on harvinaista.', { flag: { kaksoisnimi: 'halla' } }],
+      ['@crew', 'Mä luin sen bussista. Ensin sä, sitten me. Juuri niin päin.', { flag: { kaksoisnimi: 'crew' } }],
+      ['raami', 'Siinä on kolo yhdelle nimelle. Joku kasvaa siihen vielä. Ne kasvaa aina.', { flag: { kaksoisnimi: 'tyhja' } }],
+    ],
+    lose: [['raami', 'Toinen nimi hukkui. Se on aina se toinen, joka hukkuu, ellei siitä pidä kiinni.']],
+    requires: { missions: ['oq-5-12'] }, skills: { erikois: 2, kirjain: 2 },
+    params: { wall: 'underpass', seed: 47513, minScore: 6.6, theme: 'Kaksi nimeä päällekkäin: oma tagisi ja se, jonka valitsit. Molempien pitää näkyä.', prove: ['special', 'layers'] },
+    constraints: { timeMin: 22, minColors: 3 }, estimateCans: [2, 4],
+    reward: { money: 100, rep: 32, items: [{ can: 'k1', line: 'candy', n: 1 }], flags: { kaksiNimea: true }, skill: { erikois: 3 } },
+    penalty: { money: 25, rep: 10 },
   },
 ]);
