@@ -51,6 +51,24 @@ if (run('brief')) {
     if (id !== 'c3-10') await page.locator('.urk-vs').scrollIntoViewIfNeeded().catch(() => {}); await shot(`ohje-${id}`); await ev(() => document.querySelector('.ura-brief[open]').close());
   }
 }
+const cutIn = (sel) => ev((sel) => [...document.querySelectorAll(sel)].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'auto').map((e) => `${e.className}: ${e.textContent.slice(0, 40)}`), sel);
+if (run('result')) { // a find, the third win in a row and what else the city has to say, all at once
+  await ev(() => { const c = window.__app.ura.career; c.d.coll.meta.find = -40; c.d.rivals.kiisu = { w: 2, l: 1, s: 2, last: 'w', weak: 'vari', mood: 0 }; window.__res('c2-09', { score: 7.9, show: true, extra: { rival: 'kiisu', res: 'win', me: 7.9, them: 6.1 } }); });
+  await page.waitForSelector('.ura-result[open]'); await wait(1500); const t = await page.locator('.ura-result').innerText(); check(/Löytö:/.test(t) && !/undefined|NaN/.test(t), 'result: a find'); check(/vinkki/i.test(t), 'result: a friend');
+  await page.locator('.urk-says').scrollIntoViewIfNeeded(); await wait(300); await shot('tulos'); check(await page.locator('.urk-says > *').count() <= 3, 'three lines at most'); await ev(() => document.querySelector('.ura-result[open]').close());
+}
+if (run('book')) {
+  await ev(() => { // the collections of a career on its way
+    const u = window.__app.ura, c = u.career, t = Date.now(), K = c.d.coll, put = (s, ids) => { for (const [i, id] of ids.entries()) (K[s] ||= {})[id] ||= t - 1e6 + i * 1000; };
+    put('loydot', ['kinnas', 'ruutupaperi', 'avain', 'rannekello', 'matkalippu', 'sotilas', 'solmu', 'pulloposti', 'lusikka', 'kasetti']); put('kahvit', ['valkoinen', 'teatteri', 'toiseksi', 'maalimuki']); put('capit', ['skinny', 'nyfat', 'astrofat']);
+    put('varit', ['g0', 'g1', 'g7', 'g3', 'c101', 'c102', 'c103', 'c104', 'c113', 'c114', 'c115', 'c116', 'c125', 'c126', 'c110', 'c111', 'c138', 'c105', 'n2', 'm0']);
+    for (let i = 0; i < 12; i++) window.__res('c2-02', { score: 6 }); c.d.coll.meta.titles.push('kahvit', 'sarja'); c.save(); u.hub.render();
+  });
+  const open = async (tab) => { await page.click('#uraBookBtn'); await page.waitForSelector('.ura-book[open]'); await page.click(`.ura-tab[data-tab="${tab}"]`); await wait(500); };
+  await open('kokoelmat'); await shot('kokoelmat'); const c1 = await cutIn('.urk-koko b, .urk-koko small, .urk-koko span, .urk-koko p'); check(!c1.length, `collections, cut texts: ${c1.join(' / ') || 'none'}`);
+  await page.locator('.urk-chip.pick').nth(1).click(); check(/kahvikaveri|käsi|lisänimi/i.test(await page.locator('.urk-coverlab small').innerText()), `title: ${await page.locator('.urk-coverlab small').innerText()}`);
+  await page.locator('.urk-set.seinat').scrollIntoViewIfNeeded(); await wait(250); await shot('kokoelmat-2'); await ev(() => document.querySelector('.ura-book[open]').close());
+}
 //MORE
 console.log(errors.length ? `console: ${errors.slice(0, 5).join('\n')}` : 'no console errors'); console.log(bad || errors.length ? `${bad} PROBLEMS` : 'ALL OK');
 await browser.close(); process.exit(bad || errors.length ? 1 : 0);

@@ -18,7 +18,7 @@ import { clockOf } from './clock.js';
 import { ROTATING } from './kaupunki/kalenteri.js';
 import { RIVALS, RIVAL_IDS, WRITER_COLORS } from './kaupunki/kilpailijat.js';
 import { TURNS, WISHES, TURN_PAY, CLAIM_BAR, BATTLE_PAY, WEAK } from './kaupunki/vuorot.js';
-import { say, learnCriteria, luck, pickBy, at, pts, dayOf, weekAt, jobDay, nextMonday, whereOf, districtOf, districtOpen, nameOf, genOf, cap1 } from './kaupunki/apu.js';
+import { say, learnCriteria, luck, pickBy, at, pts, dayOf, weekAt, jobDay, nextMonday, whereOf, districtOf, districtOpen, nameOf, genOf, cap1, doneList } from './kaupunki/apu.js';
 
 for (const id of RIVAL_IDS) if (!NPCS[id]) registerNpc({ id, name: WRITER_BY_ID[id].name, role: 'Kilpailija', color: WRITER_COLORS[id] || '#8d8f93', writer: id, bio: WRITER_BY_ID[id].bio });
 
@@ -89,7 +89,11 @@ export function onMonday(career, { day, week }) {
   const known = who.filter((id) => metRival(career, id)), w = pickBy(known.length && luck(career, 'tuttu', week) < 0.75 ? known : who, luck(career, 'varaaja', week));
   k.lastClaim = w; k.claim = { spot: pickBy(spots, luck(career, 'seinä', week)), w, score: Math.round((at(CLAIM_BAR, ch) + luck(career, 'pisteet', week) * 0.5) * 10) / 10, from: day, to: nextMonday(day) };
 }
-onCareer((career) => { career.on('monday', (x) => onMonday(career, x)); career.on('result', (out) => onResult(career, out)); });
+function backfill(career) { // an old save: the battles painted before the rivals had a memory
+  const k = clockOf(career), R = (career.d.rivals ||= {}); if (k.riv0) return; k.riv0 = 1;
+  for (const m of doneList(career)) { const id = m.type === 'battle' && !m.rivalOf ? m.params?.rival : null, ms = career.ms(m.id); if (id && WRITER_BY_ID[id] && !R[id]) R[id] = { w: 1, l: Math.min(3, ms.fails || 0), s: 1, last: 'w', weak: null, mood: 0, at: 0 }; }
+}
+onCareer((career) => { backfill(career); career.on('monday', (x) => onMonday(career, x)); career.on('result', (out) => onResult(career, out)); });
 
 // ---------- rematches on the board ----------
 export function offers(career) { // the due meetings, oldest first, two at most

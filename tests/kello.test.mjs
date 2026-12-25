@@ -80,3 +80,31 @@ test('rivals claim a wall now and then and new challengers turn up', () => {
 test('every rival has all the lines and a mission of their own', () => {
   for (const id of RIVAL_IDS) { const r = RIVALS[id]; for (const k of ['uusinta', 'revanssi', 'kiltti', 'eka', 'win', 'lose', 'kaveri', 'vuoro', 'vpois', 'vjaa']) assert.ok(r[k]?.length, `${id}.${k}`); assert.ok(r.vinkki && r.gift && r.title); assert.deepEqual(checkCond(r.when), []); for (const s of r.spots) assert.ok(A.KNOWN_SPOTS.includes(s), `${id} ${s}`); assert.ok(M.MISSION_BY_ID[`uu-${id}`]); }
 });
+
+// ---------- collections ----------
+const C = await import('../js/career/collections.js'), L = await import('../js/career/kaupunki/loydot.js');
+const { CAP_BY_ID } = await import('../js/data/caps.js'), { COLOR_BY_ID, PALETTE } = await import('../js/data/palette.js');
+test('the lost things, cups, presents and stickers are complete', () => {
+  assert.equal(L.FINDS.length, 24); assert.equal(new Set(L.FINDS.map((f) => f.id)).size, 24); for (const d of ['haarala', 'ratavarsi', 'satama', 'tehdas', 'keskusta', 'vesitorni']) { assert.equal(L.FINDS.filter((f) => f.d === d).length, 4); assert.ok(L.STICKERS[d]); }
+  for (const x of [...L.FINDS, ...L.CUPS]) { assert.ok(x.name && x.text.length > 30 && x.text.length <= 150, x.id); assert.equal(x.pic.length, 3); assert.match(x.pic[1], /^#[0-9a-f]{6}$/); }
+  for (const s of L.SETS) { assert.ok(s.steps.every((q, i) => !i || q.n > s.steps[i - 1].n)); for (const q of s.steps) { assert.ok(q.sticker || q.gift || q.title); if (q.sticker) assert.ok(L.STICKERS[q.sticker]); if (q.title) assert.ok(L.TITLES[q.title]); if (q.gift) assert.ok(COLOR_BY_ID[q.gift.can] || CAP_BY_ID[q.gift.cap]); } }
+  assert.deepEqual(checkCond({ coll: { loydot: 3 } }), []);
+});
+test('finds: about one result in ten, never close together, never a long dry spell', () => {
+  let finds = 0, n = 0; const gaps = [];
+  for (let seed = 1; seed <= 12; seed++) { const c = fresh({ chapter: 6, created: seed * 7919 }); let last = 0; for (let i = 1; i <= 60; i++) { const id = ['c1-05', 'c2-02', 'c3-01', 'c4-05', 'c5-12', 'c6-02'][i % 6], out = result(c, id, { ok: i % 4 > 0, score: 6 }); n++; if (out.city?.some((l) => l.find && L.FIND_BY_ID[l.find])) { finds++; gaps.push(i - last); last = i; } } }
+  const share = finds / n; assert.ok(share > 0.075 && share < 0.125, `share ${share.toFixed(3)}`); assert.ok(Math.min(...gaps) >= 4); assert.ok(Math.max(...gaps) <= 13);
+});
+test('a finished step gives one present per result, a colour family gives a can', () => {
+  const c = fresh({ chapter: 6 }); let stickers = 0;
+  for (const id of ['c1-05', 'c1-10', 'c2-02', 'c2-09', 'c2-06', 'c2-08']) { const out = result(c, id); stickers += (out.city || []).filter((l) => l.cls === 'set').length; assert.ok((out.city || []).filter((l) => l.cls === 'set').length <= 1); }
+  assert.equal(C.collCount(c, 'seinat'), 6); assert.ok(c.d.coll.meta.stickers.includes('tiili')); assert.equal(stickers, 1);
+  const cans = c.cansOf('c102').length, out = result(c, 'c1-05', { extra: { colors: ['c101', 'c102', 'c103', 'c104'] } }); assert.equal(C.collCount(c, 'varit'), 1);
+  const later = out.city?.some((l) => /Väriperhe Keltainen/.test(l.text)) ? out : result(c, 'c1-05'); assert.ok(later.city.some((l) => /Väriperhe Keltainen/.test(l.text))); assert.equal(c.cansOf('c102').length, cans + 1); assert.ok(met({ coll: { varit: 1 } }, c));
+  result(c, 'c1-05', { worn: ['skinny', 'nyfat', 'universal'] }); assert.equal(C.collCount(c, 'capit'), 2);
+});
+test('a full set gives a title, and an old save finds its walls in the collection', () => {
+  const c = fresh({ chapter: 7 }); for (const p of PALETTE) C.collect(c, 'varit', p.id); const texts = []; for (let i = 0; i < 22; i++) texts.push(...(result(c, 'c1-05').city || []).map((l) => l.text)); assert.equal(C.titleNow(c), 'Värien vartija'); assert.ok(texts.some((t) => /Lisänimesi on nyt/.test(t)));
+  const old = new S.Career({ v: 1, tag: 'VANHA', rep: 900, rank: 2, chapter: 3, money: 5, inv: { cans: [], caps: {}, tools: {}, pots: [], nextId: 1 }, unlocked: { districts: [], spots: [], chapters: [1] }, missions: { 'c1-05': { st: 'done', done: 1 }, 'c2-02': { st: 'done', done: 2 }, 'c1-12': { st: 'done', done: 1, fails: 2 } }, flags: {}, notes: [], stats: { done: 4, failed: 2, aborted: 0 } }, 1); S.setCurrent(old);
+  assert.deepEqual(C.collItems(old, 'seinat').sort(), ['haarala-nuta', 'rata-tunneli']); result(old, 'c1-05');
+});
