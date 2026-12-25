@@ -129,7 +129,7 @@ registerMissions([
       ['tuisku', 'Huomenta. Varo, se on märkä. Siis seinä. Me ollaan kuivia.'],
       ['', 'Sora avaa tuolin, istuu ja katsoo teidän seinää puoli tuntia. Se ei sano siitä mitään. Se ei myöskään katso muualle.'],
     ],
-    lose: [['jonna', 'Vartti meni, ja seinä jäi kesken. Onneksi ne ei tule huomennakaan.']],
+    lose: [['jonna', 'Vartti meni, ja seinä jäi kesken. Onneksi Vanamo ei tule huomennakaan.']],
     requires: { missions: ['rc-4-2'] }, skills: { viiva: 1, taytto: 1 },
     params: { wall: 'underpass', seed: 8404, minScore: 6.0, prove: ['outline'], theme: 'Throw-up tai dub yhdessä vartissa: iso koko, reilu täyttö ja outline. Ei aikaa epäröidä.', startToast: 'Vartti on kulunut. Seinä on teidän, kunnes seuraava varaus alkaa.' },
     constraints: { timeMin: 14, maxColors: 3 },
@@ -138,7 +138,7 @@ registerMissions([
   },
   {
     id: 'rc-4-5', chapter: 4, route: R, type: 'valinta', title: 'Kuusitoista minuuttia', giver: 'sora', district: 'ratavarsi', spot: 'rata-ratapiha',
-    brief: 'Toinen aamu, toinen seinä, sama termari. Sora ei ole koskaan myöhästynyt mistään. Tänään kello on varttia yli, ja ratapihan aita on tyhjä.',
+    brief: 'Toinen aamu, toinen seinä, sama termari. Sora on tähän asti tullut aina minuutilleen. Tänään kello on varttia yli, ja ratapihan aita on tyhjä.',
     params: {
       goal: 'Päätä, kenen vuoro on',
       ask: 'Kenen aita?',
@@ -254,7 +254,7 @@ registerMissions([
   },
   {
     id: 'rc-4-10', chapter: 4, route: R, type: 'battle', title: 'Kahdeksan harmaata', giver: 'taiga', district: 'tehdas', spot: 'tehdas-ratapiha',
-    brief: 'Harmaa Linja ei maalaa itse, se palkkaa. Taigan työ on pitää pistoraiteen aita mahdollisimman tylsänä. Taiga on ammattilainen, joten siitä on tullut todella, todella tylsä.',
+    brief: 'Harmaa Linja ei maalaa itse, se palkkaa. Taigan työ on pitää pistoraiteen aita mahdollisimman tylsänä. Taiga on ammattilainen, joten aidasta on tullut todella, todella tylsä.',
     intro: [
       ['taiga', 'Sora palkkasi mut, kun purkin pitää nyt sihistä. Se sihisee. Kahdeksan sävyä harmaata.', { flag: { kalenteri: 'vartti' } }],
       ['taiga', 'Sora palkkasi mut ehtimään avoimille vuoroille ensin. Mä ehdin. Kahdeksan sävyä harmaata.', { flag: { kalenteri: 'avoin' } }],
@@ -295,7 +295,7 @@ registerMissions([
   },
   {
     id: 'rc-4-k', chapter: 4, route: R, type: 'battle', title: 'Varattu seinä', giver: 'sora', district: 'satama', spot: 'satama-halli',
-    brief: 'Kaupunki antaa haastaa yhden varauksen. Harmaa Linja valitsi seinän, te valitsitte ajan. Varastohallin päätyä pitelee Rautio, joka on hionut harmaansa vatupassilla. Koko crew tulee mukaan, ja sä seisot keskellä.',
+    brief: 'Kaupunki antaa haastaa yhden varauksen. Harmaa Linja valitsi seinän, te valitsitte ajan. Varastohallin päätyä pitelee Rautio, joka on hionut harmaansa vatupassin kanssa. Koko crew tulee mukaan, ja sä seisot keskellä.',
     intro: [
       ['sora', 'Lauantai, kaksitoista. Varastohalli. Varattu kahdelle.'],
       ['rautio', 'Yhdeksän kerrosta harmaata. Ei yhtään virhettä, mä mittasin. Se on ihan kuollut, mutta sitä ei kysytty.'],
@@ -557,7 +557,8 @@ registerMissions([
       ['@crew', 'Tuhat yötä mä olen valvonut. En mä ole kertaakaan miettinyt, kuka puuttuu aamulla.', YVR],
       ['@crew', 'Tuisku on meidän keitossa se kaneli. Et huomaa sitä ennen kuin se loppuu.', SVK],
       ['@crew', 'Viikko sitten kolme laatikkoa, nyt kuusi. Mä laskin ne uudestaan ja uudestaan, eikä luku pienene.', BTK],
-      ['@crew', 'Ei sanota Tuiskulle vielä mitään. Pidetään sille ensin hyvä jami.'],
+      ['@crew', 'Ei sanota Tuiskulle vielä mitään. Pidetään sille ensin hyvä jami.', { not: { flag: { laatikot: 'kerrottu' } } }],
+      ['@crew', 'Mä luulin, että mä olin jo tottunut ajatukseen. En ollut. Pidetään sille hyvä jami.', { flag: { laatikot: 'kerrottu' } }],
     ],
     lose: [['jonna', 'Tuota nuolta seuraamalla ajaa mereen. Käännetään auto ja yritetään uudestaan.']],
     requires: { when: { any: [{ done: 'rc-5-8a' }, { done: 'rc-5-8b' }] }, why: 'Hoida ensin jamin paikka kuntoon' }, skills: { outline: 2, sommittelu: 2 },
@@ -742,8 +743,9 @@ registerMissions([
     id: 'rc-6-5', chapter: 6, route: R, type: 'battle', title: 'Kaksoisvaraus', giver: 'halla', district: 'satama', spot: 'satama-halli',
     brief: 'Jäähyväisseinän pitää näkyä laivaan, joten se voi olla vain varastohallin meren puolella. Perjantaille on kaksi varausta. Toinen on crewin. Toisen kohdalla lukee Halla.',
     intro: [
-      ['halla', 'Mä varasin tämän kuukausi sitten. Teidän säännöillä.'],
-      ['halla', 'Purkin pitää sihistä vartissa. Mun sihisi kahdessa minuutissa. Te vielä kaivoitte kahvia.', { flag: { kalenteri: 'vartti' } }],
+      ['halla', 'Arvasin, että se olet sä. Mä varasin tämän kuukausi sitten. Teidän säännöillä.', { rel: { halla: 4 } }],
+      ['halla', 'Mä varasin tämän kuukausi sitten. Teidän säännöillä. En teidän takia.', { relBelow: { halla: 4 } }],
+      ['halla', 'Purkin pitää sihistä vartissa. Mun sihisee kahdessa minuutissa. Te kaivatte silloin vielä kahvia.', { flag: { kalenteri: 'vartti' } }],
       ['halla', 'Avoin vuoro on sen, joka ehtii ensin. Mä ehdin. Te olitte järjestämässä.', { flag: { kalenteri: 'avoin' } }],
       ['piki', 'Kerrotaan sille, miksi me tarvitaan juuri perjantai.'],
       ['@crew', 'Ei. Se antaisi sen säälistä, ja Tuisku haistaisi sen laivaan asti.'],
@@ -839,6 +841,7 @@ registerMissions([
       ['', 'Tuisku katsoo seinää, sitten metriä tyhjää. Se ottaa sulta valkoisen purkin ja maalaa yhden pisteen. Peukalonpään kokoisen.'],
       ['@crew', 'Piste kuuluu loppuun.'],
       ['tuisku', 'Niin. Mä laitoin sen alkuun. Nyt teidän on pakko jatkaa.'],
+      ['', 'Laiva kääntyy, ja vasen reuna näkyy viimeisenä. Laiturilla on yksi tulppa, pystyssä.'],
       ['piki', 'Kuka nyt aloittaa vasemmalta?'],
     ],
     lose: [['@crew', 'Laiva on tunnin myöhässä. Joskus maailma on reilu. Uusi pohja, ja vasen reuna jätetään rauhaan.']],
@@ -855,7 +858,7 @@ registerMissions([
 registerMissions([
   withBrief({
     id: 'rc-7-1', chapter: 7, route: R, type: 'tilaus', title: 'Seinäkalenteri', giver: 'mirja', client: 'mirja', district: 'haarala', spot: 'haarala-pyora',
-    brief: 'Kaupungilla oli rahaa varausjärjestelmään. Nyt sillä on järjestelmän ohjekirja. Kalenteri annettiin crewille, ja Tero antoi rullaoven, jossa rivit on valmiina. Siitä tulee ensimmäinen seinäkalenteri, joka on seinä.',
+    brief: 'Kaupungilla oli rahaa varausjärjestelmään. Nyt sillä on järjestelmän ohjekirja. Kalenteri annettiin crewille, ja Tero antoi rullaoven, jossa rivit on valmiina. Siitä tulee maailman ensimmäinen seinäkalenteri, joka on ovi.',
     intro: [
       ['mirja', 'Kalenteri on nyt teidän. Mulla on siitä kansio, ja se on tyhjä. Mä en ole koskaan ollut näin helpottunut.'],
       ['tero', 'Ovi on kiinni illasta aamuun, eli juuri silloin, kun te olette hereillä.'],
@@ -885,6 +888,7 @@ registerMissions([
     id: 'rc-7-2', chapter: 7, route: R, type: 'luonnos', title: 'Kortti kaupasta', giver: '@crew', district: 'satama', spot: 'satama-kontti',
     brief: 'Kontin ovenraossa on postikortti ilman lähettäjää. Kuvassa on luvallinen seinä jossain, missä kadunkylttejä on vaikea lausua. Vasemmassa reunassa on pieni valkoinen piste. Oikea reuna on tyhjä.',
     intro: [
+      ['', 'Tuiskun kuppi on yhä naulassaan. Joku pesee sen joka viikko, eikä kukaan myönnä sitä.'],
       ['tuisku', 'TÄÄLLÄ ON YKSI SEINÄ. MÄ KYSYIN, SE ON OK. OIKEA REUNA ON VARATTU. T. KAUPASSA.'],
       ['tuisku', 'PS. SISKO LÄHETTÄÄ TERVEISIÄ.', { flag: { laatikot: 'kysytty' } }],
       ['tuisku', 'PS. TÄÄLLÄ KUKAAN EI TAITA TEIPIN PÄÄTÄ.', { flag: { laatikot: 'teippi' } }],
@@ -893,7 +897,8 @@ registerMissions([
       ['@crew', 'Piirrä sille oikea reuna. Me postitetaan se.'],
     ],
     win: [
-      ['', 'Kuoreen menee luonnos, viisi allekirjoitusta ja rulla teippiä. Kahden viikon päästä tulee valokuva.'],
+      ['', 'Kuoreen menee luonnos, viisi allekirjoitusta, yksi leima ja rulla teippiä. Kahden viikon päästä tulee valokuva.', JAETTU],
+      ['', 'Kuoreen menee luonnos, viisi allekirjoitusta ja rulla teippiä. Kahden viikon päästä tulee valokuva.', KIELLETTY],
       ['', 'Oikea reuna on maalattu täsmälleen niin kuin sä piirsit sen. Kuvan alalaidassa on märkä kengänjälki.'],
     ],
     lose: [['poly', 'Hieno, mutta se huutaa. Tuisku lukee kuiskauksia.']],
@@ -938,11 +943,12 @@ registerMissions([
     win: [
       ['', 'Kuusi nimeä samalla viivalla. Vasemmassa reunassa on pienin, ja sen edessä valkoinen piste.'],
       ['sora', 'Keskiviikko, kuusitoista. Seitsemäs paikka. Varaaja: Sora.', JAETTU],
-      ['', 'Se vetää harmaan viivan. Sitten se lainaa sun oranssia ja kirjoittaa viivan päälle nimensä, vähän liian isolla.', JAETTU],
+      ['', 'Se vetää harmaan viivan. Sitten se lainaa sun purkkia ja kirjoittaa viivan päälle nimensä, aivan liian oranssina.', JAETTU],
       ['', 'Seitsemänteen kohtaan ei maalaa kukaan. Siinä lukee liidulla VARATTU. Sora seisoo sen edessä, tuoli kainalossa.', KIELLETTY],
       ['sora', 'Hyvä tyhjä.', KIELLETTY],
       ['raami', 'Kolme sääntöä mä sulle opetin. Tuossa on neljäs, enkä mä keksinyt sitä. Paikkaa ei pidetä joltakulta. Se pidetään jollekulle.'],
-      ['', 'Illalla kontin seinään lyödään seitsemäs naula. Siihen ripustetaan yksi kuppi liikaa.'],
+      ['', 'Illalla kontin seinään lyödään kaksi uutta naulaa. Toinen on Soran kupille. Toinen on seuraavalle.', JAETTU],
+      ['', 'Illalla kontin seinään lyödään yksi uusi naula. Siihen ripustetaan kuppi, joka on taas yksi liikaa. Se on seuraavalle.', KIELLETTY],
     ],
     lose: [['kerttu', 'Ei hätää. Lupa on voimassa huomiseen, ja painetta meillä riittää talon puolesta.']],
     requires: { missions: ['rc-7-3', 'c7-08'] }, skills: { kirjain: 3, outline: 3, sommittelu: 3 },
