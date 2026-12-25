@@ -10,8 +10,9 @@ export function startLoop({ tick, draw, getCap }) {
     lastRaf = now;
     if (now - simT > 250) simT = now - 250; // avoid spiral after a stall
     while (simT + dt * 1000 <= now) { simT += dt * 1000; tick(dt, simT); }
-    const cap = getCap();
-    if (!cap || now - lastDraw >= 1000 / cap - 1) { draw(now, now - lastDraw); lastDraw = now; }
+    // a limit is kept as an average: 60 on a 144 Hz screen is 60 pictures a second, not every third refresh (48)
+    const cap = getCap(), gap = cap ? 1000 / cap : 0;
+    if (!gap || now - lastDraw >= gap - 1) { draw(now, now - lastDraw); lastDraw = gap && now - lastDraw < gap * 2 ? Math.min(now, lastDraw + gap) : now; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

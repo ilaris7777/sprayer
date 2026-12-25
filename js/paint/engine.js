@@ -70,7 +70,7 @@ export class PaintEngine {
   }
   // Dirty areas as rectangles: runs of dirty tiles per tile row, merged with the row below when they match.
   takeDirtyRects() {
-    if (this.dx1 < 0) return [];
+    if (this.dx1 < 0) return (this.lastRects = []);
     const tw = this.tw, T = this.tiles, out = [], open = new Map();
     for (let ty = 0; ty < this.th_; ty++) {
       const next = new Map();
@@ -85,7 +85,7 @@ export class PaintEngine {
     }
     for (const r of out) { r.w = Math.min(r.w, this.W - r.x); r.h = Math.min(r.h, this.H - r.y); }
     this.resetDirty();
-    return out;
+    return (this.lastRects = out); // [nakyma] the view draws only these parts of the screen again
   }
 
   wetAt(c) {

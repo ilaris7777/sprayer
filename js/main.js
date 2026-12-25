@@ -111,10 +111,19 @@ app.actions = actions;
 createWallLook(app);
 for (const f of FEATURES) { try { f.init(app, view, actions); } catch (e) { console.error('feature', f.id, e); } }
 view.resize();
-new ResizeObserver(() => { view.resize(); if (app.eng) view.clampPan(); }).observe($('#stage'));
+// a new size wipes the canvas: draw at once, before the browser shows the empty one
+new ResizeObserver(() => { view.resize(); if (app.eng) { view.clampPan(); view.draw(performance.now()); } }).observe($('#stage'));
 $('#fps').hidden = !app.settings.showFps;
 
-let frames = 0, fpsT = performance.now(), lvlT = 0, simMs = 0, drawMs = 0, worst = 0, lastNow = 0;
+// what the paint levels in the backpack and the can state show, as one number: the page is touched only when it changes
+function levelsKey() {
+  let k = app.wetTool ? 7 : 1;
+  const real = app.settings.realism; k = k * 31 + (real === 'rento' ? 1 : real === 'hardcore' ? 2 : 3);
+  for (const c of app.cans) k = (k * 131 + Math.round(c.frac * 100) * 3 + Math.round((c.wload ?? 1) * 100) * 307) % 9007199254;
+  const c = app.can; k = (k * 131 + Math.round(c.fill) * 11 + (c.shake > 0.7 ? 2 : c.shake > 0.35 ? 1 : 0) + (c.clogged ? 5 : 0) + app.sel * 17 + (c.spares === Infinity ? 0 : c.spares * 1009)) % 9007199254;
+  const w = app.wet[app.tool]; return w ? (k * 131 + Math.round(w.load * 100)) % 9007199254 : k;
+}
+let frames = 0, fpsT = performance.now(), lvlT = 0, lvlK = -1, lvlAt = 0, simMs = 0, drawMs = 0, worst = 0, lastNow = 0;
 loop = startLoop({
   tick: (dt, t) => { const t0 = performance.now(); app.tick(dt, t); simMs += performance.now() - t0; },
   getCap: () => app.settings.fpsCap,
@@ -126,7 +135,7 @@ loop = startLoop({
     frames++;
     // fps counter (Asetukset): also where the frame time goes, so lag can be pinned down
     if (now - fpsT > 500) { if (app.settings.showFps) $('#fps').textContent = `${Math.round(frames * 1000 / (now - fpsT))} fps · ${loop.displayHz} Hz · simulaatio ${(simMs / frames).toFixed(1)} ms · piirto ${(drawMs / frames).toFixed(1)} ms · pisin ${Math.round(worst)} ms`; frames = 0; fpsT = now; simMs = 0; drawMs = 0; worst = 0; }
-    if (now - lvlT > 120 && app.eng) { lvlT = now; refreshLevels(app); }
+    if (now - lvlT > 120 && app.eng && !view.wasCovered) { lvlT = now; const k = levelsKey(); if (k !== lvlK || now - lvlAt > 1000) { lvlK = k; lvlAt = now; refreshLevels(app); } }
   },
 });
 

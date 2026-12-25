@@ -52,9 +52,9 @@ export function buildUI(app, view, actions) {
   $('#newWall').onclick = async () => { if (await mayLeave()) actions.changeWall(app.settings.wall, true); };
   $('#undo').onclick = () => app.undo();
   $('#redo').onclick = () => app.redo();
-  $('#zoomBtn').onclick = () => view.fit();
-  $('#zoomIn').onclick = () => view.zoomTo(app.view.s * 1.25);
-  $('#zoomOut').onclick = () => view.zoomTo(app.view.s / 1.25);
+  $('#zoomBtn').onclick = () => view.fit(true);
+  $('#zoomIn').onclick = () => view.zoomBy(1.25);
+  $('#zoomOut').onclick = () => view.zoomBy(1 / 1.25);
   $('#savePng').onclick = () => actions.savePng();
   $('#saveWork').onclick = () => actions.saveWork();
   $('#menuBtn').onclick = () => { app.studioSeen = true; actions.showMenu(); };
@@ -68,9 +68,9 @@ export function buildUI(app, view, actions) {
   $('#newPaste').onclick = () => actions.openPaste();
   $('#peelAll').onclick = () => app.peelAll();
   $('#mini canvas').onclick = (e) => {
-    const r = e.target.getBoundingClientRect(), v = app.view, { W, H } = app.eng;
+    const r = e.target.getBoundingClientRect(), { W, H } = app.eng;
     const px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
-    v.ox = view.cssW / 2 - px * v.s; v.oy = view.cssH / 2 - py * v.s; view.clampPan(); app.emit('zoom');
+    view.panTo(px, py);
   };
   buildPalette(app);
   bindTopBar(app); bindCapScroll(); guardEditors(actions);

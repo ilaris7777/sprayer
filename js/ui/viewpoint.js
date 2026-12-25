@@ -77,10 +77,10 @@ export function createViewpoint(app) {
   function open() {
     if (!root) build();
     if (lessonVp()) sel = 'auto';
-    root.hidden = false; buttons(); draw();
+    root.hidden = false; root.style.display = 'flex'; buttons(); draw();
     clearInterval(timer); timer = setInterval(() => { if (!root.hidden && !document.hidden) draw(); }, 250);
   }
-  function close() { if (root) root.hidden = true; clearInterval(timer); timer = 0; }
+  function close() { if (root) { root.hidden = true; root.style.display = 'none'; } /* [nakyma] the inline flex beat [hidden]: the window never closed */ clearInterval(timer); timer = 0; }
 
   function draw() {
     const comp = app.viewer && app.viewer.comp, eng = app.eng;
