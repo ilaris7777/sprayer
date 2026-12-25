@@ -11,7 +11,7 @@ const LEAN = [-1.1, .8, -.6, 1.2]; // how the papers lie, in degrees
 export function choose({ cls = '', kicker = '', title = '', lead = '', lines = [], cards = [], decline = null, later: laterTxt = 'Mietin vielä', remember = 'Valintasi muistetaan' }) {
   return new Promise((resolve) => {
     const d = dialog(`wide urad-choice ${cls}`), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let picked = null; const born = performance.now();
+    let picked = null;
     const head = el('div', 'urad-choice-h'); head.tabIndex = -1;
     head.append(el('small', 'ura-kicker', kicker), el('h2', '', title));
     if (lead) head.append(el('p', 'muted', lead));
@@ -32,7 +32,7 @@ export function choose({ cls = '', kicker = '', title = '', lead = '', lines = [
       const b = el('button', `btn ${c.disabled ? 'ghost' : 'accent'}`, c.btn || 'Valitse');
       b.disabled = !!c.disabled; b.setAttribute('aria-label', `${c.btn || 'Valitse'}: ${c.name}`);
       b.onclick = () => {
-        if (picked || performance.now() - born < 350) return;
+        if (picked) return;
         picked = c.id; hold(card); row.classList.add('done'); card.classList.add('picked'); setTimeout(() => d.close(), calm ? 0 : 520);
       };
       b.onfocus = () => hold(card);

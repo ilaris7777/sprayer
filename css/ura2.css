@@ -408,6 +408,14 @@
 .ura-hud[data-seat="wait"] { top: 46px; bottom: auto; width: 320px; grid-template-columns: minmax(0, 1fr) auto; } .ura-hud[data-seat="bar"] { left: auto; bottom: auto; grid-template-columns: minmax(0, 1fr) auto; }
 #stage.ura-lessonhud > .lcard-stage { margin-top: var(--ura-strip, 0px); max-height: calc(100% - 58px - var(--ura-strip, 0px)); }
 
+/* ---------- 13 stats: the same frame as the shop, one size for every tab ---------- */
+.ura-dlg.urad-stats { width: min(1120px, 97vw); padding: 0; overflow: hidden; } .urad-stats[open] { display: flex; flex-direction: column; height: min(780px, calc(100vh - 28px)); }
+.urad-stats-h { flex: none; flex-wrap: nowrap; gap: 18px; margin: 0; padding: 13px 22px 0; border-bottom: 1px solid var(--line); background: radial-gradient(60% 200% at 0 0, #ff2d9522, transparent 60%), #1d1d22; } .urad-stats-h h2 { padding-bottom: 12px; font-size: 25px; white-space: nowrap; } .urad-stats-h .ura-wallet { order: 3; margin: 0 0 12px auto; } .urad-stats-h .ura-tabs { margin: 0; align-self: flex-end; }
+.urad-stats-b { flex: 1; min-height: 0; max-height: none; padding: 18px 22px; scrollbar-width: thin; scrollbar-color: #45454d transparent; } .urad-stats > .row.end { flex: none; margin: 0; padding: 10px 22px 12px; border-top: 1px solid var(--line); background: #17171b; } .urad-stats > .row.end .btn { min-height: 38px; padding-inline: 20px; }
+.urad-tile { padding: 12px 15px 13px; background: #151519; border-radius: var(--rm); } .urad-tile small { font: 600 13.5px var(--f-ui); text-transform: none; letter-spacing: 0; } .urad-tile b { font-size: 26px; } .urad-tile span { font-size: 13.5px; }
+.urad-table { font-size: 14.5px; } .urad-table th { font: 600 13.5px var(--f-ui); } .urad-table td, .urad-table th { padding: 5px 7px; } .urad-chart-l, .urad-tip { font-size: 13px; } .urad-stats-b h4 { margin: 18px 0 8px; font: 700 15px var(--f-ui); color: var(--tape); text-transform: none; letter-spacing: 0; }
+.urad-piece figcaption small { font-size: 12.5px; }
+
 @media (max-width: 1500px) {
   .ura-top { gap: 14px; padding: 0 14px; } .ura-logo { font-size: 21px; } .ura-tagname { font-size: 16px; } .ura-brand { gap: 9px; }
   .ura-topbtns { gap: 5px; } .ura-topbtns .btn { padding: 4px 9px; font-size: 14.5px; }
