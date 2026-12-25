@@ -15,7 +15,7 @@ import { registerCond } from '../cond.js';
 // same brewery wall and loses it to you, and remembers.
 
 // The road the player is on. Before the crossroads (c4-00) the first missions read where the hand leans.
-const tie = (r) => ({ any: [{ route: r }, { route: false, lean: r }] });
+const tie = (r) => ({ any: [{ route: r }, { route: false, lean: r, ...(r === 'crew' ? { crew: true } : {}) }] });
 // Lost work is remembered (chapters 4-7): { fails: { 'c4-06': 1 } } = failed at least once before.
 registerCond('fails', (v, c) => Object.entries(v).every(([id, n]) => (c.ms(id).fails || 0) >= n));
 
