@@ -190,7 +190,7 @@ export function createLearn(app, view, actions) {
 
   // ---------- running a lesson ----------
   const card = $('#lessonCard');
-  async function start(id, keepWall = false) {
+  async function start(id, keepWall = false, opts = {}) { // opts.helper: { name, phases: Set of phase indexes }, see "a helper paints some phases"
     const les = BY_ID[id]; if (!les) return;
     const p = plan(les);
     const { B } = p;
@@ -217,7 +217,7 @@ export function createLearn(app, view, actions) {
       app.eng.history = h; app.eng.now += 60;
     }
     app.resetHistory(); app.fullRedraw = true;
-    cur = { les, p, G, phase: 0, scores: [], guides: true, ghost: false };
+    cur = { les, p, G, phase: 0, scores: [], guides: true, ghost: false, helper: opts.helper || null };
     app.lesson = cur;
     actions.setTool('spray');
     view.fitRect(B.region);
@@ -245,6 +245,7 @@ export function createLearn(app, view, actions) {
     if (B.angle != null) app.angle = B.angle;
     if (ph.dial != null) app.setSetting('capDial', ph.dial);
     buildGuides(); renderCard();
+    if (c.helper?.phases.has(k)) return playHelper(); // someone else paints this phase
     c.targets = await calibrate(c.p, k);
     // show the model first, at real speed, then hand over to the player
     if (cur === c && c.phase === k && !c.auto && autoDemoOn() && !c.demoed?.[k]) { (c.demoed ||= {})[k] = true; playDemo(true); }
@@ -258,6 +259,7 @@ export function createLearn(app, view, actions) {
   }
   app.on((w) => {
     if (!cur) return;
+    if (w === 'demoEnd' && cur.helping) return helperDone();
     if (w && w.stroke && cur.shakeAtFirst === undefined) cur.shakeAtFirst = w.stroke.shake;
     if (w === 'demoEnd') {
       cur.demoDone = true; app.rebuildMasks(false, true); renderCard();
@@ -377,10 +379,36 @@ export function createLearn(app, view, actions) {
     app.emit('history'); app.emit('belt'); renderCard();
   }
 
+  // ---------- a helper paints some phases (career missions 'apurina', js/career/types/oppitunti.js) ----------
+  // The helper's phase is played with the virtual hand and stays on the wall: real speed first, then fast. It is not graded.
+  function playHelper() {
+    const c = cur, k = c.phase;
+    c.helping = true; c.demoDone = false; c.demoAuto = false; c.ffNow = false;
+    app.emit({ helperPhase: { k, on: true } });
+    if (c.auto) { paintNow(app.eng, phaseStrokes(c.p, k), c.p.B.cans, { settle: 300, seed: 9 }); return helperDone(); } // tests: at once
+    app.history.begin('Apuri', app.getState());
+    app.demo = new StrokePlayer(app.eng, phaseStrokes(c.p, k), c.p.B.cans, { seed: 9 });
+    app.demoSpeed = (P) => { const ff = c.ffNow || P.T > 12; app.demoFF = ff; return ff ? 8 : 1; };
+    renderCard();
+  }
+  function helperDone() {
+    const c = cur, k = c.phase;
+    if (app.masks.length) app.peelAll();
+    app.rebuildMasks(false, true); app.resetHistory(); app.fullRedraw = true; // the helper's work cannot be undone
+    c.helping = false; c.scores[k] = null;
+    app.emit({ helperPhase: { k, on: false } });
+    if (k < c.p.B.phases.length - 1) enterPhase(k + 1); else finishShared(c);
+  }
+  // the average of the player's own phases; a shared wall is not saved as the player's lesson result
+  function finishShared(c) {
+    const mine = c.scores.filter((s) => s != null), total = Math.round(mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length));
+    app.emit({ lessonDone: { id: c.les.id, total, stars: starsFor(total), scores: c.scores.slice(), helper: c.helper } });
+  }
+
   // ---------- grading ----------
   const dlg = $('#dlgResult');
   function evaluate() {
-    const c = cur; if (!c || app.demo) return;
+    const c = cur; if (!c || app.demo || c.helping) return;
     if (c.demoDone) return app.toast('Pyyhi malli ensin – arvioidaan vain omaa työtäsi');
     if (app.spraying) return;
     const res = compute();
@@ -443,6 +471,7 @@ export function createLearn(app, view, actions) {
   });
   function finish() {
     const c = cur, n = c.p.B.phases.length;
+    if (c.helper) return finishShared(c);
     const total = Math.round(c.scores.reduce((a, b) => a + (b || 0), 0) / n);
     const stars = starsFor(total);
     const old = progress[c.les.id] || {};
