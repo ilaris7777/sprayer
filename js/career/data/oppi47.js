@@ -4,6 +4,7 @@
 // Arcs, ch 4: Vorna and Rautio (1-3), Samu's three browns (4-6), Ruusu counts (7-9), one can (10), Raami's big piece (11-13).
 // Arcs, ch 5: Aaro's dark room (1-3), the chrome king (4-6), Mirja's tape measure (7-8), two vanishing points (9-10), double exposure (11-13).
 // Arcs, ch 6: Myrsky's storm school (1-4), three tones and six o'clock (5-6), Kerttu's curve (7-8), the pipe that is a letter (9-10), less (11-12).
+// Arcs, ch 7: Pilkku's questions (1-3, flag pilkunEka decides what shows on his wall), your own style (4-6), Raami's last exam (7-8, closes the light of oq-4-13).
 import { registerMissions, registerCheck } from '../missions.js';
 import { registerNpc } from '../world.js';
 import { CAN_ML } from '../economy.js';
@@ -725,5 +726,197 @@ L([
     constraints: { timeMin: 20, maxColors: 2 }, estimateCans: [1, 3],
     reward: { money: 120, rep: 36, rel: { tahka: 1 }, items: [{ can: 'g0', line: 'matte', n: 1, ml: 90, label: 'Tähkän musta, melkein tyhjä' }], flags: { tahkanMusta: true }, skill: { sommittelu: 3 }, note: { id: 'oq-vahemman', npc: 'tahka', title: 'Vähemmän', text: 'Kun tuntuu, että jotain puuttuu, astu taakse ja laske kymmeneen. Yleensä jotain on liikaa.' } },
     penalty: { money: 30, rep: 11 },
+  },
+]);
+
+// ---------------------------------------------------------------- chapter 7
+const EKA = (id) => ({ flag: { pilkunEka: id } }); // what the player taught Pilkku first
+L([
+  // --- Pilkku's questions: what you teach first shows on his first wall
+  {
+    id: 'oq-7-1', chapter: 7, type: 'valinta', title: 'Neljäkymmentäyksi kysymystä', giver: 'pilkku', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Pilkulla on vihko, jossa on neljäkymmentäyksi kysymystä. Sinulla on yksi iltapäivä ja yksi purkki. Jostain on aloitettava.',
+    params: {
+      goal: 'Päätä, mitä opetat Pilkulle ensin', ask: 'Mitä sä opetat Pilkulle ensin?', lead: 'Väärää vastausta ei ole. Mutta se näkyy vielä.',
+      scene: [
+        ['pilkku', 'Eka: miks se tihkuu? Toka: saako maalata koiran? Kolmas: mistä sä tiesit, että sä oot hyvä? Neljäs: onks toi kahvia?'],
+        ['raami', 'On se. Tavallaan.'],
+        ['raami', 'Valitse yksi. Loput se oppii siitä yhdestä.'],
+        ['', 'Muistat oman ensimmäisen iltapäiväsi tässä samassa huoneessa. Purkki oli kylmä ja kaikki muut tuntuivat osaavan.'],
+      ],
+      options: [
+        { id: 'kasi', name: 'Käsi', short: '1', color: '#7fd1ff', body: ['Etäisyys, vauhti ja kulma.', 'Kun käsi osaa, pää saa haaveilla.'], perk: 'Näkyy Pilkun ensimmäisessä seinässä', set: { flags: { pilkunEka: 'kasi' }, rel: { pilkku: 1 } }, line: 'Pilkku oppii ensin käden.', after: [['pilkku', 'Kymmenen samanlaista viivaa? Vaan kymmenen? Mä teen sata!'], ['raami', 'Noin mäkin aloitin sun kanssa.']] },
+        { id: 'nimi', name: 'Oma nimi', short: '2', color: '#ff5fae', body: ['Ensin se, mitä hän haluaa sanoa.', 'Tekniikka tulee kyllä perässä.'], perk: 'Näkyy Pilkun ensimmäisessä seinässä', set: { flags: { pilkunEka: 'nimi' }, rel: { pilkku: 1 } }, line: 'Pilkku oppii ensin oman nimensä.', after: [['pilkku', 'Eli mä SAAN pitää sen salaman? Sä et sanonut mitään, mut sä näytit siltä!'], ['raami', 'Rohkeaa. Mä en ole ikinä uskaltanut aloittaa tuosta.']] },
+        { id: 'katse', name: 'Katsominen', short: '3', color: '#9be564', body: ['Seinä luetaan ennen kuin siihen kosketaan.', 'Purkki pysyy repussa koko päivän.'], perk: 'Näkyy Pilkun ensimmäisessä seinässä', set: { flags: { pilkunEka: 'katse' }, rel: { pilkku: 1 } }, line: 'Pilkku oppii ensin katsomaan.', after: [['pilkku', 'Me siis vaan istutaan ja katsotaan? ...Hei. Toi putki on ihan selvä I.'], ['raami', 'Tuohon multa meni kymmenen vuotta.']] },
+      ],
+    },
+    requires: { missions: ['c7-02'] },
+    reward: { money: 0, rep: 12 },
+  },
+  {
+    id: 'oq-7-2', chapter: 7, type: 'mentori', title: 'Miks se tihkuu?', giver: 'pilkku', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Opettaminen on helppoa niin kauan, kunnes oppilas kysyy miksi. Tee Pilkulle mallisuoritus ja selitä samalla, mitä kätesi tekee. Hän kirjoittaa kaiken ylös, myös yskäisyt.',
+    intro: [
+      ['pilkku', 'Mulla tihkuu aina ja sulla ei ikinä. Onks sulla joku eri purkki? Onks se salaisuus? Mä en kerro!'],
+      ['raami', 'Älä sano, että niin se vain on. Mä sanoin sulle kerran niin, ja sä uskoit.'],
+    ],
+    win: [['pilkku', 'Eli se tihkuu, kun mä mietin! Kun käsi pysähtyy ja sormi ei!'], ['raami', 'Se selitti sen paremmin kuin sä. Niin sen kuuluukin mennä.']],
+    lose: [['pilkku', 'Mä kirjoitin nyt kaks eri vastausta. Kumpi on oikea?'], ['raami', 'Se, jonka käsi tekee. Näytä uudestaan.']],
+    requires: { missions: ['oq-7-1'] },
+    params: { lesson: 'p1-valumat', minScore: 70, note: 'Valuma syntyy, kun käsi pysähtyy ja sormi ei. Näytä oppilaalle ensin ja selitä vasta sitten.', skill: { purkki: 2 } },
+    reward: { money: 0, rep: 14, rel: { pilkku: 1 } },
+    variants: [
+      {
+        when: EKA('nimi'), title: 'Kirjaimet eri perheestä',
+        intro: [
+          ['pilkku', 'Mun kirjaimet näyttää siltä kuin ne olis eri perheistä. Yks on iso, yks on kipee ja yks on lähdössä kotiin.'],
+          ['raami', 'Älä sano, että se on tyyli. Mä sanoin sulle kerran niin, ja sä uskoit.'],
+        ],
+        win: [['pilkku', 'Eli niillä pitää olla samat luut! Sit ne on sisaruksia, vaikka ne riitelis!'], ['raami', 'Se selitti sen paremmin kuin sä. Niin sen kuuluukin mennä.']],
+        params: { lesson: 'p2-anatomia', note: 'Saman sanan kirjaimet on sisaruksia: sama rungon paksuus, sama kallistus, sama rytmi. Koristeet vasta sitten.', skill: { kirjain: 2 } },
+      },
+      {
+        when: EKA('katse'), title: 'Ovi oli auki',
+        intro: [
+          ['pilkku', 'Mä piirsin tagin ja se ei mahtunut. Se meni oven päälle. Ja se ovi oli auki. Nyt siellä lukee PIL ja sisällä KKU.'],
+          ['raami', 'Älä naura. Sulla meni kerran pesukoneen päälle.'],
+        ],
+        win: [['pilkku', 'Eli seinä päättää ensin ja mä vasta sitten. Epistä. Mut okei.'], ['raami', 'Se selitti sen paremmin kuin sä. Niin sen kuuluukin mennä.']],
+        params: { lesson: 'p1-vaaka', lesson2: 'p1-seina', note: 'Katso seinä ennen purkkia: missä ovat reunat, mihin jää tyhjää ja mahtuuko viimeinenkin kirjain.', skill: { sommittelu: 2 } },
+      },
+    ],
+  },
+  {
+    id: 'oq-7-3', chapter: 7, type: 'jam', title: 'Pilkku, eka', giver: 'sanni', district: 'haarala', spot: 'haarala-nuta',
+    brief: 'Nuorisotalon seinäpäivä, samalla seinällä, josta sinä aloitit. Sanni on merkinnyt paikat teipillä, ja yhdessä lukee: PILKKU, EKA. Maalaa oma paikkasi niin, että viereinen uskaltaa aloittaa.',
+    intro: [
+      ['sanni', 'Sä seisoit tossa samassa kohdassa. Sulla oli yksi musta purkki ja ilme, jonka mä muistan vieläkin.'],
+      ['pilkku', 'Mä alan. Siis mä en ala. Mä alan kohta. Voiks joku muu alkaa eka?'],
+      ['nappi', 'Kukaan ei naura! Mä olen sanonut sen jokaiselle erikseen!', { flag: 'nappiPalasi' }],
+      ['pilkku', 'Miks kukaan ei ota tota vasenta reunaa?', { route: 'crew' }],
+      ['@crew', 'Se on varattu. Ota siitä vierestä.', { route: 'crew' }],
+    ],
+    win: [
+      ['', 'Pilkun viivat ovat tasaisia kuin raiteet. Sana on vähän tylsä. Kukaan ei saa sanoa sitä hänelle vielä kahteen vuoteen.', EKA('kasi')],
+      ['', 'Pilkun seinä tihkuu ja vaappuu, mutta jokainen näkee heti, kenen se on. Salama on mukana, ja se on hyvä salama.', EKA('nimi')],
+      ['', 'Pilkku katsoo seinää kaksikymmentä minuuttia ja maalaa kolme. Tagi istuu siihen kuin se olisi aina ollut siinä.', EKA('katse')],
+      ['pilkku', 'Se on siinä! Mä tein sen! Se on siinä vielä huomennakin!'],
+      ['raami', 'Se kolo siellä alikulussa, sun nimen alla. Nyt sä tiedät, kuka siihen mahtuu.', { flag: { kaksoisnimi: 'tyhja' } }],
+    ],
+    lose: [['sanni', 'Sä autoit kaikkia ja oma paikka jäi kesken. Mulle käy niin joka päivä. Maalaa se loppuun, ne katsoo sua.']],
+    requires: { missions: ['oq-7-2'] },
+    params: { wall: 'buff', seed: 47703, writers: ['sirkka', 'poro', 'rosti'], limitMin: 12, theme: 'EKA', minScore: 6.8 }, estimateCans: [1, 3],
+    reward: { money: 40, rep: 34, rel: { sanni: 1, pilkku: 1 }, flags: { pilkunSeina: true }, note: { id: 'oq-pilkku', npc: 'pilkku', title: 'Pilkun vihko', text: 'Kysymys neljäkymmentäkaksi, eri kynällä: "Milloin mä saan opettaa jonkun?"' } },
+    penalty: { money: 10, rep: 10 },
+  },
+  // --- your own style: what is borrowed, what is yours, and who sees it
+  {
+    id: 'oq-7-4', chapter: 7, type: 'jury', title: 'Pirkko lukee ääneen', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Pirkko on lukenut seiniäsi kirjakaupan ikkunasta vuosia. Nyt hän pyytää yhtä työtä, joka on pelkkää sinua. Hän aikoo lukea sen ääneen ja sanoa, missä kohdassa puhuu joku toinen.',
+    intro: [
+      ['pirkko', 'Käsiala on ihmisen ainoa tatuointi, jota hän ei ole itse valinnut. Sanoi joku. Minä, juuri nyt.'],
+      ['pirkko', 'Maalaa nimesi. Minä luen ja kerron, keitä siinä on paikalla.'],
+    ],
+    win: [
+      ['pirkko', 'Tässä varjossa seisoo Vorna viivaimen kanssa.', { done: 'oq-4-3' }],
+      ['pirkko', 'Tämä nuoli on Myrskyn. Kuulen ukkosen.', { done: 'oq-6-4' }],
+      ['pirkko', 'Ja tuo tyhjä kohta on vanhan kuninkaan. Kaunis lainaus.', { done: 'oq-6-12' }],
+      ['pirkko', 'Mutta tässä on yksi mutka, jota en tunne keneltäkään. Siinä kohdassa puhut sinä. Vielä kovin hiljaa.'],
+    ],
+    lose: [['pirkko', 'Luin kolme muuta ihmistä, ja sinut löysin vasta allekirjoituksesta. Kirjoita niin, ettei allekirjoitusta tarvita.']],
+    requires: { missions: ['c7-01'] }, skills: { kirjain: 2, outline: 2 },
+    params: { wall: 'brick', seed: 47704, minScore: 7.2, criteria: { omap: 6.5 }, theme: 'Oma tagisi omalla tavallasi. Ei mallia, ei tilaajaa, ei kenenkään muun temppuja päällimmäisenä.', prove: ['letters', 'outline'] },
+    constraints: { timeMin: 26, minColors: 3 }, estimateCans: [3, 5],
+    reward: { money: 120, rep: 36, rel: { pirkko: 1 }, items: [{ cap: 'calli', n: 2 }], note: { id: 'oq-mutka', npc: 'pirkko', title: 'Yksi mutka', text: 'Pirkko ympyröi valokuvasta yhden kohdan. Se on sama kohta, jota olet yrittänyt korjata koko urasi ajan.' } },
+    penalty: { money: 30, rep: 11 },
+  },
+  {
+    id: 'oq-7-5', chapter: 7, type: 'battle', title: 'Lainattu käsiala', giver: 'halla', district: 'ratavarsi', spot: 'rata-ratapiha',
+    brief: 'Halla on katsonut käsiäsi vuosia ja ilmoittaa maalaavansa tänään sinun tyylilläsi. Viisitoista minuuttia, kaksi samaa käsialaa. Voittaja on se, joka on oikea.',
+    intro: [
+      ['halla', 'Mä maalaan sun tyylillä. Mä osaan sen. Katso itse.'],
+      ['halla', 'Yhtä kohtaa mä en saa oikein. Mä en kerro, mitä.', { noFlag: 'paalleMaalattu' }],
+      ['halla', 'Sä maalasit mun työn yli. Nyt mä maalaan sun tyylin. Mun mielestä se on tasan.', { flag: 'paalleMaalattu' }],
+      ['halla', 'Tunnelissa meitä on kaksi. Mun piti oppia erottamaan.', { route: 'puhdas' }],
+    ],
+    win: [
+      ['halla', 'Se mutka. Sä teet sen joka kerta ja luulet, että se on virhe.'],
+      ['halla', 'Mä harjoittelin sitä kolme viikkoa. Sitä ei voi harjoitella.'],
+      ['halla', 'Tornista sä annoit mulle toisen kyljen. Nyt ollaan melkein tasan.', { flag: 'hallaKutsuttu', noFlag: 'paalleMaalattu' }],
+    ],
+    lose: [['halla', 'Mä olin tänään enemmän sinä kuin sinä. Älä korjaa sitä kohtaa. Mä näin, että sä korjasit sen.']],
+    requires: { missions: ['oq-7-4'] },
+    params: { rival: 'halla', limitMin: 15, mustWin: true, wall: 'ratapiha', seed: 47705 }, estimateCans: [2, 4],
+    reward: { money: 130, rep: 38, lossRep: 8, rel: { halla: 1 }, items: [{ can: 'c125', line: 'matte', n: 1 }, { cap: 'saato', n: 1 }], flags: { omaMutka: true } },
+    penalty: { money: 32, rep: 11 },
+  },
+  {
+    id: 'oq-7-6', chapter: 7, type: 'jury', title: 'Ilman nimeä', giver: 'pirkko', district: 'keskusta', spot: 'keskusta-kirjasto',
+    brief: 'Kolmas seinä ilman tagia, kruunua ja allekirjoitusta. Alikulkuun tulee yksi sana, joka ei ole sinun nimesi. Jos tyyli on oikeasti sinun, sen pitäisi riittää.',
+    intro: [
+      ['pirkko', 'Nimen osaa varastaa kuka tahansa. Nyt katsotaan, mitä jää, kun se otetaan pois.'],
+      ['mirja', 'Lupa on kunnossa, mutta lomakkeessa on kohta "tekijä". Mitä mä kirjoitan siihen?'],
+      ['pirkko', 'Jättäkää se auki. Alikulku täyttää sen itse.'],
+    ],
+    win: [
+      ['mirja', 'Buffausauto soitti alikulusta. Ne kysyi, saako sun työn päälle maalata.'],
+      ['mirja', 'Mä sanoin, että siinä ei ole nimeä. Että mistä te tiedätte, kenen se on.'],
+      ['', 'Puhelimessa oli ollut hetken hiljaista. Sitten joku oli sanonut: "No kyllähän sen nyt näkee."'],
+    ],
+    lose: [['pirkko', 'Kaunis sana, mutta sen olisi voinut kirjoittaa kuka tahansa. Etsi se mutka ja anna sen olla.']],
+    requires: { missions: ['oq-7-5'] }, skills: { kirjain: 3 },
+    params: { wall: 'underpass', seed: 47706, minScore: 7.3, criteria: { omap: 6.8 }, theme: 'Sana KOTI sinun tyylilläsi. Ei tagia, ei kruunua, ei allekirjoitusta.', prove: ['letters', 'outline'] },
+    constraints: { timeMin: 28, minColors: 3 }, estimateCans: [3, 6],
+    reward: { money: 150, rep: 44, rel: { pirkko: 1, mirja: 1 }, items: [{ can: 'c113', line: 'matte', n: 1 }, { can: 'm1', line: 'chrome', n: 1 }], flags: { nimetonSeina: true }, skill: { kirjain: 3, viiva: 3 }, note: { id: 'oq-koti', npc: 'mirja', title: 'Tekijä', text: 'Lomakkeen kohta "tekijä" on yhä tyhjä. Mirja sanoo, ettei kukaan ole kysynyt.' } },
+    penalty: { money: 38, rep: 13 },
+  },
+  // --- Raami's last exam: the questions went into the coffee, and one light is still open
+  {
+    id: 'oq-7-7', chapter: 7, type: 'mentori', title: 'Viimeinen tentti', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Raami on kutsunut sinut viimeiseen tenttiin. Pöydällä on kaksi tuolia, yksi purkki ja kahvinsuodatin, johon hän kirjoitti kysymykset. Sitten hän keitti kahvia.',
+    intro: [
+      ['raami', 'Kolmekymmentä vuotta mä olen kysynyt ihmisiltä asioita. Nyt mä join ne kysymykset.'],
+      ['raami', 'Se on muuten parempaa kuin yleensä.'],
+      ['raami', 'Yhden mä muistan. Purkki on kädessä ja seinä edessä. Mitä sä teet ensin?'],
+    ],
+    win: [
+      ['raami', 'Ravistat. Vaikka olisit kuningas ja koko tori katsoisi. Kaikki muu mitä mä opetin on tullut sen jälkeen.'],
+      ['raami', 'Loput kysymykset on nyt sun. Kysy ne joltain.'],
+    ],
+    lose: [['raami', 'Sä painoit ennen kuin ravistit. Kuninkaille käy niin. Sitten ne ihmettelee, miksi väri on vetistä.']],
+    requires: { missions: ['oq-7-3'] },
+    params: { lesson: 'p1-ravistus', minScore: 70, note: 'Ravista kaksi minuuttia siitä, kun kuula lähtee liikkeelle, ja testaa reunaan. Se on ensimmäinen neuvo ja viimeinen.', skill: { purkki: 2 } },
+    reward: { money: 0, rep: 15 },
+  },
+  {
+    id: 'oq-7-8', chapter: 7, type: 'jury', title: 'Viimeinen valo', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Pajakoulun takaseinä odottaa. Raami haluaa nähdä kaiken kerralla: häivytyksen, outlinen, syvyyden, järjestyksen ja valon. Hän on luvannut olla kerrankin yleisöä eikä opettaja.',
+    intro: [
+      ['raami', 'Häivytys, outline, kolmedee, järjestys, valo. Viisi kysymystä ja yksi seinä. Mä muistin ne sittenkin.'],
+      ['raami', 'Myrsky kävi eilen ovella. Sanoi kiitos ja lähti. Mä olen lukenut ne sen nuolet joka kevät, mutta mä en kertonut.', { flag: 'myrskynNuolet' }],
+      ['pilkku', 'Mä en puhu mitään! Mä vaan katson. Okei, mä puhuin nyt.'],
+    ],
+    win: [
+      ['', 'Raami kaivaa esiin valkoisen purkin. Hän ei ojenna sitä sinulle. Pilkku katsoo purkkia kuin se olisi avain.'],
+      ['raami', 'Yksi piste, tuohon ylös. Se kuuluu aina seuraavalle.'],
+      ['pilkku', 'Entä jos mä pilaan sen?'],
+      ['raami', 'Sitten siinä on sun piste. Niin kävi mullekin.'],
+    ],
+    lose: [['raami', 'Neljä viidestä. Yksi jäi piiloon, ja sä tiedät itse, mikä. Tule huomenna. Mulla on aikaa.']],
+    requires: { missions: ['oq-7-7'] }, skills: { fade: 2, outline: 2, d3: 2 },
+    params: { wall: 'blocks', seed: 47708, minScore: 7.4, theme: 'Kaikki, mitä osaat, omalla tagillasi: häivytetty fill, outline, 3D ja valot oikeassa järjestyksessä.', prove: ['fade', 'outline', 'd3', 'highlight', 'layers'] },
+    constraints: { timeMin: 30, minColors: 4 }, estimateCans: [4, 6],
+    reward: { money: 120, rep: 46, rel: { raami: 1, pilkku: 1 }, items: [{ can: 'g7', line: 'matte', n: 2 }, { cap: 'superskinny', n: 2 }], flags: { raaminTentti: true }, skill: { purkki: 3 }, note: { id: 'oq-piste', npc: 'raami', title: 'Pilkun piste', text: 'Valkoinen piste Pajakoulun takaseinässä on vähän liian iso ja vähän väärässä kohdassa. Kukaan ei aio korjata sitä.' } },
+    penalty: { money: 30, rep: 13 },
+    variants: [{
+      when: { flag: 'viimeinenValo' },
+      brief: 'Pajakoulun takaseinällä on yhä sinun vanha piecesi, josta puuttuu yksi piste. Sen vieressä on tyhjää. Raami haluaa nähdä siinä kaiken kerralla ja on luvannut olla kerrankin yleisöä eikä opettaja.',
+      intro: [
+        ['raami', 'Mä muistin ne kysymykset, kun mä katsoin tuota sun vanhaa pieceä. Häivytys, outline, kolmedee, järjestys, valo. Ne on kaikki siinä.'],
+        ['raami', 'Myrsky kävi eilen ovella. Sanoi kiitos ja lähti. Mä olen lukenut ne sen nuolet joka kevät, mutta mä en kertonut.', { flag: 'myrskynNuolet' }],
+        ['pilkku', 'Miks tosta puuttuu yks valo? Onks se vahinko? Saanko mä korjata sen?'],
+        ['raami', 'Ei ole. Et vielä.'],
+      ],
+    }],
   },
 ]);
