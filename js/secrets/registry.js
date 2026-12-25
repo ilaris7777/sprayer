@@ -14,6 +14,9 @@ export function registerSecret(s) { if (SECRET_BY_ID[s.id]) return Object.assign
 export const foundIn = (career) => SECRETS.filter((s) => career?.d.secrets[s.id]);
 export const foundEver = () => SECRETS.filter((s) => getMeta().secrets[s.id]);
 let app = null, tell = null;
+const early = [];
+export const beforeEvent = (fn) => { early.push(fn); }; // fn(event name or 'app', payload, career), run before the secrets see the event (detect.js keeps app.lastMeasure this way)
+const prepare = (ev, payload, career) => { for (const fn of early) { try { fn(ev, payload, career); } catch (e) { console.error('secrets', ev, e); } } };
 export const setSecretToast = (fn) => { tell = fn; }; // the secrets builder draws its own reveal: fn(secret, career, out)
 export function find(id, career = getCareer(), payload) {
   const s = SECRET_BY_ID[id]; if (!s || !career || career.d.secrets[id]) return false;
@@ -28,8 +31,12 @@ function test(s, ev, payload, career) {
   if (career.d.secrets[s.id] || !met(s.when, career)) return;
   try { if (!s.check || s.check(payload, career, app)) find(s.id, career, payload); } catch (e) { console.error('secret', s.id, e); }
 }
-onCareer((career) => career.on('*', (ev, payload) => { if (ev === 'secret' || ev === 'save') return; for (const s of SECRETS) test(s, ev, payload, career); }));
+onCareer((career) => career.on('*', (ev, payload) => { if (ev === 'secret' || ev === 'save') return; prepare(ev, payload, career); for (const s of SECRETS) test(s, ev, payload, career); }));
 export function initSecrets(a) {
   app = a;
-  app.on((w) => { const c = getCareer(); if (c && w && typeof w === 'object') for (const s of SECRETS) test(s, 'app', w, c); });
+  app.on((w) => {
+    if (!w || typeof w !== 'object') return;
+    const c = getCareer(); prepare('app', w, c);
+    if (c) for (const s of SECRETS) test(s, 'app', w, c);
+  });
 }
