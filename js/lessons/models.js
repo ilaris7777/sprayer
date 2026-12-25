@@ -1,6 +1,6 @@
 // Lesson models for the page: painted in one worker, which goes home after a quiet while. Where workers are slow to
 // start or missing, the page paints them itself, a phase at a time, on a wall baked elsewhere if possible.
-import { paintModel, measureModel, regionWall } from './model.js';
+import { paintModel, measureModel, modelWall } from './model.js';
 import { wallAside } from '../surfaces/baker.js';
 import { isFine } from '../render/compositor.js';
 
@@ -32,5 +32,5 @@ function ask(msg) {
 }
 
 // plan: () => { B, Z, D } of planLesson, needed only on the page. Pictures after each phase (ImageBitmaps, or canvases from the page).
-export const modelImages = (id, word, plan, ppc) => ask({ id, word, ppc }).then((d) => d.images, async () => { const p = plan(); return paintModel(p, ppc, await wallAside(regionWall(p.B, ppc)), breathe); });
-export const modelWidths = (id, word, plan, phase, ppc) => ask({ id, word, ppc, phase }).then((d) => d.widths, async () => { const p = plan(), wall = await wallAside(regionWall(p.B, ppc)); await breathe(); return measureModel(p, phase, wall); });
+export const modelImages = (id, word, plan, ppc) => ask({ id, word, ppc }).then((d) => d.images, async () => { const p = plan(); return paintModel(p, ppc, await modelWall(p.B, ppc, wallAside), breathe); });
+export const modelWidths = (id, word, plan, phase, ppc) => ask({ id, word, ppc, phase }).then((d) => d.widths, async () => { const p = plan(), wall = await modelWall(p.B, ppc, wallAside); await breathe(); return measureModel(p, phase, wall); });

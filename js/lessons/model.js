@@ -33,6 +33,13 @@ export const phaseStrokes = (p, k) => p.B.phases[k].model(p.Z, p.D);
 // the wall a model is painted on: just the lesson's own region
 export const regionWall = (B, ppc) => ({ id: B.wall || 'buff', W: Math.round(B.region.w * ppc), H: Math.round(B.region.h * ppc), ppc, seed: (B.seed ?? 7) + 101 });
 
+// bake(spec) gives a wall or a promise of one. A lesson about the wall itself (wallFor, packs/taitavat.js) gets its own
+// pipe, lamp or ribs: the whole wall is baked and the lesson's region cut out of it.
+export async function modelWall(B, ppc, bake) {
+  if (!B.wallFor) return bake(regionWall(B, ppc));
+  return B.wallFor(ppc, await bake({ id: B.wall, W: Math.round(400 * ppc), H: Math.round(200 * ppc), ppc, seed: B.seed }));
+}
+
 function snap(eng) {
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(eng.W, eng.H) : Object.assign(document.createElement('canvas'), { width: eng.W, height: eng.H });
   const g = c.getContext('2d'), img = g.createImageData(eng.W, eng.H);

@@ -2,6 +2,7 @@ import { COLOR_BY_ID } from '../data/palette.js';
 import { CAP_BY_ID } from '../data/caps.js';
 import { PAINTS, ML_PER_SEC_AT_FLOW1 } from '../data/paints.js';
 import { hexToRgb } from '../shared/color.js';
+import { HOT } from '../surfaces/kit.js';
 
 // Automatic lesson grading on the paint buffer. Every check returns a score
 // 0..1 and a Finnish message; the lesson total is a weighted mean in 0..100.
@@ -34,9 +35,19 @@ export function classify(eng, L) {
       cls[i] = best;
     }
   }
-  return { cls, alpha, lum, w, h, ppc, canon };
+  return { cls, alpha, lum, w, h, ppc, canon, eng, rx, ry }; // eng, rx, ry: the feature check reads the wall's hotspots
 }
 const setOf = (c) => new Set(Array.isArray(c) ? c : [c]);
+// wall hotspots in the cases the messages need: nominative, illative, partitive
+const FEATURE = { 1: ['putki', 'putkeen', 'putkea'], 2: ['ikkuna', 'ikkunaan', 'ikkunaa'], 3: ['ritilä', 'ritilään', 'ritilää'], 4: ['ovi', 'oveen', 'ovea'], 5: ['kaappi', 'kaappiin', 'kaappia'], 6: ['halkeama', 'halkeamaan', 'halkeamaa'], 7: ['kyltti', 'kylttiin', 'kylttiä'], 8: ['reuna', 'reunaan', 'reunaa'], 9: ['pultti', 'pulttiin', 'pulttia'] };
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
+// pixels within r of a mask (square reach): the ring around a wall feature
+function reach(m, w, h, r) {
+  const a = new Uint8Array(w * h), b = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (const d of [1, -1]) { let far = r + 1; for (let k = 0; k < w; k++) { const i = y * w + (d > 0 ? k : w - 1 - k); far = m[i] ? 0 : far + 1; if (far <= r) a[i] = 1; } }
+  for (let x = 0; x < w; x++) for (const d of [1, -1]) { let far = r + 1; for (let k = 0; k < h; k++) { const i = (d > 0 ? k : h - 1 - k) * w + x; far = a[i] ? 0 : far + 1; if (far <= r) b[i] = 1; } }
+  return b;
+}
 
 // Millilitres sprayed in a list of stroke log entries (js/judging/strokelog.js). The player's points
 // carry the real flow; the model hand logs none, so there it is the cap's own flow at the paint's pressure.
@@ -218,6 +229,31 @@ const CHECKS = {
     }
     if (ck.label) return { s: ok / (lum.length - 1), msg: `${ck.label}: ${ok + 1}/${lum.length}${ok < lum.length - 1 ? ` – ${ck.hint || 'sävyt eivät porrastu'}` : ''}` };
     return { s: ok / (lum.length - 1), msg: `Kerrokset syvenevät ${ok + 1}/${lum.length} ruudussa${ok < lum.length - 1 ? ' – lisää yksi kerros per ruutu' : ''}` };
+  },
+  // A wall hotspot as part of the piece. id: 'pipe', 'window', 'grille', 'door', 'box', 'crack', 'sign', 'edge', 'bolt' (HOT in
+  // js/surfaces/kit.js) or its number. mode 'use': paint comes right up to it (ring cm around it, need = painted share of that ring)
+  // without burying it; 'keep': it stays clean (max = share that may catch paint). zone limits the check to a part of a long feature.
+  feature(C, ck, Z) {
+    const id = HOT[ck.id] ?? ck.id, F = FEATURE[id] || ['kohta', 'kohtaan', 'kohtaa'], use = ck.mode !== 'keep';
+    const { w, h, ppc, rx, ry } = C, hot = C.eng.wall.hot, W = C.eng.W, H = C.eng.H, z = ck.zone ? Z[ck.zone].m : null;
+    const want = ck.color == null ? null : setOf(ck.color), name = `${capital(F[0])} ${use ? 'mukana' : 'puhtaana'}`;
+    const m = new Uint8Array(w * h); let n = 0, hit = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const X = rx + x, Y = ry + y, i = y * w + x; if (X < 0 || Y < 0 || X >= W || Y >= H || hot[Y * W + X] !== id) continue;
+      m[i] = 1; if (z && !z[i]) continue;
+      n++; if (C.cls[i] !== -1) hit++;
+    }
+    const cov = hit / Math.max(1, n), pc = (v) => Math.round(v * 100);
+    if (!n) return { s: 1, name, msg: `Tässä kohdassa seinää ei ole ${F[2]}` }; // nothing the player could do about it
+    if (!use) {
+      const max = ck.max ?? 0.08, s = clamp01(1 - (cov - max) / 0.3);
+      return { s, name, msg: cov <= max ? `${capital(F[0])} pysyi puhtaana` : `${capital(F[1])} meni maalia (${pc(cov)} %): suojaa se teipillä tai pahvilla` };
+    }
+    const near = reach(m, w, h, Math.max(1, Math.round((ck.ring ?? 6) * ppc))); let rn = 0, rh = 0;
+    for (let i = 0; i < near.length; i++) if (near[i] && !m[i] && (!z || z[i])) { rn++; if (want ? want.has(C.cls[i]) : C.cls[i] !== -1) rh++; }
+    const need = ck.need ?? 0.35, f = rh / Math.max(1, rn), max = ck.max ?? (z ? 1 : 0.6), buried = cov > max;
+    const s = clamp01(f / need) * (buried ? clamp01(1 - (cov - max) / 0.4) : 1);
+    return { s, name, msg: buried ? `${capital(F[0])} katosi maalin alle (${pc(cov)} %): jätä siitä osa näkyviin` : f >= need ? `${capital(F[0])} on osa työtä: maalia sen ympärillä ${pc(f)} %` : `${capital(F[0])} jäi irralleen (maalia ympärillä ${pc(f)} %): vie väri siihen kiinni` };
   },
   speed(C, ck, Z, ctx) {
     const t = ctx.sprayS; const s = t <= ck.max ? 1 : clamp01(1 - (t - ck.max) / ck.max);
