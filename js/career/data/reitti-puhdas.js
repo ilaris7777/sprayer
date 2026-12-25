@@ -94,7 +94,7 @@ registerMissions([
         ['sillankorva', 'Kulkuväylän viihtyisyyttä on päätetty edistää. Neljätoista mainosnäyttöä korvaa nykyisen seinäkäytön. Mielipiteitä on mahdollista esittää.'],
         ['kiisu', 'Viihtyisä! Täällähän on viihtyisää! Mä syön täällä joskus eväät!'],
         ['utu', 'Palsta.'],
-        ['', 'Utu osoittaa alareunaa. Kuusi riviä, eikä kukaan ole kirjoittanut mitään.'],
+        ['', 'Utu osoittaa alareunaa. Kuusi riviä, kaikki tyhjiä.'],
         ['halla', 'Mä en kirjoita siihen. Kirjoita sä, jos sulla on asiaa.'],
       ],
       options: [
@@ -104,7 +104,7 @@ registerMissions([
         { id: 'aika', name: 'Kirjoita: Avoinna tiistaisin kello kuusi', short: '6.00', color: '#7fd1ff', body: ['Se ei ole mielipide. Se on tieto.'],
           set: { flags: { lappuVastaus: 'aika' }, rel: { elvi: 1 } }, line: 'Palstalla lukee nyt aukioloaika.',
           after: [['elvi', 'Kolmekymmentä vuotta olen odottanut, että joku ilmoittaa aukioloajan.'], ['halla', 'Nyt sitä pitää noudattaa.']] },
-        { id: 'tyhja', name: 'Jätä palsta tyhjäksi', short: 'TYHJÄ', color: '#b4b5b8', body: ['Seinä vastaa. Tai sitten ei vastaa kukaan.'],
+        { id: 'tyhja', name: 'Jätä palsta tyhjäksi', short: 'TYHJÄ', color: '#b4b5b8', body: ['Seinä vastaa. Tai sitten se on vain seinä.'],
           set: { flags: { lappuVastaus: 'tyhja' }, rel: { utu: 1 } }, line: 'Palsta jäi tyhjäksi.',
           after: [['utu', 'Sama.'], ['halla', 'Tyhjäkin luetaan.']] },
       ],
@@ -113,7 +113,7 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-4-3', chapter: 4, type: 'mentori', title: 'Vihko naulassa', giver: 'kiisu', optional: true,
-    brief: 'Tunnelin seinässä on naula ja naulassa vieraskirja. Kiisun mielestä sun käsiala ei ole vielä sen arvoinen.',
+    brief: 'Tunnelin seinässä on naula ja naulassa vieraskirja. Kiisun mielestä käsialasi ei ole vielä sen arvoinen.',
     intro: [
       ['kiisu', 'Tää on vieraskirja! Tänne ei laiteta tagia, tänne laitetaan nimi! Siinä on ero!'],
       ['', 'Edellisellä sivulla on Elvin käsialaa: 6.10, viileää, harmaa. Sitä edellisellä sama. Ja sitä edellisellä.'],
@@ -152,7 +152,7 @@ registerMissions([
       ['halla', 'Kaksi väriä. Loput on kiirettä.'],
       ['halla', 'Jos se ei toimi kahdella, se ei toimi kymmenellä.'],
     ],
-    win: [['halla', 'Kaksi riitti.'], ['', 'Hän antaa muut purkit takaisin yksi kerrallaan, niin kuin olisi laskenut ne.']],
+    win: [['halla', 'Kaksi riitti.'], ['', 'Hän antaa muut purkit takaisin yksi kerrallaan. Hän on laskenut ne.']],
     lose: [['halla', 'Sä haikailit kolmatta koko ajan. Se näkyy.']],
     requires: { missions: ['rp-4-v'] },
     params: { wall: 'ratapiha', seed: 8405, minScore: 6.2, criteria: { muoto: 5.8, tekniikka: 5.8 }, prove: ['outline'], theme: 'Oma tagi kahdella värillä. Kontrasti tekee työn, ei paletti.' },
@@ -194,7 +194,7 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-4-8', chapter: 4, type: 'jury', title: 'Sateenpitäjät', giver: 'kiisu',
-    brief: 'Taivas repeää kesken aamun. Neljäkymmentä ihmistä juoksee tunneliin, eikä kukaan lähde ennen kuin sade loppuu. Sinulla on purkki kädessä ja yleisö, jota et pyytänyt.',
+    brief: 'Taivas repeää kesken aamun. Neljäkymmentä ihmistä juoksee tunneliin ja jää sinne, kunnes sade loppuu. Sinulla on purkki kädessä ja yleisö, jota et pyytänyt.',
     intro: [
       ['', 'Sataa vaakasuoraan. Joku pitää salkkua päänsä päällä vielä katon alla.'],
       ['kiisu', 'Niillä ei oo mitään muuta katsottavaa! Mä pidän lamppua, niin kuin lupasin!'],
@@ -205,7 +205,7 @@ registerMissions([
       ['', 'Salkkumies kysyy, saako seinään koskea. Hänen kätensä on jo puolimatkassa.'],
       ['halla', 'Huomenna. Se on tossa maanantaihin.'],
     ],
-    lose: [['', 'Sade lakkaa, ja ihmiset lähtevät yksi kerrallaan. Kukaan ei sano mitään, ja sekin kuuluu.'], ['halla', 'Sä maalasit niille. Maalaa seinälle.']],
+    lose: [['', 'Sade lakkaa, ja ihmiset lähtevät yksi kerrallaan. Hiljaa. Sekin on arvostelu.'], ['halla', 'Sä maalasit niille. Maalaa seinälle.']],
     requires: { missions: ['rp-4-7', 'c4-04'], tools: MASKI },
     params: { wall: 'underpass', seed: 8408, minScore: 6.2, criteria: { vari: 5.8 }, prove: ['fade'], theme: 'Lämmin piece keskelle sadetta: oma tagi, jonka fill häipyy viileästä lämpimään.' },
     constraints: { timeMin: 18, minColors: 3 },
@@ -217,7 +217,7 @@ registerMissions([
     brief: 'Halla luonnostelee ja vetää reunat. Sinä täytät. Hän ei selitä, mitä tekee, koska sen näkee.',
     intro: [
       ['halla', 'Mä teen reunat. Sä teet sen, mitä jää väliin.'],
-      ['', 'Hän aloittaa, eikä katso sinuun kertaakaan. Hän katsoo sun varjoa seinässä.'],
+      ['', 'Hän aloittaa, eikä katso sinuun kertaakaan. Hän katsoo varjoasi seinässä.'],
     ],
     win: [['halla', 'Sä odotit, että pohja kuivui. Moni ei odota.'], ['', 'Vasta kotona tajuat, että hän sanoi kaksi lausetta peräkkäin.']],
     lose: [['halla', 'Raja näkyy. Kauempaa. Kevyemmin. Monta kertaa.']],
@@ -227,10 +227,10 @@ registerMissions([
   },
   {
     ...R, id: 'rp-4-10', chapter: 4, type: 'jam', title: 'Harmaa ilman harmaata', giver: 'myrsky', district: 'satama', spot: 'satama-kontti', optional: true,
-    brief: 'Myrsky on lainannut Jonnalta yhden kontin ja saapuu itse kahdeltatoista. Sana on HARMAA, eikä harmaata maalia saa käyttää kukaan.',
+    brief: 'Myrsky on lainannut Jonnalta yhden kontin ja saapuu itse kahdeltatoista. Sana on HARMAA. Harmaa maali on kielletty kaikilta.',
     intro: [
       ['myrsky', 'Aamu on huhu, jota mä en levitä. Nyt on keskipäivä, ja tuuli kääntyi.'],
-      ['myrsky', 'Sana on HARMAA. Harmaata ei käytä kukaan. Siihen on kaupungilla yksinoikeus.'],
+      ['myrsky', 'Sana on HARMAA. Harmaata ei käytetä. Siihen on kaupungilla yksinoikeus.'],
       ['utu', 'Vihreä.'],
     ],
     win: [['myrsky', 'Tuo on taivas viisi minuuttia ennen ukkosta. Ja sä olit se ukkonen.'], ['kiisu', 'Se tarkoittaa hyvää! Mä oon opetellut sen puhetta!']],
@@ -246,10 +246,10 @@ registerMissions([
     brief: 'Kello on varttia vaille kuusi. Halla ei ole vielä täällä. Harja on.',
     requires: { missions: ['rp-4-5'] },
     params: {
-      goal: 'Lakaise tunneli ennen kuin kukaan ehtii pyytää',
+      goal: 'Lakaise tunneli ilman että sitä pyydetään',
       scene: [
-        ['', 'Lakaiset oikealta vasemmalle. Pulloja kaksi, bussilippuja yhdeksän, yksi lapsen hanska.'],
-        ['', 'Panet hanskan naulaan vieraskirjan viereen. Joku kaipaa sitä jo.'],
+        ['', 'Lakaiset oikealta vasemmalle. Pulloja kaksi, bussilippuja yhdeksän, yksi lapsen lapanen.'],
+        ['', 'Panet lapasen naulaan vieraskirjan viereen. Joku kaipaa sitä jo.'],
         ['halla', 'Sä lakaiset väärinpäin.'],
         ['', 'Hän ei kuitenkaan ota harjaa pois.'],
       ],
@@ -257,7 +257,7 @@ registerMissions([
     },
     variants: [
       { when: { count: { lakaisu: 5 } }, scene: [
-        ['', 'Harja on nojallaan sillä puolella, jolta sä aloitat. Joku on siirtänyt sen siihen valmiiksi.'],
+        ['', 'Harja on nojallaan sillä puolella, jolta aloitat. Joku on siirtänyt sen siihen valmiiksi.'],
         ['halla', 'Sä lakaiset oikealta. Mä lakaisen vasemmalta.'],
         ['', 'Harjoja on nyt kaksi. Toinen on uusi ja huono, ja se on Hallalla.'],
         ['elvi', 'Huomenta, kaksi.'],
@@ -267,7 +267,7 @@ registerMissions([
         ['', 'Halla näkee sen tunnelin suulta. Hän ei sano mitään, mutta kävelee loppumatkan hitaammin.'],
       ] },
       { when: { count: { lakaisu: 1 } }, scene: [
-        ['', 'Hanska on haettu. Naulassa on sen tilalla karamelli paperissa.'],
+        ['', 'Lapanen on haettu. Naulassa on sen tilalla karamelli paperissa.'],
         ['', 'Annat karamellin Hallalle. Hän katsoo sitä niin kuin se olisi kuitti.'],
         ['halla', 'Mä en syö karkkia.'],
         ['', 'Karamelli menee taskuun.'],
@@ -303,7 +303,7 @@ registerMissions([
         ['', 'Iiro jää seinän eteen. Lomakkeessa ei ole kohtaa sille, mitä hän tekee.'],
         ['elvi', 'Esko ei ole ikinä kävellyt tästä. Kiertää sillan kautta, satoi tai paistoi.'],
         ['halla', 'Miksi?'],
-        ['elvi', 'Sitä ei ole kukaan kysynyt.'],
+        ['elvi', 'Sitä pitäisi kysyä häneltä itseltään.'],
       ] },
     constraints: { timeMin: 24, minColors: 4 },
     skills: { outline: 2, taytto: 2, sommittelu: 1 }, estimateCans: [5, 8], consumes: G,
@@ -324,7 +324,7 @@ registerMissions([
       ['halla', 'Mene ruuduista läpi. Älä päälle.'],
     ],
     win: [
-      ['iiro', 'Laskin, monenko ruudun läpi nimesi kulkee. Neljäntoista. Kirjasin sen kohtaan muuta.'],
+      ['iiro', 'Laskin, monenko ruudun läpi nimesi kulkee. Neljäntoista. Kirjasin sen kohtaan Muuta.'],
       ['elvi', 'Huomenta, ikkunat.'],
       ['', 'Illalla Iiro pesee liidut pois itse. Hän kiertää sinun maalisi joka ainoasta kohdasta.'],
     ],
@@ -373,22 +373,22 @@ registerMissions([
     brief: 'Mirja tulee tiistaina kello kuusi väärissä kengissä ja oikean kansion kanssa. Kansiossa on sopu, ja sopu on puolikas.',
     requires: { missions: ['rp-5-3'] },
     params: {
-      goal: 'Päätä, riittääkö teille puoli vuotta',
+      goal: 'Päätä, riittääkö teille puolikas vuosi',
       ask: 'Otatteko kesän?',
       lead: 'Kumpikaan ei ole väärä vastaus. Talvi vain näyttää erilaiselta.',
       scene: [
         ['', 'Mirja on tunnelissa ennen Elviä. Niin ei ole koskaan käynyt.'],
         ['mirja', 'Sain neuvoteltua tämän. Tunneli pysyy laillisena seinänä toukokuusta syyskuuhun. Talveksi tulee portti.'],
-        ['mirja', 'Se on puoli vuotta. Viime viikolla se oli nolla.'],
+        ['mirja', 'Se on viisi kuukautta. Viime viikolla se oli nolla.'],
         ['kiisu', 'Kesällä täällä ei oo huurua! Huuru on puolet koko tunnelista!'],
         ['mirja', 'Jos vastaatte ei, asia palaa kokonaan valtuutetun pöydälle. Silloin en voi luvata edes valoja.'],
         ['', 'Halla lakaisee. Harja pysähtyy kerran, sanan portti kohdalla.'],
         ['halla', 'Päätä sä. Mä en osaa jakaa vuotta kahtia.'],
       ],
       options: [
-        { id: 'kesa', name: 'Otetaan kesä, talvi haetaan sitten', short: 'KESÄ', color: '#f5c518', body: ['Puoli vuotta on enemmän kuin ei mitään, ja se on varma.', 'Portti tulee marraskuun lopussa. Halla ei pidä tästä.'],
+        { id: 'kesa', name: 'Otetaan kesä, talvi haetaan sitten', short: 'KESÄ', color: '#f5c518', body: ['Viisi kuukautta on enemmän kuin nolla, ja ne ovat varmoja.', 'Portti tulee marraskuun lopussa. Halla ei pidä tästä.'],
           set: { flags: { tunneliSopu: 'kesa' }, rel: { mirja: 1, halla: -1 }, note: { id: 'rp-sopu', title: 'Puolikas vuosi', text: 'Otit kesän. Tunneli on teidän toukokuusta syyskuuhun, ja talveksi tulee portti. Halla sanoi: selvä.', npc: 'mirja' } },
-          line: 'Sopu on allekirjoitettu. Puoli vuotta on teidän.',
+          line: 'Sopu on allekirjoitettu. Viisi kuukautta on teidän.',
           after: [['mirja', 'Kiitos. Tiedän, miltä tämä tuntuu. Minulla on kansiossa yhdeksän puolikasta.'], ['halla', 'Selvä.'], ['', 'Halla nojaa harjan seinään ja lähtee. Kello on vasta puoli seitsemän.']] },
         { id: 'ei', name: 'Ei puolikkaita', short: 'EI', color: '#7fd1ff', body: ['Koko vuosi tai ei mitään. Jos häviätte, tunneli menee kokonaan.', 'Valtuusto päättää keväällä.'],
           set: { flags: { tunneliSopu: 'ei' }, rel: { halla: 1 }, note: { id: 'rp-sopu', title: 'Ei puolikkaita', text: 'Et ottanut puolikasta vuotta. Seuraavana iltana tunnelin lamput sammuivat huoltoa varten. Halla sanoi: hyvä.', npc: 'halla' } },
@@ -400,12 +400,13 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-5-4k', chapter: 5, type: 'jury', title: 'Kaksi viikkoa hiljaa', giver: 'utu', show: KESA,
-    brief: 'Tiistai, kello kuusi. Halla ei ole täällä. Harja nojaa seinään seitsemännen lampun alla, ja sinulla on ruutu, jota kukaan ei tule katsomaan.',
+    brief: 'Tiistai, kello kuusi. Halla ei ole täällä. Harja nojaa seinään seitsemännen lampun alla, ja sinulla on ruutu, jonka näkee tänään vain Elvi.',
     intro: [
       ['elvi', 'Missä se toinen on?'],
       ['utu', 'Kotona.'],
       ['', 'Utu kirjoittaa vieraskirjaan ja sulkee vihon. Luet sen, kun hän on mennyt. Siinä lukee: Kylmä.'],
-      ['', 'Lakaiset tunnelin. Harja tuntuu lainatulta.'],
+      ['', 'Lakaiset tunnelin. Harja tuntuu lainatulta.', { not: { count: { lakaisu: 3 } } }],
+      ['', 'Lakaiset tunnelin. Harja tietää jo, miltä puolelta aloitat.', { count: { lakaisu: 3 } }],
     ],
     win: [['elvi', 'Huomenta, yksin.'], ['', 'Seuraavana tiistaina harja on eri lampun alla kuin mihin sen jätit. Joku on käynyt katsomassa.']],
     lose: [['utu', 'Uudestaan.'], ['elvi', 'Kyllä se tuon katsoo, vaikkei sano. Tee sellainen, jota kannattaa katsoa salaa.']],
@@ -417,7 +418,7 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-5-4e', chapter: 5, type: 'jury', title: 'Huoltokatko', giver: 'halla', show: EI,
-    brief: 'Tunnelin lamput ovat sammuneet huoltoa varten. Kukaan ei ole nähnyt huoltomiestä. Halla on tuonut kaksi otsalamppua.',
+    brief: 'Tunnelin lamput ovat sammuneet huoltoa varten. Huoltomiestä ei ole näkynyt. Halla on tuonut kaksi otsalamppua.',
     intro: [
       ['iiro', 'Soitin huoltoon. Huollon mukaan huoltoa ei ole. Kirjasin molemmat vastaukset.'],
       ['halla', 'Kromi ja musta. Muu ei näy täällä.'],
@@ -495,7 +496,7 @@ registerMissions([
       ['halla', 'Noin paljon valoa täällä ei oo ollut ikinä.'],
     ],
     win: [
-      ['', 'Kukaan ei lähde ennen kuin viimeinen viiva on kuiva. Joku soittaa töihin ja sanoo, että valoissa meni.'],
+      ['', 'Pyörät seisovat paikallaan, kunnes viimeinen viiva on kuiva. Joku soittaa töihin ja sanoo, että valoissa meni.'],
       ['elvi', 'Huomenta, koko porukka.'],
       ['', 'Halla nyökkää jokaiselle pyörälle erikseen. Neljäkymmentä nyökkäystä. Laskit ne.'],
     ],
@@ -511,7 +512,7 @@ registerMissions([
     brief: 'Ensilumi. Päiväkodin heijastinliivijono pysähtyy työmaa-aidalle, eikä jatka matkaa ennen kuin saa vastauksen.',
     intro: [
       ['aada', 'Miks te maalaatte, jos se menee kuitenkin pois?'],
-      ['', 'Kukaan ei vastaa. Jopa Kiisu on hiljaa.'],
+      ['', 'Tulee hiljaista. Jopa Kiisu on vaiti.'],
       ['halla', 'Miks sä teet lumiukon?'],
       ['aada', 'No koska on lunta.'],
       ['halla', 'Niin.'],
@@ -567,7 +568,7 @@ registerMissions([
     params: { wall: 'underpass', seed: 8511, writers: ['halla', 'myrsky', 'kiisu', 'utu'], limitMin: 18, theme: '', place: 3, minScore: 6.5,
       loppu: [
         ['', 'Aamulla tunnelissa on hiljaista. Lattialla on yksi hansikas, kolme paristoa ja puolikas pulla.'],
-        ['', 'Tunnelin perällä on tagi, jota kukaan ei nähnyt tehtävän. TÄHKÄ. Ilman kruunua.'],
+        ['', 'Tunnelin perällä on tagi, jota siellä ei ollut illalla. TÄHKÄ. Ilman kruunua.'],
         ['kiisu', 'Se kävi täällä! Se kävi täällä, eikä se sanonut mitään!'],
         ['utu', 'Sanoi.'],
         ['iiro', 'Minulla on kirje. Pyysin saada tuoda sen itse. Se ei tee siitä parempaa.'],
@@ -586,6 +587,7 @@ registerMissions([
   {
     ...R, ...TUNNELI, id: 'rp-6-1', chapter: 6, type: 'tarina', title: 'Vuosirenkaat', giver: 'elvi',
     brief: 'Kaksikymmentäkolme astetta pakkasta. Elvi seisoo tunnelissa ja pitää kädessään jotain, mitä hän ei suostu panemaan taskuun.',
+    variants: [{ when: KESA, brief: 'Kaksikymmentäkolme astetta pakkasta. Elvi odottaa portilla, ja kun lukko aukeaa, hän kävelee suoraan seitsemännen lampun alle ja kumartuu.' }],
     requires: { missions: ['rp-5-k'] },
     params: {
       goal: 'Katso, mitä seinästä putosi',
@@ -593,7 +595,7 @@ registerMissions([
         ['', 'Portin avain kääntyy jäisessä lukossa vasta kolmannella yrityksellä.', KESA],
         ['', 'Lamput palavat taas. Joku on ruuvannut seinään kannakkeen jotain litteää varten.', EI],
         ['elvi', 'Tämä oli lattialla seitsemännen lampun alla. Onko se fossiili?'],
-        ['', 'Se on kämmenen kokoinen pala seinää. Reunassa on raitoja niin kuin puussa: harmaa, valkoinen, harmaa, ja välissä ohuita värejä.'],
+        ['', 'Se on kämmenen kokoinen pala seinää. Reunassa on raitoja kuin puun vuosirenkaissa: harmaa, valkoinen, harmaa, ja välissä ohuita värejä.'],
         ['leena', 'Laskin suurennuslasilla. Neljäkymmentä kerrosta kaupungin maalia. Alimpana on yksi musta viiva, ja se ei ole kaupungin.'],
         ['', 'Halla ei kysy, mistä kohdasta pala irtosi. Hän katsoo lamppua.'],
         ['iiro', 'Tulin kertomaan päivän. Valtuusto äänestää kuuden viikon päästä. Asia neljätoista, heti pysäköinnin jälkeen.'],
@@ -609,11 +611,13 @@ registerMissions([
     brief: 'Elvi käveli tunnelista kokonaisen talven ennen ensimmäistä maalia. Sitten eräänä aamuna seinä oli vihreä. Hän kertoo, miltä se näytti, ja sinä maalaat sen uudestaan.',
     intro: [
       ['elvi', 'Ensin täällä juostiin. Avaimet sormien välissä, katse lattiassa. Ei täällä ollut mitään vaarallista. Täällä ei ollut mitään.'],
-      ['elvi', 'Sitten tuli vihreä. Siinä oli keltaista sisällä ja yksi valkoinen viiva, niin kuin joku olisi viheltänyt.'],
+      ['elvi', 'Sitten tuli vihreä. Siinä oli keltaista sisällä ja yksi valkoinen viiva, kuin joku olisi viheltänyt.'],
       ['elvi', 'Sinä aamuna kirjoitin vihkoon yhden sanan: pysähdyin.'],
+      ['mirja', 'Portti on tiistaisin auki lakaisun ajan. Olen kirjannut, että lakaisu kestää nykyään neljä tuntia.', KESA],
+      ['', 'Elvi kääntää selkänsä kannakkeelle, jossa ei ole vielä mitään.', EI],
     ],
     win: [
-      ['', 'Elvi seisoo seinän edessä hattu kädessä. Kello on yli kymmenen yli, ensimmäisen kerran kolmeenkymmeneen vuoteen.'],
+      ['', 'Elvi seisoo seinän edessä hattu kädessä. Kello on jo varttia yli. Hän on myöhässä ensimmäisen kerran kolmeenkymmeneen vuoteen.'],
       ['elvi', 'Huomenta, sinä.'],
       ['iiro', 'Hänellä on yksitoistatuhatta aamua vihoissaan. Saanko laskea ne toiseen kertaan? Ihan vain omaksi ilokseni.'],
     ],
@@ -626,7 +630,7 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-6-3k', chapter: 6, type: 'jury', title: 'Ilman yleisöä', giver: 'halla', show: KESA,
-    brief: 'Avain kääntyy, portti narahtaa, ja perässänne se lukitaan taas. Talvitunnelissa on valoa, kaikua ja puhdas seinä, jonka eteen kukaan ei pääse ennen toukokuuta.',
+    brief: 'Avain kääntyy, portti narahtaa, ja perässänne se lukitaan taas. Talvitunnelissa on valoa, kaikua ja puhdas seinä. Seuraavat kulkijat tulevat toukokuussa.',
     intro: [
       ['halla', 'Täällä on hiljaista. Ei pyöriä. Ei Elviä.'],
       ['', 'Kello on kymmenen yli. Portin takaa kuuluu: huomenta, lukko.'],
@@ -639,7 +643,7 @@ registerMissions([
     ],
     lose: [['halla', 'Sä maalasit niin kuin kukaan ei katsoisi. Sen kuulee täällä. Täällä kaikuu.']],
     requires: { missions: ['rp-6-1'], tools: MASKI },
-    params: { wall: 'underpass', seed: 8603, minScore: 7.0, criteria: { tekniikka: 6.8 }, prove: ['outline', 'highlight'], theme: 'Paras seinäsi ei kenellekään: oma piece, jossa jokainen reuna ja valo on viimeistelty, vaikka kukaan ei tule tarkistamaan.' },
+    params: { wall: 'underpass', seed: 8603, minScore: 7.0, criteria: { tekniikka: 6.8 }, prove: ['outline', 'highlight'], theme: 'Paras seinäsi ei kenellekään: oma piece, jossa jokainen reuna ja valo on viimeistelty, vaikka tarkastajaa ei tule.' },
     constraints: { timeMin: 26, minColors: 4 },
     skills: { outline: 2, viiva: 2 }, estimateCans: [5, 8], consumes: G,
     reward: { money: 160, rep: 42, rel: { iiro: 1, utu: 1 } }, penalty: { money: 40, rep: 12 },
@@ -648,7 +652,7 @@ registerMissions([
     ...R, ...TUNNELI, id: 'rp-6-3e', chapter: 6, type: 'jury', title: 'Koenäyttö', giver: 'iiro', show: EI,
     brief: 'Tunneliin on ruuvattu yksi mainosnäyttö kokeeksi. Se hurisee ja vaihtaa kuvaa kuuden sekunnin välein. Sinun ruutusi on sen vieressä.',
     intro: [
-      ['iiro', 'Näyttö mittaa, kuinka kauan sitä katsotaan. Minä mittaan seinää. Kukaan ei pyytänyt mittaamaan seinää.'],
+      ['iiro', 'Näyttö mittaa, kuinka kauan sitä katsotaan. Minä mittaan seinää. Sitä ei pyydetty.'],
       ['halla', 'Se valaisee hyvin.'],
       ['kiisu', 'Siinä on sun sponsorin mainos! Ja sun käsi! Mä tunnistan sen peukalon!', { sponsor: true }],
       ['kiisu', 'Siinä mainostetaan etelänmatkaa! Mä haluan sinne! Tää on ärsyttävää!', { sponsor: false }],
@@ -672,9 +676,11 @@ registerMissions([
     ...R, ...TUNNELI, id: 'rp-6-4', chapter: 6, type: 'mentori', title: 'Yksi L', giver: 'halla',
     brief: 'Halla pysähtyy seitsemännen lampun alle ja kertoo, miksi hän lakaisee sen kohdan kahdesti. Sitten hän pyytää sinua näyttämään jotain.',
     intro: [
-      ['halla', 'Mä olin kolmetoista. Kirjoitin nimeni tohon. Sitten lamppu tuli vastaan, eikä toinen L mahtunut.'],
-      ['halla', 'HALA. Mä en korjannut sitä ikinä. Lampun takaa telataan kahdesti vuodessa, kun lamppu huolletaan.'],
-      ['', 'Kaksikymmentä vuotta, neljäkymmentä kerrosta. Hän painaa kämmenen seinään niin kuin kuumetta kokeillaan.'],
+      ['halla', 'Mä en oo kertonut tätä kenellekään.', { rel: { halla: 4 } }],
+      ['halla', 'Mä kerron tän yhden kerran.', { relBelow: { halla: 4 } }],
+      ['halla', 'Mä olin kolmetoista. Kirjoitin nimeni tohon. Lamppu tuli vastaan, eikä toinen L mahtunut. HALA. Mä en korjannut sitä ikinä.'],
+      ['halla', 'Tuolta takaa telataan kahdesti vuodessa, kun lamppu huolletaan. Kaksikymmentä vuotta.'],
+      ['', 'Neljäkymmentä kerrosta. Hän painaa kämmenen seinään niin kuin kuumetta kokeillaan.'],
       ['halla', 'Näytä sun ensimmäinen.'],
     ],
     win: [['halla', 'Tossa on sama virhe kuin nykyisessä. Pidä se.'], ['', 'Hän telaa molemmat nimet piiloon ennen kuin Elvi ehtii tulla. Kaksi tagia, yksi kerros.']],
@@ -720,6 +726,8 @@ registerMissions([
       ['kiisu', 'Tässä sä telaat sun omaa seinää! Sä et nähnyt mua! Mä seisoin tuolla ja itkin vähän!', { picked: { 'c2-v1': 'buffaa' } }],
       ['kiisu', 'Ja tässä ollaan me! Paras seinä, jota kukaan ei ikinä nähnyt! Paitsi mun kännykkä!', { picked: { 'c2-v1': 'kiisu' } }],
       ['kiisu', 'Tässä on sun eka! Katso, miten sä seisot! Niin kuin kysymysmerkki!', { notDone: 'c2-v1' }],
+      ['kiisu', 'Tän talven kuvissa on pelkkiä kaltereita! Siks mä katselen näitä vanhoja!', KESA],
+      ['kiisu', 'Ja nää kolme on ihan mustia! Oli se huoltokatko! Mä kuvasin silti!', EI],
       ['kiisu', 'Tee se uudestaan! Sama seinä, sama aika, samat kolme väriä! Mä laitan kuvat vierekkäin!'],
     ],
     win: [['kiisu', 'Sama seinä! Eri sä! Mä en kestä!'], ['halla', 'Sama virhe. Hyvä.', { done: 'rp-6-4' }], ['', 'Kiisu lähettää kuvat valtuustolle. Kolmesataakaksitoista sunnuntaita, eikä yhtään sanaa.']],
@@ -738,13 +746,13 @@ registerMissions([
     params: {
       goal: 'Mene katsomaan, kuka puhuu tunnelin puolesta',
       scene: [
-        ['', 'Valtuustosalin matto syö askeleet. Halla pitää pipoa kädessä niin kuin kirkossa.'],
+        ['', 'Valtuustosalin matto syö askeleet. Halla on ottanut pipon päästä kuin kirkossa.'],
         ['kiisu', 'Kuka sinne on ilmoittautunut?! En mä! Mulla menisi kolme tuntia!'],
         ['iiro', 'Puheenvuoro numero yksi. Tässä lukee vain: Utu.'],
         ['', 'Utu kävelee mikrofonille ja säätää sitä pitkään, vaikka se on oikealla korkeudella.'],
         ['utu', 'Moi.'],
         ['utu', 'Mä en puhu paljon. Tunnelissa ei tarvitse. Siellä lukee jo kaikki.'],
-        ['', 'Hän kävelee takaisin. Kello näyttää vielä kahta minuuttia ja viittäkymmentä sekuntia. Kukaan ei täytä niitä.'],
+        ['', 'Hän kävelee takaisin. Kello näyttää vielä kahta minuuttia ja viittäkymmentä sekuntia. Ne annetaan mennä.'],
         ['', 'Takarivissä Esko Sillankorva katsoo kenkiään.'],
         ['halla', 'Kaksitoista sanaa. Mä en olisi osannut jättää yhtään pois.'],
       ],
@@ -788,7 +796,7 @@ registerMissions([
     intro: [
       ['mirja', 'Kello yhdeksän. Hän pyysi, ettei paikalla ole ketään. Sanoin, että seinää ei voi pyytää ulos.'],
       ['', 'Portti on nostettu auki. Lumi on lapioitu suulta pois, kapeasti, yhden ihmisen levyiseksi.', KESA],
-      ['', 'Näyttö on vedetty illaksi irti. Se on Iiron ensimmäinen päätös, jota kukaan ei ole pyytänyt.', EI],
+      ['', 'Näyttö on vedetty illaksi irti. Iiro teki sen itse. Se on hänen ensimmäinen oma päätöksensä.', EI],
       ['halla', 'Me jätetään aina yksi ruutu auki. Sä muistat, kenelle.'],
     ],
     win: [
@@ -801,7 +809,7 @@ registerMissions([
       loppu: [
         ['', 'Te odotatte tunnelin toisessa päässä, siinä missä lamput loppuvat. Sillankorva tulee suulta yksin, pysähtyy ja astuu sisään.'],
         ['', 'Hän kävelee niin hitaasti, että lamput ehtii laskea. Kolmannen kohdalla hän ottaa käsineen pois.'],
-        ['', 'Vihreään hän laskee koko kämmenen ja pitää sen siinä, niin kuin kättä pidetään olkapäällä.', { score: { 'rp-6-2': 8 } }],
+        ['', 'Vihreään hän laskee koko kämmenen ja pitää sen siinä, kuin kättä olkapäällä.', { score: { 'rp-6-2': 8 } }],
         ['', 'Vihreään hän koskee yhdellä sormella ja katsoo, jäikö siihen mitään.', { not: { score: { 'rp-6-2': 8 } } }],
         ['', 'Alareunassa on lumiukko lapsen korkeudella. Hän kumartuu sen kohdalla, ja polvi naksahtaa. Se kaikuu.', { done: 'rp-5-8' }],
         ['sillankorva', 'Lapussa luki: tulkaa katsomaan. Asia on ollut vireillä syksystä asti.', { flag: { lappuVastaus: 'kutsu' } }],
@@ -809,7 +817,7 @@ registerMissions([
         ['sillankorva', 'Mielipidepalsta oli tyhjä. Se on silti luettu useaan kertaan.', { flag: { lappuVastaus: 'tyhja' } }],
         ['sillankorva', 'Kuva on tässä taskussa. Siinä nauretaan. Se oli päässyt unohtumaan.', { flag: { viidesMies: 'itselle' } }],
         ['sillankorva', 'Vaunun kyljessä on viisi nimeä. Siellä on käyty. Öisin.', { flag: { viidesMies: 'seinalle' } }],
-        ['sillankorva', 'Te tiesitte nimen. Sitä ei mainittu missään. Se on pantu merkille.', { flag: { viidesMies: 'hiljaa' } }],
+        ['sillankorva', 'Vaunun kyljessä on neljä nimeä ja aukko. Siitä ei ole puhuttu. Se on pantu merkille.', { flag: { viidesMies: 'hiljaa' } }],
         ['sillankorva', 'Äiti kulki tästä töihin joka aamu. Minä kiersin.'],
         ['', 'Hän katsoo ympärilleen niin kuin joku muu olisi sanonut sen.'],
         ['', 'Viimeinen ruutu on tyhjä. Hän seisoo sen edessä kauemmin kuin minkään muun.'],
@@ -834,7 +842,8 @@ registerMissions([
       goal: 'Kuuntele, miten äänestyksessä kävi',
       scene: [
         ['mirja', 'Kaksikymmentäyhdeksän puolesta, kolmetoista vastaan, yksi tyhjä.'],
-        ['iiro', 'Tyhjä on esittelijän. Hän ilmoitti olevansa jäävi. Salissa kukaan ei ymmärtänyt, miksi.'],
+        ['iiro', 'Tyhjä on esittelijän. Hän ilmoitti olevansa jäävi. Sali ihmetteli. Me emme.'],
+        ['leena', 'Pala seinää kiersi salissa kädestä käteen ja tuli takaisin lämpimänä. Museo ottaisi sen mielellään, mutta se taitaa olla jonkun oma.'],
         ['mirja', 'Tunneli on auki ympäri vuoden, kokeiluna, toistaiseksi.', KESA],
         ['kiisu', 'Toistaiseksi?! Kuinka pitkä se on?!', KESA],
         ['mirja', 'Kaupungin kielellä se on ikuisesti.', KESA],
@@ -850,11 +859,12 @@ registerMissions([
   },
   {
     ...R, id: 'rp-7-2', chapter: 7, type: 'jury', title: 'Viimeinen vapaa paikka', giver: 'kiisu', district: 'ratavarsi', spot: 'rata-kaappi',
-    brief: 'Kolme maanantaita ilman telaa. Tunneli on täynnä lattiasta lamppuihin, eikä kukaan mene kenenkään päälle. Vapaana on enää suulla seisovan sähkökaapin ovi.',
+    brief: 'Kolme maanantaita ilman telaa. Tunneli on täynnä lattiasta lamppuihin, eikä toisen työn päälle mennä. Vapaana on enää suulla seisovan sähkökaapin ovi.',
     intro: [
       ['kiisu', 'Mä kävelin sen läpi kolme kertaa! Ei yhtään tyhjää kohtaa! Se on ihanaa! Se on ihan kamalaa!'],
       ['utu', 'Täynnä.'],
-      ['halla', 'Ota se. Sitten niitä ei oo enää yhtään.'],
+      ['', 'Se avoin ruutu on jätetty rauhaan. Alareunassa on kuusi kirjainta lyijykynällä.'],
+      ['halla', 'Kaappi on vapaa. Ota se. Sitten niitä ei oo enää yhtään.'],
     ],
     win: [
       ['utu', 'Viimeinen.'],
@@ -888,16 +898,16 @@ registerMissions([
   },
   {
     ...R, ...TUNNELI, id: 'rp-7-v', chapter: 7, type: 'valinta', title: 'Seinä, joka saa jäädä', giver: 'halla',
-    brief: 'Maanantai, kello seitsemän. Kukaan ei tule. Halla seisoo tunnelin suulla harja kädessä, eikä hän tiedä, mitä sillä tekisi.',
+    brief: 'Maanantai, kello seitsemän. Teloja ei kuulu. Halla seisoo tunnelin suulla harja kädessä, eikä hän tiedä, mitä sillä tekisi.',
     requires: { missions: ['rp-7-2'] },
     params: {
       goal: 'Päätä, mitä teet omalle seinällesi',
       ask: 'Mitä teet seinälle, joka saisi jäädä?',
-      lead: 'Kukaan ei pakota. Se on uutta.',
+      lead: 'Tällä kertaa ei ole pakko. Se on uutta.',
       scene: [
         ['', 'Kaupungin telat ovat telineessä kuivina. Joku on jättänyt komeron avaimen lukkoon.'],
         ['halla', 'Kaksikymmentä vuotta mä vihasin tätä päivää.'],
-        ['', 'Suulla seisoo taas se uusi, purkki repussa. Hän on käynyt joka päivä. Hän laskee seiniä niin kuin joku voisi vapautua.'],
+        ['', 'Suulla seisoo taas se uusi, purkki repussa. Hän on käynyt joka päivä. Hän laskee seiniä kuin joku niistä voisi vapautua.'],
         ['halla', 'Se piti ovea auki.'],
         ['raami', 'Toisen työn päälle ei mennä. Se on sääntö. Omastaan mä en oo koskaan sanonut mitään.'],
         ['halla', 'Lumiukko.', { done: 'rp-5-8' }],
@@ -906,10 +916,10 @@ registerMissions([
       ],
       options: [
         { id: 'telaa', name: 'Telaan sen itse', short: 'TELA', color: '#e2d09e', body: ['Kukaan ei käske. Siksi se on eri asia kuin ennen.'],
-          set: { flags: { maanantaiTapa: 'telaa' }, rel: { raami: 1 } }, line: 'Telasit seinäsi harmaaksi. Kukaan ei pyytänyt.',
+          set: { flags: { maanantaiTapa: 'telaa' }, rel: { raami: 1 } }, line: 'Telasit seinäsi harmaaksi omasta tahdostasi.',
           after: [['', 'Kiisu telaa omansa ja nauraa ja itkee. Utu telaa omansa kahdesti, varmuuden vuoksi.'], ['halla', 'Noin. Nyt täällä on taas tilaa.']] },
         { id: 'jata', name: 'Jätän sen vuodeksi', short: 'VUOSI', color: '#9be564', body: ['Yksi seinä saa vanheta. Muut antavat tilaa sen ympäriltä.'],
-          set: { flags: { maanantaiTapa: 'jata' }, rel: { kiisu: 1 } }, line: 'Sun seinä jää vuodeksi. Muut telasivat omansa.',
+          set: { flags: { maanantaiTapa: 'jata' }, rel: { kiisu: 1 } }, line: 'Seinäsi jää vuodeksi. Muut telasivat omansa.',
           after: [['halla', 'Yksi saa jäädä. Katsotaan, mitä aika tekee sille.'], ['kiisu', 'Mä kuvaan sen joka sunnuntai! Jokaisen rypyn!']] },
         { id: 'anna', name: 'Annan sen uudelle tekijälle', short: 'TOY', color: '#ff2d95', body: ['Hän ei uskalla koskea siihen. Anna hänelle ensin tela.'],
           set: { flags: { maanantaiTapa: 'anna' }, rel: { utu: 1 } }, line: 'Annoit seinäsi sille, joka oli odottanut kolme viikkoa.',
@@ -931,7 +941,7 @@ registerMissions([
     win: [
       ['elvi', 'Huomenta, te.'],
       ['', 'Hän sanoo sen teille. Ei seinälle.'],
-      ['', 'Avoimessa ruudussa, ihan alhaalla, lukee lyijykynällä Veikko. Kukaan ei telaa sitä. Kukaan ei puhu siitä.'],
+      ['', 'Avoimessa ruudussa, ihan alhaalla, lukee yhä lyijykynällä Veikko. Sitä ei telata. Siitä ei tarvitse edes sopia.'],
       ['', 'Halla ojentaa harjan. Varsi on lämmin.'],
       ['halla', 'Maanantaina. Kuudelta.'],
       ['halla', 'Tuo kahvia.'],
@@ -941,7 +951,7 @@ registerMissions([
     params: { wall: 'underpass', seed: 8711, minScore: 7.5, criteria: { sommittelu: 7.0, tekniikka: 7.0 }, prove: ['outline', 'fade', 'highlight'], theme: 'Telaa pohja itse. Maalaa sen päälle koko pitkälle seinälle se, mitä olet opetellut tähän asti: oma nimi, oma tapa, eikä kenenkään pyyntöä.', startToast: 'Pohja telalla, sitten kaikki muu. Aikaa 40 minuuttia, ja maanantaihin asti.' },
     constraints: { timeMin: 40, minColors: 5, useTools: ['roller'] },
     skills: { outline: 3, fade: 3, sommittelu: 3 }, estimateCans: [8, 12], consumes: G,
-    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [{ label: 'Hallan harja' }], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja pyysi kahvia. Hän ei sanonut kiitos. Hän sanoi sen lähemmäs kuin koskaan.', npc: 'halla' }, ending: true },
+    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [{ label: 'Hallan harja' }], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja pyysi tuomaan kahvia. Kiitosta hän ei sanonut. Ei tarvinnut.', npc: 'halla' }, ending: true },
     penalty: { money: 60, rep: 15 },
   },
 ]);
