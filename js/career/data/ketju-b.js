@@ -430,3 +430,96 @@ registerMissions([
     penalty: { money: 55, rep: 14 },
   },
 ].map(withBrief));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Kertun valokuvat (Vesitorninmäki, chapters 6–7). One picture of the tower a year for thirty years, always from the same stone,
+// and the first one (1996) is missing. The negative has been the wedge of a fuse cabinet door all along.
+// NEVER say who the two hands are. The game only shows how they paint (the left one starts from the lower corner and fills without
+// a sketch, compare c6-07; the right one is fast and bold, compare c6-10) and that both still come by, never together.
+// Choice sk-valokuvat-6 (kuva | tyhja), flag ensimmainenKehys. The last mission sets kertunKuva (the secret ending needs it).
+// ---------------------------------------------------------------------------------------------------------------
+registerChain({
+  id: 'valokuvat', name: 'Kertun valokuvat', npc: 'kerttu', district: 'vesitorni', color: '#f5c518', order: 60,
+  missions: ['sk-valokuvat-1', 'sk-valokuvat-2', 'sk-valokuvat-8', 'sk-valokuvat-3', 'sk-valokuvat-4', 'sk-valokuvat-5', 'sk-valokuvat-6', 'sk-valokuvat-7'],
+  text: 'Kolmekymmentä vuotta, yksi kivi ja yksi puuttuva kuva.', blurb: 'Kolmekymmentä vuotta, yksi kivi ja yksi puuttuva kuva.',
+});
+
+registerMissions([
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-1', chapter: 6, type: 'tilaus', title: 'Sama kivi', giver: 'kerttu', client: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
+    brief: 'Kerran vuodessa Kerttu lukee mittarit ja ottaa samalla kuvan vesitornista, aina samalta kiveltä. Nyt kuvista tulee näyttely pumppuhuoneeseen. Oven viereiseen kaappiin tarvitaan sana TORNI, että joku löytää perille.',
+    intro: [
+      ['kerttu', 'Kolmekymmentä vuotta, yksi kuva vuodessa. Muut kerää postimerkkejä, mutta ne ei kestä sadetta.'],
+      ['kerttu', 'Näyttely on pumppuhuoneessa. Viisitoista astetta ja kova ääni. Kukaan ei jää turhaan seisomaan.'],
+      ['kerttu', 'Sininen ja valkoinen. Muuta väriä mä en saa kuitattua.'],
+      ['kerttu', 'Mä kysyn sulta enkä painotalolta, koska mä oon käynyt katsomassa sitä sun muuria. Kolme kertaa. Omalla ajalla.', { score: { 'c6-05': 8 } }],
+    ],
+    win: [
+      ['kerttu', 'Nyt sen löytää. Harmi, mä ehdin jo piirtää kartan.'],
+      ['', 'Pumppuhuoneen seinässä on kolmekymmentä naulaa ja kaksikymmentäyhdeksän kehystä. Ensimmäinen naula on tyhjä.'],
+      ['kerttu', 'Yksi vuosi puuttuu, se ensimmäinen. Mä otin sen kuvan, sen mä tiedän. Mä en vaan tiedä, minne mä panin sen.'],
+    ],
+    lose: [['kerttu', 'Mä luin tuosta TORVI. Meillä on niitäkin, mutta ne ei ole näyttelyssä.']],
+    requires: { missions: ['c6-05'] },
+    skills: { outline: 2 },
+    params: {
+      wall: 'kaappi', seed: 8631, prove: ['outline', 'clean'], theme: 'Sana TORNI kaapin kylkeen niin, että sen lukee portaiden alapäästä.',
+      client: { name: 'Kivisataman vesilaitos', colors: ['c126', 'g7'], size: 'pumppuhuoneen oven kaappi, noin 1,5 x 1,5 m', minScore: 7.0,
+        wants: [['Luetaan portaiden alapäästä', 'muoto', 6.8], 'Vesilaitoksen sininen ja valkoinen', 'Ei valumia: ne tulkitaan vuodoksi'] },
+    },
+    constraints: { timeMin: 18, maxColors: 4 },
+    estimateCans: [3, 4], consumes: { hanskat: 1 },
+    reward: { money: 140, rep: 32, rel: { kerttu: 1 } }, penalty: { money: 35, rep: 10 },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-2', chapter: 6, type: 'mentori', title: 'Tulvakevät', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Yhtenä keväänä vesi nousi portaille asti, ja torni näkyy kuvassa kahdesti. Kuva on haalistunut juuri vesirajan kohdalta. Kerttu neuvoo, miten vesi toistaa kirjaimen, koska vedestä hän tietää kaiken.',
+    intro: [
+      ['kerttu', 'Se kevät, kun vesilaitos jäi veden alle. Meille naurettiin kaksi vuotta. Sitten tuli viemäriremontti ja nauru loppui.'],
+      ['kerttu', 'Maalista mä en tiedä mitään. Mutta vesi ei kopioi. Se tummentaa, venyttää ja katkoo kaiken vaakaan.'],
+    ],
+    win: [
+      ['kerttu', 'Noin se seisoi. Mulla kastui juuri sukat.'],
+      ['', 'Kerttu ripustaa kuvan takaisin naulaan ja sinun seinäsi kuvan sen viereen. Niitä katsotaan nyt pareittain.'],
+    ],
+    lose: [['kerttu', 'Tuo on peili. Vesi ei ole peili, vesi on laiska. Tummemmaksi ja vaakaan.']],
+    requires: { missions: ['sk-valokuvat-1', 'c6-06'] },
+    params: { lesson: 'p4-heijastus', minScore: 68, skill: { erikois: 2 }, note: 'Kerttu: vesi ei kopioi. Heijastus on tummempi, vähän venynyt ja vaakaan katkottu.' },
+    reward: { money: 25, rep: 18, rel: { kerttu: 1 } },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-8', chapter: 6, type: 'luonnos', title: 'Jano ja muut kuvatekstit', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
+    brief: 'Kuvat tarvitsevat tekstit, ja Kertun käsialaa lukee vain Kerttu. Hän pyytää kokonaiset aakkoset, joilla kaksikymmentäyhdeksän lausetta näyttää samalta kädeltä ja joista mummot saavat selvää ilman laseja.',
+    intro: [
+      ['kerttu', 'Tässä jonotetaan vettä. Putki hajosi, ja koko mäki seisoi viikon ämpärien kanssa tornin juurella.'],
+      ['kerttu', 'Sillä viikolla kukaan ei valittanut maalauksista. Mä kirjoitin alle: jano tekee suvaitsevaiseksi.'],
+      ['kerttu', 'Tarvitaan joka kirjain. Mulla on yhdessä tekstissä sana zeppeliini. Älä kysy.'],
+    ],
+    win: [['kerttu', 'Nyt niistä saa selvän. Nyt mun pitää enää muistaa, mitä mä olin kirjoittanut.']],
+    lose: [['kerttu', 'Kirjaimet on kuin meidän vuorolista. Kaikki paikalla, mutta kukaan ei samassa asennossa.']],
+    requires: { missions: ['sk-valokuvat-2'], tools: ['blackbook'] },
+    skills: { kirjain: 2 },
+    params: { task: 'aakkoset', pages: 2, minScore: 6.8 },
+    reward: { money: 30, rep: 18, rel: { kerttu: 1 } }, penalty: { money: 0, rep: 5 },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-3', chapter: 6, type: 'jury', title: 'Morsiamen helma', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Yhdessä kuvassa on häät. Morsian nojasi tukimuuriin ennen kuin maali oli kuivunut, ja puolet piecestä lähti kirkkoon hänen helmassaan. Muuriin jäi HÄ. Maalaa se kokonaisena: HÄÄT.',
+    intro: [
+      ['kerttu', 'Pinkkiä ja valkoista. Se hame on yhä kaupungin paras piece, ja se on jonkun vaatekaapissa.'],
+      ['raami', 'Vaalein sävy keskelle, tummin reunaan. Ja anna kerrosten kuivua. Siitähän tämä juttu alkoi.'],
+      ['tilda', 'Mansikkaa ja kermaa. Jos sä laitat siihen ruskeaa, mä en puhu sulle viikkoon.', { crew: 'savykartta' }],
+    ],
+    win: [
+      ['kerttu', 'Ne kävi katsomassa, molemmat. Riitelivät puoli tuntia siitä, kumpi nojasi.'],
+      ['', 'Lähtiessään nainen laittaa kämmenensä muuriin, reiden korkeudelle. Kohta löytyy heti.'],
+    ],
+    lose: [['kerttu', 'Tuohon ei kukaan nojaisi. Ja se on tässä se mittari.']],
+    requires: { missions: ['sk-valokuvat-2', 'c6-07'] },
+    skills: { fade: 3, outline: 2 },
+    params: { wall: 'blocks', seed: 8633, minScore: 7.0, criteria: { vari: 6.8 }, prove: ['fade', 'highlight'], theme: 'Sana HÄÄT pinkin ja valkoisen sävyillä: vaalea keskeltä, tumma reunoista.' },
+    constraints: { timeMin: 22, minColors: 4, maxColors: 7, requireColors: ['c114', 'g7'] },
+    estimateCans: [5, 7], consumes: { hanskat: 1 },
+    reward: { money: 170, rep: 38 }, penalty: { money: 42, rep: 11 },
+  },
+].map(withBrief));
