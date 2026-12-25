@@ -79,13 +79,13 @@ export function createTour(app, { onDone } = {}) {
     const dots = el('div', { class: 'op-dots', 'aria-hidden': 'true' }, STEPS.slice(1).map((_, j) => el('i', { class: j + 1 < i ? 'd' : j + 1 === i ? 'on' : '' })));
     const skip = el('button', { class: 'btn ghost small', type: 'button', 'data-op': 'skip', text: i === 0 ? 'Ohita esittely' : 'Lopeta', onclick: () => end(false) });
     const next = el('button', { class: 'btn accent small', type: 'button', 'data-op': 'next', text: s.go || (i === n ? 'Valmis' : 'Seuraava'), onclick: () => advance() });
-    card.replaceChildren(
+    card.replaceChildren(...[
       i ? el('div', { class: 'op-step' }, [el('span', { text: `${i}/${n}` }), dots]) : el('div', { class: 'op-step' }, el('span', { class: 'op-brand', text: 'SPRAYER 6500' })),
       el('h3', { class: 'op-ttitle', text: s.title }),
       el('p', { class: 'op-ttext', text: s.text }),
       s.keys ? el('div', { class: 'op-do' }, [el('span', { class: 'op-dolbl', text: 'Kokeile' }), keyChips(s.keys)]) : null,
       el('div', { class: 'op-tbtns' }, [skip, next]),
-    );
+    ].filter(Boolean)); // replaceChildren would print a null as text
     card.dataset.step = s.id;
     card.classList.remove('ok', 'op-pop'); void card.offsetWidth; card.classList.add('op-pop');
     root.classList.toggle('nohole', !s.target());

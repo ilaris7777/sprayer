@@ -16,7 +16,7 @@ export default {
     // automated browsers (other agents' tests) get no surprise overlays unless the URL asks: ?opastus
     const auto = !navigator.webdriver || new URLSearchParams(location.search).has('opastus');
     // a mode of its own runs (jam, tournament / daily / style battle, career mission, sketchbook): no tour, no hints
-    const inMode = () => !!(app.lesson || app.battle || app.jam || app.career || app.ura?.runner?.active || app.overlay === 'bbook' || app.overlay === 'learn');
+    const inMode = () => !!(app.lesson || app.battle || app.jam || app.career || app.ura?.runner?.active || app.overlay === 'bbook' || app.overlay === 'learn' || app.ura?.hub?.visible);
     const inStudio = () => app.eng && !app.overlay && !inMode() && !document.querySelector('dialog[open]') && document.getElementById('loading')?.hidden !== false;
 
     const tour = createTour(app, { onDone: (completed) => {

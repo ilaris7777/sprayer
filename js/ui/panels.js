@@ -39,8 +39,8 @@ export function buildUI(app, view, actions) {
   const groups = [...new Set(SURFACES.map((s) => s.group || 'Muut'))];
   ws.replaceChildren(...groups.map((g) => h('optgroup', { label: g }, SURFACES.filter((s) => (s.group || 'Muut') === g).map((s) => h('option', { value: s.id, text: s.name })))));
   ws.value = app.settings.wall;
-  ws.onchange = () => actions.changeWall(ws.value);
-  $('#newWall').onclick = () => actions.changeWall(app.settings.wall, true);
+  ws.onchange = () => { if (actions.missionBusy()) ws.value = app.settings.wall; else actions.changeWall(ws.value); };
+  $('#newWall').onclick = () => { if (!actions.missionBusy()) actions.changeWall(app.settings.wall, true); };
   $('#undo').onclick = () => app.undo();
   $('#redo').onclick = () => app.redo();
   $('#zoomBtn').onclick = () => view.fit();
@@ -322,9 +322,10 @@ export function openSettings(app, view, actions) {
   const q = $('#setQuality');
   q.replaceChildren(...Object.entries(QUALITY).map(([k, v]) => h('option', { value: k, text: v.name })));
   q.value = s.quality;
-  q.onchange = () => actions.confirm('Vaihda resoluutio?', 'Seinä rakennetaan uudelleen ja nykyinen maalaus häviää.', 'Vaihda').then((ok) => {
+  q.onchange = async () => {
+    const ok = !actions.missionBusy() && await actions.confirm('Vaihda resoluutio?', 'Seinä rakennetaan uudelleen ja nykyinen maalaus häviää.', 'Vaihda');
     if (ok) { app.setSetting('quality', q.value); actions.changeWall(app.settings.wall, true, true, app.settings.wallSeed); } else q.value = s.quality;
-  });
+  };
   const sc = $('#setScale'); sc.value = s.renderScale; $('#setScaleOut').textContent = Math.round(s.renderScale * 100) + ' %';
   sc.oninput = () => { app.setSetting('renderScale', +sc.value); $('#setScaleOut').textContent = Math.round(sc.value * 100) + ' %'; view.resize(); };
   const f = $('#setFps');

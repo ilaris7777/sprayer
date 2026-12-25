@@ -5,6 +5,7 @@ import { COLOR_BY_ID } from '../data/palette.js';
 import { BY_ID as LESSON_BY_ID } from '../lessons/catalog.js';
 import { WRITER_BY_ID } from '../rivals/writers.js';
 import { CRITERIA } from '../judging/jury.js';
+import { stopBattleSilently } from './types/util.js';
 
 // Career missions: data format, type registry, availability and the runner.
 //
@@ -254,7 +255,7 @@ const dialogClosed = (sel) => new Promise((res) => { const d = document.querySel
 registerMissionType('exam', {
   label: 'Tentti', icon: 'T', usesBelt: false,
   hud: { timer: false },
-  describe(m) { const l = LESSON_BY_ID[m.params.lesson]; return [`Tehtävä: ${l ? l.title : m.params.lesson}`, `Läpäisy: vähintään ${m.params.minScore} pistettä sadasta`, 'Pajakoulu antaa purkit, sinä maksat tentin']; },
+  describe(m) { const l = LESSON_BY_ID[m.params.lesson]; return [`Tehtävä: ${l ? l.title : m.params.lesson}`, `Läpäisy: vähintään ${m.params.minScore} pistettä sadasta`, m.fee ? 'Pajakoulu antaa purkit, sinä maksat tentin' : 'Pajakoulu antaa purkit']; },
   canStart(m) { return LESSON_BY_ID[m.params.lesson] ? null : 'Tätä tehtävää ei löydy'; },
   async start(ctx) {
     const { app, p, career } = ctx;
@@ -262,6 +263,7 @@ registerMissionType('exam', {
     let got = null;
     const off = app.on((w) => { if (w && w.lessonDone && w.lessonDone.id === p.lesson && !got) { got = w.lessonDone; w.handled = true; } });
     ctx.run.cleanup = () => { off(); if (app.settings.writer !== ctx.run.prevWriter) app.setSetting('writer', ctx.run.prevWriter); };
+    ctx.actions.closeMenu(); ctx.ui.hideHub?.(); // the lesson is played in the studio, not behind the map
     await app.learn.start(p.lesson);
     if (!app.lesson) { ctx.run.cleanup(); return ctx.cancel('Tentti ei käynnistynyt'); }
     ctx.run.examPoll = setInterval(() => {
@@ -323,7 +325,7 @@ registerMissionType('battle', {
   label: 'Battle', icon: 'B', usesBelt: true,
   hud: { timer: false },
   describe(m) { const w = WRITER_BY_ID[m.params.rival]; return [`Vastustaja: ${w ? `${w.name} (${w.tag})` : m.params.rival}`, `Aikaa ${m.params.limitMin || 10} min`, m.params.mustWin === false ? `Pisteet vähintään ${String(m.params.minScore).replace('.', ',')}` : 'Voita tuomaristo']; },
-  canStart(m) { return WRITER_BY_ID[m.params.rival] ? null : 'Vastustajaa ei löydy'; },
+  canStart(m, career, app) { return !WRITER_BY_ID[m.params.rival] ? 'Vastustajaa ei löydy' : app.battle || app.jam ? 'Lopeta käynnissä oleva battle tai jam ensin' : null; },
   async start(ctx) {
     const { app, p } = ctx, b = app.battleUI;
     b._setRival(p.rival); b._setLimit(p.limitMin || 10);
@@ -346,7 +348,7 @@ registerMissionType('battle', {
       ctx.done({ score: got.me, ok, lines: [got.dq ? 'Hylätty: maalasit vastustajan puolelle.' : win ? `Voitit ${String(got.me.toFixed(1)).replace('.', ',')}–${String(got.them.toFixed(1)).replace('.', ',')}.` : got.res === 'draw' ? 'Tasapeli.' : `Hävisit ${String(got.me.toFixed(1)).replace('.', ',')}–${String(got.them.toFixed(1)).replace('.', ',')}.`], extra: got });
     }, 200);
   },
-  abort(ctx) { clearInterval(ctx.run.battlePoll); ctx.run.cleanup?.(); },
+  abort(ctx) { ctx.run.aborting = true; clearInterval(ctx.run.battlePoll); stopBattleSilently(ctx.app); ctx.run.cleanup?.(); },
 });
 
 // story scene or side gig: no painting, the scene plays and the mission is done

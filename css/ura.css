@@ -82,6 +82,7 @@
 /* HUD on the stage */
 .ura-hud { position: absolute; left: 12px; bottom: 12px; z-index: 7; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 10px; align-items: center; background: #0e0e10e8; border: 1px solid var(--line); border-left: 3px solid var(--pink); border-radius: 8px; padding: 8px 12px; box-shadow: 0 10px 24px #000a; max-width: 460px; transform: translateY(12px); opacity: 0; transition: transform .3s, opacity .3s; cursor: default; }
 .ura-hud.on { transform: none; opacity: 1; }
+.ura-hud.lesson { left: auto; right: 12px; bottom: auto; top: 12px; max-width: 360px; }
 .ura-hud[hidden] { display: none; }
 .ura-hud-ico { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--pink); font: 18px var(--f-tag); }
 .ura-hud-tx b { display: block; font: 700 17px var(--f-ui); }

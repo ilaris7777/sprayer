@@ -26,6 +26,8 @@ try { window.claude?.use?.('downloads').then((d) => { downloads = d; }).catch(()
 const actions = {
   setTool(t) { if (app.tool === t) return; app.setTool(t); },
   confirm: confirmDlg,
+  // a career mission owns the studio: other modes and wall changes wait until it ends
+  missionBusy() { if (!app.ura?.runner?.active) return false; app.toast('Keikka on kesken. Vie se loppuun tai keskeytä se ensin.', 2800); return true; },
   displayHz: () => (loop ? loop.displayHz : 60),
   // seed: a number keeps that exact wall, undefined rolls a new variant
   async changeWall(id, force = false, skipAsk = false, seed, fromLesson = false) {
@@ -86,7 +88,7 @@ actions.openAudio = () => {
 app.menu = menu;
 const learn = createLearn(app, view, actions);
 app.learn = learn;
-actions.openLearn = () => learn.show();
+actions.openLearn = () => { if (!actions.missionBusy()) learn.show(); };
 actions.lessonKey = (k) => learn.key(k);
 actions.openEditor = (id) => editor.open(id);
 const stickerEd = createStickerEditor(app, actions);
@@ -99,7 +101,7 @@ $('#juryBtn').onclick = () => jury.open();
 app.jury = jury;
 app.viewpoint = createViewpoint(app);
 const battle = createBattle(app, view, actions);
-actions.openBattle = () => battle.open();
+actions.openBattle = () => { if (!actions.missionBusy()) battle.open(); };
 app.battleUI = battle;
 
 buildUI(app, view, actions);

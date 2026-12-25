@@ -40,11 +40,15 @@ export function createMenu(app, view, actions) {
   function showMenu() {
     hide(gal); hide(spots); if (app.learn) app.learn.hide();
     const n = app.history ? app.history.undoStack.length : 0;
-    $('#menu [data-go=free] small').textContent = app.lesson ? 'Vapaa maalaus – lopettaa tehtävän' : n ? 'Jatka maalausta – seinä odottaa' : 'Vapaa maalaus – oma seinä, oma tagi';
+    $('#menu [data-go=free] small').textContent = app.ura?.runner?.active ? 'Jatka keikkaa, seinä odottaa' : app.lesson ? 'Vapaa maalaus – lopettaa tehtävän' : n ? 'Jatka maalausta – seinä odottaa' : 'Vapaa maalaus – oma seinä, oma tagi';
     $('#menuNote').textContent = gallery.available ? '' : 'Galleria ei ole käytettävissä tässä selaimessa.';
     show(menu);
   }
   function go(where) {
+    if (app.ura?.runner?.active) { // a career mission is running: back to its wall, no second mode on top
+      if (where === 'free') where = 'studio';
+      else if (where === 'learn' || where === 'battle' || MENU_EXT.some((m) => m.go === where && where !== 'ura' && menuGroup(m) !== 'more')) { actions.missionBusy(); return; }
+    }
     if (where === 'free') return openSpots();
     if (where === 'studio') {
       hide(menu); hide(spots); view.resize();

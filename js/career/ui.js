@@ -53,6 +53,7 @@ export function createHud(runnerRef) {
       title.textContent = run.m.title; sub.textContent = h.label + (run.m.params?.minScore != null && run.m.type !== 'exam' ? ` · raja ${String(run.m.params.minScore).replace('.', ',')}` : '');
       done.hidden = !h.submit; done.textContent = h.hud?.submit || 'Valmis';
       time.hidden = !(run.m.constraints?.timeMin && h.hud?.timer !== false);
+      hud.classList.toggle('lesson', run.m.type === 'exam'); // the lesson card owns the lower left corner
       hud.hidden = false; requestAnimationFrame(() => hud.classList.add('on'));
     },
     update(run) {
@@ -108,7 +109,7 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
   right.append(el('h4', '', 'Palkkio'), rewardChips(m, career));
   const pen = penaltyOf(m), costs = el('ul', 'ura-costs');
   if (m.fee) costs.append(el('li', '', `Maksu ${fmtMoney(m.fee)}`));
-  if (pen.money || pen.rep) costs.append(el('li', '', `Kesken jäävästä sakko ${pen.money} € ja ${pen.rep} mainetta`));
+  if (m.type !== 'tarina' && (pen.money || pen.rep)) costs.append(el('li', '', `Kesken jäävästä sakko ${pen.money} € ja ${pen.rep} mainetta`));
   if (m.estimateCans) costs.append(el('li', '', `Arvioitu kulutus ${m.estimateCans[0]}–${m.estimateCans[1]} purkkia`));
   for (const [t, n] of Object.entries(m.consumes || {})) costs.append(el('li', '', `Kuluu: ${t} × ${n}`));
   if (costs.children.length) right.append(el('h4', '', 'Kustannukset'), costs);
@@ -116,7 +117,7 @@ export function openBrief(m, career, status, { onStart, beltPreview }) {
   cols.append(left, right); d.append(cols);
   const row = el('div', 'row end ura-brief-btns');
   const back = el('button', 'btn ghost', 'Takaisin'); back.onclick = () => d.close();
-  const go = el('button', 'btn accent', status.st === 'done' ? 'Maalaa uudelleen' : 'Aloita keikka');
+  const go = el('button', 'btn accent', m.type === 'tarina' ? 'Aloita' : status.st === 'done' ? 'Maalaa uudelleen' : 'Aloita keikka');
   if (status.st === 'needs') { go.disabled = true; go.textContent = `Tarvitset: ${status.tools.join(', ')}`; }
   if (status.st === 'locked' || status.st === 'cooldown') { go.disabled = true; go.textContent = status.why; }
   go.onclick = () => { d.close(); onStart(); };
@@ -150,7 +151,7 @@ export function showResult(out, career, { onClose }) {
   if (out.use.emptied) use.append(el('span', '', `Tyhjiä purkkeja ${out.use.emptied}`));
   if (out.use.worn?.length) use.append(el('span', '', `Capeja kului ${out.use.worn.length}`));
   if (out.use.potMl) use.append(el('span', '', `Emulsiota ${fmtMl(out.use.potMl)}`));
-  use.append(el('span', '', `Aika ${fmtTime(out.time || 0)}`));
+  if (out.time >= 1) use.append(el('span', '', `Aika ${fmtTime(out.time)}`));
   right.append(use);
   if (out.items.length) { const it = el('div', 'ura-chips'); out.items.forEach((t) => it.append(chip('item', t))); right.append(el('h4', '', 'Sait'), it); }
   for (const u of out.unlocked) right.append(el('p', 'ura-unlock', u.kind === 'district' ? `Uusi kaupunginosa: ${DISTRICT_BY_ID[u.id]?.name || u.id}` : `Uusi paikka: ${SPOT_BY_ID[u.id]?.name || u.id}`));
@@ -163,7 +164,7 @@ export function showResult(out, career, { onClose }) {
   // count up
   const target = out.res.score ?? 0, t0 = performance.now(), dur = 900;
   const anim = (now) => {
-    const u = Math.min(1, (now - t0) / dur), e = 1 - (1 - u) ** 3;
+    const u = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - (1 - u) ** 3; // the first frame can start before t0
     if (big.textContent) big.textContent = (target * e).toFixed(1).replace('.', ',');
     money.lastChild.textContent = `${out.money >= 0 ? '+' : ''}${Math.round(out.money * e)} €`;
     rep.lastChild.textContent = `${out.rep >= 0 ? '+' : ''}${Math.round(out.rep * e)}`;
