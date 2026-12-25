@@ -1,7 +1,8 @@
 // Route "Tunnelin tie" (route: 'puhdas'), ids rp-*, keys rp-4-k ... rp-7-k. See docs/ura2-sopimus.md.
 //
 // The question of the route: what is a place worth where nothing stays? The city rolls the tunnel grey every Monday.
-// Things that come back: the broom (first "Harja on mun", in the end it is yours), the coffee nobody drinks, the seventh lamp,
+// Things that come back: the broom (first "Harja on mun", in the end it is yours), the coffee (first yours and unwanted, in the end
+// Halla brings it, and the scene of the ending 'tunneli' pays it off), the seventh lamp,
 // Elvi's good morning to the wall, the guest book on a nail, the note at the mouth of the tunnel, the element left open,
 // and the man who always goes round by the bridge.
 //
@@ -259,12 +260,12 @@ registerMissions([
       after: 'Tunneli on puhdas. Hetken.',
     },
     variants: [
-      { when: { done: 'rp-7-k' }, brief: 'Maanantai, varttia vaille kuusi. Harja on sinulla ja kahvi termarissa.', scene: [
+      { when: { done: 'rp-7-k' }, brief: 'Maanantai, varttia vaille kuusi. Harja on sinulla. Kahvi on Hallalla.', scene: [
         ['', 'Lakaiset päästä päähän. Seitsemännen lampun alla lakaiset saman kohdan kahdesti. Siinä ei ole yhtään roskaa.'],
         ['', 'Suulla seisoo joku, joka on tullut liian aikaisin. Hän ojentaa kätensä harjaa kohti.'],
         ['', 'Harja on mun, kuulet itsesi sanovan.'],
         ['halla', 'Noin se alkaa.'],
-        ['', 'Halla juo kahvia. Kuppi on tyhjä jo ennen kuin Elvi ehtii kohdalle.'],
+        ['', 'Halla kaataa kahvia kahteen kuppiin. Toiseen hän kaataa vähän enemmän. Se on hänen omansa.'],
         ['elvi', 'Huomenta, te.'],
       ] },
       { when: { count: { lakaisu: 5 } }, scene: [
@@ -861,8 +862,8 @@ registerMissions([
         ['mirja', 'Tunneli on auki ympäri vuoden, kokeiluna, toistaiseksi.', KESA],
         ['kiisu', 'Toistaiseksi?! Kuinka pitkä se on?!', KESA],
         ['mirja', 'Kaupungin kielellä se on ikuisesti.', KESA],
-        ['mirja', 'Tunneli säilyy laillisena seinänä ympäri vuoden. Näytöt sijoitetaan uimahalliin.', EI],
-        ['kiisu', 'Uimahalliin?! Mähän uin siellä!', EI],
+        ['mirja', 'Tunneli säilyy laillisena seinänä ympäri vuoden. Näytöt sijoitetaan varastoon.', EI],
+        ['kiisu', 'Varastoon?! Entä jos ne pelkää pimeää?!', EI],
         ['mirja', 'Lopussa on lisäys. Hän kirjoitti sen itse, lyijykynällä. Kaupunki ei enää maalaa kenenkään nimen päälle.'],
         ['', 'Kaikki huutavat. Kaiku huutaa vielä vähän perään. Halla katsoo kalenteria.'],
         ['halla', 'Entä maanantai?'],
@@ -920,9 +921,9 @@ registerMissions([
       lead: 'Tällä kertaa ei ole pakko. Se on uutta.',
       scene: [
         ['', 'Kaupungin telat ovat telineessä kuivina. Joku on jättänyt komeron avaimen lukkoon.'],
-        ['halla', 'Kaksikymmentä vuotta mä vihasin tätä päivää.'],
+        ['halla', 'Mä oon vihannut tätä päivää siitä asti, kun opin kirjoittamaan nimeni.'],
         ['', 'Suulla seisoo taas se uusi, purkki repussa. Hän on käynyt joka päivä. Hän laskee seiniä kuin joku niistä voisi vapautua.'],
-        ['halla', 'Se piti ovea auki.'],
+        ['halla', 'Maanantai piti ovea auki.'],
         ['raami', 'Toisen työn päälle ei mennä. Se on sääntö. Omastaan mä en oo koskaan sanonut mitään.'],
         ['halla', 'Lumiukko.', { done: 'rp-5-8' }],
         ['kiisu', 'Mulla on kaikesta kuva! Mä en pelkää! No vähän pelkään!'],
@@ -961,14 +962,14 @@ registerMissions([
       ['', 'Avoimessa ruudussa, ihan alhaalla, lukee yhä lyijykynällä Veikko. Sitä ei telata. Siitä ei tarvitse edes sopia.'],
       ['', 'Halla ojentaa harjan. Varsi on lämmin.'],
       ['halla', 'Maanantaina. Kuudelta.'],
-      ['halla', 'Tuo kahvia.'],
+      ['halla', 'Mä tuon kahvia.'],
     ],
     lose: [['halla', 'Telaa ja tee uudestaan. Nyt me saadaan tehdä se niin monta kertaa kuin halutaan.'], ['elvi', 'Huomenta, melkein.']],
     requires: { missions: ['c7-08', 'rp-7-v'], tools: ['tela'] },
     params: { wall: 'underpass', seed: 8711, minScore: 7.5, criteria: { sommittelu: 7.0, tekniikka: 7.0 }, prove: ['outline', 'fade', 'highlight'], theme: 'Telaa pohja itse. Maalaa sen päälle koko pitkälle seinälle se, mitä olet opetellut tähän asti: oma nimi, oma tapa, eikä kenenkään pyyntöä.', startToast: 'Pohja telalla, sitten kaikki muu. Aikaa 40 minuuttia, ja maanantaihin asti.' },
     constraints: { timeMin: 40, minColors: 5, useTools: ['roller'] },
     skills: { outline: 3, fade: 3, sommittelu: 3 }, estimateCans: [8, 12], consumes: G,
-    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [HARJA], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja pyysi tuomaan kahvia. Kiitosta hän ei sanonut. Ei tarvinnut.', npc: 'halla' }, ending: true },
+    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [HARJA], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja lupasi tuoda kahvia. Kiitosta hän ei sanonut. Ei tarvinnut.', npc: 'halla' }, ending: true },
     penalty: { money: 60, rep: 15 },
   },
 ]);
