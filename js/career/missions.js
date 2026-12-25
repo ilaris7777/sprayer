@@ -1,6 +1,6 @@
 import { mountBelt } from './belt.js';
 import { payout, penaltyOf, REPLAY } from './economy.js';
-import { chapterByN, CHAPTERS, NPCS, CREWS } from './world.js';
+import { chapterByN, CHAPTERS, NPCS, CREWS, DISTRICT_BY_ID } from './world.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { BY_ID as LESSON_BY_ID } from '../lessons/catalog.js';
 import { WRITER_BY_ID } from '../rivals/writers.js';
@@ -61,8 +61,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 // daily events: missions with daily: true and pool: 'name'. DAILY_PER_POOL of each pool are on the board per day.
 export const DAILY_PER_POOL = 2;
 const hashStr = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
-export function dailyPicks(pool, day = today()) {
-  const list = MISSIONS.filter((m) => m.daily && (m.pool || 'paiva') === pool && MISSION_TYPES[m.type]).sort((a, b) => (hashStr(day + a.id) - hashStr(day + b.id)));
+export function dailyPicks(pool, day = today(), career = null) {
+  const reach = (m) => !career || (m.chapter <= career.d.chapter && ((DISTRICT_BY_ID[m.district]?.chapter || 1) <= career.d.chapter || career.isUnlocked('districts', m.district))); // uraui: a daily job never points to a closed district
+  const list = MISSIONS.filter((m) => m.daily && (m.pool || 'paiva') === pool && MISSION_TYPES[m.type] && reach(m)).sort((a, b) => (hashStr(day + a.id) - hashStr(day + b.id)));
   return list.slice(0, DAILY_PER_POOL).map((m) => m.id);
 }
 
@@ -83,7 +84,7 @@ export function missionStatus(m, career) {
   if (m.show && !ms.done && !met(m.show, career)) return { st: 'hidden', why: '' };
   if (m.trial && !m.finale && !ms.done && !(d.rank >= m.trial - 1 && career.progress().trialDue)) return { st: 'hidden', why: 'arvokoe' }; // appears when the rep is enough
   for (const f of STATUS_HOOKS) { const x = f(m, career); if (x) return x; }
-  if (m.daily && !dailyPicks(m.pool || 'paiva').includes(m.id)) return { st: 'hidden', why: 'ei tänään' };
+  if (m.daily && !dailyPicks(m.pool || 'paiva', undefined, career).includes(m.id)) return { st: 'hidden', why: 'ei tänään' };
   for (const id of r.missions || []) if (!career.isDone(id)) return { st: 'locked', why: `Tee ensin: ${MISSION_BY_ID[id]?.title || id}` };
   if ((r.chapter || 0) > d.chapter) return { st: 'locked', why: `Aukeaa luvussa ${r.chapter}` };
   if ((r.rank || 0) > d.rank) return { st: 'locked', why: `Vaatii arvon ${rankName(r.rank)}` };
