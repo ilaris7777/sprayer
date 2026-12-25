@@ -70,3 +70,10 @@
 @keyframes ueSpray { 0% { opacity: 0; filter: blur(12px); transform: scale(1.2); } 60% { opacity: .9; filter: blur(2px); } 100% { opacity: 1; filter: none; transform: none; } }
 .still .ue-wall, .still .ue-line, .still .ue-title, .still .ue-cred, .still .ue-open { transition: none; animation: none !important; } .still .ue-title h1 span { opacity: 1; filter: none; transform: none; animation: none !important; } .still .ue-stamp { transition: none !important; }
 @media (max-width: 1100px) { .ue-nums { grid-template-columns: repeat(4, 1fr); } }
+
+/* live talk over the wall and the veil while an old picture is put back (types/hoyry.js) */
+.lo-puhe { position: absolute; inset: 40px 14px auto 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: none; z-index: 6; }
+.lo-puhe > div { display: flex; gap: 10px; align-items: center; justify-self: start; max-width: 430px; background: #0e0e10ec; border: 1px solid var(--line); border-left: 3px solid var(--c, var(--mute)); border-radius: 10px; padding: 7px 15px 7px 9px; box-shadow: 0 6px 22px #0008; animation: ueLine .35s cubic-bezier(.2, .8, .2, 1) both; transition: opacity 1.2s; }
+.lo-puhe p { margin: 0; font: 600 19px/1.2 var(--f-ui); }
+.lo-puhe .v { grid-area: 1 / 1; } .lo-puhe .o { grid-area: 1 / 2; justify-self: end; flex-direction: row-reverse; border-left-width: 1px; border-left-color: var(--line); border-right: 3px solid var(--c); padding: 7px 9px 7px 15px; } .lo-puhe .k { grid-column: 1 / -1; grid-row: 2; justify-self: center; } .lo-puhe .old { opacity: .3; }
+.lo-veil { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 14px; background: #060607d9; font: 600 23px var(--f-ui); color: var(--ink); } .lo-veil i { justify-self: start; height: 3px; width: 0; background: var(--warn); transition: width .2s; }

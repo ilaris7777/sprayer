@@ -161,9 +161,11 @@ export function playEnding(ending, career, { app, actions, when = career.d.ended
     d.addEventListener('cancel', (e) => { e.preventDefault(); jump(); });
     d.addEventListener('click', (e) => { if (e.target.closest('button')) return; if (phase !== 'cred') forward(); });
     d.addEventListener('wheel', () => { hold = 2.5; }, { passive: true });
+    d.addEventListener('close', () => close()); // the browser may close a dialog on a second Escape without asking
     d.addEventListener('keydown', (e) => {
       e.stopPropagation(); // the studio keys stay asleep
       const onBtn = e.target.closest?.('button');
+      if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) jump(); return; }
       if (phase !== 'cred') { if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.repeat && !onBtn) { e.preventDefault(); forward(); } return; }
       if (e.key === ' ' && !onBtn) { e.preventDefault(); rolling = !rolling; pos = cred.scrollTop; hold = 0; hint.textContent = rolling ? 'Välilyönti pysäyttää' : 'Välilyönti jatkaa'; }
       else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home'].includes(e.key)) { e.preventDefault(); hold = 2.5; cred.scrollTop += { ArrowDown: 90, ArrowUp: -90, PageDown: 500, PageUp: -500, Home: -1e6 }[e.key]; pos = cred.scrollTop; }

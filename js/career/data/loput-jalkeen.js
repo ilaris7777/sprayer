@@ -1,6 +1,8 @@
 // The epilogue: what the city does with what the player gave it. Opens after any ending (show: { ending: true }),
 // eight for everyone (chain 'jalkeen') and one of its own for every ending. Lines read the ending, the route and earlier choices.
 // New flags: papuSeina 'koko' | 'reuna' | 'yhdessa', nimiPaikka 'pysakki' | 'hylly' | 'ei', palomuuriTyhja. See docs/ura2-sopimus.md.
+import '../ending-rules.js';
+import '../types/hoyry.js';
 import { registerMissions } from '../missions.js';
 import { registerNpc, registerChain } from '../world.js';
 
@@ -226,7 +228,7 @@ registerMissions([
 // One job of its own for every ending: the first thing that goes a little wrong in the life after.
 registerMissions([
   {
-    id: 'lo-crew', chapter: 7, type: 'jam', title: 'Järjestäjän kontti', giver: 'jonna', district: 'satama', spot: 'satama-kontti', optional: true, lane: 'sivu', show: { ending: 'crew' },
+    id: 'lo-crew', chapter: 7, type: 'jam', title: 'Järjestäjän kontti', giver: 'jonna', district: 'satama', spot: 'satama-kontti', optional: true, lane: 'sivu', show: { loppu: 'crew' },
     brief: 'Jonna antoi Satama Jamin teille. Järjestäjä maalaa viimeisenä ja ottaa kontin, jota kukaan muu ei halunnut. Tänä vuonna siinä on ruostetta ja linnunpesä.',
     intro: [
       ['jonna', 'Tässä on lista, toinen lista ja lista siitä, missä listat on. Mä istun katsomossa ensimmäistä kertaa kahteentoista vuoteen.'],
@@ -245,7 +247,7 @@ registerMissions([
     reward: { money: 170, rep: 42, rel: { crew: 1 } }, penalty: { money: 40, rep: 12 },
   },
   {
-    id: 'lo-muraali', chapter: 7, type: 'tilaus', title: 'Yksi kirjain puuttuu', giver: 'mirja', client: 'mirja', district: 'satama', spot: 'satama-kaappi', optional: true, lane: 'sivu', show: { ending: 'muraali' },
+    id: 'lo-muraali', chapter: 7, type: 'tilaus', title: 'Yksi kirjain puuttuu', giver: 'mirja', client: 'mirja', district: 'satama', spot: 'satama-kaappi', optional: true, lane: 'sivu', show: { loppu: 'muraali' },
     brief: 'Kaupungin uudet opasteet on piirretty sinun kirjaimillasi. Ensimmäinen erä on pystyssä. Laiturilla lukee SATMALAITURI.',
     intro: [
       ['mirja', 'Viisi ihmistä oikoluki sen. Mä olin niistä kaksi.'],
@@ -267,7 +269,7 @@ registerMissions([
     reward: { money: 200, rep: 42, rel: { mirja: 1 } }, penalty: { money: 50, rep: 12 },
   },
   {
-    id: 'lo-valo', chapter: 7, type: 'jury', title: 'Päivänvalo', giver: 'aaro', district: 'keskusta', spot: 'keskusta-tori', optional: true, lane: 'sivu', show: { ending: 'valo' },
+    id: 'lo-valo', chapter: 7, type: 'jury', title: 'Päivänvalo', giver: 'aaro', district: 'keskusta', spot: 'keskusta-tori', optional: true, lane: 'sivu', show: { loppu: 'valo' },
     brief: 'Festivaali on ohi ja projektorit laatikoissa. Pääseinä seisoo viikon paljaana päivänvalossa. Aaro pelkää sitä enemmän kuin sadetta ja pyytää jotain, joka toimii ilman häntä.',
     intro: [
       ['aaro', 'Mä en ole koskaan katsonut tätä seinää keskipäivällä. Mä olen valoihminen. Aurinko on kilpailija!'],
@@ -287,7 +289,7 @@ registerMissions([
     reward: { money: 170, rep: 42, rel: { aaro: 1 } }, penalty: { money: 40, rep: 12 },
   },
   {
-    id: 'lo-tunneli', chapter: 7, type: 'jury', title: 'Joku aloittaa', giver: 'halla', district: 'ratavarsi', spot: 'rata-tunneli', optional: true, lane: 'sivu', show: { ending: 'tunneli' },
+    id: 'lo-tunneli', chapter: 7, type: 'jury', title: 'Joku aloittaa', giver: 'halla', district: 'ratavarsi', spot: 'rata-tunneli', optional: true, lane: 'sivu', show: { loppu: 'tunneli' },
     brief: 'Neljä maanantaita ilman buffausta. Tunneli on täynnä lattiasta kattoon, eikä kukaan kehtaa maalata kenenkään päälle. Paras paikka on keskellä. Siinä on sinun oma piecesi.',
     intro: [
       ['utu', 'Me ollaan seisty tässä kolme tiistaita. Kohteliaasti.'],
@@ -309,7 +311,7 @@ registerMissions([
     reward: { money: 130, rep: 44, rel: { halla: 1 } }, penalty: { money: 30, rep: 12 },
   },
   {
-    id: 'lo-kaksi', chapter: 7, type: 'jury', title: 'Sauma', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio', optional: true, lane: 'sivu', show: { ending: 'kaksi' },
+    id: 'lo-kaksi', chapter: 7, type: 'jury', title: 'Sauma', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-sailio', optional: true, lane: 'sivu', show: { loppu: 'kaksi' },
     brief: 'Tornissa on kaksi maalattua kylkeä. Kerttu huomauttaa, että torni on pyöreä. Kaksi työtä kohtaa kahdessa paikassa, ja niiden välissä on metrin kaistale, josta kumpikaan ei ole sanonut mitään.',
     intro: [
       ['kerttu', 'Pyöreässä ei ole kylkiä. Mä olen yrittänyt selittää tätä kuudelle insinöörille.'],
@@ -331,7 +333,28 @@ registerMissions([
     reward: { money: 160, rep: 45, rel: { halla: 1, kerttu: 1 } }, penalty: { money: 40, rep: 12 },
   },
   {
-    id: 'lo-kerros', chapter: 7, type: 'exam', title: 'Ovi aukeaa sisäänpäin', giver: 'tahka', district: 'haarala', spot: 'haarala-paja', optional: true, lane: 'sivu', show: { ending: 'kerros' },
+    id: 'lo-kultainen', chapter: 7, type: 'pohja', title: 'Paljas muuri', giver: 'mirja', district: 'keskusta', spot: 'keskusta-palomuuri', optional: true, lane: 'sivu', noReplay: true, show: { loppu: 'kultainen' },
+    brief: 'Kampanja päättyi sunnuntaina. Kuusi kullanväristä nimeä jäi palomuuriin, ja niiden alla on jotain sinistä. Kukaan ei ole käskenyt poistaa niitä. Kukaan ei ole käskenyt mitään.',
+    intro: [
+      ['mirja', 'Vuokra loppui. Nyt se on taas vain seinä. Sille saa tehdä mitä haluaa, kunhan täyttää lomakkeen.'],
+      ['mirja', 'Kohta kolme: mitä tilalle. Siihen saa kirjoittaa myös, että ei mitään. Kukaan ei ole vielä kirjoittanut.'],
+      ['hovi', 'Moi! Mä tarkistin sopimuksesta, sä saat telata ne. Mä luin sen kohdan kolme kertaa. Mä toivoin, että siinä lukis ei.'],
+      ['', 'Kirjoitat kohtaan kolme kaksi sanaa. Mirja antaa varastosta ison ämpärin valkoista.'],
+    ],
+    win: [
+      ['', 'Seinä on tyhjä. Siinä ei ole nimeä, ei sinun eikä kenenkään.'],
+      ['halla', 'Mä näin sen. Se on tyhjä.'],
+      ['halla', 'Mä en tule tiistaina. Ehkä sitä seuraavana.'],
+    ],
+    lose: [['mirja', 'Seinä odottaa. Se on ainoa meistä, jolla ei ole kiire.']],
+    requires: { tools: ['tela'] },
+    params: { wall: 'brick', seed: 14, old: 'kulta', oldText: 'Kampanja on vielä seinässä', pot: { color: 'g7', ml: 2600 }, cover: 0.85, after: 'Työtä ei arvostella. Siinä ei ole mitään arvosteltavaa.', startToast: 'Ota tela, kasta se ja vedä kulta piiloon. Mitään ei tule tilalle.' },
+    skills: { valine: 2 },
+    consumes: G,
+    reward: { money: 0, rep: 34, rel: { halla: 2 }, flags: { palomuuriTyhja: true } }, penalty: { money: 0, rep: 8 },
+  },
+  {
+    id: 'lo-kerros', chapter: 7, type: 'exam', title: 'Ovi aukeaa sisäänpäin', giver: 'tahka', district: 'haarala', spot: 'haarala-paja', optional: true, lane: 'sivu', show: { loppu: 'kerros' },
     brief: 'Ensimmäinen aamu, jona Pajakoulun avaat sinä. Raami nukkuu. Tähkä on tullut katsomaan, että kahvi menee pilalle oikealla tavalla. Kello yhdeksän joku koputtaa.',
     intro: [
       ['', 'Olet työntänyt tuota ovea vuosia väärin päin ja luullut, että se on jumissa.'],

@@ -6,6 +6,7 @@
 //   line:     one sentence under the title. stamp: the word on the rubber stamp. wall/art: see career/ending-art.js
 import { registerEnding } from '../world.js';
 import './loput-jalkeen.js';
+import './loput-salainen.js';
 
 // ---------- what became of people (shared by every ending, conditions pick the variant) ----------
 const RAAMI = [
@@ -71,6 +72,8 @@ registerEnding({
     ['raami', 'Jäi eläkkeelle maanantaina. Tuli tiistaina Pajakoululle katsomaan, miten eläke sujuu.'],
     ['tahka', 'Hakee Raamin kahville joka torstai. He eivät puhu mitään. Se on eri hiljaisuus kuin ennen.'],
     ['kerttu', 'Mittasi huoltokäytävän kosteuden ja kirjoitti lomakkeeseen: kunnossa. Pienemmällä alle: kaunis.'],
+    ['', 'Tunnelin pieni HH on edelleen paikallaan. Kaksi ihmistä kävi sen luona telan kanssa ja toi telan puhtaana takaisin.', { flag: 'tagiRatkesi' }],
+    ['', 'Pumppaamon ensimmäisen kuvan alla luki kaksi kättä. Joku on korjannut sen kolmeksi.', { flag: 'kertunKuva' }],
     ...PORUKKA, ...NAPPI, ...HALLA, ...KAUPUNKI.filter(([n]) => !['tahka', 'kerttu'].includes(n)),
   ],
 });
