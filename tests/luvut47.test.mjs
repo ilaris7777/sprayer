@@ -34,7 +34,7 @@ test('every shared mission says something of its own on every road (before the c
   const flat = (h) => [h.brief, h.after, ...h.intro, ...h.win].map(String);
   for (const m of SHARED) {
     const by = Object.fromEntries(['crew', 'muraali', 'valo', 'puhdas'].map((r) => { const c = fresh(); c.d.chapter = m.chapter; c.d.rank = m.chapter; c.d.crew = 'yovuoro'; if (/^c4-0[1-7]$/.test(m.id) && !m.repeat) c.d.lean = { [r]: 5 }; else c.d.route = r;
-      if (r === 'valo' && m.id === 'c6-finale') c.flag('eiPaalle', true); // the firewall is always settled by then
+      if (r === 'valo' && (m.chapter === 7 || m.id === 'c6-finale')) c.flag('eiPaalle', true); // the firewall is always settled by then
       return [r, heard(m, c)]; }));
     for (const r of Object.keys(by)) {
       const others = new Set(Object.keys(by).filter((x) => x !== r).flatMap((x) => flat(by[x])));

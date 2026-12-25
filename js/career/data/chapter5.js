@@ -340,7 +340,7 @@ registerMissions([
       ['raami', 'Candy tiilelle vaatii tasaisen pohjan. Tela ensin, muuten candy imeytyy saumoihin.'],
       ['raami', 'Neljä vuotta sitten se pysyvä työ oli Hallan. Se on tuolla ylempänä vieläkin. Sun alue loppuu siihen, mistä sen alkaa.'],
       ['tuisku', 'Ylhäällä vasemmalla on ihan paras paikka. Mä katson sitä täältä alhaalta. Se riittää mulle.', { route: 'crew' }],
-      ['mirja', 'Kujan yrittäjät kysyi, saako seinän osamaksulla. Mä sanoin, että muuri on jo maksettu. Vuonna yksi ja kaksi.', { route: 'muraali' }],
+      ['mirja', 'Kujan yrittäjät kysyi, mitä seinä maksaa. Mä sanoin, että festivaali maksaa sen. Sitten ne kysyi, saako niitä kaksi.', { route: 'muraali' }],
       ['hovi', 'Kenen tuo ylempi on? Hallan? Aha. Hieno paikka.', { route: 'valo' }],
       ['halla', 'Raja on toisen kerroksen lista. Mä en ole huolissani. Mä vain sanon, missä se on.', { route: 'puhdas' }],
     ],
