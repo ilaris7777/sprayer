@@ -432,6 +432,7 @@ export function createLearn(app, view, actions) {
     const checks = ph.checks.map((ck) => (typeof ck.points === 'string' ? { ...ck, points: D[ck.points] || [] } : ck));
     const res = grade(app.eng, {
       L: { region: B.region, cans: B.cans, checks }, zones: c.G,
+      log: app.slog.active.slice(c.base.logN ?? 0), // [budget] this phase's strokes, for the paint budget check
       drips: app.eng.dripCount - c.base.drips, strokes: app.stats.strokes - c.base.strokes, sprayS: app.stats.sprayS - c.base.sprayS, logStrokes: app.slog.n - (c.base.logN ?? app.slog.n),
       shakeAtFirst: c.shakeAtFirst, masks: app.masks.length > 0, targets: c.targets,
     });
