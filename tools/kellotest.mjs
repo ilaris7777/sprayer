@@ -66,8 +66,12 @@ if (run('book')) {
   });
   const open = async (tab) => { await page.click('#uraBookBtn'); await page.waitForSelector('.ura-book[open]'); await page.click(`.ura-tab[data-tab="${tab}"]`); await wait(500); };
   await open('kokoelmat'); await shot('kokoelmat'); const c1 = await cutIn('.urk-koko b, .urk-koko small, .urk-koko span, .urk-koko p'); check(!c1.length, `collections, cut texts: ${c1.join(' / ') || 'none'}`);
-  await page.locator('.urk-chip.pick').nth(1).click(); check(/kahvikaveri|käsi|lisänimi/i.test(await page.locator('.urk-coverlab small').innerText()), `title: ${await page.locator('.urk-coverlab small').innerText()}`);
+  await page.locator('.urk-chip.pick').nth(1).click(); check(/kahvikaveri|käsi/i.test(await page.locator('.urk-coverlab small').innerText()), `title: ${await page.locator('.urk-coverlab small').innerText()}`);
   await page.locator('.urk-set.seinat').scrollIntoViewIfNeeded(); await wait(250); await shot('kokoelmat-2'); await ev(() => document.querySelector('.ura-book[open]').close());
+  await ev(() => { const c = window.__app.ura.career; c.addRel('raami', 5); c.addRel('sanni', 1); window.__res('c1-12', { score: 6.8, extra: { rival: 'rosti', res: 'win', me: 6.8, them: 5.1 } }); window.__res('c2-10', { score: 7.1 }); c.save(); });
+  await open('ihmiset'); await shot('ihmiset'); const c2 = await cutIn('.urk-people b, .urk-people small, .urk-people p'); check(!c2.length, `people, cut texts: ${c2.join(' / ') || 'none'}`);
+  await page.locator('.urk-person', { hasText: 'Kiisu' }).click(); const who = await page.locator('.urk-who').innerText(); check(/Kiisu/.test(who) && /Viimeksi sanoi/i.test(who) && /Keskinäiset/i.test(who) && !/undefined|null/.test(who), 'people: Kiisu, words and record'); await wait(300); await shot('ihmiset-kiisu');
+  await ev(() => document.querySelector('.ura-book[open]').close());
 }
 //MORE
 console.log(errors.length ? `console: ${errors.slice(0, 5).join('\n')}` : 'no console errors'); console.log(bad || errors.length ? `${bad} PROBLEMS` : 'ALL OK');

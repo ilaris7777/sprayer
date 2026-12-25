@@ -108,3 +108,17 @@ test('a full set gives a title, and an old save finds its walls in the collectio
   const old = new S.Career({ v: 1, tag: 'VANHA', rep: 900, rank: 2, chapter: 3, money: 5, inv: { cans: [], caps: {}, tools: {}, pots: [], nextId: 1 }, unlocked: { districts: [], spots: [], chapters: [1] }, missions: { 'c1-05': { st: 'done', done: 1 }, 'c2-02': { st: 'done', done: 2 }, 'c1-12': { st: 'done', done: 1, fails: 2 } }, flags: {}, notes: [], stats: { done: 4, failed: 2, aborted: 0 } }, 1); S.setCurrent(old);
   assert.deepEqual(C.collItems(old, 'seinat').sort(), ['haarala-nuta', 'rata-tunneli']); result(old, 'c1-05');
 });
+
+// ---------- people ----------
+const P = await import('../js/career/people.js');
+test('people: words for a relationship, last words, jobs, one line when the word changes', () => {
+  const c = fresh({ chapter: 3 }); assert.ok(P.isMet(c, 'raami')); assert.equal(P.relWord(c, 'halla').id, 'kylma'); assert.equal(P.relWord(c, 'raami').id, 'kunnioittaa'); assert.equal(P.relWord(c, 'mirja').text, 'Tuntee sinut');
+  result(c, 'c1-05'); const g = M.MISSION_BY_ID['c1-05'].giver; assert.ok(P.isMet(c, g)); assert.ok(P.lastSaid(c, g).length > 5); assert.deepEqual(c.d.contacts[g].jobs.includes('c1-05'), true); assert.ok(C.has(c, 'ihmiset', g));
+  c.addRel(g, 4); const out = result(c, 'c1-05'); assert.equal((out.city || []).filter((l) => /kunnioittaa|luottaa/.test(l.text)).length, 1); assert.equal((result(c, 'c1-05').city || []).filter((l) => /kunnioittaa|luottaa/.test(l.text)).length, 0);
+  c.addRel('raami', -6); assert.ok((result(c, 'c1-05').city || []).some((l) => /kylmä/.test(l.text))); assert.equal(P.mood(c, 'raami'), -1); assert.equal(P.mood(c, 'mirja'), 0);
+});
+test('people: an old save knows the givers of its finished missions', () => {
+  const ms = Object.fromEntries(['c1-05', 'c1-09', 'c2-06', 'c2-10'].map((id) => [id, { st: 'done', done: 1, best: 6 }])), c = new S.Career({ v: 1, tag: 'VANHA', rep: 900, rank: 2, chapter: 3, money: 5, inv: { cans: [], caps: {}, tools: {}, pots: [], nextId: 1 }, unlocked: { districts: [], spots: [], chapters: [1] }, missions: ms, flags: {}, notes: [], stats: { done: 4, failed: 0, aborted: 0 } }, 1); S.setCurrent(c);
+  for (const id of Object.keys(ms)) { const g = M.MISSION_BY_ID[id].giver; assert.ok(P.isMet(c, g), g); assert.ok(c.d.contacts[g].jobs.includes(id)); }
+  const out = result(c, 'c1-05'); assert.ok(!(out.city || []).some((l) => l.cls?.startsWith('rel') && /nyt/.test(l.text))); assert.ok(R.metRival(c, 'nappi'));
+});
