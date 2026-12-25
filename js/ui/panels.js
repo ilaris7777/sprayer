@@ -438,11 +438,11 @@ export function openSettings(app, view, actions) {
   const p = $('#setPen'); p.value = s.penMode; p.onchange = () => app.setSetting('penMode', p.value);
   // "Hieno maali": the finer look of paint, off = the original look. The row is made here once.
   if (!$('#setFine')) {
-    const sel = h('select', { id: 'setFine' }, [h('option', { value: 'on', text: 'Päällä' }), h('option', { value: 'off', text: 'Pois: maalin alkuperäinen ulkoasu' })]);
-    d.querySelector('.row.end').before(h('label', { class: 'field' }, ['Hieno maali ', sel, h('small', { text: 'Pehmeä maalisumu, pulleat valumat ja märkä pinta, joka kuivuu silmissä. Matalalla resoluutiolla raskaimmat osat jäävät pois itsestään.' })]));
+    const fps = $('#setFpsShow').closest('label'), row = h('div', { class: 'row', style: 'margin:0;gap:18px' }); fps.replaceWith(row);
+    row.append(h('label', { class: 'check', title: 'Pehmeä maalisumu, pulleat valumat ja märkä pinta, joka kuivuu. Pois: maalin alkuperäinen ulkoasu. Matalalla resoluutiolla raskaimmat osat jäävät pois itsestään.' }, [h('input', { id: 'setFine', type: 'checkbox' }), ' Hieno maali']), fps);
   }
-  const fi = $('#setFine'); fi.value = s.fine === false ? 'off' : 'on';
-  fi.onchange = () => { app.setSetting('fine', fi.value === 'on'); setFine(app.settings.fine); app.fullRedraw = true; view.invalidate?.(); };
+  const fi = $('#setFine'); fi.checked = s.fine !== false;
+  fi.onchange = () => { app.setSetting('fine', fi.checked); setFine(fi.checked); app.fullRedraw = true; view.invalidate?.(); };
   const fs = $('#setFpsShow'); fs.checked = s.showFps; fs.onchange = () => { app.setSetting('showFps', fs.checked); $('#fps').hidden = !fs.checked; };
   d.showModal();
 }

@@ -275,7 +275,7 @@ function fineRegion(eng, O, x0, y0, w, h, masks, lv, D) {
           let t = py + wave[x] + (gx * 0.3 + gy) * 0.012 + c * 0.35; t -= Math.floor(t);
           const hs = hash01(x, y), ev = env[(t * CHROME_N) | 0] * (0.97 + hs * 0.06);
           q *= 1 + cm * (ev - 1);
-          hi += cm * a * (spec[i] * 110 + (hs > 0.9965 ? 60 * ev : 0));
+          hi += cm * a * (spec[i] * 200 + (hs > 0.9965 ? 60 * ev : 0));
           const mx = pr > pg ? (pr > pb ? pr : pb) : pg > pb ? pg : pb, mn = pr < pg ? (pr < pb ? pr : pb) : pg < pb ? pg : pb;
           if (mn > 0.25 * mx) { // tinted metal (candy over chrome): the reflection takes the colour
             const v = (mx - mn) / mx * 4, z = 1 + cm * (mn / mx - 0.25) * 0.9 * (v > 1 ? 1 : v); pr = mx - (mx - pr) * z; pg = mx - (mx - pg) * z; pb = mx - (mx - pb) * z;

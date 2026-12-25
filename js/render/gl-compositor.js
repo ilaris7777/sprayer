@@ -119,7 +119,7 @@ vec3 finePaint(vec3 c, ivec2 p, out float neonLit) {
     float t = y / uPpc / 26.0 + 0.18 * sin(xc * 0.06) + 0.03 * sin(xc * 0.17 + 1.3) + (gx * 0.3 + gy) * 0.012 + d * 0.35;
     float hs = hash01(p.x, p.y), ev = chromeEnv(floor(fract(t) * 1024.0) / 1024.0, uChr.x, uChr.y) * (0.97 + hs * 0.06);
     q *= 1.0 + cm * (ev - 1.0);
-    hi += cm * a * (spec * 110.0 + (hs > 0.9965 ? 60.0 * ev : 0.0));
+    hi += cm * a * (spec * 200.0 + (hs > 0.9965 ? 60.0 * ev : 0.0));
     float mx = max(pc.r, max(pc.g, pc.b)), mn = min(pc.r, min(pc.g, pc.b));
     if (mn > 0.25 * mx) pc = mx - (mx - pc) * (1.0 + cm * (mn / mx - 0.25) * 0.9 * min(1.0, (mx - mn) / mx * 4.0));
   }
