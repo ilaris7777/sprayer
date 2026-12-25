@@ -212,6 +212,10 @@ const CHECKS = {
     const lum = ck.zones.map((k) => { const z = Z[k]; let s = 0, n = 0; for (let i = 0; i < z.m.length; i++) if (z.m[i] && C.cls[i] !== -1) { n++; s += C.lum[i]; } return n > z.n * 0.5 ? s / n : null; });
     if (lum.some((v) => v == null)) return { s: 0, msg: 'Kaikkia ruutuja ei ole maalattu' };
     let ok = 0; for (let k = 1; k < lum.length; k++) if (lum[k] < lum[k - 1] - 4) ok++;
+    if (ck.even) { // even: how far (share of the mean step) the steps may differ from each other before points go
+      const d = lum.slice(1).map((v, k) => lum[k] - v), m = d.reduce((a, b) => a + b) / d.length, err = m > 4 ? Math.max(...d.map((v) => Math.abs(v - m))) / m : 2, s = clamp01(1 - (err - ck.even) / 0.8);
+      return { s, msg: s > 0.8 ? 'Sävyt vaihtuvat yhtä suurin askelin' : m <= 4 ? 'Sävyt ovat lähes samat, lisää eroa' : `Askel ${d.indexOf(Math.max(...d)) + 1} ylhäältä laskien hyppää, askel ${d.indexOf(Math.min(...d)) + 1} jää pieneksi` };
+    }
     if (ck.label) return { s: ok / (lum.length - 1), msg: `${ck.label}: ${ok + 1}/${lum.length}${ok < lum.length - 1 ? ` – ${ck.hint || 'sävyt eivät porrastu'}` : ''}` };
     return { s: ok / (lum.length - 1), msg: `Kerrokset syvenevät ${ok + 1}/${lum.length} ruudussa${ok < lum.length - 1 ? ' – lisää yksi kerros per ruutu' : ''}` };
   },
