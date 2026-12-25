@@ -863,3 +863,37 @@ registerMissions([
     reward: { money: 200, rep: 50, rel: { raami: 1 }, flags: { vasenPuoli: true } }, penalty: { money: 50, rep: 15 },
   },
 ]);
+
+// ---------- the new kinds of gigs that the steps open (repeating, STEP_REWARDS in ../ranksteps.js) ----------
+registerMissions([
+  {
+    id: 'ar-2-5', chapter: 3, lane: 'toisto', optional: true, repeat: true, cooldown: 4, type: 'jury', title: 'Yövuoro', giver: 'jonna', district: 'satama', spot: 'satama-kellohalli',
+    brief: 'Kellohallin luvallinen seinä on yöllä tyhjä, ja sulla on avain. Ei teemaa, ei tilaajaa, ei kelloa. Avain palaa aamulla samaan koukkuun.',
+    intro: [['jonna', 'Sä et ole siellä luvatta, sä olet siellä yksin. Niillä on iso ero, ja mulla on siitä paperi.'], ['', 'Lyhty naksahtaa päälle. Tiilet on vielä lämpimät päivän jäljiltä.']],
+    win: [['', 'Avain kilahtaa koukkuun kymmentä vaille kuusi. Kukaan ei nähnyt mitään, ja seinä on täynnä.']],
+    lose: [['', 'Aamuvalo näyttää sen, minkä yö antoi anteeksi. Avain jää silti sulle.']],
+    requires: { when: { step: [2, 1] } },
+    params: { wall: 'yotiili', minScore: 5.5, theme: 'Mitä itse haluat. Kukaan ei kysy.' }, estimateCans: [2, 4],
+    reward: { money: 20, rep: 9 }, penalty: { money: 0, rep: 2 },
+  },
+  {
+    id: 'ar-3-6', chapter: 4, lane: 'toisto', optional: true, repeat: true, cooldown: 5, type: 'paiva', title: 'Puolustusvuoro', giver: 'aho', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Kutomon pihan seinällä paras jää, ja haastajia riittää. Sun työ on siinä, kunnes joku maalaa paremman. Tänään joku aikoo yrittää.',
+    intro: [['aho', 'Haastaja odottaa portilla. Hänellä on omat eväät, eli hän aikoo viipyä.']],
+    win: [['aho', 'Jää. Vedän viivan ovenkarmiin. Niitä on siinä jo aika monta.']],
+    lose: [['aho', 'Haastaja jää tällä kertaa. Hän oli hyvä. Niin olit sinäkin, siksi soitan sinulle taas.']],
+    requires: { missions: ['ar-3-2'], when: { step: [3, 3] } },
+    params: { wall: 'brick', limitMin: 9, mustWin: true }, estimateCans: [2, 3],
+    reward: { money: 45, rep: 14, lossRep: 2 }, penalty: { money: 11, rep: 4 },
+  },
+  {
+    id: 'ar-4-6', chapter: 5, lane: 'toisto', optional: true, repeat: true, cooldown: 5, type: 'exam', title: 'Iltakoulu', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Torstai-ilta pajalla. Kuusi tulokasta, yksi häivytys ja Raami takarivissä kahvikupin kanssa. Sä näytät, ne katsoo.',
+    intro: [['raami', 'Mä en sano mitään.'], ['raami', 'Paitsi että tuolla vasemmalla on cap väärin päin.']],
+    win: [['', 'Joku onnistuu ensimmäisen kerran ja huutaa. Kaikki muut säikähtää, ja Raamilta kaatuu kuppi.'], ['raami', 'Se oli kylmää jo. Hyvä ilta.']],
+    lose: [['raami', 'Mä en sano mitään.']],
+    requires: { missions: ['c4-04'], when: { step: [4, 3] } },
+    params: { lesson: 'p3-fade', minScore: 76 },
+    reward: { money: 35, rep: 10 }, penalty: free,
+  },
+]);
