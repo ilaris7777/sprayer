@@ -168,7 +168,10 @@ await page.keyboard.down('KeyR'); await page.waitForTimeout(600); await page.key
 await stroke([[0.25, 0.35], [0.5, 0.6], [0.7, 0.35]], 1500);
 await page.waitForTimeout(500);
 await timelapse('career mission');
-await page.evaluate(() => window.__app.ura.runner.submit());
+// one stroke counts as a nearly empty wall, so the game asks before the job goes in: do not await the answer
+await page.evaluate(() => { window.__app.ura.runner.submit(); });
+await page.waitForTimeout(600);
+if (await page.locator('#dlgConfirm[open]').count()) await page.locator('#dlgConfirm .accent').first().click();
 await page.waitForTimeout(1500);
 await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 await page.waitForTimeout(800);
