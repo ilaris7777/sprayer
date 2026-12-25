@@ -51,7 +51,7 @@ export function createLearn(app, view, actions) {
   // headless model render: images after each phase (and calibration engines)
   function regionEngine(B, ppc) {
     const W = Math.round(B.region.w * ppc), H = Math.round(B.region.h * ppc);
-    const wall = bakeWall(SURFACE_BY_ID[B.wall || 'buff'], W, H, ppc, (B.seed ?? 7) + 101);
+    const wall = B.wallFor ? B.wallFor(ppc, app.eng?.wall) : bakeWall(SURFACE_BY_ID[B.wall || 'buff'], W, H, ppc, (B.seed ?? 7) + 101); // wallFor: a lesson about the wall shows its own pipe, lamp or ribs (packs/taitavat.js)
     return new PaintEngine(wall, { seed: 5 });
   }
   function snap(eng) {
