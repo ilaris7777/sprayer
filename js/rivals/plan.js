@@ -82,15 +82,15 @@ export function expectAt(writer, styleId, skill = writer.skill) {
   const c0 = curveAt(styleId, writer.base ?? writer.skill);
   return c == null || c0 == null ? e : Math.max(1, Math.min(9.8, e + c - c0));
 }
-const REACH = 0.2; // how far a writer can be off their usual hand on a given day
-const REACH_SET = 0.4; // a style set by the job: nobody can choose an easier one, so the hand gives more
+// how far a writer can be off their usual hand when a job has a target: a little better, or clearly looser and in more of a hurry
+const REACH_UP = 0.2, REACH_DOWN = 0.45;
 // the skill that lands this style nearest to the target, within the writer's reach
 export function handFor(writer, styleId, target) {
   const mid = writer.skill; if (target == null || expectAt(writer, styleId, mid) == null) return mid;
   let best = mid, bd = 1e9;
-  for (let d = 0; d <= (writer.styles.length > 1 ? REACH : REACH_SET) + 1e-6; d += 0.02) for (const s of d ? [mid - d, mid + d] : [mid]) {
+  for (let d = 0; d <= REACH_DOWN + 1e-6; d += 0.02) for (const s of d && d <= REACH_UP + 1e-6 ? [mid - d, mid + d] : [mid - d]) {
     if (s < 0.2 || s > 0.98) continue;
-    const g = Math.abs(expectAt(writer, styleId, s) - target) + d * 0.15; if (g < bd - 1e-6) { bd = g; best = s; }
+    const g = Math.abs(expectAt(writer, styleId, s) - target) + d * 0.1; if (g < bd - 1e-6) { bd = g; best = s; }
   }
   return Math.round(best * 100) / 100;
 }
@@ -102,8 +102,8 @@ export function easyEnough(writer, styleId, target) {
 // want: styles the writer would rather use (Halla looks at the player's weak side)
 export function stylesNear(writer, target, R = Math.random, { limitS = Infinity, want } = {}) {
   return writer.styles.filter((id) => !PLAN_EXCLUDED[id]).map((id) => {
-    const e = expectAt(writer, id, handFor(writer, id, target)), slow = (CURVE[id]?.[KNOTS.length] || 0) > limitS * 2.6;
-    return { id, gap: (e == null ? 1.5 : Math.abs(e - target)) + (slow ? 5 : 0) + R() * 0.3 - (want?.includes(id) ? 0.45 : 0) };
+    const k = handFor(writer, id, target), e = expectAt(writer, id, k), slow = (CURVE[id]?.[KNOTS.length] || 0) > limitS * 2.6;
+    return { id, gap: (e == null ? 1.5 : Math.abs(e - target)) + (slow ? 5 : 0) + Math.max(0, writer.skill - k) * 0.6 + R() * 0.3 - (want?.includes(id) ? 0.45 : 0) };
   }).sort((a, b) => a.gap - b.gap).map((x) => x.id);
 }
 

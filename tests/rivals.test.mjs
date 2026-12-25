@@ -36,7 +36,7 @@ test('the target follows the bar and is never out of reach', () => {
 });
 test('the hand comes near the target within its reach', () => {
   const w = writerAt(WRITER_BY_ID.vorna, 4), t = 6.8, k = handFor(w, 's-block', t);
-  assert.ok(Math.abs(k - w.skill) <= 0.21); assert.ok(Math.abs(expectAt(w, 's-block', k) - t) <= Math.abs(expectAt(w, 's-block', w.skill) - t) + 1e-9);
+  assert.ok(k <= w.skill + 0.21 && k >= w.skill - 0.46); assert.ok(Math.abs(expectAt(w, 's-block', k) - t) <= Math.abs(expectAt(w, 's-block', w.skill) - t) + 1e-9);
 });
 test('Halla looks at the weakest side', () => {
   const match = { ch: 5, params: {}, career: { d: { rivals: { halla: { weak: 'muoto' } } } } }, r = rivalFor(match, WRITER_BY_ID.halla);
