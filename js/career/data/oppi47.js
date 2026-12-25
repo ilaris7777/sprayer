@@ -637,9 +637,9 @@ L([
   },
   {
     id: 'oq-6-8', chapter: 6, type: 'tilaus', title: 'Sukellusvene pihalla', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
-    brief: 'Varasäiliö menee romuksi, ellei sille keksitä parempaa virkaa. Kerttu on luvannut johtoryhmälle, että siitä tulee jotain. Hän ei ole kertonut mitä, koska hän ei tiedä sitä itsekään.',
+    brief: 'Varasäiliö menee romuksi, ellei sille keksitä parempaa virkaa. Kerttu lupasi johtoryhmälle, että siitä tulee jotain hienoa. Sitten joku kysyi, mitä.',
     intro: [
-      ['kerttu', 'Johtoryhmä kysyi, mikä se on. Mä sanoin, että sukellusvene. Nyt sun pitää tehdä siitä vähintään sinnepäin.'],
+      ['kerttu', 'Mä sanoin, että sukellusvene. Se tuli ensimmäisenä mieleen. Nyt sun pitää tehdä siitä vähintään sinnepäin.'],
       ['kerttu', 'Avain on sulla. Mä en ole antanut sitä kenellekään yli yön ennen.'],
     ],
     win: [
