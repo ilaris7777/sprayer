@@ -66,9 +66,10 @@ export const kellari = {
     const lime = [0.83, 0.81, 0.74], green = [0.44, 0.545, 0.47], stripe = [0.33, 0.17, 0.13];
     const wear = range(rng, 0.35, 0.8), ends = Array.from({ length: 24 }, () => rng() * Wc);
 
-    // slow fields
+    // slow fields; the paint holds on behind the lettering and the tallies
+    const keep = (x, y, cx, cy, rx, ry) => 1 - smooth(0.7, 1.9, Math.hypot((x - cx) / rx, (y - cy) / ry));
     const tone = coarse(W, H, ppc, 1.6, 1.6, (x, y) => fbm(x * 0.03, y * 0.035, 3) - 0.5);
-    const flakeF = coarse(W, H, ppc, 0.5, 0.5, (x, y) => fbm(x * 0.05 + 9, y * 0.075, 4) + (noise(x * 0.9, y * 0.9) - 0.5) * 0.035 - (x > 334 && x < 392 && y > 52 && y < 70 ? 0.2 : 0) - (x > 76 && x < 146 && y > 66 && y < 88 ? 0.12 : 0));
+    const flakeF = coarse(W, H, ppc, 0.5, 0.5, (x, y) => fbm(x * 0.05 + 9, y * 0.075, 4) + (noise(x * 0.9, y * 0.9) - 0.5) * 0.035 - 0.2 * keep(x, y, 363, 61, 29, 9) - 0.14 * keep(x, y, 111, 77, 35, 11));
     const damp = coarse(W, H, ppc, 1.2, 40, (x) => 168 + (fbm(x * 0.05 + 40, 3.1, 4) - 0.5) * 34);
     const salt = coarse(W, H, ppc, 1.2, 1.2, (x, y) => Math.max(0, noise(x * 0.07 + 5, y * 0.05) - 0.34) * 0.3);
     const run = coarse(W, H, ppc, 0.9, 6, (x, y) => noise(x * 0.22 + 60, y * 0.012));
@@ -178,7 +179,7 @@ export const kellari = {
 
     // the vent, and the room's name for those who still remembered it
     grille(c, { x0: 344, y0: 32, x1: 378, y1: 50, col: [0.46, 0.45, 0.42] });
-    text(c, 'KELLARI', { x: 341, y: 58, size: 4.6, col: [0.2, 0.19, 0.18], alpha: 0.62, noise });
+    text(c, 'KELLARI', { x: 340.5, y: 57, size: 5.4, col: [0.22, 0.2, 0.19], alpha: 0.95 });
 
     // bulb on its cord: brown bakelite socket and a pear of glass
     c.rect(bulb.x - 0.7, -1, bulb.x + 1.2, bulb.y - 9, (i, xc) => { const d = Math.abs(xc - bulb.x); if (d < 0.36) { c.set(i, 0.1, 0.09, 0.08); c.height[i] = 1.9; } else if (xc > bulb.x) c.mul(i, 0.84); });

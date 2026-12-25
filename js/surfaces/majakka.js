@@ -66,8 +66,9 @@ export const majakka = {
     for (let k = 0; k < 9; k++) {
       let px = rng() * Wc, py = range(rng, 26, 140), dir = Math.PI / 2 + range(rng, -0.7, 0.7);
       for (let s = 0, len = range(rng, 18, 58); s < len; s += 0.16) { // steps of about one pixel
-        dir = clamp(dir + (rng() - 0.5) * 0.34, 0.5, 2.6); px += Math.cos(dir) * 0.16; py += Math.sin(dir) * 0.16;
-        c.rect(px, py, px, py, (i) => { if (c.hot[i] === HOT.crack) return; c.mul(i, 0.82); c.height[i] -= 0.08; c.hot[i] = HOT.crack; });
+        dir = clamp(dir + (rng() - 0.5) * 0.5, 0.5, 2.6); px += Math.cos(dir) * 0.16; py += Math.sin(dir) * 0.16;
+        const dim = 0.9 - 0.2 * Math.sin(Math.PI * s / len) * (0.55 + 0.45 * noise(px * 0.5, py * 0.5 + k * 7)); // thin at both ends, stronger in the middle
+        c.rect(px, py, px, py, (i) => { if (c.hot[i] === HOT.crack) return; c.mul(i, dim); c.height[i] -= 0.08; c.hot[i] = HOT.crack; });
       }
     }
 
