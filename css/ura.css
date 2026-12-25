@@ -20,44 +20,15 @@
 .ura-money { background: var(--tape); color: #1b1b1f; }
 .ura-rep { background: #26262b; border: 1px solid var(--line); color: var(--warn); transform: rotate(1deg); }
 .ura-topbtns { margin-left: auto; display: flex; gap: 8px; }
-.ura-main { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 18px; padding: 18px; min-height: 0; }
+.ura-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(430px, 33vw, 600px); gap: 18px; padding: 18px; min-height: 0; }
 .ura-mapwrap { position: relative; border-radius: 4px; box-shadow: 0 20px 50px #000c, 0 2px 0 #0006; transform: rotate(-.35deg); background: #e9dcc0; min-height: 0; animation: uraDrop .6s cubic-bezier(.2,.9,.3,1.1); }
 .ura-map { display: block; width: 100%; height: 100%; border-radius: 4px; }
 .ura-tape { position: absolute; width: 110px; height: 30px; background: linear-gradient(180deg, #efe3bdcc, #dccb98cc); box-shadow: 0 1px 3px #0005; mix-blend-mode: multiply; pointer-events: none; }
 .ura-tape.a { left: -26px; top: 14px; transform: rotate(-38deg); }
 .ura-tape.b { right: -24px; top: 10px; transform: rotate(33deg); }
 .ura-tape.c { right: 40%; bottom: -12px; transform: rotate(-4deg); }
-.ura-dcard { position: absolute; width: 250px; padding: 10px 12px; background: #141417f2; border: 1px solid var(--line); border-left: 3px solid var(--pink); border-radius: 6px; box-shadow: 0 10px 24px #000a; pointer-events: none; z-index: 3; animation: uraFade .15s; }
-.ura-dcard b { font: 17px var(--f-tag); display: block; margin-bottom: 4px; }
-.ura-dcard p { margin: 0 0 6px; font-size: 13px; color: #d9d5cc; }
-.ura-dcard small { display: block; color: var(--warn); font: 600 13px var(--f-ui); margin-bottom: 4px; }
-.ura-spot { display: inline-block; margin: 2px 4px 0 0; padding: 1px 6px; font: 600 12px var(--f-ui); background: #26262b; border-radius: 3px; color: var(--mute); }
 .ura-running { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: #121214f0; border: 1px solid var(--pink); padding: 8px 12px; border-radius: 8px; z-index: 3; box-shadow: 0 6px 20px #000a; }
-.ura-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.ura-chapter { background: #141417ee; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; animation: uraSlide .5s cubic-bezier(.2,.9,.3,1); }
-.ura-chapter::after { content: ""; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; background: radial-gradient(circle, #ff2d9540, transparent 70%); pointer-events: none; }
-.ura-chapter h2 { margin: 2px 0 6px; font: 30px/1 var(--f-tag); color: #f4f1ea; text-shadow: 3px 3px 0 var(--pink); }
-.ura-chapter p { margin: 0 0 10px; color: #d9d5cc; font-size: 14px; }
-.ura-chbar { display: block; height: 6px; background: #000a; border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
-.ura-chbar i { display: block; height: 100%; background: var(--pink); transition: width .8s; }
 .ura-kicker { font: 600 12px var(--f-ui); letter-spacing: .6px; text-transform: uppercase; color: var(--tape); }
-.ura-ftabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.ura-ftab { border: 1px solid var(--line); background: #1b1b1f; border-radius: 14px; padding: 3px 12px; font: 600 14px var(--f-ui); cursor: pointer; color: var(--mute); }
-.ura-ftab.on { color: #fff; border-color: var(--pink); background: #ff2d9522; }
-.ura-board { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
-.ura-mcard { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: linear-gradient(180deg, #1f1f24, #18181c); cursor: pointer; color: inherit; transition: transform .15s, border-color .15s, box-shadow .15s; animation: uraSlide .4s backwards cubic-bezier(.2,.9,.3,1); }
-.ura-mcard:hover { transform: translateX(-3px); border-color: #fff4; box-shadow: 0 6px 16px #0008; }
-.ura-mcard.st-open, .ura-mcard.st-failed { border-left: 3px solid var(--pink); }
-.ura-mcard.finale { border-left: 3px solid #f5c518; background: linear-gradient(90deg, #f5c51818, #18181c 60%); }
-.ura-mcard.st-done { opacity: .72; }
-.ura-mcard.st-locked { opacity: .45; }
-.ura-mico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #0008; border: 2px solid var(--line); font: 18px var(--f-tag); color: var(--tape); }
-.ura-mcard.st-open .ura-mico { border-color: var(--pink); color: #fff; box-shadow: 0 0 12px #ff2d9560; }
-.ura-mtx b { display: block; font: 700 18px var(--f-ui); line-height: 1.15; }
-.ura-mright { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 170px; text-align: right; }
-.ura-st { font: 700 11px var(--f-ui); text-transform: uppercase; letter-spacing: .6px; padding: 1px 6px; border-radius: 3px; background: #26262b; color: var(--mute); }
-.ura-st.open, .ura-st.failed { background: var(--pink); color: #fff; }
-.ura-st.done { background: #3ddc8433; color: var(--ok); }
 .ura-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .ura-chip { font: 600 12px var(--f-ui); padding: 1px 7px; border-radius: 3px; background: #26262b; border: 1px solid var(--line); white-space: nowrap; }
 .ura-chip.money { background: var(--tape); color: #1b1b1f; border-color: var(--tape); }
@@ -203,6 +174,5 @@
 @keyframes uraPulse { 50% { opacity: .5; } }
 @keyframes uraBuy { 40% { transform: scale(1.08); box-shadow: 0 0 0 4px #3ddc8466; } }
 @keyframes uraNo { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@media (max-width: 1280px) { .ura-main { grid-template-columns: minmax(0, 1fr) 360px; } .ura-rank { display: none; } }
-@media (prefers-reduced-motion: reduce) { .ura-hub, .ura-mcard, .ura-dlg, .ura-mapwrap, .ura-line.in, .ura-stamp, .ura-rankup { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ura-hub, .ura-dlg, .ura-mapwrap, .ura-line.in, .ura-stamp, .ura-rankup { animation: none; transition: none; } }
 .ura-running[hidden], .ura-dcard[hidden] { display: none; }

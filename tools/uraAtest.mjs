@@ -40,11 +40,13 @@ const st = await page.evaluate(async () => {
   const PAINT = ['jury', 'tilaus', 'battle', 'jam', 'turnaus', 'festari', 'tyyli', 'paiva'];
   const LIM = { 2: [5, 6], 3: [5.5, 6.5] };
   const KNOWN = ['exam', 'jury', 'tilaus', 'battle', 'tarina', 'keikka', 'jam', 'turnaus', 'kutsu'];
+  // career 2: a line may carry a condition as its third element, so the upper limit counts the lines that always show.
+  // How many can show at once is checked with random careers in tests/luvut13.test.mjs. Limits: docs/ura2-sopimus.md, text rules.
   const lines = (arr, lo, hi, what, m) => {
     if (arr == null) return;
-    if (!Array.isArray(arr) || arr.length < lo || arr.length > hi) return E(m, `${what} needs ${lo}-${hi} lines`);
+    if (!Array.isArray(arr) || arr.length < lo || arr.filter((l) => !l?.[2]).length > hi) return E(m, `${what} needs ${lo}-${hi} lines`);
     for (const l of arr) {
-      if (!Array.isArray(l) || l.length !== 2 || typeof l[1] !== 'string' || !l[1]) E(m, `${what}: bad line`);
+      if (!Array.isArray(l) || !(l.length === 2 || (l.length === 3 && l[2] && typeof l[2] === 'object')) || typeof l[1] !== 'string' || !l[1]) E(m, `${what}: bad line`);
       else if (l[0] && !NPCS[l[0]]) E(m, `${what}: unknown npc ${l[0]}`);
       else if (/\u2014/.test(l[1])) E(m, `${what}: em-dash`);
     }
@@ -63,8 +65,8 @@ const st = await page.evaluate(async () => {
     if (m.chapter !== +m.id[1]) E(m, 'chapter does not match id');
     const p = m.params || {}, r = m.reward || {}, pen = m.penalty || {};
     const story = ['tarina', 'keikka', 'valinta', 'mentori', 'apurina', 'harjoitus'].includes(m.type);
-    if (!story) { lines(m.intro, 1, 3, 'intro', m); lines(m.win, 1, 2, 'win', m); lines(m.lose, 1, 2, 'lose', m); if (!m.intro || !m.win || !m.lose) E(m, 'intro/win/lose missing'); }
-    else lines(p.scene, 2, 8, 'scene', m);
+    if (!story) { lines(m.intro, 2, 4, 'intro', m); lines(m.win, 1, 3, 'win', m); lines(m.lose, 1, 2, 'lose', m); if (!m.intro || !m.win || !m.lose) E(m, 'intro/win/lose missing'); }
+    else lines(p.scene, 4, 9, 'scene', m);
     for (const id of m.requires?.missions || []) if (!MISSION_BY_ID[id]) E(m, `requires unknown ${id}`);
     for (const t of [...(m.requires?.tools || []), ...Object.keys(m.consumes || {})]) if (!TOOL_BY_ID[t]) E(m, `tool ${t}`);
     // type params
@@ -142,7 +144,7 @@ const st = await page.evaluate(async () => {
   // chapter totals (first plays at the minimum score) and the rank needed by each finale
   let repSoFar = 0;
   for (const n of [1, 2, 3]) {
-    const list = MISSIONS.filter((m) => m.chapter === n && !m.daily);
+    const list = MISSIONS.filter((m) => m.chapter === n && !m.daily && /^c\d-(?!v)/.test(m.id)); // the trunk, the rest is checked by uracheck.mjs
     const story = list.filter((m) => !m.optional);
     const sum = (l, k) => l.filter((m) => !m.repeat).reduce((a, m) => a + (m.reward?.[k] || 0), 0);
     const fin = list.find((m) => m.finale);
@@ -160,9 +162,10 @@ console.log(JSON.stringify(st.info, null, 1));
 check(st.n >= 35, `missions loaded: ${st.n} (15 + 16 story, 4 optional, more in later versions)`);
 check(!st.errs.length, `data checks${st.errs.length ? ': ' + st.errs.join(' | ') : ''}`);
 check(st.info.c2.story >= 15 && st.info.c3.story >= 16, `story counts ${st.info.c2.story} / ${st.info.c3.story}`);
+// money after the pay curve of the longer career (PAY_CURVE in economy.js)
 const near = (v, t) => v >= t * 0.85 && v <= t * 1.15;
-check(near(st.info.c2.money, 900) && near(st.info.c2.rep, 550), `chapter 2 economy ${st.info.c2.money} € / ${st.info.c2.rep} rep (doc ~900 / ~550)`);
-check(near(st.info.c3.money, 1600) && near(st.info.c3.rep, 900), `chapter 3 economy ${st.info.c3.money} € / ${st.info.c3.rep} rep (doc ~1600 / ~900)`);
+check(near(st.info.c2.money, 470) && near(st.info.c2.rep, 550), `chapter 2 economy ${st.info.c2.money} € / ${st.info.c2.rep} rep (doc ~470 / ~550)`);
+check(near(st.info.c3.money, 700) && near(st.info.c3.rep, 900), `chapter 3 economy ${st.info.c3.money} € / ${st.info.c3.rep} rep (doc ~700 / ~900)`);
 check(['kaappi', 'ratapiha', 'yotiili', 'underpass', 'wood', 'wagon', 'container', 'render'].every((w) => st.info.walls.includes(w)), `walls used: ${st.info.walls.join(', ')}`);
 check(st.info.c2finaleWithoutBuilderTypes, 'chapter 2 finale is reachable with built-in types only');
 

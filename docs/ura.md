@@ -1,5 +1,9 @@
 # Urapolku: suunnitelma
 
+> **Versiosta 34 alkaen** ura on laajempi kuin tässä suunnitelmassa. Tämä dokumentti kuvaa rungon (luvut 1–7), joka on yhä jokaisen uran pohja. Reitit, valinnat, loput, sivutarinat, opetuskeikat, arvokokeet, taidot, talouden uusi käyrä, elävä kaupunki ja salaisuudet ovat dokumentissa [ura2-sopimus.md](ura2-sopimus.md). Ristiriidassa koodi ja uudempi dokumentti voittavat.
+>
+> Luvut yhdeltä uralta (`node tools/uracheck.mjs`): 509 keikkaa datassa, yhdellä reitillä noin 310 keikkaa ja 75 tuntia, pelkkä juoni noin 32 tuntia. Palkkiot on kerrottu luvun mukaan (`PAY_CURVE`, js/career/economy.js) ja arvorajat ovat 0, 350, 1000, 2200, 3700, 5200 ja 6600 mainetta sekä läpäisty arvokoe.
+
 Toysta kingiksi Kivisatamassa. Ura on aina hardcore: purkit kuluvat, kaikki ostetaan itse, tyhjä on poissa ja vajaat jäävät reppuun. Tämä dokumentti on urapolun koko suunnitelma ja rakentajien työlista. Koodin rajapinta on lopussa.
 
 Kaikki ihmiset, crewit, merkit ja paikat ovat keksittyjä. Ura sisältää vain laillista graffitia: luvalliset seinät, tilaustyöt, jamit ja festivaalit. Pelissä ei ole verkkoa eikä tokeneita.
