@@ -83,7 +83,7 @@
 
 /* ---------- the tab Kokoelmat ---------- */
 .urk-title { display: block; margin-top: 3px; font: 700 12.5px/1 var(--f-ui); letter-spacing: 0; color: var(--pink); white-space: nowrap; }
-.urk-koko { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.urk-koko { padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .urk-koko > .wide, .urk-kokotop { grid-column: 1 / -1; }
 .urk-kokotop { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: center; padding: 4px 0 6px; }
 .urk-kokotop h3 { margin: 0 0 4px; font: 700 20px var(--f-ui); } .urk-kokotop p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.4; } .urk-count { font-weight: 600; }
@@ -110,7 +110,7 @@
 .urk-faces { display: flex; flex-wrap: wrap; gap: 7px; } .urk-faces .ura-face { box-shadow: none; } .urk-faces .ura-face b { font-size: 15px; } .urk-faces .no { filter: grayscale(1); opacity: .42; }
 
 /* ---------- the tab Ihmiset ---------- */
-.urk-people { display: grid; grid-template-columns: minmax(0, 1fr) 326px; gap: 16px; align-items: start; }
+.urk-people { padding-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) 326px; gap: 16px; align-items: start; }
 .urk-crew { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; margin-bottom: 4px; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 7px; background: #1b1b20; } .urk-crew small { display: block; font: 600 12.5px var(--f-ui); color: var(--mute); } .urk-crew b { font: 19px var(--f-tag); letter-spacing: .5px; }
 .urk-group h4 { margin: 13px 0 7px; } .urk-group > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .urk-person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #1b1b20; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; } .urk-person:hover { border-color: #ffffff44; } .urk-person.on { border-color: var(--pink); background: #ff2d9517; }
@@ -124,6 +124,12 @@
 .urk-bio { margin: 11px 0 0; font-size: 14.5px; line-height: 1.42; color: #c9c5bc; } .urk-who h4 { margin: 14px 0 6px; } .urk-who .small { margin: 7px 0 0; font-size: 13.5px; }
 .urk-who blockquote { position: relative; margin: 0; padding: 9px 12px 10px 14px; border-left: 3px solid var(--ok); border-radius: 0 6px 6px 0; background: #ffffff0a; } .urk-who blockquote.no { border-left-color: #8d8f93; } .urk-who blockquote p { margin: 0 0 3px; font-size: 15px; line-height: 1.4; } .urk-who blockquote small { font: 500 12.5px var(--f-ui); color: var(--mute); }
 .urk-rec { margin: 0; font: 700 15.5px var(--f-ui); } .urk-jobs { margin: 0; padding: 0; list-style: none; } .urk-jobs li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #ffffff12; font-size: 14.5px; } .urk-jobs li:first-child { border-top: 0; } .urk-jobs b { font: 700 14.5px var(--f-ui); color: var(--tape); font-variant-numeric: tabular-nums; }
+
+/* ---------- Mitä sulle kuuluu ---------- */
+.dlg.urk-back { width: min(600px, 94vw); } .urk-back h2 { margin: 2px 0 13px; } .urk-back > .small { margin: 9px 0 0; font-size: 13.5px; text-align: right; }
+.urk-recap { margin: 14px 0; padding: 5px 17px; background: linear-gradient(172deg, #f6f3ec, #e9e4d8); color: #1b1b1f; border-radius: 3px; box-shadow: 0 12px 22px -14px #000; transform: rotate(-.35deg); } .urk-recap > div { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 10px 0; border-top: 1px dashed #0000002e; } .urk-recap > div:first-child { border-top: 0; }
+.urk-recap b { font: 700 14px/1.45 var(--f-ui); color: #b3155f; } .urk-recap p { margin: 0; font-size: 15px; line-height: 1.42; }
+.urk-nextjob { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 10px 14px; border: 1px solid #ff2d9566; border-radius: 9px; background: #ff2d9512; } .urk-nextjob small, .urk-nextjob span { display: block; font: 600 13px var(--f-ui); color: var(--mute); } .urk-nextjob b { display: block; font: 700 18px/1.25 var(--f-ui); } .urk-nextjob .ura-face b { font-size: 18px; } .urk-nextjob .ura-face { flex: none; }
 
 @media (max-width: 1450px) { .urk-strip { height: 58px; } .urk-day { width: 33px; } .urk-cell { padding: 0 10px 4px; max-width: 156px; } .urk-cell b { font-size: 15px; } .urk-paper { width: 292px; } }
 @media (prefers-reduced-motion: reduce) { .urk-paper.in, .urk-strip { animation: none; } .urk-fold { transition: none; } }

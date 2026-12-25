@@ -67,7 +67,7 @@ function onResult(career, out) {
   }
   const mon = (weekAt(day1) - 1) * 7;
   if (mon > k.monday) monday(career, mon);
-  const since = k.n - (k.paper?.n || 0), p = out.chapterTo || out.ending || k.n < 3 ? 0 : since >= 2 && k.washed.length ? 1 : at([0, 0, 0.35, 0.65, 1], since);
+  const since = k.n - (k.paper?.n || 0), p = out.chapterTo || out.ending || k.n < 3 ? 0 : since >= 3 && k.washed.length ? 1 : at([0, 0, 0.2, 0.35, 0.6, 1], since);
   if (luck(career, 'lehti', k.n) < p) k.due = k.n;
 }
 function monday(career, day) {
@@ -95,7 +95,7 @@ export function fillNews(t, n, career, x = context(career)) {
   return fill(t.replace(/\{(\w+)\}/g, (all, key) => (own[key] ? own[key]() ?? '' : all)), career);
 }
 function compose(career) {
-  const k = clockOf(career), x = context(career), R = rngOf(hashStr(`${career.d.created || 0}|lehti|${k.n}`)), want = R() < 0.25 ? 1 : R() < 0.6 ? 2 : 3;
+  const k = clockOf(career), x = context(career), R = rngOf(hashStr(`${career.d.created || 0}|lehti|${k.n}`)), want = R() < 0.32 ? 1 : R() < 0.7 ? 2 : 3;
   const fits = NEWS.filter((n) => !k.told[n.id] && newsFits(n, career, x)), picks = [];
   while (picks.length < want) {
     const kinds = [...new Set(fits.map((n) => n.kind))].filter((kind) => !picks.some((p) => p.kind === kind)); if (!kinds.length) break;

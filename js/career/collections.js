@@ -3,7 +3,7 @@
 //   career.d.coll.meta = { v, got: { 'seinat-5': result count }, titles: [id], title, stickers: [id], find, cup (result counts of the latest), seen }
 // Nothing here is needed for progress. A result brings at most one find and one present; what waits comes with the next ones, so an old save opens slowly.
 // Condition: { coll: { loydot: 6 } } (at least). Helpers: collect, collCount, titleNow, addTitle, dropChance.
-import './streak.js'; // first in line on a result, so that a personal best is known here
+import { bestScore } from './streak.js'; // also first in line on a result, so that a personal best is known here
 import { registerCond, now } from './cond.js';
 import { onCareer } from './state.js';
 import { giveItem } from './effects.js';
@@ -18,7 +18,7 @@ import { clockOf, weekday } from './clock.js';
 import { record } from './rivalmem.js';
 import { RIVAL_IDS } from './kaupunki/kilpailijat.js';
 import { FINDS, FIND_BY_ID, CUPS, SETS, SET_BY_ID, STICKERS, TITLES } from './kaupunki/loydot.js';
-import { say, luck, pickBy, painted, doneList, KNOWN_SPOTS, spotName, districtOf, districtOpen, nameOf } from './kaupunki/apu.js';
+import { say, luck, pickBy, painted, doneList, KNOWN_SPOTS, spotName, districtOf, districtOpen, nameOf, pts } from './kaupunki/apu.js';
 
 export const FAMILIES = PALETTE.reduce((o, c) => { (o[c.family] ||= []).push(c.id); return o; }, {});
 const CAP_IDS = CAPS.map((c) => c.id).filter((id) => id !== 'universal');
@@ -141,7 +141,7 @@ function facesBody(career, ids, on, empty) { const w = el('div', 'urk-faces'); f
 const sum = (career) => SETS.reduce((n, S) => n + collItems(career, S.id).length, 0);
 registerTab({ id: 'kokoelmat', name: 'Kokoelmat', order: 40, badge: (career) => { const n = sum(career) - (career.d.coll?.meta?.seen || 0); return n > 0 ? `+${n}` : null; }, render(body, career, { refresh }) {
   const m = collOf(career).meta, wrap = el('div', 'urk-koko'), top = el('div', 'urk-kokotop'), side = el('div'), left = STICKERS && Object.keys(STICKERS).length; m.seen = sum(career);
-  side.append(el('h3', '', 'Kaupungin muruset'), el('p', 'muted', 'Nämä kertyvät itsestään, kun maalaat. Mitään ei tarvita uralla etenemiseen, mutta täysi kokoelma antaa aina jotain oikeaa.'), el('p', 'urk-count', `Tarroja kannessa ${m.stickers.length}/${left}`), titles(career, refresh));
+  side.append(el('h3', '', 'Kaupungin muruset'), el('p', 'muted', 'Nämä kertyvät itsestään, kun maalaat. Mitään ei tarvita uralla etenemiseen, mutta täysi kokoelma antaa aina jotain oikeaa.'), el('p', 'urk-count', [`Tarroja kannessa ${m.stickers.length}/${left}`, (career.d.streak?.best || 0) > 2 && `pisin putki ${career.d.streak.best}`, bestScore(career) > 0 && `oma ennätys ${pts(bestScore(career))}`].filter(Boolean).join(' · ')), titles(career, refresh));
   top.append(cover(career), side);
   wrap.append(top, setCard(career, 'loydot', gallery(career, FINDS, 'loydot'), 'wide'), setCard(career, 'kahvit', gallery(career, CUPS, 'kahvit'), 'wide'), setCard(career, 'seinat', wallsBody(career), 'wide'), setCard(career, 'varit', colorsBody(career), 'wide'),
     setCard(career, 'writerit', facesBody(career, RIVAL_IDS, (id) => has(career, 'writerit', id))), setCard(career, 'ihmiset', facesBody(career, collItems(career, 'ihmiset'), () => true, 'Ensimmäinen tuttu on aina se, joka antaa ensimmäisen keikan.')), setCard(career, 'capit', chipsBody(CAP_IDS, (id) => has(career, 'capit', id), (id) => CAP_BY_ID[id].name), 'wide'));

@@ -122,3 +122,22 @@ test('people: an old save knows the givers of its finished missions', () => {
   for (const id of Object.keys(ms)) { const g = M.MISSION_BY_ID[id].giver; assert.ok(P.isMet(c, g), g); assert.ok(c.d.contacts[g].jobs.includes(id)); }
   const out = result(c, 'c1-05'); assert.ok(!(out.city || []).some((l) => l.cls?.startsWith('rel') && /nyt/.test(l.text))); assert.ok(R.metRival(c, 'nappi'));
 });
+
+// ---------- streaks and the comeback ----------
+const T = await import('../js/career/streak.js'), { setClock } = await import('../js/career/cond.js'), { GREET, BEATS } = await import('../js/career/kaupunki/kertaus.js');
+const judged = (score) => ({ total: score, criteria: ['muoto', 'flow', 'tekniikka', 'vari', 'sommittelu', 'omap', 'pinta'].map((id, i) => ({ id, name: id, score: score + (i - 3) * 0.2 })) });
+test('streaks: passes in a row, giving up is neutral, losing is silent, a personal best is remembered', () => {
+  const c = fresh(); for (let i = 0; i < 4; i++) result(c, 'c1-05'); assert.equal(T.streakNow(c), 4); result(c, 'c1-05', { ok: false, unfinished: true, score: 0 }); assert.equal(T.streakNow(c), 4);
+  const out = result(c, 'c1-05', { ok: false, score: 3 }); assert.equal(T.streakNow(c), 0); assert.equal(c.d.streak.best, 4); assert.ok(!(out.city || []).some((l) => /putk/i.test(l.text)));
+  assert.deepEqual([1, 2, 3, 4, 5, 8, 12, 13, 17, 22].filter(T.isMilestone), [4, 8, 12, 17, 22]);
+  let best = 0; c.on('best', () => best++); for (const s of [5, 5.5, 5.2]) result(c, 'c1-05', { score: s, verdict: judged(s) }); assert.equal(best, 0); result(c, 'c1-05', { score: 6.4, verdict: judged(6.4) }); assert.equal(best, 1); assert.ok(K.clockOf(c).last.pb); assert.equal(T.bestScore(c), 6.4); result(c, 'c1-05', { score: 6.4, verdict: judged(6.4) }); assert.equal(best, 1);
+  for (let i = 0; i < 12; i++) result(c, 'c1-05'); assert.ok(c.d.coll.meta.titles.includes('sarja'));
+});
+test('after days away: a warm card with three lines and a next step, nothing after a short break', () => {
+  const save = (days, over = {}) => ({ v: 1, tag: 'VANHA', rep: 900, rank: 2, chapter: 3, crew: 'yovuoro', money: 5, saved: Date.now() - days * 864e5, inv: { cans: [], caps: {}, tools: {}, pots: [], nextId: 1 }, unlocked: { districts: ['ratavarsi', 'satama'], spots: [], chapters: [1, 2, 3] }, missions: { 'c1-13': { st: 'done', done: 1 }, 'c2-finale': { st: 'done', done: 1 } }, flags: {}, picks: {}, notes: [], stats: { done: 14, failed: 2, aborted: 0 }, ...over });
+  const load = (d) => { const c = new S.Career(d, 1); S.setCurrent(c); return c; };
+  assert.equal(load(save(1)).d.streak.back, undefined); assert.equal(load(save(9, { stats: { done: 1, failed: 0, aborted: 0 } })).d.streak.back, undefined);
+  const c = load(save(9)); assert.deepEqual(c.d.streak.back, { days: 9 }); const r = T.recap(c); assert.equal(r.length, 3); for (const [k, t] of r) { assert.ok(k && t.length > 10 && !/undefined|\{/.test(t), t); } assert.match(r[0][1], /Yövuoro/); assert.ok(T.nextStep(c));
+  for (const days of [3, 7, 40]) { const [who, line] = T.greeting(c, days); assert.equal(who, 'raami'); assert.ok(line.length > 10); } c.addRel('raami', -8); assert.equal(T.greeting(c, 5)[0], 'sanni');
+  for (const b of BEATS) assert.deepEqual(checkCond(b.when), []); assert.ok(Object.keys(GREET).length === 2); assert.equal(load({ ...save(9), saved: undefined }).d.streak.back, undefined);
+});

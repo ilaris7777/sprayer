@@ -79,7 +79,7 @@ function detail(career, id) {
     c.append(el('h4', '', `Mitä olet tehnyt (${jobs.length})`)); const ul = el('ul', 'urk-jobs');
     for (const x of jobs.slice(-6).reverse()) { const li = el('li'), best = career.ms(x).best || 0; li.append(el('span', '', titleOf(x))); if (best > 0) li.append(el('b', '', pts(best))); ul.append(li); }
     c.append(ul); if (jobs.length > 6) c.append(el('p', 'muted small', `Ja ${jobs.length - 6} aikaisempaa.`));
-  } else c.append(el('p', 'muted small', 'Yhteinen työ on vielä edessä.'));
+  } else if (!metRival(career, id)) c.append(el('p', 'muted small', 'Yhteinen työ on vielä edessä.'));
   return c;
 }
 let picked = null;
