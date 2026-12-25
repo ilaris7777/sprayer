@@ -5,10 +5,11 @@
 //                                     jury, the paint engine, the lesson models or the plans.
 //   node aical.mjs --career [ids]     every rival of the career's battles, jams and tournaments on the mission's own wall,
 //                                     three seeds: the median must lie in the chapter's band, no seed over 1.2 below it
-//   options: --jobs n (threads, 3)  --ppc n (6 = the game's normal quality)  --seeds n
+//   options: --png dir (a picture of every work)  --jobs n (threads, 3)  --ppc n (6 = the game's normal quality)  --seeds n
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
-import './nodecanvas.mjs';
+import zlib from 'node:zlib';
+import { toRgb } from './nodepaint.mjs';
 
 const { SURFACE_BY_ID, bakeWall } = await import('../js/surfaces/index.js');
 const { PaintEngine } = await import('../js/paint/engine.js');
@@ -27,7 +28,17 @@ function wallOf(id, seed, w, ppc) {
   return b;
 }
 // j: { id, style?, ch?, target?, limitS, wall?, wallSeed?, seed, half?, wallW?, word?, plain?, skill? }
-export function paintJob(j, ppc = 6) {
+// a small PNG for the eye (--png dir)
+const CRC = Int32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1; return n; });
+const crc = (b) => { let c = -1; for (const v of b) c = CRC[(c ^ v) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+export function png(eng, h) {
+  const rgb = toRgb(eng), x0 = Math.round(h.x * eng.ppc), w = Math.min(eng.W - x0, Math.round(h.w * eng.ppc)), st = eng.ppc > 3 ? 2 : 1, W = Math.floor(w / st), H = Math.floor(eng.H / st), raw = Buffer.alloc((W * 3 + 1) * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rgb.copy(raw, y * (W * 3 + 1) + 1 + x * 3, (y * st * eng.W + x0 + x * st) * 3, (y * st * eng.W + x0 + x * st) * 3 + 3);
+  const part = (t, d) => { const b = Buffer.alloc(d.length + 12); b.writeUInt32BE(d.length); b.write(t, 4, 'latin1'); d.copy(b, 8); b.writeUInt32BE(crc(b.subarray(4, 8 + d.length)), 8 + d.length); return b; };
+  const hd = Buffer.alloc(13); hd.writeUInt32BE(W); hd.writeUInt32BE(H, 4); hd.set([8, 2, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', hd), part('IDAT', zlib.deflateSync(raw)), part('IEND', Buffer.alloc(0))]);
+}
+export function paintJob(j, ppc = 6, dir = null) {
   let w = WRITER_BY_ID[j.id] || WRITERS[0];
   if (j.ch) w = writerAt(w, j.ch);
   if (j.style) w = { ...w, styles: [j.style] };
@@ -37,20 +48,22 @@ export function paintJob(j, ppc = 6) {
   const plan = planFor(w, { half, limitS: j.limitS || 600, seed: j.seed, target: j.target, word: j.word, wall: wall.params });
   const eng = new PaintEngine(wall, { seed: 9 + (j.seed % 97) }), log = new StrokeLog();
   paintNow(eng, plan.strokes, plan.cans, { settle: 600, log, wobble: plan.wobble, seed: j.seed });
-  const v = judgeHalf(eng, half, log.active, 0, 29);
-  return { score: v.refused ? 0 : v.total, style: plan.styleId, skill: plan.skill, est: Math.round(plan.estS), q: v.q, crit: v.criteria?.map((c) => c.score), drips: eng.dripXs.length };
+  const v = judgeHalf(eng, half, log.active, 0, 29, { letters: { word: plan.word } });
+  if (dir) fs.writeFileSync(`${dir}/${[j.m, j.id, plan.styleId, j.skill, j.seed].filter((x) => x != null).join('_')}.png`, png(eng, half));
+  return { score: v.refused ? 0 : v.total, style: plan.styleId, skill: plan.skill, est: Math.round(plan.estS), q: v.q, crit: v.criteria?.map((c) => c.score), top: v.caps || null, lett: v.tech?.letters?.v, comments: v.advice?.map?.((a) => a.k || a), drips: eng.dripXs.length };
 }
 
 if (!isMainThread) {
-  parentPort.on('message', (j) => { let r; try { r = paintJob(j, workerData.ppc); } catch (e) { r = { error: e.stack, score: 0 }; } parentPort.postMessage(r); });
+  parentPort.on('message', (j) => { let r; try { r = paintJob(j, workerData.ppc, workerData.dir); } catch (e) { r = { error: e.stack, score: 0 }; } parentPort.postMessage(r); });
   parentPort.postMessage({ ready: true });
 }
 
+const PNG = process.argv.includes('--png') ? process.argv[process.argv.indexOf('--png') + 1] : null;
 function pool(jobs, n, ppc) {
   return new Promise((done) => {
     const out = new Array(jobs.length); let next = 0, left = jobs.length; if (!left) return done(out);
     for (let k = 0; k < Math.min(n, jobs.length); k++) {
-      const wk = new Worker(new URL(import.meta.url), { workerData: { ppc } }); let cur = -1;
+      const wk = new Worker(new URL(import.meta.url), { workerData: { ppc, dir: PNG } }); let cur = -1;
       wk.on('message', (r) => {
         if (!r.ready) { out[cur] = r; if (r.error) console.error(jobs[cur], r.error); if (--left === 0) return wk.terminate().then(() => done(out)); }
         if (next < jobs.length) { cur = next++; wk.postMessage(jobs[cur]); } else wk.terminate();
@@ -81,7 +94,7 @@ const ROUND_EDGE = [0.3, 0.55, 0.8];
 
 async function main() {
   const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : +A[i + 1]; }, flag = (k) => A.includes(k);
-  const free = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--j') && !/^--(ppc|seeds)$/.test(A[i - 1] || '') && !/^https?:/.test(a));
+  const free = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--j') && !/^--(ppc|seeds|png)$/.test(A[i - 1] || '') && !/^https?:/.test(a));
   const ids = free[0]?.split(','), seeds = opt('--seeds', +free[1] || 3), n = opt('--jobs', 3), ppc = opt('--ppc', 6), t0 = Date.now();
   let bad = 0;
   if (flag('--career')) {
@@ -107,7 +120,7 @@ async function main() {
       const r = res.slice(at, at += seeds), sc = r.map((x) => x.score), w = WRITER_BY_ID[c.id], old = expectAt(w, c.style);
       (exp[c.id] ||= {})[c.style] = r2(mean(sc));
       const low = Math.min(...sc) < med(sc) - 1.2; if (low) bad++;
-      console.log(`${c.id.padEnd(7)} ${c.style.padEnd(17)} ${f1(mean(sc))}  [${sc.map(f1).join(' ')}]${old != null ? ` stored ${f1(old)}` : ''} drips ${r.map((x) => x.drips).join('/')} est ${r[0].est} s q ${Object.values(r[0].q || {}).map((x) => x.toFixed(2)).join('/')}${low ? ' SEED' : ''}`);
+      console.log(`${c.id.padEnd(7)} ${c.style.padEnd(17)} ${f1(mean(sc))}  [${sc.map(f1).join(' ')}]${old != null ? ` stored ${f1(old)}` : ''} drips ${r.map((x) => x.drips).join('/')} est ${r[0].est} s q ${Object.values(r[0].q || {}).map((x) => (x == null ? '-' : (+x).toFixed(2))).join('/')}${low ? ' SEED' : ''}`);
     }
     if (write) {
       const file = new URL('../js/rivals/expect.js', import.meta.url), row = (o) => Object.entries(o).map(([k, v]) => `  ${/^\w+$/.test(k) ? k : `'${k}'`}: ${JSON.stringify(v).replace(/"([\w-]+)":/g, "'$1': ").replace(/,/g, ', ').replace(/^\{/, '{ ').replace(/\}$/, ' }')},`).join('\n');

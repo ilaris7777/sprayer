@@ -177,7 +177,7 @@ export function planFor(writer, { half, limitS = 600, seed = 1, word, target, wa
   const estS = estimateS(strokes);
   // a writer who finishes early stands and looks at the wall for the rest of the battle
   const rate = Math.max(1, Math.min(c.still ? 4 : 3, estS / (limitS * (c.still ? 0.6 : 0.85))));
-  return { strokes, cans, style: pick.title, styleId: pick.id, estS, rate, scale: s, skill, wobble: 0.04 + shake * 0.25, sign: writer.sign || null, still: !!c.still };
+  return { strokes, cans, word: tag, style: pick.title, styleId: pick.id, estS, rate, scale: s, skill, wobble: 0.04 + shake * 0.25, sign: writer.sign || null, still: !!c.still };
 }
 
 // The deepest shade of the quiet families is so near black that a 3D side painted with it melts

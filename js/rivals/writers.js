@@ -75,24 +75,23 @@ export const WRITERS = [
 ];
 for (const w of WRITERS) w.exp = EXP[w.id] || {};
 export const WRITER_BY_ID = Object.fromEntries(WRITERS.map((w) => [w.id, w]));
-// the rank a gallery shows: one of the career's seven names
-export const rankName = (w) => RANKS7[w?.rank7 ?? 0];
 
-// ---------- career: writers grow with the player ----------
-// jury bars by chapter (docs/ura2-sopimus.md, section 8)
+// ---------- the career ----------
+// the jury bars of new content by chapter (docs/ura2-sopimus.md, section 8)
 export const CHAPTER_BARS = { 1: [4, 4.8], 2: [4.8, 5.5], 3: [5.5, 6], 4: [6, 6.5], 5: [6.5, 7], 6: [7, 7.5], 7: [7, 8] };
-const chapterOf = (ch) => Math.max(1, Math.min(7, Math.round(ch) || 1));
-export const skillAt = (w, ch) => (ch && w.grow ? w.grow[chapterOf(ch) - 1] : w.skill);
-export const stylesAt = (w, ch) => (ch && w.learns ? [...w.styles, ...w.learns.filter(([c]) => c <= ch).map(([, id]) => id)] : w.styles);
-// the writer as they paint in a career chapter; without a chapter the free-play writer
-export const writerAt = (w, ch) => (ch ? { ...w, skill: skillAt(w, ch), styles: stylesAt(w, ch), base: w.base ?? w.skill, chapter: chapterOf(ch) } : w);
-// the score a career rival aims at: the middle of the chapter's bar plus the writer's edge (0.3–0.9).
-// params.rivalTarget: one number for the whole mission, or { writerId: number }
-export function targetFor(w, ch, params = {}, edge = w.edge ?? 0.5) {
-  const own = params?.rivalTarget, fixed = typeof own === 'object' ? own?.[w.id] : own;
-  if (Number.isFinite(fixed)) return fixed;
-  const [lo, hi] = CHAPTER_BARS[chapterOf(ch)];
-  return Math.round(((lo + hi) / 2 + edge) * 100) / 100;
+const chOf = (ch) => Math.max(1, Math.min(7, Math.round(ch) || 1));
+export const skillAt = (w, ch) => (ch && w.grow ? w.grow[chOf(ch) - 1] : w.skill);
+// the writer as they paint in a chapter: skill and repertoire. Free play (no chapter) keeps today's writer.
+export function writerAt(w, ch) {
+  if (!w || !ch) return w;
+  const c = chOf(ch), extra = (w.learns || []).filter(([n]) => n <= c).map(([, id]) => id);
+  return { ...w, base: w.base ?? w.skill, skill: skillAt(w, c), styles: [...new Set([...w.styles, ...extra])], ch: c };
+}
+// the jury score a career rival aims at: the job's own bar (inside the chapter's range) plus the writer's edge
+export function targetFor(w, ch, params = {}, edge = w?.edge ?? 0.5) {
+  if (Number.isFinite(params?.rivalTarget)) return params.rivalTarget;
+  const [lo, hi] = CHAPTER_BARS[chOf(ch)], bar = Number.isFinite(params?.minScore) ? Math.max(lo, Math.min(hi, params.minScore)) : (lo + hi) / 2;
+  return Math.round((bar + edge) * 100) / 100;
 }
 
 // A writer opens when the one before it in the list has been beaten once, or
