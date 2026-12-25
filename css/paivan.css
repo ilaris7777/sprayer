@@ -54,7 +54,7 @@
 .pvc.today:not(.win):not(.loss):not(.draw) b { font-size: 13px; color: var(--pink); }
 .pvcalinfo { min-height: 20px; margin: 8px 0 0; }
 
-.pvact { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pvact { position: sticky; bottom: -18px; z-index: 3; display: flex; align-items: center; gap: 10px; margin: 14px -20px -18px; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: var(--bg2); } /* always in sight on a small display */
 .pvact p { margin: 0; max-width: 460px; }
 .pvdone { display: grid; gap: 1px; padding: 6px 12px; border-radius: 8px; background: var(--bg3); border-left: 3px solid var(--mute); }
 .pvdone b { font: 600 15px var(--f-ui); } .pvdone span { font: 600 20px var(--f-ui); }
