@@ -14,6 +14,7 @@
 import { registerMissions } from '../missions.js';
 import { registerNpc } from '../world.js';
 import { onResultView, playScene } from '../ui.js';
+import { getCareer } from '../state.js';
 
 onResultView(({ out, m, dialog }) => {
   if (out.ok && !out.replay && m.params?.loppu) dialog.addEventListener('close', () => playScene(m.params.loppu, m), { once: true });
@@ -34,6 +35,8 @@ const sponsori = (id, ...ennen) => ({ sponsor: id, not: { sponsor: ennen } });
 // the two tones after the midpoint
 const KESA = { flag: { tunneliSopu: 'kesa' } }, EI = { flag: { tunneliSopu: 'ei' } };
 const jompi = (a, b) => ({ any: [{ done: a }, { done: b }] });
+// the last present must not be given away by the brief: the chip says its name only once the wall has been started
+const HARJA = { get label() { const s = getCareer()?.ms('rp-7-k'); return s?.done || s?.st === 'running' ? 'Hallan harja' : 'Jotain, mitä ei saa kaupasta'; } };
 
 // ---------- Chapter 4: Tiistai kello kuusi ----------
 registerMissions([
@@ -964,7 +967,7 @@ registerMissions([
     params: { wall: 'underpass', seed: 8711, minScore: 7.5, criteria: { sommittelu: 7.0, tekniikka: 7.0 }, prove: ['outline', 'fade', 'highlight'], theme: 'Telaa pohja itse. Maalaa sen päälle koko pitkälle seinälle se, mitä olet opetellut tähän asti: oma nimi, oma tapa, eikä kenenkään pyyntöä.', startToast: 'Pohja telalla, sitten kaikki muu. Aikaa 40 minuuttia, ja maanantaihin asti.' },
     constraints: { timeMin: 40, minColors: 5, useTools: ['roller'] },
     skills: { outline: 3, fade: 3, sommittelu: 3 }, estimateCans: [8, 12], consumes: G,
-    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [{ label: 'Hallan harja' }], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja pyysi tuomaan kahvia. Kiitosta hän ei sanonut. Ei tarvinnut.', npc: 'halla' }, ending: true },
+    reward: { money: 250, rep: 50, rel: { halla: 1, elvi: 1, raami: 1 }, items: [HARJA], note: { id: 'rp-harja', title: 'Harja on sun', text: 'Maanantaina kello kuusi. Halla antoi harjan ja pyysi tuomaan kahvia. Kiitosta hän ei sanonut. Ei tarvinnut.', npc: 'halla' }, ending: true },
     penalty: { money: 60, rep: 15 },
   },
 ]);
