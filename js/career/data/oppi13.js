@@ -14,6 +14,7 @@ if (!NPCS.sumu) registerNpc({ id: 'sumu', name: 'Sumu', role: 'Tuomari ja writer
 
 const G = { hanskat: 1 };
 const FREE = { money: 0, rep: 0 }; // mentors and drills cost nothing when they are left unfinished
+const DRILL = { minutes: 8, repeat: false }; // later missions build on these: done once at full pay, after that again for the record (params.min is the pass mark, 6 = 60 points)
 const lostTo = (id) => (career) => (career.ms(id).fails || 0) > 0; // a line for those who lost that battle at least once
 const oppi = (chapter, list) => registerMissions(list.map((m) => ({ chapter, lane: 'oppi', optional: true, ...m })));
 
@@ -96,16 +97,16 @@ oppi(1, [
   // Teron sivuovi: even fill, an edge, and a customer who hovers. Before the roll-down door of the trunk (c1-10)
   {
     id: 'op-1-5', type: 'mentori', title: 'Mies selän takana', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Raami opettaa pohjan: kaksi ohutta kerrosta ja malttia niiden väliin. Tero pyöräpajalta poikkesi vain katsomaan ja seisoo nyt sun selän takana.',
+    brief: 'Raami opettaa pohjan, josta seinä ei paista läpi. Tero pyöräpajalta poikkesi vain katsomaan ja seisoo nyt sun selän takana.',
     intro: [
       ['tero', 'Mä vaan katson. Älä välitä musta. Onko tuo kuiva?'],
-      ['raami', 'Ensimmäinen kerros saa näyttää huonolta. Se on pohja, ei kuva.'],
+      ['raami', 'Vedä joka kaista puoliksi edellisen päälle. Ensimmäinen kerros saa näyttää huonolta. Se on pohja, ei kuva.'],
       ['raami', 'Tero, ota kello. Sano, kun on mennyt kolme minuuttia. Ei ennen.'],
     ],
     win: [['tero', 'Kolme minuuttia ja neljä sekuntia! Mä laskin samalla ohi menneet pyörät.'], ['raami', 'Asiakkaalle annetaan aina jotain käteen. Muuten se antaa neuvoja.']],
-    lose: [['tero', 'Tuohon jäi. Ja tuohon. Mä en sano mitään.'], ['raami', 'Se on ärsyttävä, mutta se on oikeassa. Vedot puoliksi päällekkäin.']],
+    lose: [['raami', 'Tero osoitti kahta kohtaa eikä sanonut mitään. Se on ärsyttävä, mutta se on oikeassa. Vedot puoliksi päällekkäin.']],
     requires: { missions: ['c1-05'] },
-    params: { lesson: 't-fill', lesson2: 't-sekoitus', minScore: 62, note: 'Kaksi ohutta kerrosta peittää paremmin kuin yksi paksu, kunhan maltat odottaa niiden välissä.', skill: { taytto: 1 } },
+    params: { lesson: 't-fill', lesson2: 't-sekoitus', minScore: 62, note: 'Vedä joka kaista puoliksi edellisen päälle. Kaksi ohutta kerrosta peittää paremmin kuin yksi paksu.', skill: { taytto: 1 } },
     reward: { money: 0, rep: 5, items: [{ can: 'c102', n: 1 }] }, penalty: FREE,
   },
   {
@@ -116,7 +117,7 @@ oppi(1, [
       ['raami', 'Väri ei tee kirjainta, reuna tekee. Luonnos ensin ohuesti, sitten yksi viiva, jota ei kaduta.'],
       ['raami', 'Ja Tero, sun lasit on otsalla.'],
     ],
-    win: [['tero', 'Nyt mä näen sen! Siinä lukee {tag}. Miksei kukaan ole ennen kirjoittanut näin?'], ['raami', 'Reuna. Halvin tapa saada ihminen näkemään.']],
+    win: [['tero', 'Nyt mä näen sen! Siinä lukee OK. Onko se kehu vai sana?'], ['raami', 'Se on reuna. Halvin tapa saada ihminen näkemään.']],
     lose: [['raami', 'Viiva epäröi kulmissa. Päätä suunta ennen kuin painat.']],
     requires: { missions: ['op-1-5'] },
     params: { lesson: 'p2-hollow-luonnos', minScore: 62, note: 'Väri täyttää kirjaimen, mutta reuna tekee sen. Vedä reuna viimeisenä ja yhdellä päätöksellä.', skill: { outline: 1 } },
@@ -173,7 +174,7 @@ oppi(1, [
     ],
     lose: [['raami', 'Yksi nojaa eri suuntaan kuin muut. Se on aina se, jonka ihmiset muistaa.']],
     requires: { missions: ['op-1-8', 'c1-05'] },
-    params: { lessons: ['p2-kallistus', 't-kirjain'], min: 8, minScore: 60 },
+    params: { lessons: ['p2-kallistus', 't-kirjain'], min: 6 }, ...DRILL,
     reward: { money: 2, rep: 5, skill: { kirjain: 2 }, items: [{ tool: 'blackbook', n: 1, label: 'Raamin vanha blackbook' }] }, penalty: FREE,
   },
   {
@@ -272,7 +273,7 @@ oppi(2, [
     win: [['raami', 'Terävä reuna ja kahdeksan valumaa, jotka tottelee. Sut voi kohta päästää ulos.']],
     lose: [['raami', 'Sä siivosit valumat ja valutit reunan. Toisin päin.']],
     requires: { missions: ['op-2-3', 'c2-03'] },
-    params: { lessons: ['p2-cutback', 't-valuma'], min: 8, minScore: 62 },
+    params: { lessons: ['p2-cutback', 't-valuma'], min: 6 }, ...DRILL,
     reward: { money: 3, rep: 7, skill: { outline: 2 }, items: [{ cap: 'skinny', n: 2 }] }, penalty: FREE,
   },
   {
@@ -394,10 +395,10 @@ oppi(2, [
     intro: [
       ['utu', 'Katso.'],
       ['', 'Utu aloittaa kaukaa ja tulee lähelle samalla, kun käsi kiihtyy. Viiva ohenee neulaksi. Sitten hän ojentaa purkin.'],
-      ['kiisu', 'Yksi! Mä sanoin, että tällä kurssilla se puhuu yksitoista sanaa! Halla veikkasi viittä!'],
+      ['kiisu', 'Yksi! Mä sanoin, että tällä kurssilla se puhuu yksitoista sanaa! Halla veikkasi viittä! Maalatessa sanottuja ei lasketa, ne on opetusta!'],
     ],
     win: [['utu', 'Nyt toisinpäin.'], ['kiisu', 'Kolme! Se innostui!']],
-    lose: [['', 'Utu pudistaa päätään, astuu kauemmas seinästä ja tekee saman liikkeen uudestaan. Hitaasti.']],
+    lose: [['utu', 'Katso uudestaan.']],
     requires: { missions: ['c2-04'] },
     params: { lesson: 'p2-flare', minScore: 64, note: 'Kaukaa sisään, vauhti päälle ja irti liikkeessä. Kärki syntyy vauhdista.', skill: { viiva: 1 } },
     reward: { money: 0, rep: 7 }, penalty: FREE,
@@ -412,7 +413,7 @@ oppi(2, [
     win: [['utu', 'Huomenna tunnelissa.'], ['kiisu', 'Viisi! Halla, viisi täynnä! Se jatkaa vielä!']],
     lose: [['', 'Utu sulkee silmät, kuuntelee yhden vedon ja nostaa peukalon vaakasuoraan. Ei ylös eikä alas.']],
     requires: { missions: ['op-2-11'] },
-    params: { lessons: ['t-flare', 't-kflare'], min: 8, minScore: 62 },
+    params: { lessons: ['t-flare', 't-kflare'], min: 6 }, ...DRILL,
     reward: { money: 3, rep: 7, skill: { viiva: 2 } }, penalty: FREE,
   },
   {
@@ -484,7 +485,7 @@ oppi(3, [
       ['', 'Neljännellä kupilla sä huomaat sen. Laiturin päästä näkee koko seinän kerralla, ja senkin, mitä siinä on liikaa.'],
       ['jonna', 'Kymmenen vuotta mä olen pitänyt termaria siellä. Sä olet toinen, joka tajusi miksi. Ensimmäinen maalaa nykyään vesitornia.'],
     ],
-    lose: [['jonna', 'Kaikki on yhtä kovaa, eikä silmä tiedä, mistä aloittaa. Juo kuppi ja katso uudestaan.']],
+    lose: [['jonna', 'Läheltä se on hyvä. Laiturin päästä sitä ei löydä. Juo kuppi ja katso uudestaan.']],
     requires: { missions: ['c3-01'] },
     params: { lesson: 'p3-pilvet', lesson2: 'p1-seina', minScore: 62, note: 'Iso muoto ensin, pieni vasta sitten. Kävele välillä niin kauas, että näet koko seinän kerralla.', skill: { sommittelu: 1 } },
     reward: { money: 0, rep: 10, items: [{ cap: 'nyfat', n: 1 }] }, penalty: FREE,
@@ -512,18 +513,18 @@ oppi(3, [
 
   // Vornan mittanauha: 3D, one light and a man who measures. The first opens after his battle, before the shadow exam (c3-07)
   {
-    id: 'op-3-5', type: 'mentori', title: 'Neljä senttiä', giver: 'vorna', district: 'satama', spot: 'satama-halli',
+    id: 'op-3-5', type: 'mentori', title: 'Kaksitoista senttiä', giver: 'vorna', district: 'satama', spot: 'satama-halli',
     brief: 'Vorna kutsui sut varastohallille kello seitsemän. Hänellä on mittanauha, vesivaaka ja vihko. Purkkia hänellä ei ole.',
     intro: [
-      ['vorna', 'Neljä senttiä. Joka kirjain, samaan suuntaan. Mä mittaan.'],
+      ['vorna', 'Kaksitoista senttiä. Joka kulmasta, samaan suuntaan. Mä mittaan.'],
       ['vorna', 'Päätä valo. Yksi valo. Jos sulla on kaksi valoa, sulla on kaksi ongelmaa.'],
       ['vorna', 'Sä hävisit mulle ensin. Hyvä. Silloin mä tiedän, että sä tulet takaisin.', lostTo('c3-04')],
       ['raami', 'Se mittasi kerran mun kahvin. Kolme milliä vajaa.', { not: lostTo('c3-04') }],
     ],
-    win: [['vorna', 'Neljä. Neljä. Neljä. Kolme ja yhdeksän. Kelpaa.'], ['', 'Vorna kirjoittaa luvut vihkoon. Vihossa ei ole mitään muuta kuin lukuja.']],
+    win: [['vorna', 'Kaksitoista. Kaksitoista. Yksitoista ja kahdeksan milliä. Kelpaa.'], ['', 'Vorna kirjoittaa luvut vihkoon. Vihossa ei ole mitään muuta kuin lukuja.']],
     lose: [['vorna', 'Tämä varjo menee oikealle. Tuo menee kotiin.']],
     requires: { missions: ['c3-04'] },
-    params: { lesson: 'p3-3d-palikka', lesson2: 't-3d', minScore: 65, note: 'Päätä valon suunta ennen ensimmäistä vetoa. Sen jälkeen kaikki kyljet menee samaan suuntaan ja yhtä pitkälle.', skill: { d3: 1 } },
+    params: { lesson: 'p3-3d-palikka', drill: 't-3d', minScore: 65, note: 'Päätä valon suunta ennen ensimmäistä vetoa. Sen jälkeen kaikki kyljet menee samaan suuntaan ja yhtä pitkälle.', skill: { d3: 1 } },
     reward: { money: 0, rep: 11 }, penalty: FREE,
   },
   {
@@ -586,7 +587,7 @@ oppi(3, [
     intro: [
       ['sumu', 'Vaalea ensin. Tumma antaa sille anteeksi, toisin päin ei käy.'],
       ['sumu', 'Meillä on neljäkymmentä minuuttia. Sitten tulee aurinko, ja mä lähden.'],
-      ['sumu', 'Vorna kehui sun varjoja. Neljä senttiä, se sanoi. Mun mielestä ne voisi olla pehmeämmät.', { done: 'op-3-7' }],
+      ['sumu', 'Vorna kehui sun varjoja. Kaksitoista senttiä, se sanoi. Mun mielestä ne voisi olla pehmeämmät.', { done: 'op-3-7' }],
     ],
     win: [['sumu', 'Tuota kohtaa mä en olisi tehnyt itse paremmin. Sanon sen vain, koska täällä ei näe kukaan mitään.']],
     lose: [['sumu', 'Raita. Astu kauemmas, vaikka se tuntuu väärältä. Etenkin silloin.']],
