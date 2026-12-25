@@ -443,6 +443,12 @@ registerChain({
   missions: ['sk-valokuvat-1', 'sk-valokuvat-2', 'sk-valokuvat-8', 'sk-valokuvat-3', 'sk-valokuvat-4', 'sk-valokuvat-5', 'sk-valokuvat-6', 'sk-valokuvat-7'],
   text: 'Kolmekymmentä vuotta, yksi kivi ja yksi puuttuva kuva.', blurb: 'Kolmekymmentä vuotta, yksi kivi ja yksi puuttuva kuva.',
 });
+// the last picture: what happened at the opening, then the photographer steps into her own series
+const kuvanLoppu = (avajaiset) => [
+  ...avajaiset,
+  ['', 'Kerttu laittaa kameran sinun käsiisi, seisoo sinut kivelle ja kävelee itse muurin eteen.'],
+  ['kerttu', 'Kolmekymmentä vuotta, enkä mä ole yhdessäkään. Paina, ennen kuin mä muutan mieleni.'],
+];
 
 registerMissions([
   {
@@ -521,5 +527,112 @@ registerMissions([
     constraints: { timeMin: 22, minColors: 4, maxColors: 7, requireColors: ['c114', 'g7'] },
     estimateCans: [5, 7], consumes: { hanskat: 1 },
     reward: { money: 170, rep: 38 }, penalty: { money: 42, rep: 11 },
+  },
+].map(withBrief));
+
+registerMissions([
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-4', chapter: 6, type: 'jam', title: 'Buffaajien lakko', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Yhtenä kesänä buffaajat olivat lakossa kolme viikkoa, ja kaupunki täyttyi nurkkia myöten. Kuvassa tukimuurista ei näy yhtään harkkoa. Kerttu haluaa nähdä sen vielä kerran ja on kutsunut katsomaan myös lakkolaisia.',
+    intro: [
+      ['kerttu', 'Muurissa luki LAKKO neljätoista kertaa. Joka tekijän mielestä muut oli tehneet sen väärin.'],
+      ['myrsky', 'Kolme viikkoa hellettä, taivas täynnä nimiä. Mä olin silloin pilven kokoinen poika.'],
+      ['mirja', 'Virallisesti kaupunki ei muista koko asiaa. Epävirallisesti mulla on siitä kuva jääkaapin ovessa.'],
+      ['@crew', 'Me ei lakkoilla. Me ollaan vaan hitaita.', { crew: true }],
+    ],
+    win: [
+      ['', 'Eturivissä istuu mies haalareissa, retkituolilla. Hän on buffannut tätä muuria kaksikymmentä vuotta.'],
+      ['kerttu', 'Se sanoi, että sun se olisi jättänyt. Ainakin tiistaihin.'],
+    ],
+    lose: [['kerttu', 'Hyvä meno, mutta lakonmurtajan jälki. Uudestaan, ja isommin.']],
+    requires: { missions: ['sk-valokuvat-3', 'c6-09'] },
+    params: { wall: 'blocks', writers: ['myrsky', 'sumu', 'hiisi'], limitMin: 14, theme: 'LAKKO', seed: 8634, place: 2, minScore: 7.0, winBonus: { money: 60, rep: 10 } },
+    estimateCans: [4, 6],
+    reward: { money: 180, rep: 38, rel: { kerttu: 1 } }, penalty: { money: 45, rep: 11 },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-5', chapter: 6, type: 'tilaus', title: 'Sulakekaapin luukku', giver: 'kerttu', client: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
+    brief: 'Näyttelyn sähköt tulevat kaapista, jonka luukku ei ole koskaan pysynyt kiinni ilman kiilaa. Kerttu haluaa sen maalatuksi ennen avajaisia, etteivät vieraat luule sitä taiteeksi. Tai että luulevat.',
+    intro: [
+      ['kerttu', 'Jos kiilan ottaa pois, luukku aukeaa ja valot sammuu. Se kiila on ollut siinä yhtä kauan kuin mä.'],
+      ['kerttu', 'Maalaa siihen JÄNNITE. Se on totta, ja se kuulostaa hyvältä näyttelyssä.'],
+      ['raami', 'Pelti on liukas. Ohut kerros, kaksi hengitystä, ohut kerros. Paksu maali lähtee kävelemään.'],
+    ],
+    win: [
+      ['', 'Kun avaat luukun maalataksesi reunan, kiila putoaa lattialle. Se ei ole puuta. Se on taiteltu pahvitasku, ja taskussa on yksi negatiivi.'],
+      ['kerttu', 'Mä oon painanut sen kiilan paikalleen joka maanantai kolmekymmentä vuotta.'],
+      ['kerttu', 'Älä nosta sitä valoa vasten. Mulla on pimiö. Se on siivouskomero, mutta ovi menee kiinni.'],
+    ],
+    lose: [['kerttu', 'Valuu. Sähkökaapista ei saa valua mitään. Se on ensimmäinen asia, minkä meille opetetaan.']],
+    requires: { missions: ['sk-valokuvat-4', 'c6-11'] },
+    skills: { outline: 3, taytto: 2 },
+    params: {
+      wall: 'kaappi', seed: 8635, prove: ['clean', 'outline'], theme: 'Sana JÄNNITE keltaisella ja mustalla: ohuet kerrokset, terävät reunat, ei valumia.',
+      client: { name: 'Kivisataman vesilaitos', colors: ['c102', 'g0'], size: 'sulakekaapin luukku ja kyljet, noin 1,5 x 1,5 m', minScore: 7.1,
+        wants: [['Terävät reunat, ei valumia', 'tekniikka', 6.8], ['Pelti näkyy ja toimii mukana', 'pinta', 6.2], 'Varoittaa ja houkuttelee yhtä aikaa'] },
+    },
+    constraints: { timeMin: 20, minColors: 3, maxColors: 5 },
+    estimateCans: [3, 5], consumes: { hanskat: 1 },
+    reward: { money: 190, rep: 42, rel: { kerttu: 1 } }, penalty: { money: 48, rep: 12 },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-6', chapter: 7, type: 'valinta', title: 'Ensimmäinen naula', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-pumppaamo',
+    brief: 'Kerttu on odottanut sinua negatiivin kanssa. Siivouskomerossa on punainen lamppu, kolme vatia ja luuttu, ja oven päällä lukee vesilaitoksen kirjaimilla: ei saa häiritä.',
+    params: {
+      goal: 'Katso, kun vuosi 1996 nousee paperille',
+      ask: 'Mitä ensimmäiselle naulalle?',
+      lead: 'Avajaiset ovat perjantaina. Kerttu ei kysy tätä keneltäkään muulta.',
+      scene: [
+        ['kerttu', 'Älä heiluta vatia. Se tulee, kun se tulee. Niin kuin vesi viidenteen kerrokseen.'],
+        ['', 'Kuva nousee reunoista. Ensin portaat, sitten säiliö, sitten piece, joka peittää koko kyljen. Vuosi 1996.'],
+        ['', 'Siinä on kaksi kättä. Vasen on aloittanut alakulmasta ja täyttänyt suoraan, ilman luonnosta. Oikea on vetänyt nopeammin kuin kukaan uskaltaisi.'],
+        ['', 'Keskellä ne menevät toistensa läpi, eikä saumaa löydy. Kulmassa on kaksi pientä kirjainta: HH.'],
+        ['kerttu', 'Samalta vuodelta kuin se lupapaperi, jota Leena museolla säilyttää. Ensimmäinen luvallinen vuosi.', { flag: 'tagiRatkesi' }],
+        ['kerttu', 'Mä muistan sen päivän. Ne nauroi niin, että tikkaat heilui.'],
+        ['kerttu', 'Molemmat käy täällä vieläkin. Istuvat samalla portaalla ja katsoo ylös. Ei koskaan yhtä aikaa.'],
+        ['kerttu', 'Mä en ole kysynyt. Se ei ole mun putki. Mutta naula on tyhjä.'],
+      ],
+      options: [
+        { id: 'kuva', name: 'Ripusta kuva', short: '1996', color: '#f5c518', body: ['Kuva, vuosiluku ja kaksi kirjainta. Jokainen saa nähdä, mistä torni alkoi.'],
+          set: { flags: { ensimmainenKehys: 'kuva' } }, line: 'Vuosi 1996 on ensimmäisellä naulalla.',
+          after: [['kerttu', 'Selvä. Alle mä kirjoitan: kaksi kättä. Enempää mä en tiedä virallisesti.'], ['', 'Hän suoristaa kehystä kolme kertaa. Muut kehykset ovat vähän vinossa.']] },
+        { id: 'tyhja', name: 'Jätä kehys tyhjäksi', short: '?', color: '#7fd1ff', body: ['Kehys ja vuosiluku, ei kuvaa. Kuva odottaa Kertun laatikossa niitä, jotka tietävät, mitä siitä puuttuu.'],
+          set: { flags: { ensimmainenKehys: 'tyhja' } }, line: 'Ensimmäisellä naulalla on tyhjä kehys ja vuosi 1996.',
+          after: [['kerttu', 'Tyhjä kehys. Johtoryhmä kysyy, mitä se maksoi. Mä sanon, että kaksi euroa.'], ['', 'Hän pyyhkii lasin molemmilta puolilta.']] },
+      ],
+    },
+    requires: { missions: ['sk-valokuvat-5', 'c7-03'] },
+    reward: { money: 0, rep: 16, rel: { kerttu: 1 } },
+  },
+  {
+    ...SIVU, chain: 'valokuvat', id: 'sk-valokuvat-7', chapter: 7, type: 'jury', title: 'Tämän vuoden kulma', giver: 'kerttu', district: 'vesitorni', spot: 'vesitorni-muuri',
+    brief: 'Mittarit on luettu, ja on tämän vuoden kuvan aika. Jokaisen kuvan alakulmassa näkyy palanen kaupunkia: jono, tulva, häät, lakko. Tämän vuoden kulmassa on tukimuuri, ja se on tyhjä.',
+    intro: [
+      ['kerttu', 'Kolmekymmentä kertaa mä oon ottanut kulmaan sen, mitä siinä sattui olemaan. Nyt mä pyydän.'],
+      ['kerttu', 'Maalaa muuriin se, mikä tästä vuodesta pitää muistaa. Yksi sana tai yksi kuva. Mä en neuvo, mä vaan tarkennan.'],
+      ['kerttu', 'Tornissa on nyt sun nimi ja Hallan nimi. Johtoryhmän mielestä kaksi nimeä on ennätys. Mä en korjannut.', { flag: 'hallaKutsuttu' }],
+      ['kerttu', 'Raami on muuten yhä meille velkaa yhdeksänkymmentäkuusi askelmaa. Se väittää, että nousi ne vain kerran.', { flag: 'raamiKutsuttu' }],
+      ['kerttu', 'Toinen kylki on yhä valkoinen. Kuvaan se on hyvä. Siihen mahtuu taivas.', { flag: 'torniYksin' }],
+    ],
+    win: kuvanLoppu([['kerttu', 'Avajaiset meni hyvin. Kukaan ei koskenut venttiileihin.']]),
+    lose: [['kerttu', 'Mä en ota tästä vielä kuvaa. Kamera on kärsivällinen, ja mulla on eläkkeeseen neljä vuotta.']],
+    variants: [
+      { when: { picked: { 'sk-valokuvat-6': 'kuva' } }, win: kuvanLoppu([
+        ['kerttu', 'Kaksi ihmistä kysyi, mitä ensimmäinen kuva maksaa. Toinen tiistaina, toinen keskiviikkona.'],
+        ['kerttu', 'Mä sanoin kummallekin, että se on jo myyty. Sille toiselle.'],
+      ]) },
+      { when: { picked: { 'sk-valokuvat-6': 'tyhja' } }, win: kuvanLoppu([
+        ['kerttu', 'Kaksi ihmistä pysähtyi tyhjän kehyksen eteen. Toinen tiistaina, toinen keskiviikkona.'],
+        ['kerttu', 'Kumpikin laittoi sormen lasiin samaan kohtaan ja sanoi, että sauma oli tuossa. Siinä lasissa ei ole mitään.'],
+      ]) },
+    ],
+    requires: { missions: ['sk-valokuvat-6', 'c7-05'] },
+    skills: { sommittelu: 3 },
+    params: { wall: 'blocks', seed: 8737, minScore: 7.4, criteria: { sommittelu: 7.0, omap: 6.0 }, theme: 'Vapaa aihe: yksi sana tai yksi kuva siitä, mikä tästä vuodesta jää. Täytä muuri, se näkyy kuvassa pienenä.' },
+    constraints: { timeMin: 28, minColors: 4 },
+    estimateCans: [6, 10], consumes: { hanskat: 1 },
+    reward: { money: 230, rep: 48, rel: { kerttu: 2 }, flags: { kertunKuva: true }, items: [{ label: 'Kuva numero kolmekymmentäyksi' }],
+      note: { id: 'kertunKuva', npc: 'kerttu', title: 'Kuva numero kolmekymmentäyksi', text: 'Torni, muuri ja sinun kulmasi. Muurin edessä seisoo nainen, jolla on avaimet kädessä ja silmät kiinni. Taakse on kirjoitettu: ensimmäinen, jossa on kuvaaja.' } },
+    penalty: { money: 58, rep: 14 },
   },
 ].map(withBrief));
