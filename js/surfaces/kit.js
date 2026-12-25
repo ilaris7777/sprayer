@@ -400,7 +400,7 @@ export function text(c, str, { x, y, size = 6, col = [0.95, 0.95, 0.92], alpha =
         for (const s of S) { const dx = s[2] - s[0], dy = s[3] - s[1], l = dx * dx + dy * dy, t = l ? clamp(((u - s[0]) * dx + (v - s[1]) * dy) / l) : 0, q = Math.hypot(u - s[0] - dx * t, v - s[1] - dy * t); if (q < d) d = q; }
         // soft sprayed edge, worn in patches; a stencil bridge splits the closed letters
         const k = clamp((0.52 - d) / Math.max(aa, 0.16) + 0.5); if (k <= 0) return;
-        const wear = noise ? smooth(0.12, 0.42, noise(xc * 0.9, yc * 0.9) * 0.65 + noise(xc * 3.1, yc * 3.1) * 0.35) : 1;
+        const wear = noise ? smooth(0.12, 0.42, noise(xc * 0.9, yc * 0.9) * 0.65 + noise(xc * fq(3.1, c.ppc), yc * fq(3.1, c.ppc)) * 0.35) : 1;
         c.mix(i, col[0], col[1], col[2], alpha * k * (0.25 + 0.75 * wear));
       });
       c.rect(cx, y, cx + cw, y + size, (i, xc, yc) => {

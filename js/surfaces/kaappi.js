@@ -170,7 +170,7 @@ export const kaappi = {
         c.rect(hx - r - 1.2, yA - 0.5, hx + r + 1.2, yB + 14, (i, xc, yc) => {
           const dd = (xc - hx) / r;
           if (yc > yB) { // rust weep below the hinge
-            if (Math.abs(dd) < 0.9) { const t = 1 - (yc - yB) / 14; c.mix(i, 0.4, 0.22, 0.12, t * t * 0.45 * age * (0.5 + noise(xc * 4, yc * 0.6) * 0.5)); }
+            if (Math.abs(dd) < 0.9) { const t = 1 - (yc - yB) / 14; c.mix(i, 0.4, 0.22, 0.12, t * t * 0.45 * age * (0.5 + noise(xc * fq(4, ppc), yc * 0.6) * 0.5)); }
             return;
           }
           if (Math.abs(dd) > 1) { if (xc > hx && xc - hx - r < 1.2 && yc > yA) c.mul(i, 0.72 + 0.2 * (xc - hx - r)); return; }
