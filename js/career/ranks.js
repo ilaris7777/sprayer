@@ -15,7 +15,7 @@ import { COLOR_BY_ID, PALETTE } from '../data/palette.js';
 import { CAP_BY_ID } from '../data/caps.js';
 import {
   STAGES, STEP_REWARDS, PRIVILEGES, PRIV_BY_ID, hasPrivilege, stepsOf, stepName, nextKey, box, attachSteps, capReady, claimCap, creditLimit, creditLeft, debtOf,
-  takeCredit, payCredit, creditDue, ownColour, canChangeColour, setOwnColour, shelfOpen, shelfOf, buyShelf, usedThisChapter, canReserve, canGift, cityDay, cityWeek, isBig,
+  takeCredit, payCredit, creditDue, ownColour, canChangeColour, setOwnColour, shelfOpen, shelfOf, buyShelf, usedThisChapter, canReserve, canGift, cityDay, cityWeek, isBig, openAdvance,
 } from './ranksteps.js';
 import { drawRankWall, WALL_WORDS } from './rankwall.js';
 
@@ -72,8 +72,9 @@ function briefRights({ m, career, status, right }) {
     }
     if (status.st === 'done' && !m.repeat && !m.daily && m.reward?.money && canReserve(career)) toggle('vakio', 'vakio', 'Vakioseinä', 'Tämä uusinta maksaa täyden palkkion. Kerran viikossa.');
     if (m.type === 'tilaus' && status.st !== 'done' && hasPrivilege(career, 'kasiraha') && deposit(m) > 0) {
-      const had = box(career).adv[m.id];
+      const had = box(career).adv[m.id], other = openAdvance(career, m.id);
       if (had) rows.push(el('p', 'arvo-note', `Käsiraha ${had} € on jo otettu tästä tilauksesta.`));
+      else if (other) rows.push(el('p', 'arvo-note', `Käsiraha on vielä auki: ${MISSION_BY_ID[other]?.title || 'toinen tilaus'}. Yksi kerrallaan.`));
       else { const row = el('div', 'arvo-right'), n = deposit(m); const b = btn('btn small', `Ota käsiraha ${n} €`, () => { box(career).adv[m.id] = n; career.addMoney(n, `Käsiraha: ${m.title}`); career.save(); row.replaceChildren(el('p', 'arvo-note', `${n} € on lompakossa. Se vähennetään palkkiosta.`)); }); b.dataset.right = 'kasiraha'; row.append(b, el('small', '', 'Kolmannes etukäteen maaleja varten.')); rows.push(row); }
     }
     if (hasPrivilege(career, 'tasku') && isBig(m)) rows.push(el('p', 'arvo-note', 'Iso seinä: kylkitaskuun mahtuu yksi purkki lisää.'));
@@ -252,6 +253,8 @@ function renderPage(body, career, { app, refresh, close }) {
     const on = hasPrivilege(career, pr.id), gone = pr.until != null && career.rank > pr.until, row = el('div', `arvo-priv${on ? ' on' : ''}${gone ? ' gone' : ''}`);
     row.append(el('b', '', pr.name), el('p', '', gone ? 'Tämä jäi Toylle. Sulta odotetaan jo enemmän.' : pr.text)); const act = on && privAction(pr.id, career, { app, refresh }); if (act) row.append(act); b.append(row);
   }
+  const also = PRIVILEGES.filter((x) => x.rank !== sel && hasPrivilege(career, x.id));
+  if (also.length) { const w = el('div', 'arvo-also'); w.append(el('small', '', sel === p.rank ? 'Käytössä myös' : 'Käytössä nyt')); for (const pr of also) { const c = btn('', pr.name, () => { sel = pr.rank; refresh(); }); c.title = pr.text; w.append(c); } b.append(w); }
   const gigs = MISSIONS.filter((m) => m.id.startsWith(`ar-${sel}-`)), g = el('div', 'arvo-gigs');
   for (const m of gigs) { const s = missionStatus(m, career), done = career.isDone(m.id), c = btn(`arvo-gig ${done ? 'done' : s.st}`, done || s.st !== 'hidden' ? m.title : '?', () => { close(); app.ura.hub.openMission(m.id); }); c.disabled = !['open', 'done'].includes(s.st); c.title = done ? 'Tehty' : s.st === 'open' ? 'Avoinna nyt' : s.why || 'Ei vielä auki'; g.append(c); }
   if (gigs.length) b.append(el('h4', '', `Tämän arvon keikat ${gigs.filter((m) => career.isDone(m.id)).length}/${gigs.length}`), g);

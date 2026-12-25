@@ -122,6 +122,9 @@ export function takeCredit(career, n) { n = Math.min(Math.round(n), creditLeft(c
 export function payCredit(career, n = debtOf(career)) { n = Math.min(n, debtOf(career), Math.floor(career.money)); if (n <= 0 || !career.spend(n, 'Velka maksettu')) return 0; box(career).debt = Math.max(0, debtOf(career) - n); return n; }
 export const creditDue = (career, money) => Math.min(debtOf(career), Math.max(0, Math.ceil(money / 3))); // from one reward
 
+// one deposit at a time: the id of another commission whose advance has not been worked off yet
+export const openAdvance = (career, but = null) => Object.keys(box(career).adv).find((id) => id !== but && !career.isDone(id)) || null;
+
 // ---------- own colour ----------
 export const NIMIKKO_OFF = 0.25;
 export const ownColour = (career) => (hasPrivilege(career, 'nimikko') ? box(career).used.nimikko?.id || null : null);
