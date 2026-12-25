@@ -100,7 +100,8 @@ function planFor(crit, M, ctx) {
   const clash = new Set(Object.values(faults).flatMap((p) => (CLASH[p.k] || '').split(' ')));
   const good = parts.filter((p) => p.s >= (avg < 5 ? 8 : 7.2) && !clash.has(p.k)).map((p) => ({ ...p, value: (p.s - 5) * Math.sqrt(p.w) }));
   deal(praise, good, avg < 5 ? 4 : 5, 'good', (J, p, pf) => goods(VOICES[J.id].good?.[p.k], pf).length + goods(BANK[p.k].good, pf).length > 0);
-  return { f, avg, parts, faults, praise, special: 0, kinds: new Set(), agreed: false };
+  const est = JUDGES.reduce((a, J) => { let x = 0, w = 0; for (const [id, c] of Object.entries(crit)) if (J.w[id] && Number.isFinite(c?.score)) { x += c.score * J.w[id]; w += J.w[id]; } return a + (w ? x / w : 5) + J.bias + tasteOf(J, M, ctx); }, 0) / JUDGES.length; // about the total, before anyone has said it
+  return { f, avg, est, parts, faults, praise, special: 0, kinds: new Set(), agreed: false };
 }
 
 function hash(t, h = 2166136261) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -123,7 +124,7 @@ export function commentFor({ J, crit, score, shared = {}, M, ctx = {} }) {
   let lead = '', special = true; const once = (kind) => { if (plan.kinds.has(kind)) return false; plan.kinds.add(kind); return true; };
   const last = mem?.fault?.[J.id], lastNow = last && BANK[last] && plan.parts.find((p) => p.k === last), liking = tasteParts(J, M, ctx).filter((t) => Math.abs(t.v) >= 0.25 && V.taste[t.id] && (t.v < 0 || avg >= 5.5) && !(t.id === 'valuu' && Object.values(plan.faults).some((p) => p.k === 'drips'))).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
   if (mem?.n >= 3 && mem.best?.[J.id] && score >= mem.best[J.id] + 0.2 && score >= 5 && once('best')) lead = take(V.best);
-  else if (ctx.bar && score < ctx.bar && score >= ctx.bar - 0.5 && once('near')) lead = take(V.near);
+  else if (ctx.bar && plan.est < ctx.bar - 0.12 && plan.est > ctx.bar - 0.6 && score < ctx.bar && score >= ctx.bar - 0.6 && once('near')) lead = take(V.near);
   else if (last && fault?.k === last && once('again')) lead = fillIn(take(V.again), {}, f, { k: last });
   else if (last && lastNow?.s >= 8.2 && fault?.k !== last && once('fixed')) lead = fillIn(take(V.fixed), {}, f, { k: last });
   else if (liking && R() < 0.75 && once('taste')) lead = take(V.taste[liking.id]);

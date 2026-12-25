@@ -3,8 +3,7 @@ export default {
   open: {
     low: ['Jokainen legenda on joskus tehnyt juuri tällaisen. Kukaan ei vaan näytä kuvia.', 'Hei, seinä on nyt eri näköinen kuin aamulla. Siitä se lähtee.', 'Rohkeus tulee ennen taitoa, eli järjestys on oikea.', 'Mä annan pisteen siitä, että sä painoit nappia.', 'Tästä puuttuu vielä se hetki, jolloin joku sanoo: mitä ihmettä.', 'Hyvin varovainen vastaus kysymykseen, jota kukaan ei esittänyt.'],
     mid: ['Mulla on yksi kysymys: olisitko sä uskaltanut enemmän?', 'Jätin takin naulaan ja uteliaisuuden päälle.', 'Mä etsin aina sitä yhtä kohtaa, jota en osannut arvata.', 'Missä kohdassa sua pelotti? Sitä mä tulin katsomaan.', 'Oma ääni kuuluu tai ei kuulu. Kuuntelin.', 'Käänsin pään vinoon, niin näkee paremmin.', 'Katsotaan, kumpi voitti, sä vai varovaisuus.'],
-    ok: ['Hyvä pohja. Seuraavaan yksi asia, jota et ole ennen kokeillut.', 'Ei huono. Mutta mä tiedän, että sulla on vielä jotain hihassa.', 'Tähän voisi vielä lisätä yhden huonon idean ja tehdä siitä hyvän.'],
-  high: ['Mä nauroin ääneen, ja se on kehu.', 'Tälle tekee mieli taputtaa keskellä katua.', 'Mitä ihmettä, ja sanon sen hyvällä!', 'Tätä mä en osannut arvata.', 'Joku uskalsi, ja se joku olit sä.', 'Mulla on tästä kysymyksiä, ja se on paras merkki.'],
+    high: ['Mä nauroin ääneen, ja se on kehu.', 'Tälle tekee mieli taputtaa keskellä katua.', 'Mitä ihmettä, ja sanon sen hyvällä!', 'Tätä mä en osannut arvata.', 'Joku uskalsi, ja se joku olit sä.', 'Mulla on tästä kysymyksiä, ja se on paras merkki.'],
   },
   good: {
     variety: ['Sä käytit puolet repusta, ja kaikella oli paikka.', 'Joka kulmassa on eri temppu.', 'Tässä on monta keinoa, eikä yksikään pyydä anteeksi.'],
@@ -51,6 +50,7 @@ export default {
     density: [['Kirjaimet pitää turvaväliä.', 'Törmäytä ne, siitä se hauskuus alkaa.']],
     fade: [['Häivytys pysähtyi rajalle.', 'Kauempaa ja huolettomammin.']],
   },
+  ok: ['Hyvä pohja. Seuraavaan yksi asia, jota et ole ennen kokeillut.', 'Ei huono. Mutta mä tiedän, että sulla on vielä jotain hihassa.', 'Tähän voisi vielä lisätä yhden huonon idean ja tehdä siitä hyvän.'],
   high: ['Mä en keksi tähän mitään, ja mä keksin aina.', 'Jos muutat tästä jotain, mä suutun.', 'Tee seuraava vielä oudompi, niin ollaan ystäviä.'],
   agree: ['{name} puhui jo {about}. Tylsää, mutta totta.', '{name} vei mun repliikin.'],
   fixed: ['Viimeksi mä nurisin {about}. Nyt mun pitää keksiä uusi nurina.', 'Sä korjasit sen vanhan jutun. Kuka sä olet ja mitä teit sille edelliselle?'],

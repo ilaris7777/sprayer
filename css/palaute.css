@@ -32,7 +32,8 @@
 .dlg.jury .jtop { gap: 8px; }
 .dlg.jury .jwho { flex: 1; } .dlg.jury .jwho b { font-size: 15px; }
 .dlg.jury .jscore { font-size: 30px; margin-left: auto; }
-.dlg.jury .jcomm { font-size: 14px; line-height: 1.38; }
+.dlg.jury .jtop { min-height: 40px; }
+.dlg.jury .jcomm { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
 .jnote { margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--mute); font-size: 12px; line-height: 1.3; visibility: hidden; }
 .jcard.on .jnote { visibility: visible; }
 .jskip { margin: 10px 0 0; text-align: center; color: var(--mute); font-size: var(--t-s); }
@@ -47,14 +48,14 @@
 .jsay { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 9px 12px 10px; background: var(--bg3); border: 1px solid var(--line); border-radius: var(--r-m); }
 .jsay p { margin: 0; font-size: 14px; line-height: 1.38; } .jsay p b { margin-right: 7px; color: var(--warn); }
 .jsay .btn.done { opacity: 1; color: var(--ok); border-color: var(--ok); }
-.dlg.jury .row.end.foot { margin-top: 10px; }
+.dlg.jury .row.end.foot { position: static; margin: 14px 0 0; padding: 0; background: none; } /* everything fits, so the buttons need no curtain */
 @media (max-height: 820px) {
   .dlg.jury { padding-top: 12px; } .dlg.jury h2 { font-size: 21px; margin-bottom: 7px; }
   .dlg.jury .jhead { margin-bottom: 9px; } .dlg.jury .jtotal { padding: 8px 14px; } .dlg.jury .jtotal > b { font-size: 46px; }
   .dlg.jury .jc { font-size: 13px; } .dlg.jury .jcrit { gap: 2px; } .dlg.jury .jbar { height: 8px; }
   .dlg.jury .jcomm { font-size: 13px; line-height: 1.34; } .dlg.jury .jcard { padding: 8px 10px; gap: 5px; }
   .jsays { margin-top: 9px; } .jsays h3 { font-size: 16px; margin-bottom: 4px; } .jsay { padding: 7px 11px 8px; gap: 6px; } .jsay p { font-size: 13px; line-height: 1.34; }
-  .dlg.jury .row.end.foot { margin-top: 6px; padding-top: 9px; padding-bottom: 12px; }
+  .dlg.jury .row.end.foot { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jrecord, .jst, .jsays, .jsays.on, .jgtrack i, .jgoal, .jstick, .jtotal.on .jrecord, .jhead.on .jst { animation: none !important; transition: none !important; }

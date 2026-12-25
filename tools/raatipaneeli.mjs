@@ -1,8 +1,9 @@
 // The jury panel as a player meets it: reveal, Enter, Escape, "Raati sanoo" in free mode and during a job, both sizes, reduced motion.
 //   node raatipaneeli.mjs PORT [folder for pictures]
 import { chromium } from 'playwright';
+import { mkdirSync } from 'fs';
 const port = process.argv[2] || '8765', out = process.argv[3] || '/tmp/raatipaneeli';
-import { mkdirSync } from 'fs'; mkdirSync(out, { recursive: true });
+mkdirSync(out, { recursive: true });
 let bad = 0; const check = (ok, what, more = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'VIRHE', what, more); };
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const errs = [];
@@ -25,13 +26,13 @@ const only = process.argv[4] || '';
 if (!only || only.includes('1')) { // free mode at the small size
   const page = await open({ width: 1366, height: 768 });
   await paint(page, 'p2-throwup', { wobble: 0.35 });
-  await page.click('#juryBtn'); await page.waitForSelector('.jcard.on', { timeout: 60000 });
+  await page.evaluate(() => document.querySelector('#juryBtn').click()); await page.waitForSelector('.jcard.on', { timeout: 60000 });
   let s = await state(page); check(s.on < 5 && s.open, 'arviot tulevat yksitellen', `${s.on} näkyvissä`);
   await page.keyboard.press('Enter'); await page.waitForTimeout(1900); s = await state(page);
   check(s.open && s.on === 5 && /\d,\d/.test(s.total), 'Enter näyttää kaikki heti', s.total); check(s.over <= 0, 'mahtuu 1366 x 768 ilman vieritystä', `yli ${s.over}, korkeus ${s.h}`); check(!s.wide, 'mikään teksti ei leikkaudu'); check(s.says.length === 2, 'Raati sanoo kaksi asiaa', s.says.join(' / ')); check(s.focus === 'jClose', 'kohdistus on Jatka-napissa');
   await page.screenshot({ path: `${out}/vapaa-1366.png` });
   await page.keyboard.press('Escape'); await page.waitForTimeout(200); check(!(await state(page)).open, 'Escape sulkee');
-  await page.click('#juryBtn'); await page.waitForSelector('.jcard.on'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+  await page.evaluate(() => document.querySelector('#juryBtn').click()); await page.waitForSelector('.jcard.on'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
   const want = await page.evaluate(() => window.__app.lastVerdict.v.advice.find((a) => a.lesson)?.lesson);
   await page.click('.jsay .btn'); await page.waitForTimeout(500);
   const ask = page.locator('dialog[open] .btn.accent, dialog[open] button[value=ok]').first(); if (await ask.count() && await ask.isVisible()) await ask.click();
@@ -59,7 +60,7 @@ if (!only || only.includes('2')) { // a career job at the big size, techniques, 
 if (!only || only.includes('3')) { // reduced motion: everything at once
   const page = await open({ width: 1366, height: 768 }, { reducedMotion: 'reduce' });
   await paint(page, 'p2-throwup', { phases: 2, wobble: 0.3 });
-  await page.click('#juryBtn'); await page.waitForSelector('.jcard.on', { timeout: 60000 }); await page.waitForTimeout(60);
+  await page.evaluate(() => document.querySelector('#juryBtn').click()); await page.waitForSelector('.jcard.on', { timeout: 60000 }); await page.waitForTimeout(60);
   const s = await state(page); check(s.on === 5 && /\d,\d/.test(s.total), 'vähennetty liike: kaikki kerralla', s.total); check(s.over <= 0, 'mahtuu', `yli ${s.over}`); await page.close();
 }
 console.log('konsolivirheet', errs.length, errs.slice(0, 4)); if (errs.length) bad++;

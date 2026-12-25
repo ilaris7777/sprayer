@@ -3,8 +3,7 @@ export default {
   open: {
     low: ['Jokainen iso seinä on alkanut yhdestä pienestä kohdasta.', 'Katsoin ensin seinää ja vasta sitten teosta. Seinä vei voiton.', 'Seinä odottaa vielä, että joku päättää, mihin katsotaan.', 'Kävelin kadun toiselle puolelle. Sieltä näkee, mitä puuttuu.', 'Seinä on kärsivällinen. Sinullakin on aikaa.', 'Aloitetaan siitä, missä teos on ja missä se voisi olla.'],
     mid: ['Piirrän mielessäni kehyksen seinän ympärille ja katson, mitä sisään jää.', 'Paikka on puolet teoksesta.', 'Katson koko seinää, en vain teosta.', 'Astuin viisitoista askelta taaksepäin ja odotin hetken.', 'Ensin paikka, sitten kuva.', 'Kysyn aina samaa: miten teos istuu seinäänsä?', 'Katsoin tätä niin kuin ohikulkija katsoo.'],
-    ok: ['Paikka on kunnossa, joten nyt voi keskittyä itse kuvaan.', 'Sommittelu kantaa. Loput rakennetaan sen varaan.', 'Jätän loput muille, seinä on tasapainossa.'],
-  high: ['Ohikulkija hidasti askeltaan. Minäkin.', 'Mikään ei huuda, silti kaiken huomaa.', 'Tämä näyttää siltä kuin se olisi ollut tässä aina.', 'Seinä ja teos ovat samaa mieltä.', 'Unohdin hetkeksi, että tulin arvioimaan.', 'Kokonaisuus on rauhallinen, vaikka siinä tapahtuu paljon.'],
+    high: ['Ohikulkija hidasti askeltaan. Minäkin.', 'Mikään ei huuda, silti kaiken huomaa.', 'Tämä näyttää siltä kuin se olisi ollut tässä aina.', 'Seinä ja teos ovat samaa mieltä.', 'Unohdin hetkeksi, että tulin arvioimaan.', 'Kokonaisuus on rauhallinen, vaikka siinä tapahtuu paljon.'],
   },
   good: {
     size: ['Koko on mitoitettu tälle seinälle eikä paperille.', 'Teos ottaa seinästä juuri sen verran kuin tarvitsee.', 'Mittakaava kestää katsomisen kadun toiselta puolelta.'],
@@ -42,6 +41,7 @@ export default {
     effort: [['Teos on vielä alku, ja seinällä on tilaa jatkaa.', 'Rakenna päälle outline ja varjo.', '!tag'], ['Nimi on pieni lause isolla sivulla.', 'Kirjoita se isommin.', 'tag']],
     scatter: [['Jäljet ovat levällään, eikä niistä synny yhtä kuvaa.', 'Valitse yksi paikka ja rakenna siihen.']],
   },
+  ok: ['Paikka on kunnossa, joten nyt voi keskittyä itse kuvaan.', 'Sommittelu kantaa. Loput rakennetaan sen varaan.', 'Jätän loput muille, seinä on tasapainossa.'],
   high: ['En siirtäisi tästä mitään.', 'Kokonaisuus on valmis. Sen tunnistaa siitä, ettei tee mieli lisätä.', 'Tästä on hyvä kävellä ohi joka päivä.'],
   agree: ['{name} puhui jo {about}. Kaukaa katsottuna olen samaa mieltä.', 'Olisin sanonut saman kuin {name}.'],
   fixed: ['Viimeksi puhuin {about}. Se on nyt kunnossa, ja koko seinä hyötyi.', 'Se, mikä viimeksi häiritsi, on poissa.'],

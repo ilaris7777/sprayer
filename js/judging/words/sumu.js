@@ -3,8 +3,7 @@ export default {
   open: {
     low: ['Laitoin kynän taskuun ja otin toisen, pidemmän.', 'Tässä on opittavaa. Se ei ole moite vaan luettelo.', 'Kymmenen senttiä. Siltä matkalta mikään ei pääse piiloon.', 'Purkki voitti tämän erän.', 'Katsoin läheltä. Sitten vielä lähempää.', 'Tästä on helppo parantaa, koska vikojen paikat näkee heti.'],
     mid: ['Lampun valo sivusta paljastaa jokaisen kerroksen.', 'Aloitin vasemmasta alakulmasta, kuten aina.', 'Katsoin reunat ensin. Kaikki neljä.', 'Kymmenen sentin päästä näkee, miten tämä on tehty.', 'Kuljin seinän päästä päähän nenä kiinni maalissa.', 'Purkki kertoo kaiken, kun siltä kysyy.', 'Tekniikka ei valehtele.'],
-    ok: ['Tekniikassa ei ole nyt suurta vikaa.', 'Purkki on hallinnassa. Nyt vain lisää tekemistä sille.', 'Jälki on siistiä. Seuraavaksi vaikeampaa.'],
-  high: ['Kymmenen senttiä, enkä löytänyt mitään sanottavaa.', 'Muistikirjassani on tästä vain kellonaika.', 'Etsin virhettä kaksi minuuttia. Se on pitkä aika.', 'Puhdasta työtä. En sano sitä kohteliaisuuttani.', 'Otin suurennuslasin esiin ja panin sen takaisin.', 'Tätä voi katsoa läheltä.'],
+    high: ['Kymmenen senttiä, enkä löytänyt mitään sanottavaa.', 'Muistikirjassani on tästä vain kellonaika.', 'Etsin virhettä kaksi minuuttia. Se on pitkä aika.', 'Puhdasta työtä. En sano sitä kohteliaisuuttani.', 'Otin suurennuslasin esiin ja panin sen takaisin.', 'Tätä voi katsoa läheltä.'],
   },
   good: {
     edges: ['Reunan voisi mitata viivoittimella.', 'Reuna on terävä myös kulmissa, missä se yleensä pettää.', 'Kymmenen sentin päästä raja on edelleen raja.'],
@@ -38,6 +37,7 @@ export default {
     effort: [['Reunat ovat kunnossa, mutta niiden sisällä ei tapahdu mitään.', 'Varjo ja valot, niin on mitä katsoa.', '!tag'], ['Tässä on vähän tarkastettavaa.', 'Lisää kokoa ja toinen väri.', 'tag']],
     clutter: [['Ympärillä on testiläiskiä.', 'Testaa pahviin. Seinä ei ole luonnospaperi.']],
   },
+  ok: ['Tekniikassa ei ole nyt suurta vikaa.', 'Purkki on hallinnassa. Nyt vain lisää tekemistä sille.', 'Jälki on siistiä. Seuraavaksi vaikeampaa.'],
   high: ['Etsin vielä, mutta en löydä mitään.', 'Ei huomautettavaa. Se on harvinainen lause.', 'Suljin mittanauhan.'],
   agree: ['{name} ehti jo puhua {about}. Näin saman kymmenestä sentistä.', '{name} on oikeassa. Olisin puhunut {about} pidempään.'],
   fixed: ['Viimeksi huomautin {about}. Tarkistin sen ensimmäisenä. Kunnossa.', 'Viime kerran vika on poissa. Luit muistiinpanoni.'],

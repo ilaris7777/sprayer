@@ -3,8 +3,7 @@ export default {
   open: {
     low: ['Väri on jo purkissa, nyt se pitää vaan houkutella seinälle!', 'Mä en luovuta tän kanssa, älä säkään!', 'Hei, kaikki ekat seinät on tällaisia!', 'Mä etsin tästä väriä oikein tosissani.', 'Okei! Tästä lähtee vielä vaikka mitä.', 'Mä haluaisin niin kovasti tykätä tästä enemmän.'],
     mid: ['Mä tulin tänne värien takia, niin kuin aina!', 'Aurinkolasit pois ja katsotaan!', 'Mä katon aina ensin värit!', 'Astuin kymmenen metriä taakse ja annoin värien tulla.', 'Väri on se, mikä jää mieleen kotimatkalla.', 'Ensivaikutelma tulee väreistä, sori kaikki muut.', 'No niin, mitä täällä hehkuu!'],
-    ok: ['Väripuoli on kunnossa, siitä on hyvä jatkaa!', 'Mä otan tästä mukaan just nuo värit!', 'Mun puolesta saa jatkaa samoilla purkeilla!'],
-  high: ['Apua, miten hieno!', 'Mä otin tästä jo kolme kuvaa!', 'Ai että!', 'Mulla meni kylmät väreet, kirjaimellisesti!', 'Tätä voisi katsoa aamukahviin asti!', 'Voi vitsi, mikä väri!'],
+    high: ['Apua, miten hieno!', 'Mä otin tästä jo kolme kuvaa!', 'Ai että!', 'Mulla meni kylmät väreet, kirjaimellisesti!', 'Tätä voisi katsoa aamukahviin asti!', 'Voi vitsi, mikä väri!'],
   },
   good: {
     ncolors: [['{N} väriä, ja jokaisella on oma hommansa!', 'number !many'], 'Paletti on niin mietitty, että tekee mieli pyytää resepti.', 'Kaikki sävyt pääsee ääneen, eikä kukaan huuda.'],
@@ -34,6 +33,7 @@ export default {
     size: [['Näin hyvä väri ansaitsisi isomman kirjaimen.', 'Tuplaa koko ensi kerralla!', 'mild'], ['Väriä on niin pienellä alalla, että se ei ehdi vaikuttaa.', 'Maalaa isommin!', 'hard']],
     variety: [['Pinta on joka kohdasta samanlainen.', 'Leveä cap varjoon ja kapea valoihin!', '!tag'], ['Viiva on yhtä paksu alusta loppuun.', 'Leveä cap ja lyhyt flare loppuun!', 'tag']],
   },
+  ok: ['Väripuoli on kunnossa, siitä on hyvä jatkaa!', 'Mä otan tästä mukaan just nuo värit!', 'Mun puolesta saa jatkaa samoilla purkeilla!'],
   high: ['Mä en muuta tästä yhtään sävyä!', 'Saanko mä tästä julisteen?', 'Ei mitään valittamista, ja mä jopa yritin!'],
   agree: ['{name} puhui jo {about}, joten mä en jankuta!', '{name} sanoi sen jo, mä vaan nyökyttelen!'],
   fixed: ['Viimeksi mä valitin {about}. Ja kato nyt tätä!', 'Sä korjasit just sen, mistä mä viimeksi marisin!'],

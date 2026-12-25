@@ -58,7 +58,7 @@ export const SHARED_B = {
     bad: [['Muodot jäävät erilleen toisistaan.', 'Vie kirjaimet lähemmäs, ne saavat koskettaa.'], ['Osat eivät vielä pidä toisistaan kiinni.', 'Yhteinen varjo sitoisi ne.'], ['Välit ovat isompia kuin kirjaimet.', 'Tiivistä luonnosta ennen täyttöä.', 'hard']] },
   // ---- originality ----
   variety: { name: 'Keinojen kirjo', about: 'keinoista', family: 'keinot', lesson: 'p1-capit p2-flare p1-kallistus', tagLesson: 'p2-flare p2-fatcap', highLesson: 'p3-irtovarjo p1-kallistus',
-    tip: [['Koko työ on tehty yhdellä otteella. Leveä cap varjoon ja kapea viimeistelyyn riittää jo antamaan sille toisen tason.']],
+    tip: [['Keinot ovat hallussa, joten seuraavaksi voi ottaa mukaan jotain uutta. Kokeile pehmeää varjoa kallistetulla purkilla tai flarea yhteen vetoon.', 'mild'], ['Koko työ on tehty yhdellä otteella. Leveä cap varjoon ja kapea viimeistelyyn riittää jo antamaan sille toisen tason.']],
     good: ['Välineitä on käytetty monipuolisesti.', 'Eri kohdissa on eri ote.', 'Tekniikoita on monta, ja ne sopivat yhteen.', 'Paksua ja ohutta oikeissa paikoissa.'],
     bad: [['Kaikki on tehty samalla otteella.', 'Vaihda cap viimeistelyyn, niin pinta alkaa elää.', 'hard'], ['Yksi cap tekee kaiken työn.', 'Ota leveä varjoihin ja kapea linjoihin.', 'onecap'], ['Keinoja on vähän.', 'Pehmeä varjo kallistetulla purkilla on helppo seuraava askel.', '!tag'], ['Viivassa on sama paksuus alusta loppuun.', 'Kokeile yhteen vetoon flarea.', 'tag'], ['Perusasiat riittivät tähän.', 'Seuraavaan yksi keino, jota et ole vielä käyttänyt.', 'mild']] },
   layers: { name: 'Kerrokset', about: 'kerroksista', family: 'keinot', lesson: 'p2-throwup p3-piece', tagLesson: 'p2-fatcap p2-tagi', highLesson: 'p3-piece p3-3d-pudotus',
@@ -72,7 +72,7 @@ export const SHARED_B = {
       ['Tämä oli jo keikalla "{where}".', 'Vaihda sommittelu, niin se on taas uusi.', 'where'], ['Raadilla on hyvä muisti: keikka "{where}", sama työ.', 'Tee siitä uusi versio, älä kopiota.', 'where']] },
   // ---- surface ----
   features: { name: 'Seinän omat muodot', about: 'seinän omista muodoista', family: 'seina', lesson: 'p4-osat p3-tiilisauma p4-halkeamat',
-    tip: [['Seinällä on omia muotoja, joita ei ole käytetty. Putki, ikkuna tai halkeama voi olla kirjaimen runko, silmä tai varjon paikka.']],
+    tip: [['Seinän omat muodot ovat jo mukana. Vie ajatus pidemmälle ja aloita luonnos niistä.', 'named'], ['Seinällä on omia muotoja, joita ei ole käytetty. Putki, ikkuna tai halkeama voi olla kirjaimen runko, silmä tai varjon paikka.']],
     good: [['Otit {v} mukaan teokseen.', 'named'], 'Seinän omat muodot ovat osa teosta.', 'Paikka on katsottu ennen kuin on maalattu.', 'Seinä tekee tässä osan työstä.'],
     bad: [['Seinän omat muodot jäivät käyttämättä.', 'Anna putken, ikkunan tai halkeaman kantaa yhtä kirjainta.'], ['Tämä voisi olla millä tahansa seinällä.', 'Etsi paikka, jota ei voi siirtää.'], ['Seinä tarjosi apua, mutta et ottanut sitä.', 'Katso ennen aloitusta, missä seinä tekee jo viivan.']] },
   over: { name: 'Paikan kunnioitus', about: 'ikkunoista ja ritilöistä', family: 'seina', lesson: 'p1-teippi p1-pahvi p4-osat',

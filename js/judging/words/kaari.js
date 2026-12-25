@@ -6,8 +6,7 @@ export default {
   open: {
     low: ['Tässä on nimi tulossa. Se ei ole vielä perillä.', 'Vanhassa koulussa tämä olisi ollut ensimmäinen tunti.', 'Aakkoset ovat vanhempia kuin me kaikki. Niitä kannattaa kuunnella.', 'Kaikki aloittavat tästä. Minäkin, joskus.', 'Runko puuttuu, ja silloin puuttuu aika paljon.', 'Luin tämän kahdesti. En ole varma, luinko oikein.'],
     mid: ['Kirjain on talo. Katson, pysyykö se pystyssä.', 'Luin tämän vasemmalta oikealle, niin kuin kuuluu.', 'Katson ensin kirjaimet, sitten vasta muun.', 'Luen kirjaimet ennen kuin katson värejä.', 'Runko ja rytmi ratkaisevat.', 'Laitoin lasit päähän ja luin rauhassa.', 'Kirjain ennen kaikkea.'],
-    ok: ['Kirjaimet pärjäävät. Muut saavat puhua muusta.', 'Rakenteessa ei ole korjattavaa, viimeistelyssä ehkä.', 'Kirjainten puolesta tämä menee läpi.'],
-  high: ['Näin kirjaimia tehtiin, kun niillä oli kiire olla hyviä.', 'Laskin rungot. Kaikki paikalla.', 'Tämä osaa seistä.', 'Vanha koulu nyökkää.', 'Istuin alas katsomaan. Se on minulta paljon.', 'Näitä kirjaimia ei tarvitse selittää.'],
+    high: ['Näin kirjaimia tehtiin, kun niillä oli kiire olla hyviä.', 'Laskin rungot. Kaikki paikalla.', 'Tämä osaa seistä.', 'Vanha koulu nyökkää.', 'Istuin alas katsomaan. Se on minulta paljon.', 'Näitä kirjaimia ei tarvitse selittää.'],
   },
   good: {
     smooth: ['Viiva kulkee kuin se olisi vedetty tuhat kertaa.', 'Käsi tietää, minne se on menossa.', 'Kaaressa ei ole yhtään mutkaa, joka ei kuulu siihen.'],
@@ -34,6 +33,7 @@ export default {
     scatter: [['Vedot eivät ole menossa samaan sanaan.', 'Valitse yksi sana ja vedä sen rungot ensin.'], ['Tässä on ääntä mutta ei vielä kirjaimia.', 'Yksi kirjain kerrallaan, alhaalta ylös.']],
     effort: [['Fill ilman kirjainta on seinämaalausta.', 'Outline päälle, niin jatketaan juttua.', '!tag !lines'], ['Tähän mahtuisi vielä monta vetoa.', 'Lisää kirjaimia tai lisää kokoa.', 'tag']],
   },
+  ok: ['Kirjaimet pärjäävät. Muut saavat puhua muusta.', 'Rakenteessa ei ole korjattavaa, viimeistelyssä ehkä.', 'Kirjainten puolesta tämä menee läpi.'],
   high: ['Minulla ei ole tähän lisättävää, ja minulla on aina.', 'En korjaa mitään.', 'Muistiinpanoissani on tyhjä rivi. Hyvä niin.'],
   fixed: ['Viimeksi puhuin {about}. Nyt en puhu.', 'Se, mistä viimeksi mutisin, on hoidettu. Huomasin kyllä.'],
   again: ['Puhuin {about} jo viimeksi. Puhun taas.', 'Sama asia kuin viimeksi.'],
