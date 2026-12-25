@@ -41,7 +41,7 @@ if (only.includes('kauppa')) {
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 }
 if (only.includes('lappu')) {
-  const list = await page.evaluate(() => { const u = window.__app.ura, seen = new Set(), o = []; for (const m of u.missions.MISSIONS) if (!seen.has(m.type) && u.missions.missionStatus(u.career, m).st === 'open') { seen.add(m.type); o.push([m.id, m.type]); } return o; });
+  const list = await page.evaluate(() => { const u = window.__app.ura, seen = new Set(), o = []; for (const m of u.missions.MISSIONS) if (!seen.has(m.type) && u.missions.missionStatus(m, u.career).st === 'open') { seen.add(m.type); o.push([m.id, m.type]); } return o; });
   await page.evaluate(() => document.querySelectorAll('.arvo-card button').forEach((b) => b.textContent === 'Selvä' && b.click()));
   console.log('briefs', list.map((x) => x.join(':')).join(' '));
   for (const [id, type] of list) { await page.evaluate((id) => window.__app.ura.hub.openMission(id), id); await shot(`4-lappu-${type}`); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); }
