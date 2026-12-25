@@ -479,7 +479,7 @@ registerMissions([
       client: { name: 'Kivisataman vesilaitos', colors: ['c126', 'g7'], size: 'pumppuhuoneen oven kaappi, noin 1,5 x 1,5 m', minScore: 7.0,
         wants: [['Luetaan portaiden alapäästä', 'muoto', 6.8], 'Vesilaitoksen sininen ja valkoinen', 'Ei valumia: ne tulkitaan vuodoksi'] },
     },
-    constraints: { timeMin: 18, maxColors: 4 },
+    constraints: { timeMin: 20, maxColors: 4 },
     estimateCans: [3, 4], consumes: { hanskat: 1 },
     reward: { money: 140, rep: 32, rel: { kerttu: 1 } }, penalty: { money: 35, rep: 10 },
   },
