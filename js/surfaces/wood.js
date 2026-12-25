@@ -134,8 +134,9 @@ export const wood = {
     for (let p = 0; p < Math.floor(rng() * 4); p++) {
       const px = rng() * (Wc - 60), py = range(rng, 40, 120), pw = range(rng, 30, 60), ph = pw * 1.4;
       const pc = pick(rng, [[0.92, 0.9, 0.84], [0.95, 0.85, 0.3], [0.85, 0.3, 0.25], [0.6, 0.75, 0.9]]);
+      const X0 = Math.max(0, Math.floor(px * ppc)), tear = rowsOf(Math.max(1, Math.min(W - 1, Math.ceil((px + pw) * ppc)) - X0 + 1), ppc).map(noise, (x) => (x + X0 / ppc) * 0.08 + p * 9, (v) => v * 0.08, 4);
       c.rect(px, py, px + pw, py + ph, (i, xc, yc) => {
-        const torn = fbm(xc * 0.08 + p * 9, yc * 0.08, 4);
+        const torn = tear(yc)[(i % W) - X0];
         if (torn < 0.52) { if (torn > 0.512) c.mul(i, 0.82); return; }
         // rain-washed print on wrinkled paper, torn to white fibre at the edges
         const u = (xc - px) / pw, v = (yc - py) / ph, g = sand[(((i / W) | 0) & TM) << TS | (i % W & TM)], wr = noise(xc * 0.35 + p, yc * 0.22) - 0.5, line = Math.floor((v - 0.7) / 0.05);

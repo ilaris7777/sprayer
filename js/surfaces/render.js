@@ -13,9 +13,9 @@ export const render = {
     const c = makeCanvas(W, H, ppc), { Wc, Hc, albedo, height, hot } = c;
     const col = pick(rng, FACADE), rough = rng() < 0.6, plinth = range(rng, 22, 45), top = Hc - plinth;
     const R = rowsOf(W, ppc), big = R.fbm(noise, 0.02, 0, 0.02, 0, 4), mid = R.fbm(noise, 0.3, 50, 0.3, 0, 2), fade = R.fbm(noise, 0.03, 90, 0.012, 0, 3);
-    const sand = tooth(seed + 1, ppc, 0.16), grit = tooth(seed + 2, ppc, 0.34), pebble = tooth(seed + 3, ppc, 0.7);
+    const sand = tooth(seed + 1, ppc, 0.16), grit = tooth(seed + 2, ppc, 0.34), pebble = rough && tooth(seed + 3, ppc, 0.7);
     // smooth plaster keeps the faint arcs of the float
-    const arcs = rough ? null : coarse(W, H, ppc, 0.4, (x, y) => { const gx = Math.floor(x / 31), gy = Math.floor(y / 27), px = (gx + 0.3 + noise(gx * 3.7, gy * 5.1) * 0.5) * 31, py = (gy + 0.4 + noise(gx * 7.1, gy * 2.3) * 0.5) * 27; return Math.sin(Math.hypot(x - px, (y - py) * 1.2) * 1.1 + noise(x * 0.12, y * 0.12) * 5) * smooth(0.55, 0.85, noise(x * 0.06 + 7, y * 0.06)); });
+    const arcs = rough ? null : coarse(W, H, ppc, 0.9, (x, y) => { const gx = Math.floor(x / 31), gy = Math.floor(y / 27), px = (gx + 0.3 + noise(gx * 3.7, gy * 5.1) * 0.5) * 31, py = (gy + 0.4 + noise(gx * 7.1, gy * 2.3) * 0.5) * 27; return Math.sin(Math.hypot(x - px, (y - py) * 1.2) * 1.1 + noise(x * 0.12, y * 0.12) * 5) * smooth(0.55, 0.85, noise(x * 0.06 + 7, y * 0.06)); });
     for (let y = 0; y < H; y++) {
       const yc = (y + 0.5) / ppc, B = big(yc), M = mid(yc), F = fade(yc), T = (y & TM) << TS, T2 = ((y + 233) & TM) << TS, row = y * W;
       if (yc > top) { // plinth: cast concrete, chamfered top edge, splashed foot
@@ -32,7 +32,7 @@ export const render = {
         // thrown plaster: rounded crumbs with shaded pockets; smooth plaster: sand and float marks
         const lump = rough ? g * 0.6 + p * 0.5 : 0, pocket = rough && lump < -0.75 ? Math.min(1, (-0.75 - lump) * 1.2) : 0;
         const k = (1 + (B[x] - 0.5) * 0.12 + (F[x] - 0.5) * 0.09 + (rough ? lump * 0.012 + f * 0.012 - pocket * 0.09 : f * 0.007 + g * 0.004 + A[x] * 0.004)) * (1 - under * 0.12);
-        c.set(i, col[0] * k, col[1] * k, col[2] * k * (1 - (F[x] - 0.5) * 0.03));
+        const o = i * 3; albedo[o] = col[0] * k; albedo[o + 1] = col[1] * k; albedo[o + 2] = col[2] * k * (1 - (F[x] - 0.5) * 0.03);
         height[i] = 0.5 + (rough ? lump * 0.05 + f * 0.02 - pocket * 0.12 : g * 0.008 + f * 0.008 + A[x] * 0.004);
       }
     }
@@ -68,11 +68,16 @@ export const render = {
     for (let k = 0; k < Math.floor(rng() * 3); k++) crack(c, rng, { x: rng() * Wc, y: rng() * 60, len: range(rng, 20, 70), w: 0.18 });
     // hairlines and the damp, salty line above the plinth
     for (let k = 0, n = 1 + Math.floor(own() * 3); k < n; k++) crack(c, own, { x: own() * Wc, y: own() * 90, len: range(own, 12, 45), w: 0.07, dark: 0.78, mark: false });
-    c.rect(0, top - 34, Wc, top - 1, (i, xc, yc) => {
-      if (hot[i]) return;
-      const h = 8 + noise(xc * 0.018, 3.3) * 14 + noise(xc * 0.07, 8.8) * 4 + noise(xc * 0.45, yc * 0.45) * 2.4, s = (top - 1 - yc) / h;
-      if (s < 1) c.mul(i, 1 - 0.065 * smooth(1, 0.55, s)); else if (s < 1.14) c.add(i, 0.02 * clamp(1 - Math.abs(s - 1.06) * 14) * smooth(0.45, 0.75, noise(xc * 0.09, yc * 0.3 + 4)));
-    });
+    const climb = new Float32Array(W), wob = R.noise(noise, 0.45, 0, 0.45), salt = R.noise(noise, 0.09, 0, 0.3, 4);
+    for (let x = 0; x < W; x++) { const xc = (x + 0.5) / ppc; climb[x] = 8 + noise(xc * 0.018, 3.3) * 14 + noise(xc * 0.07, 8.8) * 4; }
+    for (let y = Math.max(0, Math.floor((top - 34) * ppc)), y1 = Math.min(H - 1, Math.floor((top - 1) * ppc - 0.5)); y <= y1; y++) {
+      const yc = (y + 0.5) / ppc, WO = wob(yc), SA = salt(yc);
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x; if (hot[i]) continue;
+        const s = (top - 1 - yc) / (climb[x] + WO[x] * 2.4);
+        if (s < 1) c.mul(i, 1 - 0.065 * smooth(1, 0.55, s)); else if (s < 1.14) c.add(i, 0.02 * clamp(1 - Math.abs(s - 1.06) * 14) * smooth(0.45, 0.75, SA[x]));
+      }
+    }
     weather(c, noise, fbm, { streaks: 0.12, grime: 0.12 });
     return { albedo: c.toBytes(), height: c.height, hot: c.hot, params: rough ? {} : { rough: 0.12, absorb: 0.25, heightCm: 0.2 }, label: rough ? 'Rapattu pääty (karkea)' : 'Rapattu pääty (sileä)' };
   },
