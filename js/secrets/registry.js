@@ -1,6 +1,6 @@
 // Secrets the game never explains. Everything here is legal and local. A secret is data plus a check:
 //   registerSecret({ id: 'raamiTag_1', name: 'Shown only after it is found', kind: 'spot'|'hahmo'|'maali'|'tarina'|'tuomaristo'|'aika'|'ng', tier: 1..3,
-//     text: 'what the notebook says after it is found' | (career, memo) => text ,
+//     text: 'what the notebook says after it is found' (tokens like {tag}, and [nimi] for what memo returned),
 //     line: 'the one line of the reveal, at most about 40 letters' (default: the name),
 //     riddle: 'a faint line on an empty page of the notebook, only after a few finds. It never says what to do',
 //     rumour: [npcId, 'a vague hint someone may drop, never an instruction'] (or a list of those), rumourWhen: cond ,
@@ -15,6 +15,7 @@ import { met } from '../career/cond.js';
 import { applyEffects } from '../career/effects.js';
 import { onCareer, getCareer } from '../career/state.js';
 import { getMeta, metaSecret } from '../career/meta.js';
+import { fill } from '../career/text.js';
 
 export const SECRETS = [], SECRET_BY_ID = {};
 export function registerSecret(s) { if (SECRET_BY_ID[s.id]) return Object.assign(SECRET_BY_ID[s.id], s); SECRETS.push(s); SECRET_BY_ID[s.id] = s; return s; }
@@ -23,7 +24,7 @@ export const foundEver = () => SECRETS.filter((s) => getMeta().secrets[s.id]);
 // what the secrets keep for one career (d.sx): found = { id: { memo, got: [item texts] } }, the rest belongs to tarinat.js and rumours.js
 export const keepOf = (career) => { const x = (career.d.sx ||= {}); x.found ||= {}; return x; };
 export const memoOf = (career, id) => career?.d.sx?.found?.[id]?.memo;
-export function textOf(s, career) { try { return (typeof s.text === 'function' ? s.text(career, memoOf(career, s.id) || {}) : s.text) || ''; } catch (e) { console.error('secret text', s.id, e); return ''; } }
+export function textOf(s, career, key = 'text') { const memo = memoOf(career, s.id) || {}; return fill(s[key] || '', career).replace(/\[(\w+)\]/g, (all, k) => memo[k] ?? all); }
 
 let app = null, tell = null, own = '';
 const early = [];
