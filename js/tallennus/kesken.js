@@ -4,7 +4,7 @@ import { SURFACE_BY_ID } from '../surfaces/index.js';
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const when = (t) => { const d = new Date(t), hm = `klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === new Date().toDateString() ? `tänään ${hm}` : `${d.getDate()}.${d.getMonth() + 1}. ${hm}`; };
 
-const SHOWN = 4; // the newest ones; the rest behind a button
+const SHOWN = 3; // the newest ones; the rest behind a button
 
 export function wallCards(app, actions, wall, grid) {
   const cur = wall.current, now = app.stats?.strokes && cur ? wall.list.find((w) => w.id === cur) : null;

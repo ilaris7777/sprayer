@@ -82,7 +82,7 @@ await page.evaluate(async () => { const { put } = await import('./js/shared/idb.
 await page.reload(); await ready(page); await stroke(page, 0.3, 0.3, 0.5, 0.5); await kept(page);
 const rows = await page.evaluate(async () => { const { tx } = await import('./js/shared/idb.js'); return tx(['walls'], 'readonly', (s) => s('walls').count()); });
 await page.evaluate(() => window.__app.menu.openSpots()); await page.waitForTimeout(600); const few = await page.locator('#spGrid .kesken').count(); await page.screenshot({ path: `${out}/monta.png` });
-await page.click('#spGrid >> text=Näytä vanhemmat'); check(rows === 7 && few === 4 && await page.locator('#spGrid .kesken').count() === 7, `seven unfinished walls: ${rows} kept, ${few} shown first, the rest behind a button`);
+await page.click('#spGrid >> text=Näytä vanhemmat'); check(rows === 7 && few === 3 && await page.locator('#spGrid .kesken').count() === 7, `seven unfinished walls: ${rows} kept, ${few} shown first, the rest behind a button`);
 await page.evaluate(() => window.__app.menu.closeMenu?.()); await page.reload(); await ready(page);
 // ---- broken ----
 await page.evaluate(() => window.__app.ura.state.loadCareer(0).save()); await page.waitForTimeout(2200);
