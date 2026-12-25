@@ -15,6 +15,7 @@ import { registerNpc } from '../world.js';
 [
   { id: 'elvi', name: 'Elvi Harju', role: 'Tunnelin vakiokulkija', color: '#c8b6a0', bio: 'Kävelee tunnelin läpi joka aamu kymmenen yli kuusi. Sanoo huomenta seinälle, ei ihmisille.' },
   { id: 'iiro', name: 'Iiro Lampi', role: 'Valtuutetun avustaja', color: '#8fd0c4', bio: 'Lomake, liian ohuet kengät ja hyvät tavat. Mittaa kaiken, minkä ehtii.' },
+  { id: 'aada', name: 'Aada', role: 'Päiväkotijonon toinen', color: '#ffd35c', bio: 'Viisi ja puoli vuotta, heijastinliivi. Kysyy sen, mitä muut miettivät.' },
 ].forEach(registerNpc);
 
 const R = { route: 'puhdas' };
@@ -23,6 +24,9 @@ const G = { hanskat: 1 };
 const MASKI = ['suojain'];
 // one line for one sponsor, also when the player has two of them
 const sponsori = (id, ...ennen) => ({ sponsor: id, not: { sponsor: ennen } });
+// the two tones after the midpoint
+const KESA = { flag: { tunneliSopu: 'kesa' } }, EI = { flag: { tunneliSopu: 'ei' } };
+const jompi = (a, b) => ({ any: [{ done: a }, { done: b }] });
 
 // ---------- Chapter 4: Tiistai kello kuusi ----------
 registerMissions([
@@ -292,5 +296,126 @@ registerMissions([
     skills: { outline: 2, taytto: 2, sommittelu: 1 }, estimateCans: [5, 8], consumes: G,
     reward: { money: 130, rep: 35, rel: { halla: 1, mirja: 1, iiro: 1 }, items: [{ cap: 'skinny', n: 2 }], note: { id: 'rp-silta', title: 'Kiertää sillan kautta', text: 'Sillankorva ei tullut. Elvin mukaan hän ei ole koskaan kävellyt tunnelin läpi. Kukaan ei ole kysynyt, miksi.', npc: 'elvi' } },
     penalty: { money: 32, rep: 10 },
+  },
+]);
+
+// ---------- Chapter 5: Kesäsopu ----------
+registerMissions([
+  {
+    ...R, ...TUNNELI, id: 'rp-5-1', chapter: 5, type: 'jury', title: 'Neljätoista ruutua', giver: 'iiro',
+    brief: 'Iiro on mitannut mainosnäytöille paikat ja piirtänyt ne liidulla seinään. Neljätoista suorakaidetta, ja hän on pyytänyt jokaista anteeksi erikseen.',
+    intro: [
+      ['iiro', 'Anteeksi. Liitu lähtee vedellä. Kokeilin kotona.'],
+      ['kiisu', 'Toisen työn päälle ei mennä! Onks liitu työ?!'],
+      ['halla', 'Se käytti viivainta. Se on työ.'],
+      ['halla', 'Mene ruuduista läpi. Älä päälle.'],
+    ],
+    win: [
+      ['iiro', 'Laskin, monenko ruudun läpi nimesi kulkee. Neljäntoista. Kirjasin sen kohtaan muuta.'],
+      ['elvi', 'Huomenta, ikkunat.'],
+      ['', 'Illalla Iiro pesee liidut pois itse. Hän kiertää sinun maalisi joka ainoasta kohdasta.'],
+    ],
+    lose: [['halla', 'Ruudut voitti. Ne on suorempia kuin sä.'], ['iiro', 'Voin piirtää ne uudestaan. Olen nyt aika nopea.']],
+    requires: { missions: ['rp-4-k'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8501, minScore: 6.5, criteria: { sommittelu: 6.2, flow: 6.0 }, theme: 'Pitkä tagi, joka kulkee koko seinän läpi pysähtymättä. Jaa seinä mielessäsi ruutuihin ja ylitä jokainen raja yhdellä liikkeellä.' },
+    constraints: { timeMin: 22, minColors: 3, maxColors: 5 },
+    skills: { sommittelu: 1, viiva: 2 }, estimateCans: [4, 6], consumes: G,
+    reward: { money: 110, rep: 32, rel: { iiro: 1 } }, penalty: { money: 28, rep: 10 },
+  },
+  {
+    ...R, id: 'rp-5-2', chapter: 5, type: 'mentori', title: 'Tuuliviiri', giver: 'myrsky', district: 'tehdas', spot: 'tehdas-studio', optional: true,
+    brief: 'Myrsky suostuu opettamaan, mutta vasta keskipäivällä. Villi kirjain alkaa luurangosta, ja jokaisella nuolella on suunta.',
+    intro: [
+      ['myrsky', 'Nuoli ei ole koriste. Nuoli on tuuliviiri. Jos se osoittaa minne sattuu, kukaan ei tiedä säätä.'],
+      ['myrsky', 'Luuranko ensin. Sitten liha. Salamat vasta lopuksi, ja vain jos on pakko.'],
+    ],
+    win: [['myrsky', 'Nyt siinä on ilmavirta. Pidä kiinni, ettei se vie kirjainta mennessään.']],
+    lose: [['myrsky', 'Komea. Mutta missä päin on pohjoinen? Sun nuolet riitelee keskenään.']],
+    requires: { missions: ['rp-5-1'] },
+    params: { lesson: 'p4-wild', minScore: 62, note: 'Myrsky: jokainen nuoli on tuuliviiri. Se osoittaa sinne, minne kirjain on menossa.', skill: { kirjain: 2 } },
+    reward: { money: 0, rep: 18, rel: { myrsky: 1 } },
+  },
+  {
+    ...R, id: 'rp-5-3', chapter: 5, type: 'jury', title: 'Viisi ratamiestä', giver: 'leena', district: 'ratavarsi', spot: 'rata-museo',
+    brief: 'Leena Hiekkala on löytänyt arkistosta kuvan viidestä ratamiehestä. Hän haluaa nimet vanhan vaunun kylkeen käsialalla, jonka lukee ilman silmälaseja.',
+    intro: [
+      ['leena', 'Kuva on otettu vuotta ennen tunnelia. Silloin tästä mentiin radan yli. Juosten.'],
+      ['leena', 'Kuvan taakse on kirjoitettu nimet: Toivo, Aarne, Urho ja Eino. Viides on tuhriintunut.'],
+      ['halla', 'Jätä sille paikka.'],
+    ],
+    win: [
+      ['leena', 'Neljä nimeä ja yksi aukko. Museolle on jo soitettu. Kaikki kysyvät, kuka puuttuu.'],
+      ['leena', 'Arkistossa mikään ei katoa. Se on vain väärässä mapissa. Yleensä ruuvien alla.'],
+    ],
+    lose: [['leena', 'Kirjaimet ovat komeat, mutta onko tuo nyt Urho vai Uhri?'], ['halla', 'Ne on jonkun nimiä. Hidasta.']],
+    requires: { missions: ['rp-5-1'] },
+    params: { wall: 'wagon', seed: 8503, minScore: 6.5, criteria: { muoto: 6.2 }, prove: ['letters'], theme: 'Neljä nimeä vaunun kylkeen omalla käsialallasi: TOIVO, AARNE, URHO ja EINO. Viidennelle jää tyhjä paikka.' },
+    constraints: { timeMin: 22, maxColors: 4 },
+    skills: { kirjain: 1, pinta: 1 }, estimateCans: [3, 5], consumes: G,
+    reward: { money: 110, rep: 32, rel: { leena: 1 }, note: { id: 'rp-viides', title: 'Viides mies', text: 'Kuvassa on viisi ratamiestä ja neljä nimeä. Kuva on otettu vuotta ennen kuin tunneli rakennettiin. Viidennelle jätettiin paikka vaunun kylkeen.', npc: 'leena' } },
+    penalty: { money: 28, rep: 10 },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-5-v', chapter: 5, type: 'valinta', title: 'Kesäsopu', giver: 'mirja',
+    brief: 'Mirja tulee tiistaina kello kuusi väärissä kengissä ja oikean kansion kanssa. Kansiossa on sopu, ja sopu on puolikas.',
+    requires: { missions: ['rp-5-3'] },
+    params: {
+      goal: 'Päätä, riittääkö teille puoli vuotta',
+      ask: 'Otatteko kesän?',
+      lead: 'Kumpikaan ei ole väärä vastaus. Talvi vain näyttää erilaiselta.',
+      scene: [
+        ['', 'Mirja on tunnelissa ennen Elviä. Niin ei ole koskaan käynyt.'],
+        ['mirja', 'Sain neuvoteltua tämän. Tunneli pysyy laillisena seinänä toukokuusta syyskuuhun. Talveksi tulee portti.'],
+        ['mirja', 'Se on puoli vuotta. Viime viikolla se oli nolla.'],
+        ['kiisu', 'Kesällä täällä ei oo huurua! Huuru on puolet koko tunnelista!'],
+        ['mirja', 'Jos vastaatte ei, asia palaa kokonaan valtuutetun pöydälle. Silloin en voi luvata edes valoja.'],
+        ['', 'Halla lakaisee. Harja pysähtyy kerran, sanan portti kohdalla.'],
+        ['halla', 'Päätä sä. Mä en osaa jakaa vuotta kahtia.'],
+      ],
+      options: [
+        { id: 'kesa', name: 'Otetaan kesä, talvi haetaan sitten', short: 'KESÄ', color: '#f5c518', body: ['Puoli vuotta on enemmän kuin ei mitään, ja se on varma.', 'Portti tulee marraskuun lopussa. Halla ei pidä tästä.'],
+          set: { flags: { tunneliSopu: 'kesa' }, rel: { mirja: 1, halla: -1 }, note: { id: 'rp-sopu', title: 'Puolikas vuosi', text: 'Otit kesän. Tunneli on teidän toukokuusta syyskuuhun, ja talveksi tulee portti. Halla sanoi: selvä.', npc: 'mirja' } },
+          line: 'Sopu on allekirjoitettu. Puoli vuotta on teidän.',
+          after: [['mirja', 'Kiitos. Tiedän, miltä tämä tuntuu. Minulla on kansiossa yhdeksän puolikasta.'], ['halla', 'Selvä.'], ['', 'Halla nojaa harjan seinään ja lähtee. Kello on vasta puoli seitsemän.']] },
+        { id: 'ei', name: 'Ei puolikkaita', short: 'EI', color: '#7fd1ff', body: ['Koko vuosi tai ei mitään. Jos häviätte, tunneli menee kokonaan.', 'Valtuusto päättää keväällä.'],
+          set: { flags: { tunneliSopu: 'ei' }, rel: { halla: 1 }, note: { id: 'rp-sopu', title: 'Ei puolikkaita', text: 'Et ottanut puolikasta vuotta. Seuraavana iltana tunnelin lamput sammuivat huoltoa varten. Halla sanoi: hyvä.', npc: 'halla' } },
+          line: 'Sopua ei tullut. Nyt kaikki on pelissä.',
+          after: [['mirja', 'Arvasin. Toin kansion silti, koska niin kuuluu tehdä.'], ['halla', 'Hyvä.'], ['', 'Seuraavana iltana lamput sammuvat. Suulla on lappu: Huoltokatko. Päivämäärää siinä ei ole.']] },
+      ],
+    },
+    reward: { money: 0, rep: 12 },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-5-4k', chapter: 5, type: 'jury', title: 'Kaksi viikkoa hiljaa', giver: 'utu', show: KESA,
+    brief: 'Tiistai, kello kuusi. Halla ei ole täällä. Harja nojaa seinään seitsemännen lampun alla, ja sinulla on ruutu, jota kukaan ei tule katsomaan.',
+    intro: [
+      ['elvi', 'Missä se toinen on?'],
+      ['utu', 'Kotona.'],
+      ['', 'Utu kirjoittaa vieraskirjaan ja sulkee vihon. Luet sen, kun hän on mennyt. Siinä lukee: Kylmä.'],
+      ['', 'Lakaiset tunnelin. Harja tuntuu lainatulta.'],
+    ],
+    win: [['elvi', 'Huomenta, yksin.'], ['', 'Seuraavana tiistaina harja on eri lampun alla kuin mihin sen jätit. Joku on käynyt katsomassa.']],
+    lose: [['utu', 'Uudestaan.'], ['elvi', 'Kyllä se tuon katsoo, vaikkei sano. Tee sellainen, jota kannattaa katsoa salaa.']],
+    requires: { missions: ['rp-5-v', 'c5-05'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8504, minScore: 6.6, criteria: { tekniikka: 6.2 }, prove: ['fade', 'outline'], theme: 'Viileä piece hiljaisimpaan ruutuun: oma tagi sinisen sävyillä, häivytys ilman yhtään rajaa.' },
+    constraints: { timeMin: 24, minColors: 3, requireColors: ['c126'] },
+    skills: { fade: 2, outline: 2 }, estimateCans: [4, 6], consumes: G,
+    reward: { money: 120, rep: 34, rel: { utu: 1, elvi: 1 } }, penalty: { money: 30, rep: 10 },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-5-4e', chapter: 5, type: 'jury', title: 'Huoltokatko', giver: 'halla', show: EI,
+    brief: 'Tunnelin lamput ovat sammuneet huoltoa varten. Kukaan ei ole nähnyt huoltomiestä. Halla on tuonut kaksi otsalamppua.',
+    intro: [
+      ['iiro', 'Soitin huoltoon. Huollon mukaan huoltoa ei ole. Kirjasin molemmat vastaukset.'],
+      ['halla', 'Kromi ja musta. Muu ei näy täällä.'],
+      ['elvi', 'Minä kuljin tästä pimeässä kokonaisen talven. Ei minua lamppu pidättele.'],
+    ],
+    win: [['elvi', 'Huomenta, kiiltävä.'], ['', 'Pyörän valo pyyhkäisee seinän yli, ja nimesi syttyy kirjain kerrallaan. Kuski kääntyy ympäri ja ajaa ohi uudestaan.']],
+    lose: [['halla', 'Kromi näyttää jokaisen epäröinnin. Se on sen hyvä puoli.'], ['iiro', 'Kohtaan valaistus kirjoitin: vaihteleva.']],
+    requires: { missions: ['rp-5-v', 'c5-05'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8504, minScore: 6.6, criteria: { tekniikka: 6.2 }, prove: ['chrome', 'outline'], theme: 'Kromia ja mustaa pimeään tunneliin: oma tagi, joka syttyy, kun pyörän valo osuu siihen.' },
+    constraints: { timeMin: 24, requireColors: ['m0', 'g0'], maxColors: 4 },
+    skills: { erikois: 1, outline: 2 }, estimateCans: [4, 6], consumes: G,
+    reward: { money: 120, rep: 34, rel: { elvi: 1, iiro: 1 } }, penalty: { money: 30, rep: 10 },
   },
 ]);
