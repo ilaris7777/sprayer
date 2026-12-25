@@ -1,9 +1,12 @@
 // District side chains B: Pirkon runot, Telineiden takana, Kertun valokuvat. Ids sk-runot-*, sk-telineet-*, sk-valokuvat-*. See docs/ura2-sopimus.md.
 import { registerMissions } from '../missions.js';
 import { registerChain } from '../world.js';
+import { registerEffect } from '../effects.js';
 import { withBrief } from './brief.js';
 
 const SIVU = { optional: true, lane: 'sivu' };
+// reward.muisto: 'text'. A keepsake that only the result shows ("Sait"). reward.items would print it on the brief and spoil the ending.
+registerEffect('muisto', (v, career, out) => { out.items.push(v); });
 
 // ---------------------------------------------------------------------------------------------------------------
 // Pirkon runot (Tehdaskortteli, chapters 4–6). Pirkko has words painted on the yard wall, one at a time. They are the
@@ -218,7 +221,7 @@ registerMissions([
     ],
     constraints: { timeMin: 24, minColors: 3, maxColors: 7 },
     estimateCans: [5, 8], consumes: { hanskat: 1 },
-    reward: { money: 190, rep: 42, rel: { pirkko: 2, ossi: 1 }, flags: { pirkonKirja: true }, items: [{ label: 'Vihko: Pihan runo, numero yksi' }] }, penalty: { money: 48, rep: 13 },
+    reward: { money: 190, rep: 42, rel: { pirkko: 2, ossi: 1 }, flags: { pirkonKirja: true }, muisto: 'Vihko: Pihan runo, numero yksi' }, penalty: { money: 48, rep: 13 },
   },
 ].map(withBrief));
 
@@ -427,7 +430,7 @@ registerMissions([
     params: { wall: 'yotiili', seed: 8627, minScore: 7.2, criteria: { muoto: 6.8, sommittelu: 6.5 }, prove: ['outline', 'highlight'], theme: 'Oma tagisi tai nimesi Hallan viereen: vaalea reuna, terävä outline ja tilaa vasemmalle.' },
     constraints: { timeMin: 26, minColors: 4 },
     estimateCans: [6, 9], consumes: { hanskat: 1 },
-    reward: { money: 220, rep: 46, rel: { halla: 1 }, flags: { hallaTelineet: true }, items: [{ label: 'Hallan kiintoavain' }, { can: 'm0', line: 'chrome', n: 2 }],
+    reward: { money: 220, rep: 46, rel: { halla: 1 }, flags: { hallaTelineet: true }, items: [{ can: 'm0', line: 'chrome', n: 2 }], muisto: 'Hallan kiintoavain',
       note: { id: 'hallanAvain', npc: 'halla', title: 'Kiintoavain', text: 'Kaksi kierrosta yli sormitiukan. Ei kolmea. Varressa on teippiä ja teipissä numero viisi, yliviivattuna. Sen vieressä on kuusi.' } },
     penalty: { money: 55, rep: 14 },
   },
@@ -634,7 +637,7 @@ registerMissions([
     params: { wall: 'blocks', seed: 8737, minScore: 7.4, criteria: { sommittelu: 7.0, omap: 6.0 }, theme: 'Vapaa aihe: yksi sana tai yksi kuva siitä, mikä tästä vuodesta jää. Täytä muuri, se näkyy kuvassa pienenä.' },
     constraints: { timeMin: 28, minColors: 4 },
     estimateCans: [6, 10], consumes: { hanskat: 1 },
-    reward: { money: 230, rep: 48, rel: { kerttu: 2 }, flags: { kertunKuva: true }, items: [{ label: 'Kuva numero kolmekymmentäyksi' }],
+    reward: { money: 230, rep: 48, rel: { kerttu: 2 }, flags: { kertunKuva: true }, muisto: 'Kuva numero kolmekymmentäyksi',
       note: { id: 'kertunKuva', npc: 'kerttu', title: 'Kuva numero kolmekymmentäyksi', text: 'Torni, muuri ja sinun kulmasi. Muurin edessä seisoo nainen, jolla on avaimet kädessä ja silmät kiinni. Taakse on kirjoitettu: ensimmäinen, jossa on kuvaaja.' } },
     penalty: { money: 58, rep: 14 },
   },
