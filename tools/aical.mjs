@@ -1,7 +1,7 @@
 // AI writer calibration without a browser: plans, paints and judges the fictional writers in Node.
 //   node aical.mjs                    every writer x style at the free-play skill, next to the stored expected score
 //   node aical.mjs vorna,utu 3        some writers, n seeds
-//   node aical.mjs [ids] --write      measure again (with ids: only those writers, the curves stay) and rewrite js/rivals/expect.js. Do this after a change in the
+//   node aical.mjs [ids] --write      measure again (with ids or the word all: only the writers, the curves stay) and rewrite js/rivals/expect.js. Do this after a change in the
 //                                     jury, the paint engine, the lesson models or the plans.
 //   node aical.mjs --career [ids]     every rival of the career's battles, jams and tournaments on the mission's own wall,
 //                                     three seeds: the median must lie in the chapter's band, no seed over 1.2 below it
@@ -96,7 +96,7 @@ async function careerJobs() {
 async function main() {
   const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : +A[i + 1]; }, flag = (k) => A.includes(k);
   const free = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--j') && !/^--(ppc|seeds|png)$/.test(A[i - 1] || '') && !/^https?:/.test(a));
-  const ids = free[0]?.split(','), seeds = opt('--seeds', +free[1] || 3), n = opt('--jobs', 3), ppc = opt('--ppc', 4), t0 = Date.now();
+  const ids = (free[0] === 'all' ? WRITERS.map((w) => w.id).join() : free[0])?.split(','), seeds = opt('--seeds', +free[1] || 3), n = opt('--jobs', 3), ppc = opt('--ppc', 4), t0 = Date.now();
   let bad = 0;
   if (flag('--curve')) { // one hand after another: how much a shaky hand costs in a style
     const styles = ids || STYLE_POOL, KS = [0.25, 0.4, 0.55, 0.7, 0.85, 0.97], res = await pool(styles.flatMap((style) => KS.flatMap((skill) => Array.from({ length: seeds }, (_, k) => ({ id: 'nappi', plain: true, style, skill, seed: 500 + k * 61 })))), n, ppc);
