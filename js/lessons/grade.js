@@ -323,7 +323,8 @@ export function measureLines(C, L, guide, color, target, search, from = 0, to = 
   if (!n) return { n: 0, gaps: 1 };
   const mean = ws.reduce((a, b) => a + b) / n;
   const sd = Math.sqrt(ws.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
-  return { n, mean, cv: sd / mean, gaps: gaps / total, off: offs.reduce((a, b) => a + b) / n };
+  const med = [...ws].sort((a, b) => a - b)[n >> 1];
+  return { n, mean, med, cv: sd / mean, gaps: gaps / total, off: offs.reduce((a, b) => a + b) / n };
 }
 
 // ctx: { L, zones (rasters by key), drips, strokes, sprayS, shakeAtFirst, masks, targets }

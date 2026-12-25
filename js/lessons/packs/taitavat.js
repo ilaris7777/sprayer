@@ -537,7 +537,7 @@ function luonnoksesta() {
       ...grid(small).map((p) => st(4, p, { cap: 'superskinny', dist: 2.5, speed: 60, pause: 0.02 })), ...lines.map((p) => st(5, p.map(small), { cap: 'superskinny', dist: 4, speed: 22, pause: 0.02 }))],
     data: { marks },
     phases: [
-      { title: 'Ruudukko seinään', goal: 'Paperilla on pieni kettu ja sen päällä ruudukko, kuusi ruutua leveä ja viisi korkea. Vedä seinään samanlainen, vain neljä kertaa isompi.',
+      { title: 'Ruudukko seinään', goal: 'Paperilla on pieni kettu ja sen päällä ruudukko, kuusi ruutua leveä ja viisi korkea. Vedä seinään samanlainen, vain melkein kolme kertaa isompi.',
         steps: ['Vaalea skinny, noin 7 cm seinästä', 'Ensin seitsemän pystyviivaa, sitten kuusi vaakaviivaa', 'Tarkista, että ruudut ovat neliöitä: muuten kettu venyy'],
         tips: ['Oikealla seinällä viivat saa suoriksi liituun kastetulla narulla: pingota, nykäise ja irti.', 'Ruudun koko päättää työn koon. Laske se seinästä, älä paperista.'],
         show: { lines: [{ polys: G, can: 0 }] },
@@ -595,7 +595,7 @@ function kello() {
         checks: [limit(110, 3), { type: 'cover', zone: 'fill', color: [0, 1], need: 0.88, w: 3, label: 'Fill' }, { type: 'cover', zone: 'face', color: 4, need: 0.85, label: 'Kellotaulu' }, { type: 'clean', allow: 'gAll', base: 'fill', tol: 0.15 }, { type: 'drips', max: 2 }] },
       { title: '4–6 min: outline', goal: 'Outline tekee throw-upista luettavan, joten sille varataan kaksi minuuttia. Leveä cap kulkee nopeasti ja peittää fillin rosot.',
         steps: ['Musta Super Fat, noin 12 cm seinästä', 'Aloita vasemmalta ja kulje yhteen suuntaan, älä hypi', 'Hengitä: kiire kuuluu jalkoihin, ei käteen'],
-        tips: ['Hidas on tasaista ja tasainen on nopeaa. Tärissyt viiva pitäisi vetää uudelleen, ja siihen ei ole aikaa.', 'Jos olet jäljessä aikataulusta, jätä sisäaukkojen viivat ohuiksi, älä pois.'],
+        tips: ['Hidas on tasaista ja tasainen on nopeaa. Tärisevä viiva pitäisi vetää uudelleen, ja siihen ei ole aikaa.', 'Jos olet jäljessä aikataulusta, jätä sisäaukkojen viivat ohuiksi, älä pois.'],
         show: { zones: [['outline', 2]] }, model: (Z) => traceS(Z.olc, 2, { cap: 'superfat', dist: 12, speed: 27 }),
         checks: [limit(60, 3), { type: 'cover', zone: 'outline', color: 2, need: 0.85, w: 3, label: 'Outline' }, { type: 'cover', zone: 'fillCore', color: [0, 1], need: 0.85, label: 'Fill näkyy yhä' }, { type: 'clean', allow: 'gFast', base: 'outline', color: 2, tol: 0.25 }, { type: 'drips', max: 2 }] },
       { title: '6–7 min: varjo ja kello', goal: 'Sama musta purkki kädessä, joten tee kaikki muukin musta nyt: varjo kirjaimiin ja kellolle reunat, soittokuvut, jalat ja viisarit.',
@@ -606,7 +606,7 @@ function kello() {
       { title: '7–8 min: valot', goal: 'Viimeinen minuutti. Lyhyet valkoiset valot kirjainten vasempiin hartioihin ja yksi kellon lasiin. Sitten purkki maahan.',
         steps: ['Valkoinen NY Fat läheltä, noin 9 cm', 'Yksi veto valoa kohti, kaikki samalta puolelta', 'Kun viimeinen valo on seinässä, astu taakse äläkä koske enää'],
         tips: ['Valot jätetään viimeiseksi, koska ne voi jättää pois. Luonnosta ei voi.', 'Ota aika ylös ja tee sama huomenna. Kolmannella kerralla sinulle jää minuutti yli.'],
-        show: { zones: [['glint', 3]] }, model: (Z) => [...facing(Z.fill, 5.5, -2.35, { cos: 0.7, min: 7 }).map((p) => st(3, p.slice(0, 34), { cap: 'nyfat', dist: 9, speed: 26 })), st(3, ellArc(cx, cy, r - 7, -2.8, -1.9), { cap: 'nyfat', dist: 7, speed: 26 })],
+        show: { zones: [['glint', 3]] }, model: (Z) => [...facing(Z.fill, 5.5, -2.35, { cos: 0.7, min: 7 }).map((p) => st(3, (p[0][1] > p[p.length - 1][1] ? p.slice().reverse() : p).slice(0, 34), { cap: 'nyfat', dist: 9, speed: 26 })), st(3, ellArc(cx, cy, r - 7, -2.8, -1.9), { cap: 'nyfat', dist: 7, speed: 26 })],
         checks: [limit(20), { type: 'cover', zone: 'glint', color: 3, need: 0.14, w: 3, label: 'Valot' }, { type: 'clean', allow: 'gAll', base: 'glint', color: 3, tol: 0.2 }, { type: 'drips', max: 1 }] },
     ],
   };
