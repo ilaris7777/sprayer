@@ -144,7 +144,7 @@
   background: linear-gradient(90deg, #0000, var(--pink), #0000) no-repeat, #ffffff14; background-size: 45% 100%, 100% 100%; animation: fxScan 1.15s ease-in-out infinite; }
 @keyframes fxScan { from { background-position: -80% 0, 0 0; } to { background-position: 180% 0, 0 0; } }
 /* the coming wall, small and scaled up, behind the waiting text (js/ui/wall-look.js); the real one fades in over it */
-.wlook { position: absolute; z-index: -1; filter: brightness(.5) saturate(.9) blur(1.5px); animation: fxFade .3s ease-out both; }
+.wlook { position: absolute; z-index: -1; animation: fxFade .3s ease-out both; }
 #busy .bz, #loading { isolation: isolate; }
 #busy.look, #loading.look { transition: opacity .35s ease-out, overlay .35s allow-discrete, display .35s allow-discrete; }
 #busy.look:not(:popover-open), #loading.look[hidden] { opacity: 0; pointer-events: none; }

@@ -3,7 +3,7 @@
 // Follows the { loading, spec } events of app.loadWall; the veil (busy.js) keeps input blocked all the while.
 import { quickWall } from '../surfaces/baker.js';
 
-const PPC = 1.5, FADE = 450; // px per cm; ms, a little over the css fade (css/polish.css, .wlook)
+const PPC = 1.5, DIM = 0.5, FADE = 450; // px per cm; brightness; ms, a little over the css fade (css/polish.css, .wlook)
 
 export function createWallLook(app) {
   const stage = document.getElementById('stage'), hosts = [[document.querySelector('#busy .bz'), document.getElementById('busy')], [document.getElementById('loading'), document.getElementById('loading')]].filter((h) => h[0]);
@@ -12,7 +12,7 @@ export function createWallLook(app) {
   function picture(w) {
     const c = document.createElement('canvas'); c.width = w.W; c.height = w.H; c.className = 'wlook'; c.setAttribute('aria-hidden', 'true');
     const g = c.getContext('2d'), img = g.createImageData(w.W, w.H), d = img.data, L = w.lit;
-    for (let i = 0, o = 0; o < d.length; i += 3, o += 4) { d[o] = L[i]; d[o + 1] = L[i + 1]; d[o + 2] = L[i + 2]; d[o + 3] = 255; }
+    for (let i = 0, o = 0; o < d.length; i += 3, o += 4) { d[o] = L[i] * DIM; d[o + 1] = L[i + 1] * DIM; d[o + 2] = L[i + 2] * DIM; d[o + 3] = 255; } // dimmed here: a css filter under the spinner slows the bake where the page is drawn without a graphics card
     g.putImageData(img, 0, 0);
     return c;
   }
