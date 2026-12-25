@@ -3,6 +3,8 @@
 //               aiempiLoppu: 1     this many endings seen in other careers (over all slots)
 //               kierros: 2         this career is at least the second round (uusikierros.js); kierros: 1 = the first one
 //               muisto: 'kuppi'    the keepsake that came along from the last round
+//               samaTagi: true     the new round is played with the same tag as the last king
+//   text token  {lastKing}         in a new round the king before this career, also after this career's own ending
 //   effect      salainenLoppu: 'kerros'   the hidden ending. It is told even when the career already has an ending: the old one is kept
 //                                         in d.endingWas and stays in the notebook.
 import { registerCond } from './cond.js';
@@ -10,7 +12,8 @@ import { registerEffect } from './effects.js';
 import { decideEnding } from './story.js';
 import { ENDINGS } from './world.js';
 import { met } from './cond.js';
-import { getMeta, metaEnding } from './meta.js';
+import { getMeta, metaEnding, lastKing } from './meta.js';
+import { TOKENS } from './text.js';
 
 const arr = (v) => (Array.isArray(v) ? v : [v]);
 export const endingsOf = (career) => [...(career.d.endingWas || []).map((e) => e.id), career.d.ending].filter(Boolean);
@@ -22,6 +25,9 @@ registerCond('loppu', (v, c) => (v === true ? !!c.d.ending : arr(v).some((id) =>
 registerCond('aiempiLoppu', (v, c) => priorKings(c).length >= v, () => 'Ei vielä');
 registerCond('kierros', (v, c) => (v === 1 ? roundOf(c) === 1 : roundOf(c) >= v), () => 'Ei tällä kierroksella');
 registerCond('muisto', (v, c) => (v === true ? !!c.d.keepsake : v === false ? !c.d.keepsake : arr(v).includes(c.d.keepsake)), () => 'Jokin puuttuu repusta');
+
+registerCond('samaTagi', (v, c) => ((c.d.vanhaKing || '') === c.tag) === v, () => 'Ei tällä nimellä');
+TOKENS.lastKing = (c) => c?.d.vanhaKing || lastKing() || 'Tähkä';
 
 const keepOld = (career) => { if (career.d.ending) (career.d.endingWas ||= []).push({ id: career.d.ending, t: career.d.endedAt || Date.now() }); };
 registerEffect('salainenLoppu', (id, career, out) => {

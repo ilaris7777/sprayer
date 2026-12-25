@@ -7,6 +7,7 @@
 import { registerEnding } from '../world.js';
 import './loput-jalkeen.js';
 import './loput-salainen.js';
+import './loput-uusi.js';
 
 // ---------- what became of people (shared by every ending, conditions pick the variant) ----------
 const RAAMI = [

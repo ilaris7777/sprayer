@@ -190,7 +190,7 @@ registerMissions([
       ],
       options: [
         { id: 'pysakki', name: 'Bussipysäkki varikolla', short: '14', color: '#7fd1ff', body: ['Linja neljätoista kääntyy siinä. Kukaan ei nouse kyytiin, mutta jokainen kuski pysähtyy.'],
-          set: { flags: { nimiPaikka: 'pysakki' } }, line: 'Kartassa on nyt pysäkki {tag}.', after: [['sillankorva', 'Merkitään pysäkki tiedoksi.'], ['kannas', 'Mä pystytin kyltin. Oikein päin. Mä tarkistin kolme kertaa ja kysyin vielä vaimolta.']] },
+          set: { flags: { nimiPaikka: 'pysakki' }, meta: { nimiPysakki: true } }, line: 'Kartassa on nyt pysäkki {tag}.', after: [['sillankorva', 'Merkitään pysäkki tiedoksi.'], ['kannas', 'Mä pystytin kyltin. Oikein päin. Mä tarkistin kolme kertaa ja kysyin vielä vaimolta.']] },
         { id: 'hylly', name: 'Hylly Pajakoululla', short: 'HYLLY', color: '#e2d09e', body: ['Siihen jätetään purkit, joissa on vähän jäljellä. Kuka tahansa saa ottaa.'],
           set: { flags: { nimiPaikka: 'hylly' }, rel: { raami: 1 } }, line: 'Pajakoululla on nyt {tag}-hylly.', after: [['raami', 'Hyllylle. Hyvä. Se on ainoa paikka tässä kaupungissa, jota joku oikeasti katsoo.'], ['sillankorva', 'Toimikunta käy paikalla. Toimikunta kysyy, onko siellä kahvia.']] },
         { id: 'ei', name: 'Ei mihinkään', short: '0', color: '#8d8f93', body: ['Nimi on jo seinässä. Ainakin maanantaihin.'],

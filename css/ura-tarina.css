@@ -77,3 +77,25 @@
 .lo-puhe p { margin: 0; font: 600 19px/1.2 var(--f-ui); }
 .lo-puhe .v { grid-area: 1 / 1; } .lo-puhe .o { grid-area: 1 / 2; justify-self: end; flex-direction: row-reverse; border-left-width: 1px; border-left-color: var(--line); border-right: 3px solid var(--c); padding: 7px 9px 7px 15px; } .lo-puhe .k { grid-column: 1 / -1; grid-row: 2; justify-self: center; } .lo-puhe .old { opacity: .3; }
 .lo-veil { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 14px; background: #060607d9; font: 600 23px var(--f-ui); color: var(--ink); } .lo-veil i { justify-self: start; height: 3px; width: 0; background: var(--warn); transition: width .2s; }
+
+/* Loppujen seinä in the notebook */
+.lo-seina-h { margin: 2px 0 16px; font: 400 25px/1 var(--f-tag); text-transform: uppercase; }
+.lo-seina { display: grid; grid-template-columns: repeat(12, 1fr); gap: 26px 22px; padding: 26px 24px 30px; border-radius: 12px; background: radial-gradient(120% 90% at 50% 0, #3a3a40, #1b1b1f 75%); box-shadow: inset 0 0 0 1px var(--line), inset 0 24px 60px #0008; }
+.lo-kehys { position: relative; margin: 0; grid-column: span 3; padding: 9px 9px 10px; background: #232327; border: 1px solid #45454d; box-shadow: 0 12px 26px #000a, inset 0 0 0 1px #0008; transform: rotate(calc((mod(var(--i), 3) - 1) * .7deg)); }
+.lo-kehys:nth-child(n+5) { grid-column: span 4; }
+.lo-kehys::before { content: ""; position: absolute; left: 50%; top: -9px; width: 7px; height: 7px; border-radius: 50%; background: #b9b5ab; box-shadow: 0 2px 3px #000; }
+.lo-kuva { aspect-ratio: 2; background: repeating-linear-gradient(135deg, #18181b 0 9px, #1b1b1f 9px 18px); box-shadow: inset 0 3px 12px #000c; overflow: hidden; } .lo-kuva > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lo-kehys.on { border-color: color-mix(in srgb, var(--e) 60%, #45454d); } .lo-kehys figcaption { display: grid; gap: 1px; margin-top: 9px; } .lo-kehys b { font: 700 19px/1.1 var(--f-ui); color: var(--e); } .lo-kehys small { font: 600 15px var(--f-ui); color: var(--mute); } .lo-kehys .btn { margin-top: 8px; }
+
+/* after the ending: the card in the side panel and the marks on the map */
+.lo-kesken { --e: var(--pink); display: grid; gap: 3px; margin: 10px 0; padding: 11px 14px 12px; border-radius: 10px; background: linear-gradient(100deg, color-mix(in srgb, var(--e) 15%, #17171a), #17171a 70%); border: 1px solid color-mix(in srgb, var(--e) 45%, var(--line)); }
+.lo-kesken-h { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: center; text-align: left; padding: 2px 0 7px; background: none; border: 0; color: inherit; cursor: pointer; } .lo-kesken-h .lo-leima { grid-row: span 2; } .lo-kesken-h b { font: 700 20px/1.1 var(--f-ui); } .lo-kesken-h small { color: var(--mute); font: 600 15px var(--f-ui); } .lo-kesken-h:focus-visible, .lo-rivi:focus-visible { outline: 2px solid var(--e); outline-offset: 2px; }
+.lo-leima, .lo-merkki.leima { font: 400 15px/1 var(--f-tag); font-style: normal; text-transform: uppercase; color: var(--e); border: 2px solid currentColor; border-radius: 5px; padding: 4px 8px; transform: rotate(-7deg); white-space: nowrap; }
+.lo-rivi { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; background: none; border: 0; border-top: 1px solid #ffffff14; color: var(--ink); font: 600 17px/1.2 var(--f-ui); text-align: left; } button.lo-rivi { cursor: pointer; } button.lo-rivi:hover span { color: var(--e); } .lo-rivi em { font-style: normal; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lo-merkki { position: absolute; z-index: 2; pointer-events: none; font-style: normal; translate: -50% -50%; } .lo-merkki.leima { background: #111114d9; box-shadow: 0 3px 12px #0009; }
+.lo-merkki.kyltti { font: 700 14px/1 var(--f-ui); letter-spacing: .04em; color: #101014; background: #ffe14d; border: 2px solid #101014; border-radius: 4px; padding: 3px 7px; box-shadow: 0 2px 6px #0008; } .lo-merkki.kyltti::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; background: #101014; }
+.lo-merkki.vanha { font: 400 17px/1 var(--f-tag); color: #f1eee6; opacity: .42; transform: rotate(-11deg) skewX(-8deg); }
+
+/* the new round in the slot picker */
+.lo-uusi { display: grid; gap: 6px; margin-top: 4px; padding-top: 11px; border-top: 1px dashed var(--line); } .lo-uusi .btn { border-color: var(--tape); color: var(--tape); }
+.lo-muisto .urad-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
