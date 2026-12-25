@@ -209,7 +209,7 @@ test('what one career leaves to the next', async () => {
 test('the finds are plain, short and strange', () => {
   const mine = REG.SECRETS.filter((s) => !/^(st-|raamiTag_|ss-)/.test(s.id)); assert.equal(mine.length, 25);
   for (const s of mine) {
-    for (const k of ['name', 'line', 'text', 'riddle', 'kind', 'rumour']) assert.ok(s[k], `${s.id}.${k}`); assert.ok(NPCS[s.rumour[0]], s.id);
+    for (const k of ['name', 'line', 'text', 'riddle', 'kind', 'rumour', 'pic']) assert.ok(s[k], `${s.id}.${k}`); assert.ok(NPCS[s.rumour[0]], s.id);
     assert.ok(s.line.length <= 48 && s.text.length <= 180 && s.riddle.length <= 78 && s.rumour[1].length <= 180, `${s.id} ${s.line.length} ${s.text.length} ${s.riddle.length} ${s.rumour[1].length}`);
     for (const x of [s.name, s.line, s.text, s.riddle, s.rumour[1]]) assert.ok(!/[—–→←]| - /.test(x), x);
   }

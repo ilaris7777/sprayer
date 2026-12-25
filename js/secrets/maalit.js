@@ -5,10 +5,12 @@
 //   maalit-tyokalut.js   where a found paint or cap is offered: shop, belt, cap shelf, free studio
 //   maalit-raati.js      the judges
 //   maalit-maailma.js    words, days, small sights and what one career leaves to the next
+//   maalit-kuvat.js      the drawings of the finds for the notebook
 //   maalit.js (this)     the finds that give a paint or a cap
 // record() keeps small counters in career.d.sx: tyhjat { n, last: [colour ids of the emptied cans, newest last] }, harmaat (grey works in a row),
 // tagit [wall ids where the own tag was written with the calligraphy cap]. No luck anywhere: the same act always gives the same answer.
-import { registerSecret, beforeEvent, keepOf, find } from './registry.js';
+import { registerSecret, beforeEvent, keepOf, find, SECRET_BY_ID } from './registry.js';
+import { DRAWN } from './maalit-kuvat.js';
 import { jobWall, wordMatch } from './detect.js';
 import { farShare, lineShares } from './maalit-tunnista.js';
 import { COLOR_BY_ID } from '../data/palette.js';
@@ -92,6 +94,8 @@ export function record(career, out, M, used = hand) {
   if (wall && !(x.tagit || []).includes(wall) && (caps.by.calli || 0) >= 0.8 && caps.all >= 80 && wordMatch(M, career.tag) > 0) (x.tagit ||= []).push(wall);
   return x;
 }
+
+for (const [id, pic] of Object.entries(DRAWN)) if (SECRET_BY_ID[id]) SECRET_BY_ID[id].pic = pic;
 
 export function init(a, hub) {
   app = a;
