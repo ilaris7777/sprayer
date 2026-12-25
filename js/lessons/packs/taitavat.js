@@ -45,6 +45,25 @@ const down = (R, step, o = {}) => {
   const m = new Uint8Array(R.w * R.h); for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) m[x * R.h + y] = R.m[y * R.w + x];
   return K.hatch({ w: R.h, h: R.w, ppc: R.ppc, m, x: R.y, y: R.x }, step, o).map((p) => p.map(([a, b]) => [b, a]));
 };
+// a raster zone shrunk by d cm, so that a line of width 2d drawn along its edge ends exactly at the edge
+const inset = (R, d) => {
+  const { w, h, m, ppc } = R, r = d * ppc, k = Math.ceil(r), off = [], out = new Uint8Array(w * h);
+  for (let y = -k; y <= k; y++) for (let x = -k; x <= k; x++) if (x * x + y * y <= r * r && x * x + y * y > (r - 1.6) ** 2) off.push([x, y]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) out[y * w + x] = off.every(([a, b]) => x + a >= 0 && y + b >= 0 && x + a < w && y + b < h && m[(y + b) * w + x + a]) ? 1 : 0;
+  return { ...R, m: out };
+};
+// a neat fill: the edge first with a thin close line, then the middle
+const neat = (R, c, o = {}) => [...K.contours(inset(R, o.edge ?? 1.2)).map((p) => K.st(c, p, { cap: 'nyfat', dist: 6, speed: 24, ...o.line })), ...K.fillS(inset(R, o.in ?? 0.9), c, { cap: 'nyfat', dist: 11, speed: 27, step: 2, ...o })];
+// highlight lines: the stretches of a letter edge (d cm inside it) that face the light, ang = where the light comes from
+const facing = (R, d, ang, o = {}) => {
+  const lx = Math.cos(ang), ly = Math.sin(ang), at = (x, y) => { const i = Math.round((x - R.x) * R.ppc), j = Math.round((y - R.y) * R.ppc); return i >= 0 && j >= 0 && i < R.w && j < R.h && R.m[j * R.w + i]; }, out = [];
+  for (const p of K.contours(inset(R, d))) {
+    const n = p.length - 1, on = p.slice(0, n).map((q, i) => { const a = p[(i - 2 + n) % n], b = p[(i + 2) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; if (at(q[0] + nx * 2, q[1] + ny * 2) && !at(q[0] - nx * (d + 1.5), q[1] - ny * (d + 1.5))) { nx = -nx; ny = -ny; } return nx * lx + ny * ly > (o.cos ?? 0.6); });
+    const s = Math.max(0, on.findIndex((v) => !v)); let run = [];
+    for (let k = 0; k <= n; k++) { const i = (s + k) % n; if (on[i] && k < n) run.push(p[i]); else { if (run.length > 2 && len(run) > (o.min ?? 10)) out.push(run); run = []; } }
+  }
+  return out;
+};
 const len = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
 
 // Letters with their own thickness and gap, fitted into a box with outline and shadow counted in. t, ow and shadow are shares of
@@ -225,15 +244,132 @@ function tiilisauma() {
   };
 }
 
+// ---------- level 3: a small palette ----------
+function varit() {
+  const { box, can, st, Sh, letterZones, fillS, traceS, interS } = K;
+  const region = box(316, 142), set = letters('SOPU', { x: region.x + 10, y: region.y + 8, w: 244, h: 106 }, { t: 0.37, ow: 0.055, gap: 0.01, shadow: [0.1, 0.11] }), { h, x, y } = set, x1 = region.x + 254;
+  const wave = Sh.poly([...curve(Array.from({ length: 13 }, (_, i) => [region.x + i * 22, y + h * 0.58 + (i % 2 ? 5 : -5)])), [x1 + 12, 200], [region.x, 200]]), low = interS(set.fill, wave);
+  const sw = [0, 1, 2, 3].map((i) => ({ x: region.x + region.w - 42, y: region.y + 12 + i * 31, s: 23 })), tile = sw.map((q) => Sh.rect(q.x, q.y, q.s, q.s)), swatches = Sh.union(...tile);
+  const uy = region.y + region.h - 13, under = curve([[region.x + 20, uy + 2], [region.x + 90, uy - 3], [region.x + 170, uy + 1], [x1 - 26, uy - 3]]), dots = [[x1 - 14, uy - 3], [x1 - 4, uy - 4], [x1 + 4, uy - 5]];
+  const extra = Sh.union(Sh.stroke([under], 5), ...dots.map(([a, b]) => Sh.circle(a, b, 3)));
+  return {
+    region, wall: 'buff', seed: 21, cans: [can('c133', 'superfat'), can('c135', 'superfat'), can('c136', 'nyfat'), can('c114', 'nyfat')],
+    shapes: { ...letterZones(set), dark: Sh.union(set.outline, set.shadow), high: Sh.minus(set.fill, Sh.grow(wave, 3)), low, swatches, gSw: Sh.grow(swatches, 3.5), gLow: Sh.union(Sh.grow(set.outer, 2.5), Sh.grow(swatches, 3.5)), gAll: Sh.union(Sh.grow(Sh.union(set.outer, set.shadow), 2.5), Sh.grow(swatches, 3.5)), ...Object.fromEntries(tile.map((t, i) => [`s${i}`, t])), extra, gExtraS: Sh.union(Sh.grow(extra, 3), Sh.grow(tile[3], 3.5)) },
+    data: { dots },
+    phases: [
+      { title: 'Neljä koeruutua', goal: 'Tee sopimus ennen kuin aloitat: vaalea, keskisävy ja tumma samasta väriperheestä ja yksi vieras väri. Maalaa ne allekkain ja katso, tulevatko ne toimeen.',
+        steps: ['Purkit 1, 2 ja 3 ovat petroolia: vaalein ylös, tummin alas', 'Purkki 4 on vieras: pinkki alimmaksi', 'Astu taakse ja siristä silmiä: kolmen ylimmän pitää erottua toisistaan'],
+        tips: ['Samaa perhettä olevat värit eivät koskaan riitele. Riita syntyy vasta, kun vieraita on kaksi.', 'Koeruutu maksaa muutaman pisaran. Väärä fill maksaa koko purkin.'],
+        show: { zones: sw.map((_, i) => [`s${i}`, i]) }, model: (Z) => sw.flatMap((_, i) => fillS(Z[`s${i}`], i, { cap: 'nyfat', dist: 11, speed: 28, step: 1.9 })),
+        checks: [...sw.map((_, i) => ({ type: 'cover', zone: `s${i}`, color: i, need: 0.85, name: `Ruutu ${i + 1}`, label: ['Vaalea', 'Keskisävy', 'Tumma', 'Vieras väri'][i] })), { type: 'layers', zones: ['s0', 's1', 's2'], label: 'Sävyt vaaleasta tummaan', hint: 'järjestys on vaalea, keski ja tumma', w: 2 }, { type: 'clean', allow: 'gSw', base: 'swatches', tol: 0.3 }, { type: 'drips', max: 1 }] },
+      { title: 'Vaalea vie eniten', goal: 'Täytä kirjaimet kokonaan vaaleimmalla. Se on sopimuksen isoin osakas: noin puolet koko työstä.',
+        steps: ['Vaalea petrooli Super Fatilla, noin 18 cm seinästä', 'Alhaalta ylös, puolet edellisen vedon päälle', 'Peitä koko kirjain, myös se osa, joka tummenee myöhemmin'],
+        tips: ['Vaalea pohja saa seuraavankin sävyn hehkumaan.', 'Tasainen on tässä tärkeämpi kuin tarkka, koska outline siistii reunan.'],
+        show: { zones: [['fill', 0]] }, model: (Z) => fillS(Z.fill, 0, { step: 2.7, dist: 17, speed: 42 }),
+        checks: [{ type: 'cover', zone: 'fill', color: 0, need: 0.92, w: 3, label: 'Vaalea' }, { type: 'clean', allow: 'gLow', base: 'fill', color: 0, tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Keskisävy vesirajaan', goal: 'Vedä keskisävy kirjainten alaosaan aaltoilevaan rajaan asti. Raja kulkee saman aallon läpi koko sanan, joten kirjaimet kuuluvat yhteen.',
+        steps: ['Purkki 2, ensin aallon raja ohuesti läheltä', 'Täytä sitten rajan alapuoli', 'Jatka aaltoa kirjaimesta toiseen, vaikka välissä on tyhjää'],
+        tips: ['Tumma alas, vaalea ylös: kirjaimet seisovat tukevasti.', 'Kun sama muoto kulkee kaikkien kirjainten läpi, silmä lukee sanan yhtenä kuvana.'],
+        show: { zones: [['low', 1]] }, model: (Z) => neat(Z.low, 1),
+        checks: [{ type: 'cover', zone: 'low', color: 1, need: 0.88, w: 3, label: 'Alaosa' }, { type: 'cover', zone: 'high', color: 0, need: 0.88, w: 2, label: 'Yläosa vaaleana' }, { type: 'clean', allow: 'gLow', base: 'low', color: 1, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Tumma sitoo', goal: 'Tummin sävy tekee sekä outlinen että varjon. Mustaa et tarvitse: saman perheen syvin väri näyttää pehmeämmältä ja pitää työn yhtenä.',
+        steps: ['Purkki 3, outline noin 11 cm seinästä', 'Varjo oikealle alas, joka kirjaimessa yhtä pitkä', 'Tarkista, ettei varjo syö kirjainten välejä kokonaan'],
+        tips: ['Jos työ näyttää lattealta, vika on melkein aina tummassa: sitä on liian vähän.', 'Musta kävisi myös, mutta silloin sopimuksessa olisi jo viisi väriä.'],
+        show: { zones: [['outline', 2], ['shadow', 2]] }, model: (Z) => [...neat(Z.shadow, 2, { line: { speed: 28 } }), ...traceS(Z.olc, 2, { cap: 'nyfat', dist: 11 + set.ow, speed: 22 })],
+        checks: [{ type: 'cover', zone: 'outline', color: 2, need: 0.85, w: 3, label: 'Outline' }, { type: 'cover', zone: 'shadow', color: 2, need: 0.85, w: 2, label: 'Varjo' }, { type: 'layers', zones: ['high', 'low', 'dark'], label: 'Sävyjärjestys', hint: 'vaalea ylös, keskisävy alas ja tummin reunaan', w: 2 }, { type: 'clean', allow: 'gAll', base: 'dark', color: 2, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Yksi vieras', goal: 'Pinkki saa vain yhden pienen paikan: alleviivauksen ja kolme pistettä. Juuri siksi se näkyy.',
+        steps: ['Purkki 4, noin 12 cm seinästä', 'Yksi veto sanan alle ja kolme napautusta sen perään', 'Lopeta siihen, vaikka tekisi mieli jatkaa'],
+        tips: ['Vieras väri saa viedä korkeintaan kymmenesosan pinnasta. Sen jälkeen se ei ole enää mauste.', 'Etsi vieras väri perheen vastakkaiselta puolelta: petroolille se on pinkki tai oranssi.'],
+        show: { zones: [['extra', 3]] }, model: () => [st(3, under, { cap: 'nyfat', dist: 22, speed: 13 }), ...dots.map(([a, b]) => st(3, [[a - 0.7, b], [a + 0.7, b]], { cap: 'nyfat', dist: 22, speed: 4.5 }))],
+        checks: [{ type: 'cover', zone: 'extra', color: 3, need: 0.75, w: 3, label: 'Pinkki' }, { type: 'dots', points: 'dots', color: 3, r: 2.2 }, { type: 'clean', allow: 'gExtraS', base: 'extra', color: 3, tol: 0.35, w: 2 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+
+// ---------- level 3: a paint budget ----------
+function budjetti() {
+  const { box, can, st, Sh, letterZones, fillS, traceS, BLACK } = K;
+  const region = box(186, 94), set = letters('PIHI', { x: region.x + 12, y: region.y + 9, w: region.w - 34, h: region.h - 18 }, { t: 0.32, ow: 0.052, gap: -0.03, shadow: [0.07, 0.08] }), { h, t, y } = set;
+  const lit = set.L.letters.flatMap((l) => [l.x0, ...(l.ch === 'H' ? [l.x1] : [])]).map((x) => curve([[x - t * 0.22, y + h * 0.42], [x - t * 0.25, y + h * 0.1], [x - t * 0.1, y - t * 0.2]]));
+  return {
+    region, wall: 'buff', seed: 33, cans: [can('c106', 'skinny'), can('c102', 'superfat'), can(BLACK, 'nyfat'), can('g7', 'universal')],
+    shapes: { ...letterZones(set), lit: Sh.stroke(lit, 2.2) },
+    phases: [
+      { title: 'Luonnos: 30 ml', goal: 'Koko throw-upiin on yksi purkillinen maalia, 400 ml, ja jokaisella vaiheella on oma osuutensa. Luonnos saa viedä 30 ml, joten vedä se ohuella capilla yhteen kertaan.',
+        steps: ['Oranssi skinny, noin 10 cm seinästä', 'Yksi yhtenäinen veto kirjainta kohti', 'Nosta sormi suuttimelta aina, kun käsi ei ole menossa minnekään'],
+        tips: ['Suunnittelu on ilmaista: piirrä kirjain ensin ilmaan ja vasta sitten seinään.', 'Skinny kuluttaa neljäsosan siitä, mitä NY Fat.'],
+        show: { zones: [['sketch', 0]] }, model: (Z) => traceS(Z.fill, 0, { cap: 'skinny', dist: 10, speed: 38 }),
+        checks: [{ type: 'budget', ml: 30, tol: 0.5, w: 2, hint: 'yksi kierros kirjainta kohti riittää' }, { type: 'cover', zone: 'sketch', color: 0, need: 0.25, w: 2, label: 'Luonnosviiva' }, { type: 'clean', allow: 'g3fill', base: 'fill', color: 0, tol: 0.12 }, { type: 'drips', max: 1 }] },
+      { title: 'Fill: 225 ml', goal: 'Yli puolet purkista menee filliin, joten säästä tässä. Reippaat pitkät vedot, jotka juuri ja juuri koskettavat toisiaan. Pieni laikku saa jäädä.',
+        steps: ['Keltainen Super Fat, noin 14 cm seinästä', 'Vauhti kaksinkertainen tavalliseen filliin verrattuna', 'Päästä suutin aina kirjainten välissä, älä suihkuta tyhjää seinää'],
+        tips: ['Kaukaa maalattu fill lentää osaksi ohi. Läheltä ja nopeasti saat samalla maalilla enemmän peittoa.', 'Vaalea fill vaalealla seinällä on halvin mahdollinen: siinä ohutkin kerros riittää.', 'Kuuntele purkkia: jos suihku käy eikä mitään uutta peity, maali menee hukkaan.'],
+        show: { zones: [['fill', 1]] }, model: (Z) => fillS(Z.fill, 1, { step: 3.6, dist: 14, speed: 64 }),
+        checks: [{ type: 'budget', ml: 225, tol: 0.4, w: 3 }, { type: 'cover', zone: 'fill', color: 1, need: 0.8, w: 3, label: 'Fill' }, { type: 'clean', allow: 'gOuter', base: 'fill', color: 1, tol: 0.2 }, { type: 'drips', max: 1 }] },
+      { title: 'Outline: 95 ml', goal: 'Musta outline kerralla valmiiksi. Kun viivaa ei tarvitse korjata, se kuluttaa puolet vähemmän.',
+        steps: ['Musta NY Fat läheltä, noin 8 cm seinästä', 'Reipas vauhti ja yksi kierros kirjainta kohti', 'Aloita kohdasta, johon viimeinenkin veto päättyy: silloin saumaa ei näy'],
+        tips: ['Läheltä vedetty viiva on kapeampi ja mustempi, joten vähempikin maali riittää.', 'Tee sisäaukot samalla reissulla, niin et palaa samaan kirjaimeen kahdesti.'],
+        show: { zones: [['outline', 2]] }, model: (Z) => traceS(Z.olc, 2, { cap: 'nyfat', dist: 8, speed: 46 }),
+        checks: [{ type: 'budget', ml: 95, tol: 0.4, w: 3, hint: 'vedä nopeammin, älä kulje samaa reunaa kahdesti' }, { type: 'cover', zone: 'outline', color: 2, need: 0.8, w: 3, label: 'Outline' }, { type: 'cover', zone: 'fillCore', color: 1, need: 0.85, label: 'Fill näkyy yhä' }, { type: 'clean', allow: 'g2outer', base: 'outline', color: 2, tol: 0.25 }, { type: 'drips', max: 1 }] },
+      { title: 'Varjo ja valot: 50 ml', goal: 'Viimeiset 50 ml viimeistelevät työn: varjo oikealle alas yhdellä pyyhkäisyllä ja lyhyet valkoiset valot vasempaan hartiaan.',
+        steps: ['Ensin varjo mustalla: ohut kerros riittää, koska outline kantaa sen', 'Sitten valkoinen universal, noin 12 cm, yksi veto valoa kohti', 'Lopeta, kun budjetti on täynnä, vaikka mieli tekisi jatkaa'],
+        tips: ['Varjo antaa eniten näköä millilitraa kohti. Siksi se maalataan viimeisillä pisaroilla.', 'Tyhjenevä purkki alkaa yskiä. Säästä valot purkille, jossa on vielä painetta.'],
+        show: { zones: [['shadow', 2], ['lit', 3]] }, model: (Z) => [...K.contours(inset(Z.shadow, 1.4)).map((p) => st(2, p, { cap: 'nyfat', dist: 12, speed: 62 })), ...lit.map((p) => st(3, p, { cap: 'universal', dist: 12, speed: 28 }))],
+        checks: [{ type: 'budget', ml: 50, tol: 0.5, w: 2, hint: 'yksi pyyhkäisy varjoon riittää' }, { type: 'cover', zone: 'shadow', color: 2, need: 0.72, w: 2, label: 'Varjo' }, { type: 'cover', zone: 'lit', color: 3, need: 0.42, w: 2, label: 'Valot' }, { type: 'clean', allow: 'gAll', base: 'fill', tol: 0.15 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+
+// ---------- level 4: three tones, one light ----------
+function kolmivari() {
+  const { box, can, st, Sh, letterZones, fillS, traceS, contours, interS } = K;
+  const region = box(300, 138), set = letters('TRIO', { x: region.x + 12, y: region.y + 9, w: region.w - 26, h: region.h - 20 }, { t: 0.36, ow: 0.05, gap: 0.0, shadow: [0.1, 0.12] }), { fill: S, h, ow } = set, d = h * 0.105;
+  const dark = Sh.minus(S, Sh.move(S, -d * 0.72, -d)), light = Sh.minus(S, Sh.move(S, d * 0.6, d * 0.85)), mid = Sh.minus(S, Sh.union(Sh.grow(dark, 2.5), Sh.grow(light, 2.5)));
+  return {
+    region, wall: 'buff', seed: 40, cans: [can('c126', 'superfat'), can('c128', 'soft'), can('c125', 'soft'), can('g0', 'nyfat'), can('g7', 'universal')],
+    shapes: { ...letterZones(set), dark, light, mid, glint: Sh.minus(Sh.rim(S, h * 0.085), Sh.rim(S, h * 0.02)), darkCore: Sh.minus(S, Sh.move(S, -d * 0.4, -d * 0.55)), lightCore: Sh.minus(Sh.minus(S, Sh.move(S, d * 0.35, d * 0.5)), dark) },
+    phases: [
+      { title: 'Perussävy', goal: 'Valitse valon suunta ennen ensimmäistä vetoa: tänään se tulee vasemmalta ylhäältä. Täytä sitten kirjaimet perussinisellä tasaisesti reunasta reunaan.',
+        steps: ['Sininen Super Fat, noin 17 cm seinästä', 'Alhaalta ylös, puolet edellisen vedon päälle', 'Tarkista lopuksi, että pinta on sileä: varjostus paljastaa jokaisen aukon'],
+        tips: ['Piirrä seinän reunaan pieni nuoli valon suuntaan. Se muistuttaa, kun alat epäröidä.', 'Perussävy on keskimmäinen kolmesta. Se saa olla juuri sellainen, miltä kirjain näyttäisi pilvisellä säällä.'],
+        show: { zones: [['fill', 0]] }, model: (Z) => fillS(Z.fill, 0, { step: 2.7, dist: 17, speed: 42 }),
+        checks: [{ type: 'cover', zone: 'fill', color: 0, need: 0.92, w: 3, label: 'Perussävy' }, { type: 'even', zone: 'fill', color: 0 }, { type: 'clean', allow: 'gOuter', base: 'fill', color: 0, tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Tumma taakse', goal: 'Syvä sininen jokaisen muodon oikeaan ja alareunaan, siis sinne, minne valo ei ylety. Kirjain alkaa pyöristyä.',
+        steps: ['Purkki 2, soft-cap, noin 13 cm seinästä', 'Vedä ensin nauhan ulkoreuna, sitten täytä se sisäänpäin', 'Kierrä myös sisäaukot: niiden vasen yläreuna on varjossa'],
+        tips: ['Kysy jokaisen reunan kohdalla sama kysymys: näkeekö tämä kohta lampun?', 'Sama leveys joka kirjaimessa. Jos nauha levenee, valo näyttää liikkuvan.'],
+        show: { zones: [['dark', 1]] }, model: (Z) => neat(Z.dark, 1, { cap: 'soft', dist: 13, speed: 28, line: { cap: 'soft', dist: 14, speed: 26 } }),
+        checks: [{ type: 'cover', zone: 'darkCore', color: 1, need: 0.8, w: 3, label: 'Varjon puoli' }, { type: 'cover', zone: 'mid', color: 0, need: 0.85, w: 2, label: 'Perussävy jäljellä' }, { type: 'clean', allow: 'gOuter', base: 'dark', color: 1, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Vaalea valon puolelle', goal: 'Vaaleansininen vasempaan ja yläreunaan, peilikuvana tummalle. Keskelle jää perussävy, ja kolmesta väristä tulee pyöreä muoto.',
+        steps: ['Purkki 3, soft-cap, noin 13 cm seinästä', 'Aloita vasemmasta yläkulmasta ja seuraa reunaa molempiin suuntiin', 'Lopeta ennen kuin kohtaat tumman: väliin kuuluu perussävyä'],
+        tips: ['Vaalea ja tumma eivät saa koskettaa toisiaan. Silloin niiden väliin ei jää muotoa.', 'Värin saa vaihtaa miksi vain, järjestystä ei: vaalea, perus ja tumma.'],
+        show: { zones: [['light', 2]] }, model: (Z) => neat(Z.light, 2, { cap: 'soft', dist: 13, speed: 28, line: { cap: 'soft', dist: 14, speed: 24 } }),
+        checks: [{ type: 'cover', zone: 'lightCore', color: 2, need: 0.75, w: 3, label: 'Valon puoli' }, { type: 'layers', zones: ['lightCore', 'mid', 'darkCore'], label: 'Kolme sävyä', hint: 'vaalea, perus ja tumma eivät erotu', w: 2 }, { type: 'clean', allow: 'gOuter', base: 'light', color: 2, tol: 0.3 }, { type: 'drips', max: 2 }] },
+      { title: 'Outline ja varjo samaan suuntaan', goal: 'Musta outline ja kova varjo seinään. Varjo putoaa oikealle alas eli poispäin samasta lampusta, joka valaisee kirjaimet.',
+        steps: ['Musta NY Fat, varjo ensin noin 11 cm seinästä', 'Outline sen jälkeen yhdellä kierroksella', 'Katso, että tumma puoli ja varjo ovat samalla puolella kirjainta'],
+        tips: ['Tavallisin virhe on varjo, joka putoaa eri suuntaan kuin sävyt. Silloin kuvassa on kaksi aurinkoa.', 'Varjo on yhtä pitkä kaikissa kirjaimissa, koska ne ovat yhtä kaukana seinästä.'],
+        show: { zones: [['outline', 3], ['shadow', 3]] }, model: (Z) => [...neat(Z.shadow, 3), ...traceS(Z.olc, 3, { cap: 'nyfat', dist: 14 + ow, speed: 19 })],
+        checks: [{ type: 'cover', zone: 'outline', color: 3, need: 0.85, w: 3, label: 'Outline' }, { type: 'cover', zone: 'shadow', color: 3, need: 0.85, w: 2, label: 'Varjo' }, { type: 'cover', zone: 'mid', color: 0, need: 0.8, label: 'Kirjaimet ehjinä' }, { type: 'clean', allow: 'gAll', base: 'shadow', color: 3, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Kiilto kirkkaimpaan kohtaan', goal: 'Valkoinen kiilto kulkee siinä kohdassa, joka on lähimpänä valoa. Yksi katkeamaton viiva muotoa kohti riittää.',
+        steps: ['Valkoinen universal, noin 14 cm seinästä', 'Vedä vaalean nauhan keskelle, ei outlinen viereen', 'Nosta purkki ennen kuin reuna kääntyy varjoon'],
+        tips: ['Kiilto kertoo pinnasta: terävä viiva on lakkaa, pehmeä sumu on mattaa.', 'Jos kaikki kiiltää, mikään ei kiillä. Jätä osa muodoista rauhaan.'],
+        show: { zones: [['glint', 4]] }, model: (Z) => facing(Z.fill, 4, -2.35, { cos: 0.5, min: 12 }).map((p) => st(4, p, { cap: 'universal', dist: 14, speed: 17 })),
+        checks: [{ type: 'cover', zone: 'glint', color: 4, need: 0.2, w: 2, label: 'Kiilto' }, { type: 'clean', allow: 'fill', base: 'light', color: 4, tol: 0.2 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+
 export default {
   lessons: [
     { id: 'p1-seina', track: 'path', level: 1, title: 'Paikka seinällä', short: 'Koko, reunat ja tyhjä tila: tagi, joka sopii omalle paikalleen.', build: seina },
     { id: 'p2-betoni', track: 'path', level: 2, title: 'Huokoinen betoni', short: 'Harkko juo maalia: leveä cap, kaksi kerrosta ja reilu outline.', build: betoni },
     { id: 'p3-pelti', track: 'path', level: 3, title: 'Kontin uurteet', short: 'Rungot harjanteille, lyhyet vedot eikä yhtään valumaa pellillä.', build: pelti },
     { id: 'p3-tiilisauma', track: 'path', level: 3, title: 'Tiili ja saumat', short: 'Tiilet ruudukkona, saumat kiinni kallistamalla ja varjo riveinä.', build: tiilisauma },
+    { id: 'p3-varit', track: 'path', level: 3, title: 'Kolmen värin sopimus', short: 'Vaalea, keskisävy ja tumma samasta perheestä ja yksi vieras väri.', build: varit },
+    { id: 'p3-budjetti', track: 'path', level: 3, title: 'Yhden purkin throw-up', short: 'Valmis throw-up 400 millilitralla: joka vaiheella on oma osuutensa.', build: budjetti },
+    { id: 'p4-kolmivari', track: 'path', level: 4, title: 'Valo kolmella sävyllä', short: 'Vaalea, perus ja tumma: kirjaimet pyöristyvät, kun valo tulee yhdestä suunnasta.', build: kolmivari },
   ],
   styles: [], styleAfter: {}, styleGroups: [],
   // own block at the end of each level's basics, so the list shows one heading per level
-  after: { 'p1-pahvi': ['p1-seina'], 'p2-freestyle': ['p2-betoni'], 'p3-tiili': ['p3-pelti', 'p3-tiilisauma'] },
-  groups: Object.fromEntries(['p1-seina', 'p2-betoni', 'p3-pelti', 'p3-tiilisauma'].map((id) => [id, 'Seinä ja sommittelu'])),
+  after: { 'p1-pahvi': ['p1-seina'], 'p2-freestyle': ['p2-betoni'], 'p3-tiili': ['p3-pelti', 'p3-tiilisauma', 'p3-varit', 'p3-budjetti'],
+    'p4-rullalauta': ['p4-kolmivari', 'p4-yovalo', 'p4-kaari', 'p4-osat', 'p4-luonnoksesta', 'p4-kello'] },
+  groups: Object.fromEntries(['p1-seina', 'p2-betoni', 'p3-pelti', 'p3-tiilisauma', 'p3-varit', 'p3-budjetti', 'p4-kolmivari', 'p4-yovalo', 'p4-kaari', 'p4-osat', 'p4-luonnoksesta', 'p4-kello'].map((id) => [id, 'Seinä ja sommittelu'])),
 };
