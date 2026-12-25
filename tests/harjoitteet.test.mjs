@@ -56,3 +56,16 @@ test('budget: the model hand logs no flow, so the cap and the paint give it', ()
   assert.ok(Math.abs(sprayedMl(log.active) - 2 * 0.8 * 3.2 * 2) < 1e-6);
   assert.equal(sprayedMl(undefined), 0);
 });
+
+test('layers with even: equal steps pass, one big jump and a flat row do not', () => {
+  // five 4 px columns, each with its own grey; zones run from the lightest to the darkest
+  const run = (tones) => {
+    const eng = { ppc: 1, W: 20, H: 10, rgba: new Uint8ClampedArray(800) }, zones = {};
+    for (let i = 0; i < 200; i++) { const v = tones[((i % 20) / 4) | 0]; eng.rgba.set([v, v, v, 255], i * 4); }
+    tones.forEach((_, k) => { const m = new Uint8Array(200); let n = 0; for (let i = 0; i < 200; i++) if ((((i % 20) / 4) | 0) === k) { m[i] = 1; n++; } zones[`c${k}`] = { m, n }; });
+    return grade(eng, { L: { region: { x: 0, y: 0, w: 20, h: 10 }, cans: [{ colorId: 'g0' }, { colorId: 'g3' }, { colorId: 'g5' }, { colorId: 'g7' }], checks: [{ type: 'layers', zones: ['c0', 'c1', 'c2', 'c3', 'c4'], even: 0.35 }] }, zones }).rows[0];
+  };
+  assert.equal(run([240, 200, 160, 120, 80]).s, 1);
+  assert.ok(run([240, 236, 232, 228, 80]).s < 0.1);
+  assert.equal(run([200, 200, 200, 200, 199]).s, 0);
+});

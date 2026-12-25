@@ -1,4 +1,4 @@
-// Lesson pack: Drills: outline, fade, 3D, cutback, long lines, highlights. Format in index.js.
+// Lesson pack: twelve warm-up drills (t-*), from outlines and fades to clean stops. Format in index.js.
 // Every drill repeats one movement on a wall that already looks like something, and every
 // repetition gets its own row in the result.
 import { K } from '../catalog.js';
@@ -208,7 +208,7 @@ function longDrill() {
       ...[...gull(region.x + 158, region.y + 26, 1), ...gull(region.x + 176, region.y + 36, 0.7), ...gull(region.x + 312, region.y + 24, 0.9)].map((p) => st(9, p, { cap: 'skinny', dist: 9, speed: 26 }))],
     phases: [{
       title: 'Pitkä linja × 5', goal: 'Maalaa meri auringon alle: viisi yli kolmen metrin linjaa, jokainen yhdellä vedolla reunasta reunaan. Käsi ei riitä, joten kävele mukana.',
-      steps: ['Super Fat, noin 16 cm seinästä, joka linjalle oma sininen (purkit 1–5)', 'Seiso linjan puolivälissä, katso loppupää ja palaa sitten alkuun', 'Lähde kävelemään ensin, paina suutin vasta liikkeessä', 'Vedä kolme suoraa ja kaksi loivaa aaltoa ylhäältä alas'],
+      steps: ['Super Fat, noin 16 cm seinästä, joka linjalle oma sininen (purkit 1–5)', 'Seiso linjan puolivälissä, katso loppupää ja palaa sitten alkuun', 'Lähde kävelemään ensin, paina suutin vasta liikkeessä', 'Aloita horisontista ja etene alaspäin: kolme suoraa, sitten kaksi loivaa aaltoa'],
       tips: ['Kävele sivuttain polvet pehmeinä, jalka toisen viereen. Ristiaskel keinuttaa viivaa.', 'Lukitse kyynärpää kylkeen ja anna kehon kuljettaa purkkia: korkeus pysyy itsestään.', 'Katse viivan loppupäähän. Käsi menee sinne, minne silmä katsoo.', 'Hengitä ulos koko matkan. Pidätetty hengitys tuntuu viivassa puolivälin jälkeen.', AGAIN],
       show: { lines: lines.map((l, i) => ({ polys: [l.p], can: i })) },
       model: () => lines.map((l, i) => st(i, l.p, { cap: 'superfat', dist: 16, speed: 36, pause: 0.5 })),
@@ -283,7 +283,7 @@ function coatDrill() {
     prep: (Z) => [...fillS(Z.stick, 1, { cap: 'nyfat', dist: 8, speed: 28, step: 1.7 }), ...traceS(Z.rimS, 2, { cap: 'universal', dist: 12, speed: 22 }), ...traceS(Z.rimP, 2, { cap: 'nyfat', dist: 9, speed: 26 })],
     phases: [{
       title: 'Ensimmäinen kerros × 3', goal: 'Sumuta jokaiseen mehujäähän ohut pohja vaakavedoin. Seinä saa kuultaa läpi: tämä kerros antaa vain tartunnan seuraavalle.',
-      steps: ['Pinkki Super Fat, 20 cm seinästä', 'Nopeat vaakavedot alhaalta ylös, noin 75 cm sekunnissa', 'Jätä kaistojen väliin vain hiuksen verran, älä palaa paikkaamaan'],
+      steps: ['Pinkki Super Fat, 20 cm seinästä', 'Nopeat vaakavedot alhaalta ylös, noin 75 cm sekunnissa', 'Kaistat vierekkäin ilman limitystä, äläkä palaa paikkaamaan'],
       tips: ['Jos pinta kiiltää märkänä, kerros on liian paksu. Oikea ensimmäinen kerros näyttää keskeneräiseltä.', 'Käännä vauhti ympäri kuvan ulkopuolella ja päästä suutin siksi hetkeksi irti: reunoihin ei keräänny maalia.'],
       show: { zones: [['a0', 0], ['a1', 0], ['a2', 0]] },
       model: () => coat(false),
@@ -346,6 +346,9 @@ function toneDrill() {
   };
 }
 
+// the second phase's clean check lets the first phase's wall area be: z = that area
+const bothZ = (Sh, z, band) => ({ band0: band(0), band1: band(1), ok1: Sh.union(z, band(1)) });
+
 // ---------- t-kirjainrytmi ----------
 // the same N five times: first along the guides, then only the slant is given
 function rhythmDrill() {
@@ -357,11 +360,11 @@ function rhythmDrill() {
   // the slant of both stems, drawn faintly from card edge to card edge
   const posts = N[1].flatMap((p) => [[p[0], p[1]], [p[2], p[3]]].map(([a, b]) => { const u = [b[0] - a[0], b[1] - a[1]]; return line([[a[0] - u[0] * 0.12, a[1] - u[1] * 0.12], [b[0] + u[0] * 0.12, b[1] + u[1] * 0.12]]); }));
   const names = ['Ensimmäinen', 'Toinen', 'Kolmas', 'Neljäs', 'Viides'];
-  const checks = (r, o) => [...repRows(N[r].map((p, i) => ({ name: `${names[i]} N`, p })), o), { type: 'strokeCount', n: 5, name: 'Yhdellä vedolla', w: 1 }, { type: 'clean', allow: `band${r}`, base: `band${r}`, color: 0, tol: o.tolC, name: 'Välit ja kallistus' }, { type: 'drips', max: 2 }];
+  const checks = (r, o) => [...repRows(N[r].map((p, i) => ({ name: `${names[i]} N`, p })), o), { type: 'strokeCount', n: 5, name: 'Yhdellä vedolla', w: 1 }, { type: 'clean', allow: r ? 'ok1' : 'band0', base: `band${r}`, color: 0, tol: o.tolC, name: 'Välit ja kallistus' }, { type: 'drips', max: 2 }];
   const model = (r) => () => N[r].map((p) => st(0, p, { cap: 'nyfat', dist: 8, speed: 30, pause: 0.4 }));
   return {
     region, wall: 'buff', seed: 104, cans: [can(BLACK, 'nyfat'), can('c102', 'superfat'), can('c106', 'superfat'), can('c110', 'superfat'), can('c114', 'superfat'), can('c118', 'superfat')],
-    shapes: { band0: Sh.stroke(N[0], 6), band1: Sh.stroke(N[1], 11), ...Object.fromEntries([0, 1].flatMap((r) => range(5, (i) => [`k${r}${i}`, card(r, i)]))) },
+    shapes: { ...bothZ(Sh, Sh.rect(region.x, region.y, region.w, 83), (r) => Sh.stroke(N[r], r ? 11 : 6)), ...Object.fromEntries([0, 1].flatMap((r) => range(5, (i) => [`k${r}${i}`, card(r, i)]))) },
     prep: (Z) => [0, 1].flatMap((r) => range(5, (i) => fillS(Z[`k${r}${i}`], i + 1, { dist: 13, speed: 44, step: 2.3 })).flat()),
     phases: [{
       title: 'Sama N × 5', goal: 'Viisi korttia, viisi samaa kirjainta. Seuraa apuviivaa ja kuuntele käden rytmiä: ylös, vinoon alas, ylös.',
@@ -382,22 +385,22 @@ function rhythmDrill() {
 function arcDrill() {
   const { box, can, st, fillS, traceS, Sh, BLACK } = K;
   const region = box(372, 134), by = region.y + 108, C = [region.x + 98, region.x + 274], R = [80, 71, 62, 53, 44], names = ['Punainen', 'Oranssi', 'Keltainen', 'Vihreä', 'Sininen'];
-  const arc = (k, i) => { const r = R[i], d = Math.asin(13 / r), p = ell(C[k], by, r, r, PI + d, 2 * PI - d, 90); return k ? p.reverse() : p; };
+  const arc = (k, i) => { const r = R[i], d = Math.asin(17 / r), p = ell(C[k], by, r, r, PI + d, 2 * PI - d, 90); return k ? p.reverse() : p; };
   const A = [0, 1].map((k) => range(5, (i) => arc(k, i)));
   const cloud = (x) => Sh.union(Sh.circle(x - 15, by + 1, 10), Sh.circle(x - 3, by - 5, 13), Sh.circle(x + 12, by - 1, 11), Sh.stroke([[[x - 16, by + 4], [x + 15, by + 4]]], 14));
   const clouds = Sh.union(cloud(C[0] - 62), cloud(region.x + 160), cloud(C[1] - 62), cloud(C[1] + 62));
   const phase = (k, o) => ({
     ...o, show: { lines: A[k].map((p, i) => ({ polys: [p], can: i })) },
-    model: () => A[k].map((p, i) => st(i, p, { cap: 'superfat', dist: 15, speed: 46, pause: 0.45 })),
-    checks: [...repRows(A[k].map((p, i) => ({ name: `${names[i]} kaari`, p, can: i }))), { type: 'strokeCount', n: 5, name: 'Yhdellä vedolla', w: 1 }, { type: 'clean', allow: `band${k}`, base: `band${k}`, color: [0, 1, 2, 3, 4], tol: k ? 1.4 : 0.35 }, { type: 'drips', max: 2 }],
+    model: () => A[k].map((p, i) => st(i, p, { cap: 'superfat', dist: 16, speed: 33, pause: 0.45 })),
+    checks: [...repRows(A[k].map((p, i) => ({ name: `${names[i]} kaari`, p, can: i }))), { type: 'strokeCount', n: 5, name: 'Yhdellä vedolla', w: 1 }, { type: 'clean', allow: k ? 'ok1' : 'band0', base: `band${k}`, color: [0, 1, 2, 3, 4], tol: 0.35 }, { type: 'drips', max: 2 }],
   });
   return {
     region, wall: 'buff', seed: 115, cans: [can('c110', 'superfat'), can('c106', 'superfat'), can('c102', 'superfat'), can('c138', 'superfat'), can('c126', 'superfat'), can('g7', 'superfat'), can(BLACK, 'universal')],
-    shapes: { clouds, rim: Sh.grow(clouds, 0.8), band0: Sh.stroke(A[0], 9.5), band1: Sh.stroke(A[1], 9.5) },
+    shapes: { clouds, rim: Sh.grow(clouds, 0.8), ...bothZ(Sh, Sh.rect(region.x, region.y, C[0] + 88 - region.x, region.h), (k) => Sh.stroke(A[k], 9.5)) },
     prep: (Z) => [...fillS(Z.clouds, 5, { dist: 12, speed: 40, step: 2.2 }), ...traceS(Z.rim, 6, { cap: 'universal', dist: 14, speed: 22 })],
     phases: [phase(0, {
       title: 'Vasemmalta oikealle × 5', goal: 'Vedä sateenkaaren viisi kaarta pilvestä pilveen. Käsivarsi on harpin varsi ja olkapää sen kärki.',
-      steps: ['Super Fat, noin 15 cm seinästä, uloin kaari ensin (purkit 1–5)', 'Seiso kaaren keskellä, olkapää kaaren keskipisteen kohdalla', 'Uloin kaari melkein suoralla kädellä, sisemmät kyynärpäätä koukistaen', 'Yksi pyyhkäisy pilvestä pilveen, ei pysähdystä huipulla'],
+      steps: ['Super Fat, noin 16 cm seinästä, uloin kaari ensin (purkit 1–5)', 'Seiso kaaren keskellä, olkapää kaaren keskipisteen kohdalla', 'Uloin kaari melkein suoralla kädellä, sisemmät kyynärpäätä koukistaen', 'Yksi pyyhkäisy pilvestä pilveen, ei pysähdystä huipulla'],
       tips: ['Lukitse ranne ja pidä kyynärkulma samana koko kaaren: silloin olkapää piirtää ympyrän puolestasi.', 'Siirrä paino vasemmalta jalalta oikealle kaaren mukana.', 'Harjoittele kaari kerran ilmassa. Pyöreys tulee vauhdista, ei varovaisuudesta.'],
     }), phase(1, {
       title: 'Oikealta vasemmalle × 5', goal: 'Toinen sateenkaari samalla liikkeellä takaperin. Tämä on se suunta, joka useimmilta jää treenaamatta.',
@@ -413,19 +416,19 @@ function stopDrill() {
   const { box, can, st, fillS, traceS, Sh, BLACK } = K;
   const region = box(300, 146), y0 = region.y + 13, hR = 120, rw = 7, span = 88, X = [region.x + 34, region.x + 171], ys = range(5, (i) => y0 + 14 + i * 23);
   const rails = Sh.union(...X.flatMap((x) => [Sh.rect(x, y0, rw, hR), Sh.rect(x + rw + span, y0, rw, hR)]));
-  const L = X.map((x, k) => ys.map((y) => { const a = [x + rw + 3.4, y], b = [x + rw + span - 3.4, y]; return k ? [b, a] : [a, b]; }));
+  const L = X.map((x, k) => ys.map((y) => { const a = [x + rw + 3.8, y], b = [x + rw + span - 3.8, y]; return k ? [b, a] : [a, b]; }));
   const phase = (k, o) => ({
     ...o, show: { lines: [{ polys: L[k], can: 0 }] },
-    model: () => L[k].map((p) => st(0, p, { cap: 'nyfat', dist: 11, speed: 28, pause: 0.45 })),
-    checks: [...repRows(L[k].map((p, i) => ({ name: `Puola ${i + 1}`, p }))), { type: 'dots', points: L[k].flatMap((p) => p.map(([x, y], j) => [x + (p[1 - j][0] > x ? 0.6 : -0.6), y])), color: 0, r: 0.9, name: 'Alku ja loppu', label: 'Merkit', w: 1 }, { type: 'clean', allow: `rung${k}`, base: `rung${k}`, color: 0, tol: 0.2, name: 'Ei yli merkin', w: 1 }, { type: 'cover', zone: 'railC', color: 1, need: 0.9, name: 'Johteet puhtaina', label: 'Johteet' }, { type: 'drips', max: 1, w: 2 }],
+    model: () => L[k].map((p) => st(0, p, { cap: 'nyfat', dist: 16, speed: 25, pause: 0.45 })),
+    checks: [...repRows(L[k].map((p, i) => ({ name: `Puola ${i + 1}`, p }))), { type: 'dots', points: L[k].flatMap((p) => p.map(([x, y], j) => [x + (p[1 - j][0] > x ? 0.6 : -0.6), y])), color: 0, r: 0.9, name: 'Alku ja loppu', label: 'Merkit', w: 1 }, { type: 'clean', allow: k ? 'ok1' : 'band0', base: `band${k}`, color: 0, tol: 0.2, name: 'Ei yli merkin', w: 1 }, { type: 'cover', zone: 'railC', color: 1, need: 0.9, name: 'Johteet puhtaina', label: 'Johteet' }, { type: 'drips', max: 1, w: 2 }],
   });
   return {
     region, wall: 'buff', seed: 126, cans: [can('c102', 'nyfat'), can('c147', 'superfat'), can(BLACK, 'nyfat')],
-    shapes: { rails, railC: Sh.grow(rails, -1.4), rim: Sh.grow(rails, 0.6), ...Object.fromEntries(L.map((ps, k) => [`rung${k}`, Sh.stroke(ps, 6)])) },
+    shapes: { rails, railC: Sh.grow(rails, -1.4), rim: Sh.grow(rails, 0.6), ...bothZ(Sh, Sh.rect(region.x, region.y, X[1] - 14 - region.x, region.h), (k) => Sh.stroke(L[k], 6)) },
     prep: (Z) => [...fillS(Z.rails, 1, { cap: 'nyfat', dist: 9, speed: 26, step: 1.7 }), ...traceS(Z.rim, 2, { cap: 'universal', dist: 16, speed: 22 })],
     phases: [phase(0, {
       title: 'Merkistä merkkiin × 5', goal: 'Tikkaista puuttuvat puolat. Jokainen puola alkaa vasemmasta johteesta ja loppuu oikeaan: ei yli, ei vajaaksi, ei palloa päähän.',
-      steps: ['Keltainen NY Fat, noin 11 cm seinästä', 'Lähde liikkeelle johteen päältä ja paina suutin, kun ylität sen reunan', 'Päästä irti hiukan ennen loppumerkkiä, mutta anna käden jatkaa matkaa'],
+      steps: ['Keltainen NY Fat, noin 16 cm seinästä', 'Lähde liikkeelle johteen päältä ja paina suutin, kun ylität sen reunan', 'Päästä irti hiukan ennen loppumerkkiä, mutta anna käden jatkaa matkaa'],
       tips: ['Pallo syntyy, kun käsi pysähtyy ennen sormea. Sormi nousee ensin, käsi vasta sitten.', 'Paina suutin pohjaan kerralla. Puolikas painallus sylkee alkuun pisaroita.'],
     }), phase(1, {
       title: 'Toiseen suuntaan × 5', goal: 'Toiset tikkaat oikealta vasemmalle. Sama puhdas alku ja loppu, vaikka käsi peittää nyt lähtömerkin.',
