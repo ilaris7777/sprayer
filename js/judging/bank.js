@@ -59,6 +59,7 @@ function partsOf(parts, q, M, f) {
     if (seen[p.k]) { if (p.s < seen[p.k].s) seen[p.k].s = p.s; continue; }
     out.push((seen[p.k] = p));
   }
+  if (q?.why === 'effort' && !seen.effort) out.push((seen.effort = { k: 'effort', crit: 'omap', s: clamp((q.effort ?? 0.5) * 7, 1, 7), w: 2.5 })); // jury.js: the work itself set the ceiling
   if (q && q.ambition < (f.tag ? 0.5 : 0.62) && !seen.effort) out.push({ k: 'effort', crit: 'omap', s: clamp(q.ambition * 10, 1, 10), w: 2 });
   if (q && q.craft < 0.55 && M.st.isolation > 12 && M.st.meanLen < 40 && !seen.scatter && !(seen.letters?.s < 6)) out.push({ k: 'scatter', crit: 'muoto', s: 2.5, w: 2.5 });
   // three names for one thing: say the one that explains it
