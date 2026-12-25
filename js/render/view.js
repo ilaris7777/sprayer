@@ -63,6 +63,33 @@ const COVERS = new Set(['menu', 'gallery', 'spots', 'learn', 'achv', 'bbook']);
 const NW = 28, NR = 26, NG = 6; // compared fields: numbers and references of the top layer, references of the guides
 const EDGE = 78, BLEED = 46;    // the wall's drop shadow: how far it reaches outside and under the wall's edge (device px)
 
+// Close up the wall's own pixels are bigger than the screen's: the picture is scaled smoothly and gets the fine
+// tooth a real wall and dry paint have under a macro lens. A repeating tile fixed to the wall, GPT texels to a wall
+// pixel: tiny bumps lit from the upper left, as faint light and dark dots, so it works on any colour.
+const GN = 384, GPT = 4, GRAIN0 = 1.6, GRAIN1 = 5; // the tooth fades in between these two zooms
+function grainTile() {
+  const c = document.createElement('canvas'); c.width = c.height = GN;
+  const g = c.getContext('2d'), img = g.createImageData(GN, GN), px = img.data, rng = mulberry32(41), h = new Float32Array(GN * GN);
+  // smooth random bumps in two sizes, wrapped at the edges
+  for (const [cell, amp] of [[6, 1], [3, 0.8]]) {
+    const n = GN / cell, L = new Float32Array(n * n); for (let i = 0; i < L.length; i++) L[i] = rng() - 0.5;
+    for (let y = 0; y < GN; y++) {
+      const v = y / cell, y0 = v | 0, y1 = (y0 + 1) % n; let fy = v - y0; fy = fy * fy * (3 - 2 * fy);
+      for (let x = 0; x < GN; x++) {
+        const u = x / cell, x0 = u | 0, x1 = (x0 + 1) % n; let fx = u - x0; fx = fx * fx * (3 - 2 * fx);
+        const a = L[y0 * n + x0], b = L[y0 * n + x1], q = L[y1 * n + x0], w = L[y1 * n + x1];
+        h[y * GN + x] += amp * (a + (b - a) * fx + (q - a + (a - b - q + w) * fx) * fy);
+      }
+    }
+  }
+  for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) {
+    const up = ((y + GN - 1) % GN) * GN, q = (h[y * GN + x] * 2 - h[up + x] * 1.3 - h[y * GN + (x + GN - 1) % GN] * 0.7) * 0.72 + (rng() - 0.5) * 0.34, o = (y * GN + x) * 4;
+    px[o] = px[o + 1] = px[o + 2] = q > 0 ? 255 : 0; px[o + 3] = Math.min(1, Math.abs(q)) * (q > 0 ? 92 : 100);
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
 // Draws the composited wall, mask handles, previews and the spray HUD on two canvases:
 //  - #view, the wall layer: wall, shadow, feature pictures on the wall (extDraw) and lesson guides
 //  - #viewTop, the top layer: reticle, mask handles, snap marks, peels, battle and jam marks, virtual hands
@@ -267,10 +294,22 @@ export class View {
     const vw = this.cssW, vh = this.cssH;
     const sx0 = Math.max(0, Math.floor((Math.max(v.ox, 0) - v.ox) / v.s)), sy0 = Math.max(0, Math.floor((Math.max(v.oy, 0) - v.oy) / v.s));
     const sx1 = Math.min(W, Math.ceil((Math.min(v.ox + W * v.s, vw) - v.ox) / v.s) + 1), sy1 = Math.min(H, Math.ceil((Math.min(v.oy + H * v.s, vh) - v.oy) / v.s) + 1);
-    ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = v.s < 1 ? 'high' : 'low';
-    if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(this._comp, sx0, sy0, sx1 - sx0, sy1 - sy0, v.ox + sx0 * v.s, v.oy + sy0 * v.s, (sx1 - sx0) * v.s, (sy1 - sy0) * v.s);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = v.s < 1 || (v.s * k > 1.5 && !this.moving) ? 'high' : 'low';
+    if (sx1 > sx0 && sy1 > sy0) {
+      const dx = v.ox + sx0 * v.s, dy = v.oy + sy0 * v.s, dw = (sx1 - sx0) * v.s, dh = (sy1 - sy0) * v.s;
+      ctx.drawImage(this._comp, sx0, sy0, sx1 - sx0, sy1 - sy0, dx, dy, dw, dh);
+      if (v.s > GRAIN0) this.drawGrain(ctx, dx, dy, dw, dh);
+    }
     if (this.extDraw) for (const f of this.extDraw) f(ctx, now); // feature pictures on the wall (e.g. blackbook sketch reference)
     this.drawLesson(ctx, now);
+    ctx.restore();
+  }
+  drawGrain(ctx, x, y, w, h) {
+    const v = this.app.view, g = v.s / GPT;
+    if (!this.grain) this.grain = ctx.createPattern(grainTile(), 'repeat');
+    ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(g, g); // fixed to the wall: it never swims when the wall is moved
+    ctx.globalAlpha = Math.min(1, (v.s - GRAIN0) / (GRAIN1 - GRAIN0)); ctx.imageSmoothingQuality = 'low'; ctx.fillStyle = this.grain;
+    ctx.fillRect((x - v.ox) / g, (y - v.oy) / g, w / g, h / g);
     ctx.restore();
   }
   // Drop shadow around the wall: blurred once into a small picture, then stretched along the edges.
