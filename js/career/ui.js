@@ -4,6 +4,7 @@ import { linesOf, fill } from './text.js';
 import { SKILL_BY_ID, skillText } from './skills.js';
 import { getCareer } from './state.js';
 import { RANKS, fmtMoney, fmtMl, fmtTime, penaltyOf, payout, REPLAY } from './economy.js';
+import { replayOffer } from './economy.js'; // talous
 import { COLOR_BY_ID } from '../data/palette.js';
 import { SURFACE_BY_ID } from '../surfaces/index.js';
 
@@ -27,6 +28,7 @@ export function lineEl([npc, text]) {
 }
 export function rewardChips(m, career) {
   const box = el('div', 'ura-chips'), rw = m.reward || {}, replay = career && career.isDone(m.id) && !m.repeat && !m.daily;
+  if (replay) { for (const [kind, t] of replayOffer(m, career.ms(m.id))) box.append(chip(kind, t)); if (m.finale) box.append(chip('finale', 'Luvun finaali')); return box; } // talous: a replay pays for getting better
   const k = replay ? REPLAY : 1;
   if (rw.money) box.append(chip('money', `${Math.round(rw.money * k)}–${Math.round(rw.money * 1.4 * k)} €`));
   if (rw.rep) box.append(chip('rep', `+${Math.round(rw.rep * k)} mainetta`));

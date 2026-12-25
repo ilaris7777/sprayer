@@ -165,7 +165,16 @@ export function createRunner(app, view, actions, ui, careerRef) {
       }
       ui.hud.update(run);
     },
-    submit() { if (run && !run.ended && run.h.submit) run.h.submit(run.ctx); },
+    async submit() {
+      if (!run || run.ended || !run.h.submit) return;
+      for (const g of SUBMIT_GUARDS) { // talous: an empty wall asks first and costs nothing
+        const r = run, q = g(r); if (!q) continue;
+        if (!(await actions.confirm(q.title, q.text, q.ok)) || run !== r || r.ended) return;
+        try { r.h.abort?.(r.ctx); } catch (e) { console.error(e); }
+        return runner.finish(q.res);
+      }
+      run.h.submit(run.ctx);
+    },
     async abort() {
       if (!run || run.ended) return;
       const pen = penaltyOf(run.m);
@@ -200,7 +209,8 @@ export function createRunner(app, view, actions, ui, careerRef) {
       if (ok) {
         const min = m.params?.minScore != null ? (m.type === 'exam' ? m.params.minScore / 10 : m.params.minScore) : 0;
         const daily = m.daily || m.repeat;
-        const pay = payout(m.reward, { score: res.flat ? min : (res.score ?? 10), min, replay: r.replay && !daily });
+        const pay = payout(m.reward, { score: res.flat ? min : (res.score ?? 10), min, replay: r.replay && !daily, done: ms.done, best: ms.best || null, type: m.type });
+        if (pay.why) (res.lines ||= []).push(pay.why); // talous: a replay pays for getting better
         out.score = pay.q;
         let { money, rep } = pay;
         const perk = career.d.crew && CREWS[career.d.crew]?.perkKey;
@@ -220,7 +230,7 @@ export function createRunner(app, view, actions, ui, careerRef) {
         if (m.type === 'battle') career.d.stats.battlesWon++;
         if (m.finale) advanceChapter(career, m, out);
       } else if (res.unfinished) {
-        const pen = penaltyOf(m); out.money = -Math.min(pen.money, Math.max(0, career.money)); out.rep = -pen.rep;
+        const pen = res.free ? { money: 0, rep: 0 } : penaltyOf(m); out.money = -Math.min(pen.money, Math.max(0, career.money)); out.rep = -pen.rep;
         if (out.money) career.addMoney(out.money, `Sakko: ${m.title}`);
         if (out.rep) career.addRep(out.rep, `Kesken: ${m.title}`);
         career.setMs(m.id, { st: ms.done ? 'done' : 'failed' }); career.d.stats.aborted++;
@@ -260,6 +270,9 @@ export function recoverInterrupted(career, app) {
 // bonuses on a pass: registerPayMod((career, m, { money, rep, score, replay, res, run }) => null | { label, money, rep })
 const PAY_MODS = [];
 export const registerPayMod = (fn) => { PAY_MODS.push(fn); };
+// asks before a job is handed in: registerSubmitGuard((run) => null | { title, text, ok: 'button', res: result for finish() }); res.free: no fine
+const SUBMIT_GUARDS = [];
+export const registerSubmitGuard = (fn) => { SUBMIT_GUARDS.push(fn); };
 // extra rules a mission can set in constraints or params: registerCheck('maxMl', { describe: (v, m) => 'text', check: (v, { m, run, res, career }) => null | 'why it failed' })
 const CHECKS = {};
 export const registerCheck = (key, c) => { CHECKS[key] = c; };
