@@ -70,8 +70,9 @@ let app = null; // set by the hub; the lesson pictures come from the lessons
 export const setApp = (a) => { app = a; };
 
 // Extra parts of the brief and the result, added by other systems from their own files:
-//   onBrief(fn)       fn({ m, career, status, left, right, dialog, buttons })
-//   onResultView(fn)  fn({ out, m, career, left, right, dialog, buttons })
+//   onBrief(fn)       fn({ m, career, status, left, right, body, dialog, buttons })
+//   onResultView(fn)  fn({ out, m, career, left, right, body, dialog, buttons })
+// left and right are the two columns, body holds them and scrolls: a wide part of your own goes to the end of body. Keep one .btn.accent in buttons.
 const BRIEF_HOOKS = [], RESULT_HOOKS = [];
 export const onBrief = (fn) => { BRIEF_HOOKS.push(fn); };
 export const onResultView = (fn) => { RESULT_HOOKS.push(fn); };
@@ -256,7 +257,7 @@ export function openBrief(m, career, status, { onStart, beltPreview, block = nul
   else if (block) { stop(block.why || block); if (block.shop) shop(block.shop, 'Kauppaan'); }
   go.onclick = () => { if (go.disabled) return; go.disabled = true; d.close(); onStart(); }; // a double click starts the job once
   d.append(top, body, row);
-  runHooks(BRIEF_HOOKS, { m, career, status, left, right, dialog: d, buttons: row });
+  runHooks(BRIEF_HOOKS, { m, career, status, left, right, body, dialog: d, buttons: row });
   d.addEventListener('close', () => d.remove(), { once: true });
   d.showModal(); (go.disabled ? row.querySelector('.ura-go') || back : go).focus({ preventScroll: true }); body.scrollTop = 0; d.scrollTop = 0;
   const more = () => d.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 6); body.addEventListener('scroll', more, { passive: true }); more(); setTimeout(more, 60);
@@ -349,7 +350,7 @@ export function showResult(out, career, { onClose }) {
   if (n) { row.classList.add('has-go'); const b = el('button', 'btn ura-go', n.text); b.dataset.id = n.id; b.onclick = () => go(n.id); row.append(b); }
   else if (out.ending) ok.textContent = 'Katso, miten tarina päättyy';
   d.append(head, body, row);
-  runHooks(RESULT_HOOKS, { out, m, career, left, right, dialog: d, buttons: row });
+  runHooks(RESULT_HOOKS, { out, m, career, left, right, body, dialog: d, buttons: row });
   d.addEventListener('close', () => { d.remove(); onClose?.(out, { next }); }, { once: true });
   d.showModal(); (row.querySelector('.ura-go') || ok).focus({ preventScroll: true }); body.scrollTop = 0;
   // the numbers rise, the line passes the bar, then the stamp comes down
