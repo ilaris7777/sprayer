@@ -108,7 +108,7 @@ export class View {
     this.wallAll = this.topAll = this.miniDirty = true; // what has to be drawn again
     this.rects = new Int32Array(8 * 4); this.nRects = 0;  // changed parts of the wall layer (device px: x0 y0 x1 y1)
     this.goal = { on: false, s: 1, ox: 0, oy: 0, s0: 0, ox0: 0, oy0: 0, t: 0 }; // where a zoom is gliding to
-    this.moving = this.lateGuides = false; this.moveT = this.moveT0 = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)');
+    this.moving = this.lateGuides = false; this.moveT = this.moveT0 = this.scaleT = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)');
     this.at = { s: 0, ox: 0, oy: 0, comp: null };        // the zoom the wall layer was drawn with
     this.N = new Float64Array(NW); this.N0 = new Float64Array(NW); this.R = new Array(NR).fill(null); this.R0 = new Array(NR).fill(null);
     this.G = new Array(NG).fill(null); this.G0 = new Array(NG).fill(null);
@@ -145,7 +145,7 @@ export class View {
     this.cctx = this._comp.getContext('2d');
     this.img = this.cctx.createImageData(W, H);
     this.invalidate(); this.miniDirty = true;
-    if (!this.grain) (window.requestIdleCallback || setTimeout)(() => { this.grain ||= this.ctx.createPattern(grainTile(), 'repeat'); });
+    if (!this.grain) (window.requestIdleCallback || setTimeout)(() => { this.grain ||= this.makeGrain(); });
     this.fit();
   }
   resize() {
@@ -297,10 +297,11 @@ export class View {
     this.glide(now);
     this.flush();
     if (v.s !== at.s || v.ox !== at.ox || v.oy !== at.oy || this._comp !== at.comp) {
+      if (v.s !== at.s) this.scaleT = now;
       at.s = v.s; at.ox = v.ox; at.oy = v.oy; at.comp = this._comp;
       this.invalidate(); this.miniDirty = true; if (!this.moving) { this.moving = true; this.moveT0 = now; } this.moveT = now;
       const c = app.cursor; if (c.inside) { c.px = (c.sx - v.ox) / v.s; c.py = (c.sy - v.oy) / v.s; } // the wall moved under a still cursor
-    } else if (this.moving && now - this.moveT > 80) { this.moving = false; if (v.s * this.k > 1.5 || this.lateGuides) this.wallAll = true; this.lateGuides = false; } // standing still again: the finest scaling
+    } else if (this.moving && now - this.moveT > 80) { this.moving = false; if (this.lateGuides || v.s > GRAIN0) this.wallAll = true; this.lateGuides = false; } // standing still again
     this.look(now);
     if (this.wallAll || this.nRects || this.topAll) this.stirT = now;
     const beat = !this.beat ? Infinity : now - this.stirT > 4000 ? 2000 : 500; // the safety redraws are rarer when nothing has happened for a while
@@ -329,7 +330,7 @@ export class View {
     const vw = this.cssW, vh = this.cssH;
     const sx0 = Math.max(0, Math.floor((Math.max(v.ox, 0) - v.ox) / v.s)), sy0 = Math.max(0, Math.floor((Math.max(v.oy, 0) - v.oy) / v.s));
     const sx1 = Math.min(W, Math.ceil((Math.min(v.ox + W * v.s, vw) - v.ox) / v.s) + 1), sy1 = Math.min(H, Math.ceil((Math.min(v.oy + H * v.s, vh) - v.oy) / v.s) + 1);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = v.s < 1 || (v.s * k > 1.5 && !this.moving) ? 'high' : 'low';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = v.s < 1 || (app.gpu && app.gpu.on) ? 'high' : 'low'; // close up the finest scaling only on a real graphics card, the processor would choke on it
     if (sx1 > sx0 && sy1 > sy0) {
       const dx = v.ox + sx0 * v.s, dy = v.oy + sy0 * v.s, dw = (sx1 - sx0) * v.s, dh = (sy1 - sy0) * v.s;
       ctx.drawImage(this._comp, sx0, sy0, sx1 - sx0, sy1 - sy0, dx, dy, dw, dh);
@@ -340,13 +341,27 @@ export class View {
     ctx.restore();
   }
   drawGrain(ctx, x, y, w, h) {
-    const v = this.app.view, g = v.s / GPT;
-    if (!this.grain) this.grain = ctx.createPattern(grainTile(), 'repeat');
-    ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(g, g); // fixed to the wall: it never swims when the wall is moved
-    ctx.globalAlpha = Math.min(1, (v.s - GRAIN0) / (GRAIN1 - GRAIN0)); ctx.imageSmoothingQuality = 'low'; ctx.fillStyle = this.grain;
-    ctx.fillRect((x - v.ox) / g, (y - v.oy) / g, w / g, h / g);
+    const v = this.app.view, k = this.k, G = this.grain ||= this.makeGrain();
+    ctx.save(); ctx.globalAlpha = Math.min(1, (v.s - GRAIN0) / (GRAIN1 - GRAIN0));
+    if (G.s !== v.s || G.k !== k) {
+      if ((this.moving && performance.now() - this.scaleT < 120) || GN / GPT * v.s * k > 1700) { // the zoom is changing (or the screen is huge): stretch the tile
+        const g = v.s / GPT; ctx.translate(v.ox, v.oy); ctx.scale(g, g); ctx.imageSmoothingQuality = 'low'; ctx.fillStyle = G.pat;
+        ctx.fillRect((x - v.ox) / g, (y - v.oy) / g, w / g, h / g); ctx.restore(); return;
+      }
+      // a tile in whole screen pixels for this zoom: laying it is a plain copy. It is fixed to the wall at the middle of the screen,
+      // so rounding its size never shows, and from there on it moves with the wall.
+      const n = G.cv.width = G.cv.height = Math.max(8, Math.round(GN / GPT * v.s * k)), g = G.cv.getContext('2d');
+      g.imageSmoothingQuality = 'medium'; g.drawImage(G.tile, 0, 0, n, n);
+      const P = GN / GPT, cx = (this.cssW / 2 - v.ox) / v.s, cy = (this.cssH / 2 - v.oy) / v.s;
+      G.s = v.s; G.k = k; G.cx = cx; G.cy = cy; G.px = (((cx % P) + P) % P) / P * n; G.py = (((cy % P) + P) % P) / P * n;
+    }
+    const n = G.cv.width, X = Math.round((v.ox + G.cx * v.s) * k - G.px), Y = Math.round((v.oy + G.cy * v.s) * k - G.py);
+    const x0 = Math.round(x * k), y0 = Math.round(y * k), x1 = Math.round((x + w) * k), y1 = Math.round((y + h) * k);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); // not over the wall's edge
+    for (let j = Y + Math.floor((y0 - Y) / n) * n; j < y1; j += n) for (let i = X + Math.floor((x0 - X) / n) * n; i < x1; i += n) ctx.drawImage(G.cv, i, j);
     ctx.restore();
   }
+  makeGrain() { const tile = grainTile(); return { tile, pat: this.ctx.createPattern(tile, 'repeat'), cv: document.createElement('canvas'), s: 0, k: 0, cx: 0, cy: 0, px: 0, py: 0 }; }
   // Drop shadow around the wall: blurred once into a small picture, then stretched along the edges.
   // X0..Y1 = the wall on screen, cx0..cy1 = the part being drawn (device px).
   drawShadow(ctx, X0, Y0, X1, Y1, cx0, cy0, cx1, cy1) {
