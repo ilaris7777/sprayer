@@ -11,8 +11,8 @@
 //
 // Choices and what reads them:
 //   rc-4-5 soranVuoro: 'annettu' | 'otettu'            rc-5-5 (time and lines), rc-5-v, rc-6-1
-//   rc-4-9 kalenteri: 'vartti' | 'avoin'               rc-4-10, rc-4-12, rc-5-1, rc-6-5, rc-7-1
-//   rc-5-4 laatikot: 'kysytty' | 'teippi' | 'kerrottu' rc-5-9, rc-5-k, rc-6-4, rc-7-2
+//   rc-4-9 kalenteri: 'vartti' | 'avoin'               rc-4-10, rc-5-1, rc-6-5, rc-7-1
+//   rc-5-4 laatikot: 'kysytty' | 'teippi' | 'kerrottu' rc-5-9, rc-6-4, rc-7-2
 //   rc-5-v hlnPaikka: 'jaettu' | 'kielletty'           rc-5-8a or rc-5-8b, rc-6-3a or rc-6-3b, the place of rc-5-k and rc-6-1, every later mission
 //   rc-6-2 soranSeina: 'maalattu' | 'oranssi'          rc-6-3a, rc-6-3b, rc-7-k
 import { registerMissions } from '../missions.js';
@@ -390,6 +390,7 @@ registerMissions([
         ['', 'Käsiala on pientä ja kallistuu vasemmalle. KEITTIÖ, EHKÄ. TÄRKEITÄ, EN MUISTA MIKSI. TYHJIÄ PURKKEJA, KANNA YLPEÄNÄ.'],
         ['', 'Kolmannen laatikon kyljessä on osoite. Se ei ole Kivisatamassa.'],
         ['', 'Ulkona Tuisku nauraa jollekin, mitä Pöly sanoi. Hallin lattialla on vielä teippirulla, pää hukassa.'],
+        ['jonna', 'Löytyikö pressut, vai muutitko sä sinne?'],
       ],
       options: [
         { id: 'kysy', name: 'Kysy Tuiskulta suoraan', short: '?', color: '#ffd1e8', body: ['Laatikossa on osoite. Siitä voi kysyä.'],
