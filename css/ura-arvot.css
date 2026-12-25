@@ -1,1 +1,109 @@
-/* Rank steps, trials and privileges. See docs/ura2-sopimus.md. */
+/* Rank steps, trials and privileges: the rights in the brief, the step card on the map, the strip in the hub, the back shelf and
+   the rank page of the notebook. Colours and type from base.css. See docs/ura2-sopimus.md. */
+.arvo-tarra { display: inline-block; padding: 4px 8px 3px; border-radius: 4px; background: var(--c); color: #17171a; font: 800 11px/1.1 var(--f-ui); letter-spacing: .6px; white-space: nowrap; transform: rotate(var(--r, -3deg)); border: 2px solid #fffffff0; box-shadow: 0 2px 5px #0007; }
+.arvo-tarra.big { font-size: 15px; padding: 7px 11px 6px; }
+
+/* rights in the brief */
+.arvo-rights { margin: 2px 0 4px; }
+.arvo-right { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 6px 0; border-top: 1px solid #ffffff10; }
+.arvo-right small { color: var(--mute); font: 500 13px/1.3 var(--f-body); }
+.arvo-tick { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #1b1b1f; color: var(--ink); font: 700 14px var(--f-ui); cursor: pointer; white-space: nowrap; }
+.arvo-tick i { width: 22px; height: 12px; border-radius: 8px; background: #45454e; position: relative; transition: background .15s; flex: none; }
+.arvo-tick i::after { content: ''; position: absolute; inset: 2px auto 2px 2px; width: 8px; border-radius: 50%; background: #cfccd4; transition: transform .15s, background .15s; }
+.arvo-tick[aria-checked=true] { border-color: var(--pink); background: #2c1a26; }
+.arvo-tick[aria-checked=true] i { background: var(--pink); }
+.arvo-tick[aria-checked=true] i::after { transform: translateX(10px); background: #fff; }
+.arvo-tick:hover, .arvo-seg button:hover { border-color: #6a6a74; }
+.arvo-seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.arvo-seg[hidden] { display: none; }
+.arvo-seg button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 5px; background: #1b1b1f; color: var(--mute); font: 600 13px var(--f-ui); cursor: pointer; }
+.arvo-seg button.on { color: #17171a; background: var(--tape); border-color: var(--tape); }
+.arvo-note { margin: 4px 0; color: var(--tape); font: 500 13px/1.35 var(--f-body); }
+
+/* a line under the chapter card: what the rank gives today */
+.arvo-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 2px; padding: 7px 10px; border-left: 3px solid var(--tape); background: #1b1b1fcc; border-radius: 0 6px 6px 0; }
+.arvo-strip span { flex: 1 1 auto; font: 600 14px var(--f-ui); color: var(--tape); }
+
+/* the step moment */
+.arvo-card { position: absolute; left: 18px; bottom: 18px; z-index: 6; width: min(360px, calc(100% - 36px)); padding: 14px 16px 12px; background: #1b1b1ff5; border: 1px solid var(--line); border-top: 3px solid var(--tape); border-radius: 8px; box-shadow: 0 14px 34px #000a; opacity: 0; transform: translateY(18px); transition: opacity .26s ease, transform .3s cubic-bezier(.2, .9, .3, 1.15); }
+.arvo-card.on { opacity: 1; transform: none; }
+.arvo-card-h { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.arvo-card-h h3 { margin: 0; font: 400 21px/1.1 var(--f-tag); color: var(--ink); }
+.arvo-card-n { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--tape); color: #17171a; font: 400 19px var(--f-tag); flex: none; }
+.arvo-card p { margin: 0; }
+.arvo-card .ura-line { margin: 0 0 8px; opacity: 1; transform: none; animation: none; }
+.arvo-card .ura-chips { justify-content: flex-start; margin-top: 8px; }
+.arvo-opens { color: var(--ok); white-space: normal !important; }
+.arvo-stickers { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 10px 0 4px; }
+.arvo-card-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.arvo-up { display: flex; align-items: center; gap: 12px; }
+.arvo-guest { margin-top: 10px; }
+
+/* the shop: back shelf and credit */
+.arvo-shop { display: grid; grid-template-columns: 1.7fr 1fr; gap: 26px; }
+.arvo-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.arvo-can { display: grid; justify-items: center; gap: 3px; padding: 12px 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #1b1b1f; color: var(--ink); cursor: pointer; text-align: center; transition: border-color .15s, transform .15s; }
+.arvo-can:hover:not(:disabled) { border-color: var(--tape); transform: translateY(-2px); }
+.arvo-can b { font: 700 14px/1.15 var(--f-ui); }
+.arvo-can small { color: var(--mute); }
+.arvo-can.sold { opacity: .45; }
+.arvo-can:disabled { cursor: default; }
+.arvo-price { font: 700 14px var(--f-ui); background: var(--tape); color: #1b1b1f; padding: 1px 8px; border-radius: 3px; }
+.arvo-debt, .arvo-bar { display: block; height: 8px; border-radius: 5px; background: #0006; overflow: hidden; margin: 8px 0 12px; }
+.arvo-debt i { display: block; height: 100%; background: var(--warn); }
+
+/* the rank page */
+.arvo-page { display: grid; gap: 12px; margin-top: 8px; }
+.arvo-wall { position: relative; height: clamp(208px, 32vh, 290px); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px #0006, 0 8px 22px #0007; background: #5c5955; }
+.arvo-wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arvo-word { position: absolute; border: 0; padding: 0; background: none; border-radius: 8px; cursor: pointer; }
+.arvo-word:hover { box-shadow: 0 0 0 2px #ffffff45; }
+.arvo-word.on { box-shadow: 0 0 0 2px var(--tape); }
+.arvo-word:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
+.arvo-door { position: absolute; right: 1.4%; top: 5%; bottom: 5%; width: 29%; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px 7px; padding: 8px; pointer-events: none; border-radius: 4px; background: linear-gradient(90deg, #4a4f4d, #59605d 45%, #434846); box-shadow: inset 0 0 0 2px #0003, 0 3px 9px #0008; }
+.arvo-door .arvo-tarra { font-size: 10px; padding: 3px 6px 2px; border-width: 1.5px; }
+.arvo-now { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto auto; gap: 12px; align-items: center; }
+.arvo-now b { font: 400 18px var(--f-tag); color: var(--tape); }
+.arvo-now .arvo-bar { margin: 0; }
+.arvo-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--tape), var(--pink)); border-radius: 5px; }
+.arvo-now span { font: 600 15px var(--f-ui); }
+.arvo-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+.arvo-cols h3 { margin: 2px 0 6px; font: 400 22px/1.15 var(--f-tag); }
+.arvo-cols p { margin: 0 0 6px; }
+.arvo-expect { color: var(--tape); font-style: italic; }
+.arvo-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.arvo-steps li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px 7px 6px; border: 1px solid var(--line); border-radius: 7px; background: #1b1b1f; }
+.arvo-roman { font: 400 15px var(--f-tag); text-align: center; color: var(--mute); }
+.arvo-steps .has .arvo-roman { color: var(--ok); }
+.arvo-steps .next { border-color: var(--tape); border-style: dashed; }
+.arvo-steps .next .arvo-roman { color: var(--tape); }
+.arvo-steps .later { opacity: .55; }
+.arvo-steps span { font: 600 14px/1.25 var(--f-ui); }
+.arvo-steps small { display: block; color: var(--mute); font: 500 13px/1.3 var(--f-body); }
+.arvo-steps .arvo-tarra { font: 800 10px/1.1 var(--f-ui); }
+.arvo-b h4:first-child { margin-top: 0; }
+.arvo-priv { padding: 8px 12px; margin-bottom: 7px; border-left: 3px solid var(--line); background: #1b1b1f; border-radius: 0 7px 7px 0; }
+.arvo-priv.on { border-left-color: var(--ok); }
+.arvo-priv b { font: 700 16px var(--f-ui); }
+.arvo-priv:not(.on) b { color: var(--mute); }
+.arvo-priv p { font-size: 14px; line-height: 1.35; color: var(--mute); margin: 1px 0 0; }
+.arvo-priv.on p { color: #cfccd4; }
+.arvo-priv.gone b { text-decoration: line-through; }
+.arvo-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 7px; }
+.arvo-act small { color: var(--tape); }
+.arvo-own { display: inline-flex; align-items: center; gap: 7px; font: 700 14px var(--f-ui); }
+.arvo-own i { width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 2px solid #fff8; }
+.arvo-swatches { display: grid; grid-template-columns: repeat(auto-fill, 18px); gap: 3px; width: 100%; }
+.arvo-swatches button { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #0006; background: var(--c); cursor: pointer; padding: 0; }
+.arvo-swatches button:hover, .arvo-swatches button.on { outline: 2px solid #fff; outline-offset: 0; }
+.arvo-also { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 4px; }
+.arvo-also small { flex: 0 0 auto; margin-right: 4px; color: var(--mute); }
+.arvo-also button { padding: 3px 9px; border-radius: 999px; border: 1px solid #3ddc8440; background: transparent; color: var(--ink); font: 500 14px var(--f-ui); cursor: pointer; }
+.arvo-also button:hover, .arvo-also button:focus-visible { border-color: var(--ok); background: #3ddc8418; }
+.arvo-gigs { display: flex; flex-wrap: wrap; gap: 6px; }
+.arvo-gig { padding: 5px 10px; border-radius: 5px; border: 1px solid var(--line); background: #1b1b1f; color: var(--ink); font: 600 14px var(--f-ui); cursor: pointer; }
+.arvo-gig.open { border-color: var(--pink); }
+.arvo-gig.done { color: var(--ok); border-color: #3ddc8455; }
+.arvo-gig:disabled { cursor: default; color: var(--mute); opacity: .7; }
+@media (max-width: 900px) { .arvo-cols, .arvo-shop { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .arvo-card, .arvo-can, .arvo-tick i, .arvo-tick i::after { transition: none; } }
