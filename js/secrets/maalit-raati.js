@@ -26,7 +26,7 @@ const RAAMI = 'Mun nimi seinällä. Otin tuolin. En anna pisteitä, mä en osaa 
 export const shadowWord = (total) => (total >= 8 ? 'Kyllä.' : total >= 6.5 ? 'Melkein.' : total >= 5 ? 'Vielä.' : 'Huomenna.');
 
 // ---------- what the wall holds ----------
-const asked = (m, career) => (m ? `${m.title || ''} ${m.brief || ''} ${JSON.stringify(m.params || {})} ${career?.tag || ''}`.toUpperCase().replace(/Ä/g, 'A') : '');
+const asked = (m, career) => `${m ? `${m.title || ''} ${m.brief || ''} ${JSON.stringify(m.params || {})}` : ''} ${career?.tag || ''}`.toUpperCase().replace(/Ä/g, 'A');
 export function reactionsFor(M, v, { m = null, career = null, eng = null, hour = hourNow() } = {}) {
   const out = {}; if (!M || !v || v.refused || !v.judges) return out;
   const strokes = strokesOf(M), no = asked(m, career), free = (w) => !no.includes(w.replace(/Ä/g, 'A'));

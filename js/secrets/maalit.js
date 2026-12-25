@@ -36,7 +36,7 @@ paint('pohjasakka', {
   text: 'Kaupan takahuoneessa kaadettiin viimeiset tipat yhteen: [viimeksi]. Sävyä ei ole missään kartassa, koska sen teit sinä.',
   rumour: ['vorna', 'Tyhjässä purkissa on aina kahdeksan tippaa. Mä laskin ne kerran. Joku kysyi, minne ne menee.'],
   check: (o, c) => (c.d.sx?.tyhjat?.n || 0) >= 10,
-  memo: (o, c) => { const l = [...new Set(c.d.sx.tyhjat.last.slice().reverse().map(shortName).filter(Boolean))].slice(0, 3); return { viimeksi: l.length > 1 ? `${l.slice(0, -1).join(', ')} ja ${l.at(-1)}` : l[0] || 'mitä oli' }; },
+  memo: (o, c) => { const l = [...new Set((c.d.sx?.tyhjat?.last || []).slice().reverse().map(shortName).filter(Boolean))].slice(0, 3); return { viimeksi: l.length > 1 ? `${l.slice(0, -1).join(', ')} ja ${l.at(-1)}` : l[0] || 'mitä oli' }; },
   reward: (o, c) => ({ items: [mixCan(c)] }),
 });
 paint('betoniharmaa', {

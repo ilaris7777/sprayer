@@ -48,9 +48,10 @@ const TAB = { id: 'tiski', name: 'Tiskin alta', render(body, career, refresh) {
 // ---------- which lists are open right now ----------
 export function sync() {
   const career = inCareer() ? getCareer() : null, on = SECRET_CAPS.filter((c) => (inCareer() ? career && capFound(c, career) : capFound(c, null)));
-  for (const c of SECRET_CAPS) { const i = CAPS.indexOf(c), want = on.includes(c); if (want && i < 0) CAPS.push(c); else if (!want && i >= 0) CAPS.splice(i, 1); }
+  let caps = false; for (const c of SECRET_CAPS) { const i = CAPS.indexOf(c), want = on.includes(c); if (want === i >= 0) continue; caps = true; if (want) CAPS.push(c); else CAPS.splice(i, 1); }
   const c = getCareer(), i = SHOP_TABS.indexOf(TAB), shelf = paintsOf(c).length > 0; if (shelf && i < 0) SHOP_TABS.push(TAB); else if (!shelf && i >= 0) SHOP_TABS.splice(i, 1);
   row(career);
+  if (caps && app?.can) app.emit('belt'); // the cap strip draws itself again
 }
 // the row under the palette: in a job the cans of the own backpack, in the free studio everything that has ever been found
 let drawn = '';
