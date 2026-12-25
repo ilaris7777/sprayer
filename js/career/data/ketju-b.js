@@ -19,6 +19,16 @@ registerChain({
 });
 const RUNO = ['Kivi ei kysy tietä.', 'Lanka ei muista solmujaan.', 'Uni tulee sisään kengät jalassa.', 'Ukkonen pyytää anteeksi vasta aamulla.'];
 const runoNote = (last) => ({ id: 'pirkonRuno', npc: 'pirkko', title: 'Pihan runo', text: [...RUNO, last].join(' ') });
+// the ending of the chain: who shows up for the booklet depends on the career, the slip and the last picture on the picked line
+const loppu = (lappu, kuva) => [
+  ['mirja', 'Kulttuuritoimi osti vihkoja kymmenen. Kirjanpidossa lukee: runo, yksi kappale.', { route: 'muraali' }],
+  ['pirkko', 'Rasmus Hovi kysyi, mahtuuko takakanteen logo. Mä sanoin, että siinä on jo hiljaisuus.', { route: 'valo' }],
+  ['halla', 'Mä ostin yhden. Tasarahalla.', { route: 'puhdas' }],
+  ['@crew', 'Kontissa on yksi vihko. Siinä on jo kahvia.', { route: 'crew' }],
+  ['', `Purkin pohjalla on enää yksi lappu. Bussilipun takana, lyijykynällä: ${lappu}`],
+  ['pirkko', 'Mä haistoin sen. Paperi ei osaa valehdella.'],
+  ['', kuva],
+];
 
 registerMissions([
   {
@@ -107,5 +117,107 @@ registerMissions([
     constraints: { timeMin: 20, minColors: 3, maxColors: 6 },
     estimateCans: [4, 6], consumes: { hanskat: 1 },
     reward: { money: 130, rep: 32, rel: { pirkko: 1, ossi: 1 } }, penalty: { money: 32, rep: 10 },
+  },
+].map(withBrief));
+
+registerMissions([
+  {
+    ...SIVU, chain: 'runot', id: 'sk-runot-5', chapter: 5, type: 'battle', title: 'Kahden metrin riita', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Ossi haluaa UNEN oluensa etikettiin, ja Pirkko sanoi ei. Nyt he seisovat pihalla ja puhuvat toisilleen sinun kauttasi. Seuraava sana on UKKONEN, ja Myrsky on kuullut siitä.',
+    intro: [
+      ['pirkko', 'Sano Ossille, että runosta ei myydä yhtä riviä. Joku on tehnyt niin kerran aikaisemminkin.'],
+      ['ossi', 'Sano Pirkolle, että mä seison kahden metrin päässä.'],
+      ['pirkko', 'Mä en ole eläissäni riidellyt. Kolme kuukautta mä etsin vihaista sanaa, ja Ossi löysi sen vartissa. UKKONEN. Nyt heti, ennen kuin mä lepyn.'],
+      ['myrsky', 'Ukkonen tässä korttelissa, eikä kukaan kysynyt multa? Purkki käteen. Katsotaan, kumman taivas repeää.', { noFlag: 'myrskyAlly' }],
+      ['myrsky', 'Me ollaan samaa säärintamaa, sinä ja minä. Siksi mä en anna tätä sulle ilmaiseksi.', { flag: 'myrskyAlly' }],
+    ],
+    win: [
+      ['myrsky', 'Se jyrisi. Mä jäin sateeseen omassa korttelissani. Hattu päästä.'],
+      ['ossi', 'Sano Pirkolle, että se on hieno.'],
+      ['pirkko', 'Sano Ossille, että mä kuulin. Ja että sen ovi on auki ja mallas kastuu.'],
+    ],
+    lose: [['myrsky', 'Tihkua. Kaunista tihkua. Tule takaisin, kun taivas on musta.'], ['pirkko', 'Mä ehdin leppyä. Onneksi Ossi on yhä pihalla.']],
+    requires: { missions: ['sk-runot-4', 'c5-12'] },
+    params: { rival: 'myrsky', wall: 'brick', seed: 8515, limitMin: 12, mustWin: true },
+    estimateCans: [3, 5],
+    reward: { money: 120, rep: 34, lossRep: 6, rel: { pirkko: 1, myrsky: 1 } }, penalty: { money: 30, rep: 10 },
+  },
+  {
+    ...SIVU, chain: 'runot', id: 'sk-runot-8', chapter: 5, type: 'luonnos', title: 'Kämmenen kokoinen seinä', giver: 'ossi', district: 'tehdas', spot: 'tehdas-panimo',
+    brief: 'Etiketti tarvitsee yhden kirjaimen, eikä Ossi enää kysy riviä keneltäkään. Hän pyytää O:n kuudella eri tavalla ja kertoo samalla enemmän kuin aikoi.',
+    intro: [
+      ['ossi', 'Yksi O. Se on mun nimestä, joten kenenkään ei tarvitse suuttua. Piirrä kuusi, mä valitsen yhden.'],
+      ['ossi', 'Mä oon ostanut Pirkolta kirjan joka perjantai yhdeksäntoista vuotta. Niitä on kohta tuhat.'],
+      ['ossi', 'Mä oon lukenut niistä neljä. Älä kerro sille.'],
+    ],
+    win: [
+      ['ossi', 'Tuo kolmas. Se on kuin humalan käpy, joka on juuri päättänyt aueta.'],
+      ['ossi', 'Mulla on tuolla etikettikone, joka seisoo puolet viikosta. Kai sillä voisi painaa muutakin. Paperia. Jos joku pyytäisi.'],
+    ],
+    lose: [['ossi', 'Nämä on kaikki sama O eri päivänä. Mulla on kuusi tynnyriä, ja jokainen niistä on eri mieltä asioista.']],
+    requires: { missions: ['sk-runot-5'], tools: ['blackbook'] },
+    skills: { kirjain: 2 },
+    params: { task: 'kirjain6', pages: 2, minScore: 6.5 },
+    reward: { money: 30, rep: 16, rel: { ossi: 2 }, items: [{ can: 'm1', line: 'chrome', n: 1 }] }, penalty: { money: 0, rep: 4 },
+  },
+  {
+    ...SIVU, chain: 'runot', id: 'sk-runot-6', chapter: 6, type: 'valinta', title: 'Revitty kulma', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Pirkko on sulkenut kaupan keskellä päivää ja laittanut kaksi kuppia tiskille. Kuppien välissä on linja-auton talviaikataulu, jonka reuna on täynnä lyijykynää.',
+    params: {
+      goal: 'Kuule, mistä sanat ovat tulleet, ja sano viimeinen rivi',
+      ask: 'Miten runo loppuu?',
+      lead: 'Pirkko maalauttaa pihaan sen sanan, jolla rivi alkaa.',
+      scene: [
+        ['pirkko', 'Tämä tuli kirjalaatikon pohjalla yhdeksäntoista vuotta sitten. Joku on odottanut bussia ja kirjoittanut reunaan.'],
+        ['', 'Kivi ei kysy tietä. Lanka ei muista solmujaan. Uni tulee sisään kengät jalassa. Ukkonen pyytää anteeksi vasta aamulla.'],
+        ['', 'Viides rivi puuttuu. Kulma on revitty pois.'],
+        ['pirkko', 'Mä ostan jokaisen laatikon avaamatta. Kaikki luulee, että mä rakastan kirjoja. Mä etsin tuota kulmaa.'],
+        ['pirkko', 'Viime viikolla mä katsoin reunaa kunnolla. Se on siisti. Sitä ei revitty vahingossa, vaan joku tuli toisiin ajatuksiin.'],
+        ['pirkko', 'Mulla ei ole sille riville enää muuta paikkaa kuin sinä. Miten se loppuu?'],
+      ],
+      options: [
+        { id: 'mina', name: 'Minä jäin vielä hetkeksi.', short: 'M', color: '#f5c518', body: ['Bussi tuli ja meni. Joku istui yhä penkillä.'], perk: 'Pihaan maalataan MINÄ',
+          set: { note: runoNote('Minä jäin vielä hetkeksi.') }, line: 'Viides rivi: Minä jäin vielä hetkeksi.',
+          after: [['pirkko', 'Niin. Koko runon ajan mä oon ajatellut, että se nousi bussiin.'], ['pirkko', 'Entä jos ei noussut.']] },
+        { id: 'sina', name: 'Sinä tulit kävellen.', short: 'S', color: '#ff2d95', body: ['Neljä riviä aikataulua, ja sitten joku, joka ei tarvinnut sitä.'], perk: 'Pihaan maalataan SINÄ',
+          set: { note: runoNote('Sinä tulit kävellen.') }, line: 'Viides rivi: Sinä tulit kävellen.',
+          after: [['', 'Pirkko lukee rivin ääneen kahdesti. Toisella kerralla hän katsoo ulos.'], ['pirkko', 'Siihen ei saa lisätä mitään. Mä yritin jo.']] },
+        { id: 'me', name: 'Me myöhästyttiin yhdessä.', short: 'ME', color: '#9be564', body: ['Kaksi ihmistä, yksi pysäkki eikä mitään kiirettä.'], perk: 'Pihaan maalataan ME',
+          set: { note: runoNote('Me myöhästyttiin yhdessä.') }, line: 'Viides rivi: Me myöhästyttiin yhdessä.',
+          after: [['', 'Pirkko nauraa, eikä oikein pääse siitä irti.'], ['pirkko', 'Yhdeksäntoista vuotta mä oon lukenut tätä surullisena.']] },
+      ],
+    },
+    requires: { missions: ['sk-runot-5', 'c6-05'] },
+    reward: { money: 0, rep: 14, rel: { pirkko: 1 } },
+  },
+  {
+    ...SIVU, chain: 'runot', id: 'sk-runot-7', chapter: 6, type: 'tilaus', title: 'Viides sana', giver: 'pirkko', client: 'pirkko', district: 'tehdas', spot: 'tehdas-tiili',
+    brief: 'Runon viimeinen sana tulee pihaseinän keskelle, isoimmaksi kaikista. Pirkko on teettänyt kuvista vihon: viisi sanaa, viisi seinää, sinun kirjaimesi. Se painettiin panimon etikettikoneella.',
+    intro: [
+      ['pirkko', 'Neljä sanaa mä osasin neuvoa. Painava, ohut, uninen, vihainen. Tästä mä en tiedä, miltä se kuulostaa.'],
+      ['pirkko', 'Joten tee se omalla käsialallasi. Niin kuin tagisi, mutta niin isona, että sen lukee pihan toiselta puolelta.'],
+      ['ossi', 'Mä painoin sen vihon etikettipaperille. Kestää kosteutta. Ei me tästä mitään laskuta.'],
+      ['raami', 'Nyt kukaan ei kerro, mitä kirjainten pitää tehdä. Se on vaikein tilaus, mitä on.'],
+    ],
+    win: [],
+    lose: [['pirkko', 'Tämä on hieno, mutta se on jonkun toisen käsialaa. Mä kysyin sulta.']],
+    requires: { missions: ['sk-runot-6', 'c6-09'] },
+    skills: { kirjain: 3, sommittelu: 2 },
+    params: {
+      wall: 'brick', seed: 8617, prove: ['outline', 'letters'], theme: 'Runon viimeinen sana omalla tyylilläsi, pihaseinän suurimpana.',
+      client: { name: 'Kirjakauppa Sivupino', size: 'pihaseinän keskikohta, noin 5 x 3 m', minScore: 7.0,
+        wants: [['Sana luetaan pihan toiselta puolelta', 'muoto', 6.8], ['Oma käsiala, ei kenenkään toisen', 'omap', 6.0], 'Tila ympärillä jää rauhaan'] },
+    },
+    variants: [
+      { when: { picked: { 'sk-runot-6': 'mina' } }, params: { theme: 'Sana MINÄ omalla tyylilläsi, pihaseinän suurimpana.' },
+        win: loppu('Ei se noin mennyt. Mutta mä jäin kyllä.', 'Perjantaina Ossi tulee ostamaan kirjan. Kauppa menee kiinni kuudelta. Valo palaa vielä yhdeksältä.') },
+      { when: { picked: { 'sk-runot-6': 'sina' } }, params: { theme: 'Sana SINÄ omalla tyylilläsi, pihaseinän suurimpana.' },
+        win: loppu('Ei se noin mennyt. Mutta noin sen olisi pitänyt.', 'Panimon ovi aukeaa. Ossi tulee pihan yli. Kävellen.') },
+      { when: { picked: { 'sk-runot-6': 'me' } }, params: { theme: 'Sana ME omalla tyylilläsi: kaksi kirjainta, koko seinän korkeus.' },
+        win: loppu('Ei se noin mennyt. Olisipa mennyt.', 'Maanantaina kirjakauppa aukeaa vartin myöhässä. Panimo myös.') },
+    ],
+    constraints: { timeMin: 24, minColors: 3, maxColors: 7 },
+    estimateCans: [5, 8], consumes: { hanskat: 1 },
+    reward: { money: 190, rep: 42, rel: { pirkko: 2, ossi: 1 }, flags: { pirkonKirja: true }, items: [{ label: 'Vihko: Pihan runo, numero yksi' }] }, penalty: { money: 48, rep: 13 },
   },
 ].map(withBrief));
