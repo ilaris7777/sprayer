@@ -65,9 +65,10 @@ export function dutyLines(career) {
 export const INDEPENDENT = { off: 0.07, rep: 0.06 };
 // said no to an offer and has no deal: Raami's friend at Purkkipiste keeps a shelf for these
 export const independent = (career) => !(career.d.sponsors || []).length && Object.keys(career.d.flags || {}).some((k) => k.startsWith('sponsorNo_') && career.d.flags[k]);
+export let counted = []; // what the last passed job counted for, shown on its result
 registerPayMod((career, m, { run, rep }) => {
-  if (!run?.h?.usesBelt) return null;
-  run.duty = noteJob(career, m, usedIn(run)); // counted here, because the chapter can change right after the pay
+  counted = []; if (!run?.h?.usesBelt) return null;
+  counted = noteJob(career, m, usedIn(run)); // counted here, because the chapter can change right after the pay
   return independent(career) && rep >= 8 ? { label: 'Oma nimi, ei logoja:', money: 0, rep: Math.max(1, Math.round(rep * INDEPENDENT.rep)) } : null;
 });
 

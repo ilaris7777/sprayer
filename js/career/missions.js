@@ -161,7 +161,7 @@ export function createRunner(app, view, actions, ui, careerRef) {
       const lim = run.m.constraints?.timeMin;
       if (lim && run.h.hud?.timer !== false && run.elapsed >= lim * 60 && !run.timeUp) {
         run.timeUp = true;
-        const g = guardOf(run); if (g) return runner.leave(g.late || g.out); // talous
+        const g = guardOf(run); if (g?.out) return runner.leave(g.late || g.out); // talous
         app.toast('Aika loppui! Työ menee arvioitavaksi.', 2600);
         if (run.h.submit) run.h.submit(run.ctx); else runner.finish({ unfinished: true, ok: false, score: 0, lines: ['Aika loppui kesken.'] });
       }
@@ -169,8 +169,8 @@ export function createRunner(app, view, actions, ui, careerRef) {
     },
     async submit() {
       if (!run || run.ended || !run.h.submit) return;
-      const g = guardOf(run), r = run; // talous: an empty wall asks first and costs nothing
-      if (g) { if (await actions.confirm(g.title, g.text, g.ok) && run === r) runner.leave(g.out); return; }
+      const g = guardOf(run), r = run; // talous: an empty wall asks first
+      if (g) { if (!await actions.confirm(g.title, g.text, g.ok) || run !== r) return; if (g.out) return runner.leave(g.out); }
       run.h.submit(run.ctx);
     },
     leave(why) { try { run?.h.abort?.(run.ctx); } catch (e) { console.error(e); } runner.cancel(why); }, // out of a job that never really began, no fine
@@ -269,7 +269,8 @@ export function recoverInterrupted(career, app) {
 // bonuses on a pass: registerPayMod((career, m, { money, rep, score, replay, res, run }) => null | { label, money, rep })
 const PAY_MODS = [];
 export const registerPayMod = (fn) => { PAY_MODS.push(fn); };
-// asks before a job is handed in: registerSubmitGuard((run) => null | { title, text, ok: 'button', out: 'toast after leaving', late: 'toast when the time ran out' })
+// asks before a job is handed in: registerSubmitGuard((run) => null | { title, text, ok: 'button', out: 'toast after leaving without a fine', late: 'the same when the time ran out' });
+// without out the job is handed in after the yes
 const SUBMIT_GUARDS = [];
 export const registerSubmitGuard = (fn) => { SUBMIT_GUARDS.push(fn); };
 const guardOf = (run) => { for (const f of SUBMIT_GUARDS) { try { const g = f(run); if (g) return g; } catch (e) { console.error('submit guard', e); } } return null; };

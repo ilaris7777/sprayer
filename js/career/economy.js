@@ -165,8 +165,8 @@ export function applyPayCurve(list, chapterNow = () => 1) {
 }
 
 // Lifts and scaffolds of big walls: params.rent = { name: 'Telineet', money: 30 }, or false for none. Paid from the pay after the
-// first try, never more than the wallet holds. They stay up until the job is passed, so a new try costs nothing more, and with
-// the hall of the studio the player has an own set. Old walls get theirs from this table, new big ones (ladders needed) by chapter.
+// first try, never more than the wallet holds. Paid once per job: a new try and a replay use the same ones. With the hall of the
+// studio the player has an own set. Old walls get theirs from this table, new big ones (ladders needed) by chapter.
 export const RENTS = {
   'c4-finale': { name: 'Telineet', money: 20 }, 'c5-03': { name: 'Telineet', money: 25 }, 'c5-12': { name: 'Telineet', money: 25 }, 'c5-14': { name: 'Telineet', money: 25 },
   'c5-finale': { name: 'Saksinostin', money: 35 }, 'c6-finale': { name: 'Korinostin', money: 45 }, 'c7-08': { name: 'Telineet', money: 25 },
@@ -174,7 +174,7 @@ export const RENTS = {
 export function applyRents(list) {
   for (const m of list) {
     if (Object.getOwnPropertyDescriptor(m, 'params')?.get || m.params?.rent != null) continue;
-    const big = !isOldPay(m) && m.chapter >= 5 && (m.reward?.money || 0) >= 120 && (m.requires?.tools || []).includes('tikkaat'), rent = RENTS[m.id] || (big ? { name: 'Telineet', money: m.chapter > 5 ? 35 : 25 } : null);
+    const big = !isOldPay(m) && !m.repeat && !m.daily && m.chapter >= 5 && (m.reward?.money || 0) >= 120 && (m.requires?.tools || []).includes('tikkaat'), rent = RENTS[m.id] || (big ? { name: 'Telineet', money: m.chapter > 5 ? 35 : 25 } : null);
     if (rent) (m.params ||= {}).rent = rent;
   }
 }
