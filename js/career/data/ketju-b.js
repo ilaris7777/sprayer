@@ -313,7 +313,7 @@ registerMissions([
     ],
     lose: [['halla', 'Viiva tärisi. Se ei ole taito, se on lämpötila. Kuppi käteen ja uudestaan.']],
     requires: { missions: ['sk-telineet-2', 'c5-08'] },
-    params: { lesson: 'p3-dub', minScore: 68, with: 'halla', skill: { outline: 2 }, note: 'Halla: kylmä purkki sylkee ja kylmä käsi painaa liikaa. Lämmitä molemmat ennen outlinea.' },
+    params: { lesson: 'p3-dub', minScore: 68, with: 'halla', player: [2, 3], skill: { outline: 2 }, note: 'Kylmä purkki sylkee ja kylmä käsi painaa liikaa. Lämmitä molemmat ennen outlinea.' },
     reward: { money: 25, rep: 16, rel: { halla: 1 } },
   },
 ].map(withBrief));
@@ -495,7 +495,7 @@ registerMissions([
     ],
     lose: [['kerttu', 'Tuo on peili. Vesi ei ole peili, vesi on laiska. Tummemmaksi ja vaakaan.']],
     requires: { missions: ['sk-valokuvat-1', 'c6-06'] },
-    params: { lesson: 'p4-heijastus', minScore: 68, skill: { erikois: 2 }, note: 'Kerttu: vesi ei kopioi. Heijastus on tummempi, vähän venynyt ja vaakaan katkottu.' },
+    params: { lesson: 'p4-heijastus', minScore: 68, skill: { erikois: 2 }, note: 'Vesi ei kopioi. Heijastus on tummempi, vähän venynyt ja vaakaan katkottu.' },
     reward: { money: 25, rep: 18, rel: { kerttu: 1 } },
   },
   {
