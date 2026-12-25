@@ -84,7 +84,7 @@ export const wagon = {
     const num = `${Math.floor(range(rng, 10, 99))} ${Math.floor(range(rng, 10, 99))} ${Math.floor(range(rng, 1000, 9999))} ${Math.floor(range(rng, 100, 999))}-${Math.floor(rng() * 10)}`;
     text(c, num, { x: tx, y: ty, size: 5, col: [0.92, 0.92, 0.88], noise });
     text(c, `${Math.floor(range(rng, 20, 30))}.5 T`, { x: tx, y: ty + 9, size: 4, col: [0.92, 0.92, 0.88], noise });
-    weather(c, noise, fbm, { streaks: 0.1, grime: 0.05, rust: { thr: 0.1, amount: range(rng, 0.4, 0.8), bias: (xc, yc) => smooth(sole - 40, sole, yc) * 0.25 } });
+    weather(c, noise, fbm, { streaks: 0.1, grime: 0.05, rust: { thr: 0.17, amount: range(rng, 0.4, 0.8), bias: (xc, yc) => smooth(sole - 34, sole, yc) * (yc < sole ? 0.13 : yc < sole + soleH ? 0.16 : 0.1) } });
     return { albedo: c.toBytes(), height: c.height, hot: c.hot, label: door ? 'Museovaunu, liukuovi' : 'Museovaunun kylki' };
   },
 };

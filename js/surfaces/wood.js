@@ -56,22 +56,22 @@ export const wood = {
       // pressed wood strands, laid one over another as they lie in the board: each has its own direction, tone and
       // grain, a lit upper and a shaded lower edge
       const [br, bg, bb] = tint(0.5, 0.37, 0.21);
-      for (let i = 0; i < W * H; i++) { const f = sand[(((i / W) | 0) & TM) << TS | (i % W & TM)], k = 0.8 + f * 0.05; c.set(i, br * k, bg * k, bb * k); height[i] = 0.36 + f * 0.01; }
+      for (let i = 0; i < W * H; i++) { const f = sand[(((i / W) | 0) & TM) << TS | (i % W & TM)], k = 1.12 + f * 0.05; c.set(i, br * k, bg * k, bb * k); height[i] = 0.42 + f * 0.01; }
       const GR = new Float32Array(256 * 32); { const nn = fq(3, ppc) / ppc; for (let u = 0; u < 32; u++) for (let v = 0; v < 256; v++) GR[u * 256 + v] = (noise(v * nn * 1.6, u * 0.5) - 0.5) * 1.3 + (noise(v * nn * 0.5 + 50, u * 0.3) - 0.5); }
-      for (let n = Math.round(Wc * Hc / 15 * 3.1); n > 0; n--) {
-        const px = own() * Wc, py = own() * Hc, L = 2.2 + own() * own() * 5.5, w = 0.35 + own() * own() * 1.5, a = Math.PI / 2 + (own() - own()) * 1.25 + (own() < 0.12 ? 1.5 : 0), ca = Math.cos(a), sa = Math.sin(a);
-        const q = own(), t = 0.86 + (own() - 0.5) * 0.3 - (q > 0.9 ? 0.2 : 0), red = q > 0.75 ? 0.02 : 0, lev = 0.42 + own() * 0.32, gv = (own() * 256) | 0, gu = (own() * 32) | 0, lit = ca > 0 ? 1 : -1;
-        const [sr, sg, sb] = tint(0.76 + red, 0.59 - red * 0.5, 0.37 - red), eh = Math.abs(sa) * L + Math.abs(ca) * w, y0 = Math.max(0, Math.ceil((py - eh) * ppc)), y1 = Math.min(H - 1, Math.floor((py + eh) * ppc));
+      for (let n = Math.round(Wc * Hc / 15 * 4); n > 0; n--) {
+        const px = own() * Wc, py = own() * Hc, L = 2.2 + own() * own() * 5.5, w = 0.45 + own() * own() * 1.5, a = Math.PI / 2 + (own() - own()) * 1.25 + (own() < 0.12 ? 1.5 : 0), ca = Math.cos(a), sa = Math.sin(a);
+        const q = own(), t = 0.96 + (own() - 0.5) * 0.24 - (q > 0.93 ? 0.15 : 0), red = q > 0.75 ? 0.02 : 0, lev = 0.44 + own() * 0.2, gv = (own() * 256) | 0, gu = (own() * 32) | 0, lit = ca > 0 ? 1 : -1;
+        const [sr, sg, sb] = tint(0.76 + red, 0.59 - red * 0.5, 0.37 - red), hp = 0.5 / ppc, eh = Math.abs(sa) * L + Math.abs(ca) * w + hp, y0 = Math.max(0, Math.ceil((py - eh) * ppc)), y1 = Math.min(H - 1, Math.floor((py + eh) * ppc));
         for (let y = y0; y <= y1; y++) {
           const dy = y / ppc - py;
           // span of this row inside the turned rectangle |u| < L, |v| < w; u = dx ca + dy sa, v = -dx sa + dy ca
           let xa = -99, xb = 99; const lim = (m, o, r) => { if (Math.abs(m) < 1e-4) { if (Math.abs(o) > r) xb = -99; return; } const p = (-r - o) / m, s2 = (r - o) / m; xa = Math.max(xa, Math.min(p, s2)); xb = Math.min(xb, Math.max(p, s2)); };
-          lim(ca, dy * sa, L); lim(-sa, dy * ca, w);
+          lim(ca, dy * sa, L + hp); lim(-sa, dy * ca, w + hp);
           const X0 = Math.max(0, Math.ceil((px + xa) * ppc)), X1 = Math.min(W - 1, Math.floor((px + xb) * ppc));
           for (let x = X0; x <= X1; x++) {
-            const dx = x / ppc - px, u = dx * ca + dy * sa, v = -dx * sa + dy * ca, g = GR[((((u * 1.4 + 90) | 0) + gu) & 31) << 8 | (((v * ppc + 400) | 0) + gv) & 255], e = w - Math.abs(v);
-            const k = (t + g * 0.13) * (e < 0.14 ? (v * lit < 0 ? 0.76 : 1.07) : L - Math.abs(u) < 0.14 ? 0.86 : 1), i = y * W + x, o = i * 3;
-            albedo[o] = sr * k; albedo[o + 1] = sg * k; albedo[o + 2] = sb * k; height[i] = lev + g * 0.05;
+            const dx = x / ppc - px, u = dx * ca + dy * sa, v = -dx * sa + dy * ca, g = GR[((((u * 1.4 + 90) | 0) + gu) & 31) << 8 | (((v * ppc + 400) | 0) + gv) & 255], e = Math.min(w - Math.abs(v), L - Math.abs(u)), al = e < hp ? (e + hp) * ppc : 1;
+            const k = (t + g * 0.11) * (e < 0.16 ? (v * lit < 0 ? 0.84 : 1.05) : 1), i = y * W + x, o = i * 3;
+            albedo[o] += (sr * k - albedo[o]) * al; albedo[o + 1] += (sg * k - albedo[o + 1]) * al; albedo[o + 2] += (sb * k - albedo[o + 2]) * al; height[i] += (lev + g * 0.04 - height[i]) * al;
           }
         }
       }

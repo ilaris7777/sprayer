@@ -92,7 +92,7 @@ export const container = {
     const tcol = (base[0] + base[1] + base[2]) / 3 > 0.55 ? [0.12, 0.12, 0.12] : [0.93, 0.93, 0.9];
     text(c, `${code} ${num} ${Math.floor(rng() * 10)}`, { x: tx, y: ty, size: 7, col: tcol, noise });
     text(c, `${Math.floor(range(rng, 22, 45))}G1`, { x: tx, y: ty + 11, size: 5, col: tcol, noise });
-    weather(c, noise, fbm, { streaks: 0.08, grime: 0.12, rust: { thr: 0.12, amount: range(rng, 0.5, 0.95), bias: (xc, yc) => (railTop ? 0 : smooth(Hc * 0.7, Hc, yc) * 0.25) + clamp(noise(xc * 0.5, yc * 0.02) - 0.6) * 0.6 } });
+    weather(c, noise, fbm, { streaks: 0.08, grime: 0.12, rust: { thr: 0.175, amount: range(rng, 0.5, 0.95), bias: (xc, yc) => (railTop ? 0 : smooth(Hc * 0.7, Hc, yc) * 0.25) + clamp(noise(xc * 0.5, yc * 0.02) - 0.6) * 0.6 } });
     return { albedo: c.toBytes(), height: c.height, hot: c.hot, label: door ? 'Kontin ovipääty' : 'Kontin kylki' };
   },
 };

@@ -1,5 +1,5 @@
 import { makeNoise } from '../shared/noise.js';
-import { makeCanvas, seeded, pick, range, clamp, smooth, pipe, text, weather, HOT } from './kit.js';
+import { makeCanvas, rowsOf, tooth, pits, seeded, pick, range, clamp, smooth, pipe, text, weather, fq, HOT, TS, TM } from './kit.js';
 
 // Electrical cabinet (sähkökaappi) against a cast concrete wall: a big
 // powder-coated steel cabinet on a concrete foundation, rain hood on top,
@@ -41,8 +41,14 @@ export const kaappi = {
     const ctone = range(rng, 0.52, 0.6), cwarm = range(rng, 0.005, 0.03);
     const foundL = x0 - 6, foundR = xs + 6;
     const hingeLeft = (d) => d < nDoor - 1;
+    // row fields; the sheet's waves shift from door to door
+    const DI = new Float32Array(W); for (let x = 0; x < W; x++) DI[x] = Math.min(nDoor - 1, Math.max(0, Math.floor(((x + 0.5) / ppc - x0) / dw))) * 3.3;
+    const R = rowsOf(W, ppc), wvF = R.map(noise, (xc) => xc * 0.018 + DI[Math.min(W - 1, Math.floor(xc * ppc))], (v) => v * 0.022, 3), stF = R.noise(noise, 0.45, 3, 0.018), grF = R.fbm(noise, 0.08, 0, 0.25, 0, 3), cnF = R.fbm(noise, 0.022, 0, 0.03, 0, 4), miF = R.noise(noise, 1.1, 0, 1.1), drF = R.fbm(noise, 0.4, 70, 0.014, 0, 3);
+    const WV = wvF.row, STR = stF.row, GR = grF.row, CN = cnF.row, MI = miF.row, DR = drF.row;
+    const sand = tooth(seed + 1, ppc, 0.14), peelT = tooth(seed + 2, ppc, 0.34);
+    const pre = (yc) => { cnF(yc); miF(yc); drF(yc); if (yc >= y0 && yc < y1) { wvF(yc); stF(yc); if (yc > y1 - ch * 0.35) grF(yc); } };
     c.all((i, xc, yc, x, y) => {
-      const fine = noise(xc * 8, yc * 8) - 0.5;
+      const t1 = ((y & TM) << TS) | (x & TM), fine = sand[t1] * 0.2, grit = peelT[t1] * 0.2;
       // ---- rain hood (roof lip) ----
       if (yc >= y0 - lipH && yc < y0 && xc >= x0 - lipO && xc < xs + lipO) {
         const v = (yc - (y0 - lipH)) / lipH, ex = Math.min(xc - (x0 - lipO), xs + lipO - xc);
@@ -72,8 +78,8 @@ export const kaappi = {
         const di = Math.min(nDoor - 1, Math.floor((xc - x0) / dw)), lx = xc - x0 - di * dw, ly = yc - y0;
         const e = Math.min(lx, dw - lx), ev = Math.min(ly, ch - ly), ee = Math.min(e, ev);
         // broad waviness of the sheet (oil canning) and fine orange peel of the powder coat
-        const wav = fbm(xc * 0.018 + di * 3.3, yc * 0.022, 3) - 0.5;
-        const peel = noise(xc * 3.2, yc * 3.2) - 0.5;
+        const wav = WV[x] - 0.5;
+        const peel = grit;
         let k = 1 + wav * 0.05 + peel * 0.02 + fine * 0.012;
         let h = 1.0 + wav * 0.08 + peel * 0.006;
         c.hot[i] = HOT.box;
@@ -101,8 +107,8 @@ export const kaappi = {
           }
         }
         // rain run-off from the hood and grime that climbs from the ground
-        const st = Math.max(0, noise(xc * 0.45 + 3, yc * 0.018) - 0.66) * 1.6 * (1 - smooth(y0, y0 + ch * 0.9, yc));
-        const gr = smooth(y1 - ch * 0.35, y1, yc) * (0.08 + 0.18 * Math.max(0, fbm(xc * 0.08, yc * 0.25, 3) - 0.3)) * age;
+        const st = Math.max(0, STR[x] - 0.66) * 1.6 * (1 - smooth(y0, y0 + ch * 0.9, yc));
+        const gr = yc > y1 - ch * 0.35 ? smooth(y1 - ch * 0.35, y1, yc) * (0.08 + 0.18 * Math.max(0, GR[x] - 0.3)) * age : 0;
         const hood = yc < y0 + 6 ? (1 - (yc - y0) / 6) * 0.3 : 0; // shadow under the hood
         const grad = 1.04 - (ly / ch) * 0.08 + Math.exp(-((((xc - x0) / cw - 0.3 - ly / ch * 0.25) / 0.12) ** 2)) * 0.035; // soft sky sheen
         k *= (1 - st * 0.12 * age - gr) * (1 - hood) * grad;
@@ -113,7 +119,7 @@ export const kaappi = {
       // ---- concrete foundation under the cabinet ----
       if (yc >= y1 && xc >= foundL && xc < foundR) {
         const v = yc - y1, ex = Math.min(xc - foundL, foundR - xc);
-        const n = fbm(xc * 0.05, yc * 0.1, 3) - 0.5, grit = noise(xc * 14, yc * 14) - 0.5;
+        const n = fbm(xc * 0.05, yc * 0.1, 3) - 0.5;
         let k = 0.5 + n * 0.08 + fine * 0.05 + grit * 0.05;
         if (v < 0.8) k *= 0.55; // the cabinet's foot sits in a dark line
         else if (v < 1.8) k *= 1.18; // chamfered top edge
@@ -125,15 +131,12 @@ export const kaappi = {
         return;
       }
       // ---- cast concrete wall ----
-      const n = fbm(xc * 0.022, yc * 0.03, 4) - 0.5, grit = noise(xc * 16, yc * 16) - 0.5, mid = noise(xc * 1.1, yc * 1.1) - 0.5;
-      let k = ctone + n * 0.12 + mid * 0.03 + fine * 0.035 + grit * 0.03;
-      let h = 0.3 + mid * 0.05 + fine * 0.05 + grit * 0.04;
+      const n = CN[x] - 0.5, mid = MI[x] - 0.5, run = Math.max(0, DR[x] - 0.57) * 0.3 * (1 - yc / Hc * 0.8);
+      let k = ctone + n * 0.12 + mid * 0.03 + fine * 0.05 + grit * 0.035 - run;
+      let h = 0.3 + mid * 0.05 + fine * 0.045 + grit * 0.05;
       const bx = ((xc - bay0) % bay + bay) % bay;
-      if (bx < 0.6) { k -= 0.06; h -= 0.12; }
+      if (bx < 0.6) { k -= 0.06; h -= 0.12; } else if (bx < 1.2) k += 0.012;
       if (Math.abs(yc - pourY) < 0.5) { k -= 0.05; h -= 0.1; }
-      const bh = noise(xc * 0.75 + 31, yc * 0.75) * 0.7 + noise(xc * 2.1, yc * 2.1 + 17) * 0.3;
-      if (bh > 0.855) { const t = Math.min(1, (bh - 0.855) * 30); k -= 0.11 * t; h -= 0.2 * t; } // bug holes
-      else if (bh > 0.8) k += 0.02;
       // soft shadow the cabinet throws down and to the right, contact darkening around it
       let sh = 0;
       if (yc > y0 - lipH && xc >= xs + lipO * 0.5) sh = Math.max(sh, clamp(1 - (xc - xs) / 17) ** 1.5 * 0.5 * smooth(y0 - lipH, y0 + 4, yc));
@@ -142,7 +145,9 @@ export const kaappi = {
       k *= 1 - sh;
       c.set(i, k + cwarm, k + cwarm * 0.4, k - cwarm * 0.5);
       c.height[i] = h;
-    });
+    }, pre);
+    // bug holes of the casting, clear of the cabinet
+    pits(c, seeded(seed, 0x2f61), { n: Math.round(Wc * Hc * 0.055), r: [0.08, 0.5], depth: 0.22, dark: 0.34, ok: (x, y) => x < x0 - lipO - 1.5 || x > xs + lipO + 1.5 || y < y0 - lipH - 1 });
     // tie holes in the concrete
     const tg = range(rng, 50, 70);
     for (let tx = bay0 + tg / 2; tx < Wc; tx += tg) for (let ty = range(rng, 18, 30); ty < Hc - 15; ty += tg * 0.75) {
@@ -150,7 +155,9 @@ export const kaappi = {
       const plugged = rng() < 0.45;
       c.rect(tx - 2, ty - 2, tx + 2, ty + 2, (i, xc, yc) => {
         const d = Math.hypot(xc - tx, yc - ty);
-        if (d < 1.3) { c.mul(i, plugged ? 0.88 : 0.5 + d * 0.15); c.height[i] = plugged ? 0.26 : 0.02; }
+        if (d < 1.3) c.height[i] = plugged ? 0.26 : 0.02;
+        const a = clamp((1.3 - d) * ppc + 0.5), low = (xc - tx + yc - ty) / 2.6; // the lower right wall of the hole catches light
+        if (a > 0) c.mul(i, 1 - a * (plugged ? 0.1 + smooth(0.8, 1.3, d) * 0.12 : 0.48 - low * 0.26));
         else if (d < 1.9 && !plugged) c.mul(i, 0.94);
       });
     }
@@ -202,7 +209,7 @@ export const kaappi = {
           if (ay < 0.45 && ay > -0.55 && Math.abs(ax) < (ay + 0.55) * 0.6) { r = g = b = 0.05; hh = 1.1; }
         }
         r *= rim; g *= rim; b *= rim;
-        const wear = noise(xc * 3, yc * 3) > 0.7 ? 1.25 : 1;
+        const wear = 1 + smooth(0.62, 0.78, noise(xc * fq(3, ppc), yc * fq(3, ppc))) * 0.25;
         c.set(i, r * wear, g * wear, b * wear); c.height[i] = hh; c.hot[i] = HOT.door;
       });
     }
@@ -233,7 +240,7 @@ export const kaappi = {
       const d = nDoor - 1, pwid = 24, phg = 7.5, px = x0 + d * dw + (dw - pwid) / 2 + range(rng, -10, 10), py = y0 + vTop + vh + 4;
       c.rect(px, py, px + pwid + 0.8, py + phg + 0.8, (i, xc, yc) => {
         if (xc > px + pwid || yc > py + phg) { if (xc > px + 0.5 && yc > py + 0.5) c.mul(i, 0.75); return; }
-        const brushed = noise(xc * 0.6, yc * 9) - 0.5;
+        const brushed = noise(xc * 0.6, yc * fq(9, ppc)) - 0.5;
         const e = Math.min(xc - px, px + pwid - xc, yc - py, py + phg - yc);
         const k = (0.74 + brushed * 0.06) * (e < 0.3 ? (xc - px < 0.3 || yc - py < 0.3 ? 1.15 : 0.7) : 1);
         c.set(i, k, k * 1.01, k * 1.03); c.height[i] = 1.06; c.hot[i] = HOT.sign;
@@ -260,10 +267,10 @@ export const kaappi = {
         const ed = Math.min(sw / 2 - Math.abs(u), sh / 2 - Math.abs(v));
         // scrape marks: fine parallel scratches through and past the sticker
         const sp = (dx * Math.cos(scr) + dy * Math.sin(scr));
-        const sc = ed > -1.5 && noise(sp * 9, (dx * -Math.sin(scr) + dy * Math.cos(scr)) * 0.3 + s * 5) > 0.8;
+        const sc = ed > -1.5 && noise(sp * fq(9, ppc), (dx * -Math.sin(scr) + dy * Math.cos(scr)) * 0.3 + s * 5) > 0.8;
         if (sc) { c.mix(i, col[0] * 1.15 + 0.05, col[1] * 1.15 + 0.05, col[2] * 1.15 + 0.05, 0.4); }
         if (ed < -0.6) return;
-        if (ed < 0.2) { c.mul(i, 1 - glue * 0.8); c.hot[i] = HOT.sign; return; } // dark dirt line along the old edge
+        if (ed < 0.2) { c.mul(i, 1 - glue * 0.9 * Math.exp(-(((ed + 0.1) / 0.17) ** 2))); c.hot[i] = HOT.sign; return; } // dark dirt line along the old edge
         c.hot[i] = HOT.sign;
         const m = fbm(xc * 0.35 + s * 7, yc * 0.35, 3) + (noise(xc * 2.5, yc * 2.5) - 0.5) * 0.25;
         if (m < keep) {
@@ -272,7 +279,7 @@ export const kaappi = {
           c.mul(i, 1 - glue * 0.4);
         } else {
           // torn paper with fibres and the ghost of the print
-          const fib = 0.84 + (noise(xc * 12, yc * 12) - 0.5) * 0.1;
+          const fib = 0.86 + (noise(xc * 1.1 + s * 3, yc * 0.8) - 0.5) * 0.1 + peelT[(((i / W) | 0) & TM) << TS | ((i % W) & TM)] * 0.012;
           let pr = 0.88 * fib, pg = 0.87 * fib, pb = 0.82 * fib;
           if (print && noise(u * 0.5 + s, v * 0.5) > 0.42) { const f = 0.45 + 0.25 * noise(xc, yc); pr += (print[0] - pr) * f; pg += (print[1] - pg) * f; pb += (print[2] - pb) * f; }
           c.mix(i, pr, pg, pb, m - keep < 0.03 ? 0.6 : 0.92);
@@ -286,17 +293,21 @@ export const kaappi = {
       const len = range(rng, 4, 28);
       for (let t = 0; t < len; t += 0.3) {
         a += (rng() - 0.5) * 0.06; sx += Math.cos(a) * 0.3; sy += Math.sin(a) * 0.3;
-        const px = Math.round(sx * ppc), py = Math.round(sy * ppc);
-        if (px < 1 || py < 1 || px >= W - 1 || py >= H - 1) continue;
-        const i = py * W + px; if (c.hot[i] !== HOT.box) continue;
-        c.mix(i, 0.82, 0.83, 0.84, 0.5); c.mul(i + W, 0.92);
+        // soft splats a pixel apart, so the scratch is a line and not a row of dots
+        for (let q = Math.ceil(0.3 * ppc); q > 0; q--) {
+          const fx = (sx - Math.cos(a) * q / ppc) * ppc - 0.5, fy = (sy - Math.sin(a) * q / ppc) * ppc - 0.5, px = Math.floor(fx), py = Math.floor(fy), wx = fx - px, wy = fy - py;
+          if (px < 1 || py < 1 || px >= W - 2 || py >= H - 2) continue;
+          const i = py * W + px; if (c.hot[i] !== HOT.box) continue;
+          const fadeT = 0.55 * Math.sin(Math.PI * Math.min(1, t / len + 0.02));
+          for (let m = 0; m < 4; m++) { const w = (m & 1 ? wx : 1 - wx) * (m > 1 ? wy : 1 - wy); c.mix(i + (m & 1) + (m > 1 ? W : 0), 0.82, 0.83, 0.84, fadeT * w); }
+        }
       }
     }
     c.rect(x0, y0, x1, y1, (i, xc, yc) => {
       if (c.hot[i] !== HOT.edge && c.hot[i] !== HOT.box) return;
       const lx = (xc - x0) % dw, e = Math.min(lx, dw - lx, yc - y0, y1 - yc);
       if (e > 2.5) return;
-      const n = noise(xc * 0.9, yc * 0.9) * 0.75 + noise(xc * 6, yc * 6) * 0.25;
+      const n = noise(xc * 0.9, yc * 0.9) * 0.75 + noise(xc * fq(6, ppc), yc * fq(6, ppc)) * 0.25;
       const thr = 0.9 - (1 - e / 2.5) * 0.1 * age - smooth(y1 - 30, y1, yc) * 0.16 * age;
       if (n > thr) { const r = n > thr + 0.05; c.set(i, r ? 0.33 : 0.46, r ? 0.19 : 0.44, r ? 0.1 : 0.4); c.height[i] -= 0.04; }
     });
