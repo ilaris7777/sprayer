@@ -5,6 +5,7 @@ import { paintNow, StrokePlayer } from './painter.js';
 import { classify, measureLines } from './grade.js';
 import { PaintEngine } from '../paint/engine.js';
 import { compositeRegion } from '../render/compositor.js';
+import { cutWall } from './cutwall.js';
 
 const PLAN_PPC = 3;
 
@@ -36,8 +37,10 @@ export const regionWall = (B, ppc) => ({ id: B.wall || 'buff', W: Math.round(B.r
 // bake(spec) gives a wall or a promise of one. A lesson about the wall itself (wallFor, packs/taitavat.js) gets its own
 // pipe, lamp or ribs: the whole wall is baked and the lesson's region cut out of it.
 export async function modelWall(B, ppc, bake) {
-  if (!B.wallFor) return bake(regionWall(B, ppc));
-  return B.wallFor(ppc, await bake({ id: B.wall, W: Math.round(400 * ppc), H: Math.round(200 * ppc), ppc, seed: B.seed }));
+  const whole = () => bake({ id: B.wall, W: Math.round(400 * ppc), H: Math.round(200 * ppc), ppc, seed: B.seed ?? 7 });
+  if (B.wallFor) return B.wallFor(ppc, await whole());
+  if (B.wall === 'render' || B.wall === 'underpass') return cutWall(await whole(), B.region, ppc); // a facade or an underpass squeezed into the region would put a window or a lamp behind the letters
+  return bake(regionWall(B, ppc));
 }
 
 function snap(eng) {

@@ -104,7 +104,7 @@ function auroraBuild(word, region, o = {}) {
   const cans = [tool(o.base || 'c124', 'r18'), can(o.green || 'c138', 'soft'), can(o.violet || 'c118', 'soft'), can(o.line || WHITE, 'nyfat'), can(WHITE, 'superskinny')];
   const streak = (c) => (p) => st(c, p, { cap: 'soft', dist: 20, speed: 16, tilt: 35, tdir: -90 });
   return {
-    region, wall: o.wall || 'underpass', seed: o.seed ?? 11, cans, shapes,
+    region, wall: o.wall || 'underpass', seed: o.seed ?? 15, cans, shapes,
     data: { starPts: (Z) => pickPoints(Z.sky, 5) },
     phases: [
       { title: 'Tumma pohja telalla', goal: 'Rullaa koko alue tummaksi yötaivaaksi pystyvedoin. Revontulet hehkuvat vain tummaa vasten.',

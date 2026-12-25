@@ -103,7 +103,7 @@ await ev(() => { window.__app.ura.open(); }); await wait(900); await quiet('noth
 await ev(() => { const a = window.__app; a.setSetting('gpu', 'on'); a.gpu.apply(); }); await wait(1500);
 if (await ev(() => window.__app.gpu.on)) { await fresh('graphics card on', 900); await tool('spray'); await drag(-100, 100, 200, 140, 20); await fresh('stroke on the graphics card', 1200); await ev(() => { const a = window.__app; a.setSetting('gpu', 'off'); a.gpu.disable('testi'); }); await fresh('back on the processor', 900); } else console.log('skip graphics card');
 // lesson
-await ev(() => { window.__app.learn.start('p3-routa'); }); await wait(500);
+await ev(() => { window.__app.learn.start('p3-routa'); }); await p.waitForFunction(() => window.__app.lesson || document.querySelector('#dlgConfirm[open]'), null, { timeout: 60000 }); // painted wall: it asks first
 if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click().catch(() => {});
 await p.waitForFunction(() => window.__app.lesson?.les.id === 'p3-routa', null, { timeout: 120000 }); await wait(2500); await fresh('lesson guides', 800); await p.screenshot({ path: `${out}/tehtava.png` });
 await ev(() => { window.__app.lesson.guides = false; }); await fresh('guides off'); await ev(() => { window.__app.lesson.guides = true; }); await fresh('guides on');

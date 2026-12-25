@@ -14,7 +14,7 @@ const check = (ok, msg) => { if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'
 const ev = (f, a) => page.evaluate(f, a), wait = (ms) => page.waitForTimeout(ms), shot = (n) => page.screenshot({ path: `${out}/${n}.png` }), vis = (s) => page.locator(s).count();
 const TEST = [
   { id: 'zz-m1', chapter: 1, type: 'mentori', optional: true, lane: 'oppi', title: 'Raamin suora viiva', giver: 'raami', district: 'haarala', spot: 'haarala-paja', brief: 'Raami nojaa oveen ja osoittaa seinää.', intro: [['raami', 'Suora viiva on kuin suora puhe. Harvinainen.']], win: [['raami', 'Noin. Mä en olisi vetänyt sitä paremmin. Olisin, mutta en tänään.']], lose: [['raami', 'Tuo on enemmän aalto kuin viiva.']], fee: 5, params: { lesson: 'p1-vaaka', minScore: 65, note: 'Katso viivan loppuun, älä purkkiin.', skill: { viiva: 1 } }, reward: { money: 5, rep: 8, rel: { raami: 1 } } },
-  { id: 'zz-m2', chapter: 1, type: 'mentori', optional: true, lane: 'oppi', title: 'Hallan kylmä viiva', giver: 'halla', district: 'haarala', spot: 'haarala-paja', brief: 'Halla ei sano mitään turhaa.', intro: [['halla', 'Outline. Kerran.']], win: [['halla', 'Kelpaa.']], lose: [['halla', 'Ei.']], params: { lesson2: 't-outline', lesson: 'p2-throwup', minScore: 70, note: 'Yksi veto, ei kahta.', skill: { outline: 1 } }, reward: { money: 5, rep: 8 } },
+  { id: 'zz-m2', chapter: 1, type: 'mentori', optional: true, lane: 'oppi', title: 'Hallan kylmä viiva', giver: 'halla', district: 'haarala', spot: 'haarala-paja', brief: 'Halla ei sano mitään turhaa.', intro: [['halla', 'Outline. Kerran.']], win: [['halla', 'Kelpaa.']], lose: [['halla', 'Ei.']], params: { lesson2: 'zz-ei-ole', lesson: 'p2-throwup', minScore: 70, note: 'Yksi veto, ei kahta.', skill: { outline: 1 } }, reward: { money: 5, rep: 8 } },
   { id: 'zz-a1', chapter: 1, type: 'apurina', optional: true, lane: 'oppi', title: 'Vornan kirjaimet', giver: 'vorna', district: 'haarala', spot: 'haarala-paja', brief: 'Vorna piirtää, sinä täytät.', intro: [['vorna', 'Mä vedän rajat. Sä pysyt niiden sisällä.']], win: [['vorna', 'Mittasin. Pysyit.']], lose: [['vorna', 'Kaksi senttiä yli.']], params: { lesson: 'p2-throwup', with: 'vorna', minScore: 65, note: 'Fill tehdään reunasta keskelle.', skill: { taytto: 1 } }, reward: { money: 5, rep: 8, rel: { vorna: 1 } } },
   { id: 'zz-a2', chapter: 1, type: 'apurina', optional: true, title: 'Kaksi vaihetta', giver: 'kiisu', district: 'haarala', spot: 'haarala-paja', brief: 'Liian lyhyt jaettavaksi.', params: { lesson: 'p2-tagi', with: 'kiisu', minScore: 60 }, reward: { rep: 5 } },
   { id: 'zz-h1', chapter: 1, type: 'harjoitus', optional: true, lane: 'oppi', title: 'Aamujumppa', giver: 'raami', district: 'haarala', spot: 'haarala-paja', brief: 'Kaksi toistoa ennen kahvia.', win: [['raami', 'Käsi heräsi. Mä en vielä.']], params: { lessons: ['t-vaaka', 't-olematon', 't-pysty'], min: 6 }, reward: { money: 2, rep: 3 } },
@@ -28,14 +28,16 @@ async function boot(fresh = true, more = '') {
 async function scenes() { while (await vis('.ura-scene[open]')) { await page.locator('.ura-scene .btn').first().click(); await wait(60); } }
 const lesson = () => page.waitForFunction(() => window.__app.lesson && window.__app.ura.runner.active, null, { timeout: 120000 });
 const start = async (id) => { await ev((id) => { window.__app.ura.debug.start(id); }, id); await wait(300); if (await vis('#dlgConfirm[open]')) await page.locator('#dlgConfirm .accent').first().click(); await lesson(); await wait(300); };
+const lessonIs = (id) => page.waitForFunction((id) => window.__app.lesson?.les.id === id, id, { timeout: 60000 }).then(() => true, () => false); // the next lesson bakes its wall first
 const st = (id) => ev((id) => { const c = window.__app.ura.career, m = c.ms(id); return { st: m.st, done: m.done, best: m.best, money: c.money, rep: c.rep, aborted: c.d.stats.aborted, skills: { ...c.d.skills }, notes: c.d.notes.length, active: !!window.__app.ura.runner.active, lesson: !!window.__app.lesson, hub: window.__app.ura.hub.visible, learn: !document.querySelector('#learn').hidden, side: document.querySelectorAll('.taidot-vieressa').length }; }, id);
 // paint a part of the open phase with the lesson's own model (as the player) and hand it in with Enter, like the player does
 const phase = async ({ frac = 1, pick = 'next', name = '' } = {}) => {
-  const score = await ev(async (frac) => {
+  await ev(async (frac) => {
     const { paintNow } = await import('/js/lessons/painter.js'), a = window.__app, c = a.lesson; c.auto = true;
     if (frac >= 1) a.learn._auto(); else { const st = a.learn._phaseStrokes(c.p, c.phase); a.eng.now += 30; c.shakeAtFirst = 1; paintNow(a.eng, st.slice(0, Math.max(1, Math.round(st.length * frac))), c.p.B.cans, { settle: 300, log: a.slog }); a.rebuildMasks(false, true); a.fullRedraw = true; }
-    a.learn.key('Enter'); return a.lesson.last?.score;
+    a.learn.key('Enter');
   }, frac);
+  await page.waitForSelector('#dlgResult[open]', { timeout: 60000 }); const score = await ev(() => window.__app.lesson?.last?.score); // the grade comes a moment later, behind a veil on a slow machine
   await wait(700); const said = await ev(() => document.querySelector('#dlgResult .taidot-sanoo p')?.textContent || ''); if (name) await shot(name);
   await ev((v) => document.querySelector('#dlgResult').close(v), pick); await wait(500); return { score, said };
 };
@@ -45,7 +47,7 @@ const say = () => ev(() => document.querySelector('.taidot-vieressa.puhuu p')?.t
 
 if (want('tyypit')) {
   await boot(); let s, t; const m0 = await st('zz-m1');
-  await start('zz-m1'); await wait(500); const hello = await say(); await shot('m1-1-vieressa'); s = await st('zz-m1');
+  await start('zz-m1'); await page.waitForSelector('.taidot-vieressa.puhuu p', { timeout: 30000 }).catch(() => {}); const hello = await say(); await shot('m1-1-vieressa'); s = await st('zz-m1');
   check(s.active && s.lesson && !s.hub && s.side === 1 && hello.length > 5 && s.money === m0.money, `mentori: lesson open, the person beside says "${hello}", no fee`);
   t = await phase({ name: 'm1-2-vaihe' }); check(t.score >= 65 && t.said, `mentori: ${t.score} points, coach says "${t.said}"`);
   t = await closeResult('m1-3-tulos'); s = await st('zz-m1');
@@ -63,11 +65,11 @@ if (want('tyypit')) {
   await start('zz-m2'); await ev(() => document.querySelector('#lessonCard .btn[data-quit], #lessonCard .lquit')?.click() ?? window.__app.learn.quit(true)); await wait(800); s = await st('zz-m2');
   check(s.st === 'open' && s.hub && !s.learn && !s.active, 'the lesson card\'s own quit returns to the career');
 
-  const h0 = await st('zz-h1'); await start('zz-h1'); await wait(300); check((await ev(() => window.__app.lesson.les.id)) === 't-vaaka', 'harjoitus: first drill'); await phase({ frac: 0.2 }); await wait(700); await lesson();
-  check((await ev(() => window.__app.lesson.les.id)) === 't-pysty', 'harjoitus: the unknown id is skipped, second drill'); await phase(); await wait(600);
-  if (await vis('.taidot-puhe[open]')) { await shot('h1-1-puhe'); await page.locator('.taidot-puhe [data-id="again"]').click(); await wait(700); await lesson(); check((await ev(() => window.__app.lesson.les.id)) === 't-vaaka', 'only the weakest drill again'); await phase(); }
+  const h0 = await st('zz-h1'); await start('zz-h1'); await wait(300); check((await ev(() => window.__app.lesson.les.id)) === 't-vaaka', 'harjoitus: first drill'); await phase({ frac: 0.2 });
+  check(await lessonIs('t-pysty'), 'harjoitus: the unknown id is skipped, second drill'); await phase(); await wait(600);
+  if (await vis('.taidot-puhe[open]')) { await shot('h1-1-puhe'); await page.locator('.taidot-puhe [data-id="again"]').click(); await wait(700); check(await lessonIs('t-vaaka'), 'only the weakest drill again'); await phase(); }
   t = await closeResult('h1-2-tulos'); s = await st('zz-h1'); check(s.st === 'done' && s.best > 0 && s.money > h0.money, `harjoitus win ${s.best}`); console.log(`     ${t.slice(0, 420)}`);
-  await start('zz-h1'); await phase(); await wait(700); await lesson(); await phase(); t = await closeResult(); s = await st('zz-h1'); check(s.done === 2 && /ennäty/i.test(t), `repeat: ${t.slice(0, 260)}`);
+  await start('zz-h1'); await phase(); await lessonIs('t-pysty'); await wait(300); await phase(); t = await closeResult(); s = await st('zz-h1'); check(s.done === 2 && /ennäty/i.test(t), `repeat: ${t.slice(0, 260)}`);
 }
 if (want('jako')) {
   await boot(); let s, t; const m0 = await st('zz-a1');

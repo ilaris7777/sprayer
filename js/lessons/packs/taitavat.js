@@ -3,6 +3,7 @@
 // a small palette, one direction of light, a paint budget and the clock.
 import { K } from '../catalog.js';
 import { bakeWall, SURFACE_BY_ID } from '../../surfaces/index.js';
+import { cutWall } from '../cutwall.js';
 
 // ---------- helpers ----------
 // The model picture and the thumbnail are painted on the same piece of wall the player gets, because the pipe, the lamp,
@@ -10,14 +11,7 @@ import { bakeWall, SURFACE_BY_ID } from '../../surfaces/index.js';
 const wallFor = (id, seed, region) => (ppc, live) => {
   const same = live && live.id === id && live.seed === seed && live.ppc === ppc;
   const w = same ? live : bakeWall(SURFACE_BY_ID[id], Math.round(400 * ppc), Math.round(200 * ppc), ppc, seed);
-  const x0 = Math.round(region.x * ppc), y0 = Math.round(region.y * ppc), W = Math.round(region.w * ppc), H = Math.round(region.h * ppc), N = w.W * w.H, out = { ...w, W, H };
-  for (const [k, a] of Object.entries(w)) {
-    if (!ArrayBuffer.isView(a) || a.length % N) continue; // per-pixel layers: height, light, grain, hotspots
-    const n = a.length / N, b = new a.constructor(W * H * n);
-    for (let y = 0; y < H; y++) { const s = ((y0 + y) * w.W + x0) * n; b.set(a.subarray(s, s + W * n), y * W * n); }
-    out[k] = b;
-  }
-  return out;
+  return cutWall(w, region, ppc);
 };
 const onWall = (wall, seed, region) => ({ region, wall, seed, wallFor: wallFor(wall, seed, region) });
 // prep painting with crisp edges: tape around the shape S, spray its raster R solid, peel

@@ -280,17 +280,18 @@ export function createLearn(app, view, actions) {
       parts.push(pr);
     }
     if (c.helping) return helperCard(c, parts); // a helper paints this phase
+    const body = [], again = !app.demo && !c.demoDone; // the middle scrolls, the buttons under it always stay in sight
     if (!c.min) {
-      parts.push(el('h4', '', `${n > 1 ? `Vaihe ${c.phase + 1}/${n}: ` : ''}${ph.title}`), el('p', 'goal', ph.goal));
+      body.push(el('h4', '', `${n > 1 ? `Vaihe ${c.phase + 1}/${n}: ` : ''}${ph.title}`), el('p', 'goal', ph.goal));
       if (p.images?.[c.phase]) {
         const fig = el('figure', 'lmodel');
         const im = p.images[c.phase]; const cv = document.createElement('canvas'); cv.width = 300; cv.height = Math.round(300 * im.height / im.width);
         cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
         fig.append(cv, el('figcaption', 'muted small', 'Mallikuva: tähän pyritään (M näyttää seinällä)'));
-        parts.push(fig);
+        body.push(fig);
       }
-      const ol = el('ol', 'lsteps'); for (const s of ph.steps || []) ol.append(el('li', '', s)); parts.push(ol);
-      if (ph.tips?.length) { const t = el('div', 'ltips'); for (const s of ph.tips) t.append(el('p', '', s)); parts.push(t); }
+      const ol = el('ol', 'lsteps'); for (const s of ph.steps || []) ol.append(el('li', '', s)); body.push(ol);
+      if (ph.tips?.length) { const t = el('div', 'ltips'); for (const s of ph.tips) t.append(el('p', '', s)); body.push(t); }
       const cans = el('div', 'lcans');
       B.cans.forEach((cn, i) => {
         const col = COLOR_BY_ID[cn.colorId];
@@ -299,24 +300,27 @@ export function createLearn(app, view, actions) {
         b.onclick = () => app.selectCan(i);
         cans.append(b);
       });
-      parts.push(el('div', 'lbl', 'Tehtävän purkit (1–0)'), cans);
+      body.push(el('div', 'lbl', 'Tehtävän purkit (1–0)'), cans);
     }
-    const row = el('div', 'lbtns');
-    if (app.demo) {
-      const b = el('button', 'btn', 'Pysäytä malli'); b.onclick = () => { c.demoAuto = false; stopDemo(); renderCard(); }; row.append(b);
-      const sl = el('button', 'btn ghost', c.rate === 0.5 ? 'Normaali nopeus' : 'Hidasta ½×'); sl.onclick = () => { c.rate = c.rate === 0.5 ? 1 : 0.5; renderCard(); }; row.append(sl);
-      const ff = el('button', 'btn ghost', 'Pikakelaa'); ff.onclick = () => { c.ffNow = true; }; row.append(ff);
+    const btn = (cls, text, fn, title) => { const b = el('button', `btn ${cls}`.trim(), text); if (title) b.title = title; b.onclick = fn; return b; };
+    if (!c.min) {
+      const more = el('details', 'lmore'), opts = el('div', 'lopts'); more.open = !!c.more; more.ontoggle = () => { c.more = more.open; };
+      opts.append(btn('ghost', c.guides ? 'Ohjeviivat pois (O)' : 'Ohjeviivat (O)', () => toggleGuides()));
+      opts.append(btn('ghost', `Automaattimalli: ${app.settings.autoDemo !== false ? 'päällä' : 'pois'}`, () => { app.setSetting('autoDemo', app.settings.autoDemo === false); renderCard(); }, 'Näytetäänkö malli automaattisesti jokaisen vaiheen alussa'));
+      more.append(el('summary', '', 'Lisää'), opts); body.push(more);
+      const mid = el('div', 'lcbody'); mid.append(...body); parts.push(mid);
     }
-    else if (c.demoDone) { const b = el('button', 'btn accent', 'Pyyhi malli ja kokeile'); b.onclick = clearDemo; row.append(b); }
-    else { const b = el('button', 'btn', 'Katso malli uudelleen'); b.title = 'Malli maalaa vaiheen seinälle oikealla nopeudella. Pyyhit sen pois ennen omaa yritystä.'; b.onclick = () => playDemo(false); row.append(b); }
-    const ad = el('button', 'btn ghost small', `Automaattimalli: ${app.settings.autoDemo !== false ? 'päällä' : 'pois'}`); ad.title = 'Näytetäänkö malli automaattisesti jokaisen vaiheen alussa'; ad.onclick = () => { app.setSetting('autoDemo', app.settings.autoDemo === false); renderCard(); }; row.append(ad);
-    const g = el('button', 'btn ghost', c.guides ? 'Ohjeviivat pois (O)' : 'Ohjeviivat (O)'); g.onclick = () => toggleGuides(); row.append(g);
-    const r = el('button', 'btn ghost', 'Aloita vaihe alusta'); r.onclick = restartPhase; row.append(r);
-    const ev = el('button', 'btn accent', 'Arvioi (Enter)'); ev.onclick = evaluate; ev.disabled = !!app.demo || c.demoDone; row.append(ev);
-    const q = el('button', 'btn ghost', 'Lopeta'); q.onclick = () => quit(true); row.append(q);
-    parts.push(row);
-    card.replaceChildren(...parts);
-    if (c.shownPhase !== c.phase) { card.scrollTop = 0; c.shownPhase = c.phase; }
+    const foot = el('div', 'lfootr'), row = el('div', 'lbtns'), row2 = el('div', 'lbtns');
+    if (app.demo) row.append(btn('', 'Pysäytä malli', () => { c.demoAuto = false; stopDemo(); renderCard(); }), btn('ghost', 'Pikakelaa', () => { c.ffNow = true; }));
+    else if (c.demoDone) row.append(btn('accent', 'Pyyhi malli ja kokeile', clearDemo));
+    else row.append(btn('', 'Katso malli', () => playDemo(false), 'Malli maalaa vaiheen seinälle oikealla nopeudella. Pyyhit sen pois ennen omaa yritystä.'), btn('accent', 'Arvioi (Enter)', evaluate));
+    if (app.demo) row2.append(btn('ghost', c.rate === 0.5 ? 'Normaali nopeus' : 'Hidasta ½×', () => { c.rate = c.rate === 0.5 ? 1 : 0.5; renderCard(); }));
+    else if (again) row2.append(btn('ghost', 'Aloita vaihe alusta', restartPhase));
+    row2.append(btn('ghost', 'Lopeta', () => quit(true)));
+    foot.append(row, row2); parts.push(foot);
+    const old = card.querySelector('.lcbody'), at = old && c.shownPhase === c.phase ? old.scrollTop : 0;
+    card.replaceChildren(...parts); c.shownPhase = c.phase;
+    const now = card.querySelector('.lcbody'); if (now && at) now.scrollTop = at;
     markCans();
   }
   function markCans() { for (const b of card.querySelectorAll('.lcan')) b.setAttribute('aria-pressed', String(+b.dataset.i === app.sel)); }
@@ -378,7 +382,7 @@ export function createLearn(app, view, actions) {
     parts.push(el('h4', '', `${c.helper.name} maalaa: ${ph.title}`), el('p', 'goal', 'Katso, missä järjestyksessä vedot tulevat ja milloin käsi hidastaa. Sinun vuorosi tulee kohta.'));
     const btn = (t, f) => { const b = el('button', 'btn ghost', t); b.onclick = f; row.append(b); };
     btn('Pikakelaa', () => { c.ffNow = true; }); btn(c.rate === 0.5 ? 'Normaali nopeus' : 'Hidasta ½×', () => { c.rate = c.rate === 0.5 ? 1 : 0.5; renderCard(); }); btn('Lopeta', () => quit(true));
-    parts.push(row); card.replaceChildren(...parts); c.shownPhase = c.phase;
+    const foot = el('div', 'lfootr'); foot.append(row); parts.push(foot); card.replaceChildren(...parts); c.shownPhase = c.phase;
   }
   // the mean of the player's own phases; a shared wall is not saved as the player's lesson result
   function finishShared(c) {
@@ -496,7 +500,7 @@ export function createLearn(app, view, actions) {
     if (s >= 88) return 'Erinomainen. Tämä tekniikka on hallussa.';
     if (s >= 70) return 'Hyvä. Pienet viilaukset vielä, katso palkit.';
     if (s >= 50) return 'Hyväksytty. Harjoittele heikointa kohtaa ja yritä uudelleen.';
-    return 'Ei vielä. Katso malli (Katso malli) ja yritä uudelleen rauhassa.';
+    return 'Ei vielä. Katso malli ja yritä uudelleen rauhassa.';
   }
 
   function quit(toList) {

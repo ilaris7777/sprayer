@@ -51,7 +51,7 @@ if (parts.some((x) => ['studio', 'lesson', 'paint', 'move'].includes(x))) {
   await p.close();
 }
 if (parts.some((x) => ['menu', 'hub'].includes(x))) {
-  const S = await open(''), { p } = S; await p.waitForFunction(() => window.__app.menuEng, null, { timeout: 180000 }).catch(() => {}); await p.waitForTimeout(3000);
+  const S = await open(''), { p } = S; await p.waitForFunction(() => window.__app.menuBg?.ready, null, { timeout: 180000 }).catch(() => {}); await p.waitForTimeout(3000);
   if (parts.includes('menu')) await measure(S, 'main menu');
   if (parts.includes('hub')) {
     await p.evaluate(() => { const u = window.__app.ura; u.open(); u.debug.newCareer('TESTI'); }); await p.waitForTimeout(1500); for (let i = 0; i < 30 && await p.locator('.ura-scene[open]').count(); i++) { await p.locator('.ura-scene[open] .btn').last().click().catch(() => {}); await p.waitForTimeout(80); } await p.waitForTimeout(3000);

@@ -366,7 +366,7 @@ function rawBuild(word, region) {
   const spat = L.letters.flatMap((l, i) => { const x = (l.x0 + l.x1) / 2; return [[x + (i % 2 ? 9 : -9), top.y - 4], [x + (i % 2 ? -12 : 12), top.y + top.h + 6]]; });
   const shapes = { body: Sh.stroke(L.strokes, 9), all: Sh.grow(Sh.stroke(spiky, 9), 8) };
   return {
-    region, wall: 'render', seed: 12, cans: [can(BLACK, 'nyfat'), can(BLACK, 'needle')], shapes, data: { spat },
+    region, wall: 'render', seed: 67, cans: [can(BLACK, 'nyfat'), can(BLACK, 'needle')], shapes, data: { spat },
     phases: [
       { title: 'Rungot nopeasti', goal: 'Rungot lyhyinä, nopeina vetoina läheltä. Jokainen veto päättyy piikkiin: vedä yli ja nosta purkki lopussa.',
         steps: ['NY Fat, aloita noin 12 cm', 'Nopea, vihainen liike – 40 cm/s tai enemmän', 'Vedon lopussa purkki lähelle (W) ja vauhti ylös: piikki'],
@@ -968,7 +968,7 @@ export const LESSONS = [
       const all = Sh.rect(r.x, r.y, r.w, r.h), lowR = { x: r.x, y: r.y + r.h * 0.62, w: r.w, h: r.h * 0.38 };
       const low = Sh.rect(lowR.x, lowR.y, lowR.w, lowR.h), up = Sh.rect(r.x, r.y, r.w, r.h * 0.58);
       return {
-        region, wall: 'underpass', seed: 7, cans: [tool('c126', 'r18'), tool('c128', 'r18')],
+        region, wall: 'underpass', seed: 8, cans: [tool('c126', 'r18'), tool('c128', 'r18')],
         shapes: { all, gall: Sh.grow(all, 3.5), low, glow: Sh.grow(low, 3.5), up },
         phases: [
           { title: 'Pohjamaalaus', goal: 'Rullaa koko alue siniseksi pystyvedoin. Emulsio peittää yhdellä vedolla, kun telassa on maalia.',
@@ -1399,7 +1399,7 @@ function pichoBuild(word, region) {
   const ticks = L.letters.map((lt) => { const top = lt.strokes.flat().reduce((m, p) => (p[1] < m[1] ? p : m)); return [[top[0] - 3, top[1] - 1], [top[0] + 3, top[1] - 6]]; });
   const base = [[L.letters[0].x0 - 4, L.letters[0].strokes.flat().reduce((m, p) => Math.max(m, p[1]), 0) + 6], [L.letters[L.letters.length - 1].x1 + 4, L.letters[0].strokes.flat().reduce((m, p) => Math.max(m, p[1]), 0) + 6]];
   return {
-    region, wall: 'render', seed: 5, cans: [can(BLACK, 'skinny')], shapes: { a: Sh.stroke(L.strokes, 8), b: Sh.stroke([...ticks, base], 11) },
+    region, wall: 'render', seed: 67, cans: [can(BLACK, 'skinny')], shapes: { a: Sh.stroke(L.strokes, 8), b: Sh.stroke([...ticks, base], 11) },
     phases: [
       { title: 'Korkeat kirjaimet', goal: 'Ohuet, korkeat ja kulmikkaat kirjaimet. Rungot pitkiä ja suoria, kaaret kapeita.', steps: ['Skinny, 8–10 cm', 'Pitkät pystyvedot yhdellä liikkeellä', 'Kirjaimet tiiviisti vierekkäin'], tips: ['Tyyli syntyi seinäkirjoituksena: kirjainten rytmi on tärkeämpi kuin luettavuus.'],
         show: { lines: [{ polys: L.strokes, can: 0 }] }, model: () => L.strokes.map((p) => st(0, p, { cap: 'skinny', dist: 9, speed: 26 })),
@@ -1494,7 +1494,7 @@ function rollerBuild(word, region, o = {}) {
       show: { zones: [['outline', 1]] }, model: (Z) => brushTrace(Z.olc, 1, { speed: 16 }),
       checks: [{ type: 'cover', zone: 'outline', color: 1, need: 0.7, w: 3, label: 'Outline' }, { type: 'cover', zone: 'core', color: 0, need: 0.8, label: 'Kirjaimet ehjinä' }, { type: 'clean', allow: 'g2outer', base: 'outline', color: 1, tol: 0.35 }] },
   ];
-  return { region, wall: o.wall || 'underpass', seed: 3, cans, shapes, phases };
+  return { region, wall: o.wall || 'underpass', seed: 18, cans, shapes, phases };
 }
 // Brush outline on a sprayed throw-up, then small brush lettering under it.
 function brushBuild(word, region) {
@@ -1585,7 +1585,7 @@ function muralBuild(region, o = {}) {
       model: (Z, D) => [...traceS(Z.hlc, 6, { cap: 'superskinny', dist: 7, speed: 20 }), ...starS(D.starPts, 6)],
       checks: [{ type: 'cover', zone: 'hl', color: 6, need: 0.12, w: 2, label: 'Valoviiva' }, { type: 'dots', points: 'starPts', color: 6, r: 1.6, label: 'Kiillot' }, { type: 'clean', allow: 'gbody', base: 'hl', color: 6, tol: 0.8 }, { type: 'drips', max: 1 }] },
   ];
-  return { region, wall: o.wall || 'underpass', seed: o.seed ?? 9, cans, shapes, data: { pupils, starPts: (Z) => pickPoints(Z.hl, 2) }, phases };
+  return { region, wall: o.wall || 'underpass', seed: o.seed ?? 19, cans, shapes, data: { pupils, starPts: (Z) => pickPoints(Z.hl, 2) }, phases };
 }
 function tagBuild(word, region) {
   const top = { x: region.x + 20, y: region.y + 10, w: region.w - 40, h: 46 }, bot = { ...top, y: region.y + 64 };

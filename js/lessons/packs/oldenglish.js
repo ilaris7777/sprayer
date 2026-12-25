@@ -138,7 +138,7 @@ export default {
   ],
   styles: [
     { id: 's-oldenglish', track: 'style', title: 'Old English', short: 'Oma nimi goottilaisin kirjaimin, nimilista ja varjo.',
-      build: (ctx) => oldEnglishBuild(ctx.word, ['AINO', 'OTSO', 'VEERA'], ctx.word, K.box(260, 140), { seed: 33, wall: 'render' }) },
+      build: (ctx) => oldEnglishBuild(ctx.word, ['AINO', 'OTSO', 'VEERA'], ctx.word, K.box(260, 140), { seed: 67, wall: 'render' }) },
   ],
   after: { 'p2-calli': ['p2-oldenglish'] },
   styleAfter: { 's-calli': ['s-oldenglish'] },

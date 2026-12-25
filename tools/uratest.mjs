@@ -63,10 +63,10 @@ async function stroke(pts, ms) {
   for (let i = 1; i <= steps; i++) { const u = i / steps * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), f = u - k; const [x0, y0] = pts[k], [x1, y1] = pts[k + 1]; await page.mouse.move(W(x0 + (x1 - x0) * f), H(y0 + (y1 - y0) * f)); await page.waitForTimeout(ms / steps); }
   await page.mouse.up();
 }
-await stroke([[0.25, 0.35], [0.3, 0.65], [0.38, 0.35], [0.44, 0.65], [0.52, 0.35]], 2500);
-await stroke([[0.55, 0.35], [0.58, 0.66], [0.66, 0.4], [0.72, 0.66]], 2200);
+await stroke([[0.25, 0.35], [0.3, 0.65], [0.38, 0.35], [0.44, 0.65], [0.52, 0.35]], 5200);
+await stroke([[0.55, 0.35], [0.58, 0.66], [0.66, 0.4], [0.72, 0.66]], 4600);
 await page.keyboard.press('Digit2');
-await stroke([[0.24, 0.3], [0.74, 0.3], [0.74, 0.7], [0.24, 0.7], [0.24, 0.3]], 2600);
+await stroke([[0.24, 0.3], [0.74, 0.3], [0.74, 0.7], [0.24, 0.7], [0.24, 0.3]], 6000);
 await page.waitForTimeout(800);
 const used = await page.evaluate(() => Math.round(window.__app.ura.runner.active?.ml || 0));
 check(used > 5, `paint used during the piece: ${used} ml`);
