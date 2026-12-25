@@ -32,7 +32,7 @@ export function createRef(app, view, actions, book) {
     g.globalCompositeOperation = 'source-in'; g.fillStyle = t === 'light' ? '#f4f1ea' : '#4fb0ff'; g.fillRect(0, 0, c.width, c.height);
     return (ref.variants[t] = c);
   }
-  const persist = () => save('bbref', 1, ref ? { id: ref.id, on: ref.on, alpha: ref.alpha, tint: ref.tint, wCm: ref.wCm, cx: ref.cx, cy: ref.cy, min: !!ref.min } : null);
+  const persist = () => { view.invalidate?.(); save('bbref', 1, ref ? { id: ref.id, on: ref.on, alpha: ref.alpha, tint: ref.tint, wCm: ref.wCm, cx: ref.cx, cy: ref.cy, min: !!ref.min } : null); }; // [nakyma] the wall layer is drawn again
 
   // ---- placement ----
   function viewCenter() {

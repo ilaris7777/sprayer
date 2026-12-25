@@ -9,55 +9,123 @@ const TAPE = 'rgba(226,208,158,0.95)', CARD = 'rgba(158,117,72,0.95)', STEN = 'r
 
 // The mark one short burst would leave, drawn from the very same pattern the
 // engine sprays (cap, distance, tilt, calligraphy angle), in the can's colour.
+// Built on a small grid (at most 128 x 128) and scaled up when it is drawn: under 2 ms at any cap and zoom.
 // two slots: the player's reticle and the model's virtual hand
-const fpSlots = [{ key: '', cv: null, off: 0 }, { key: '', cv: null, off: 0 }];
+const FP_SIZES = [24, 32, 48, 64, 96, 128], FP_MAX = 128 * 128;
+const fpGrid = new Float32Array(FP_MAX), fpTmp = new Float32Array(FP_MAX), fpSm = [0, 0, 1, 0], fpOpt = { tilt: 0, tiltDir: 0, angle: 0, scale: 1 };
+const fpSlots = [0, 1].map(() => ({ cap: null, d: -1, tilt: 0, dir: 0, ang: 0, hex: '', cv: null, img: null, N: 0, cm: 1, shape: null }));
+// sliding box blur, one direction at a time (the same result as a square window)
+function boxBlur(src, dst, N, rad, step, line) {
+  for (let l = 0; l < N; l++) {
+    const o = l * line; let a = 0;
+    for (let i = 0; i < rad; i++) a += src[o + i * step];
+    for (let i = 0; i < N; i++) {
+      if (i + rad < N) a += src[o + (i + rad) * step];
+      if (i - rad > 0) a -= src[o + (i - rad - 1) * step];
+      dst[o + i * step] = a;
+    }
+  }
+}
 function footprint(cap, dist, tilt, tiltDir, angle, pxPerCm, hex, slot = 0) {
-  const key = `${cap.id}|${dist.toFixed(1)}|${tilt.toFixed(2)}|${tiltDir.toFixed(2)}|${angle.toFixed(2)}|${pxPerCm.toFixed(2)}|${hex}`;
-  const fpCache = fpSlots[slot];
-  if (fpCache.key === key) return fpCache;
-  const pat = sprayPattern(cap, dist, { tilt, tiltDir, angle, scale: pxPerCm });
-  const half = Math.min(260, Math.ceil(pat.R * pxPerCm * 3.2) + 4), N = half * 2;
-  const grid = new Float32Array(N * N), rng = mulberry32(7), gauss = makeGauss(rng), sm = [0, 0, 1, 0];
-  const n = 5000;
-  for (let k = 0; k < n; k++) {
+  const f = fpSlots[slot], W = capWidth(cap, dist);
+  const d = Math.round(dist * 2) / 2, ti = Math.round(tilt * 50), di = tilt > 0.01 ? Math.round(tiltDir * 40) : 0, an = Math.round(angle * 100);
+  // px the mark needs on screen; the next size up is enough, more only costs time
+  const need = W * pxPerCm * 3.2 + 8; let N = 128;
+  for (let i = 0; i < FP_SIZES.length; i++) if (FP_SIZES[i] >= need) { N = FP_SIZES[i]; break; }
+  f.k = W / capWidth(cap, d); // between two half centimetres the picture is only stretched
+  if (f.cap === cap && f.d === d && f.tilt === ti && f.dir === di && f.ang === an && f.hex === hex && f.N === N) return f;
+  fpOpt.tilt = ti / 50; fpOpt.tiltDir = di / 40; fpOpt.angle = an / 100;
+  const half = N / 2, gs = fpOpt.scale = (half - 4) / (capWidth(cap, d) / 2 * 3.2);
+  const pat = sprayPattern(cap, d, fpOpt), n2 = N * N, rng = mulberry32(7), gauss = makeGauss(rng), sm = fpSm;
+  fpGrid.fill(0, 0, n2);
+  for (let k = 0; k < 5000; k++) {
     pat.sample(rng, gauss, sm);
     const x = Math.round(sm[0] + half), y = Math.round(sm[1] + half);
-    if (x >= 0 && y >= 0 && x < N && y < N) grid[y * N + x] += sm[2];
+    if (x >= 0 && y >= 0 && x < N && y < N) fpGrid[y * N + x] += sm[2];
   }
   // light blur so the density reads as a shape, then map to opacity
-  const b = new Float32Array(N * N), rad = Math.max(1, Math.round(N / 70));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let a = 0; for (let dy = -rad; dy <= rad; dy++) { const yy = y + dy; if (yy < 0 || yy >= N) continue; for (let dx = -rad; dx <= rad; dx++) { const xx = x + dx; if (xx >= 0 && xx < N) a += grid[yy * N + xx]; } } b[y * N + x] = a; }
-  let mx = 0; for (let i = 0; i < b.length; i++) if (b[i] > mx) mx = b[i];
-  const cv = fpCache.cv && fpCache.cv.width === N ? fpCache.cv : document.createElement('canvas'); cv.width = N; cv.height = N;
-  const g = cv.getContext('2d'), img = g.createImageData(N, N);
-  const r = parseInt(hex.slice(1, 3), 16), gg = parseInt(hex.slice(3, 5), 16), bb = parseInt(hex.slice(5, 7), 16);
-  for (let i = 0; i < b.length; i++) { const v = b[i] / (mx || 1); const al = 1 - Math.exp(-v * 3.2); img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = bb; img.data[i * 4 + 3] = al * 200; }
-  g.putImageData(img, 0, 0);
-  Object.assign(fpCache, { key, cv, off: half, shape: pat.shape });
-  return fpCache;
+  const rad = Math.max(1, Math.round(N / 70));
+  boxBlur(fpGrid, fpTmp, N, rad, 1, N); boxBlur(fpTmp, fpGrid, N, rad, N, 1);
+  let mx = 0; for (let i = 0; i < n2; i++) if (fpGrid[i] > mx) mx = fpGrid[i];
+  if (!f.cv) f.cv = document.createElement('canvas');
+  const g = f.cv.getContext('2d');
+  if (f.cv.width !== N || !f.img || f.img.width !== N) { f.cv.width = f.cv.height = N; f.img = g.createImageData(N, N); }
+  const r = parseInt(hex.slice(1, 3), 16), gg = parseInt(hex.slice(3, 5), 16), bb = parseInt(hex.slice(5, 7), 16), px = f.img.data, q = -3.2 / (mx || 1);
+  for (let i = 0, o = 0; i < n2; i++, o += 4) { const v = fpGrid[i]; px[o] = r; px[o + 1] = gg; px[o + 2] = bb; px[o + 3] = v > 0 ? (1 - Math.exp(v * q)) * 200 : 0; }
+  g.putImageData(f.img, 0, 0);
+  f.cap = cap; f.d = d; f.tilt = ti; f.dir = di; f.ang = an; f.hex = hex; f.N = N; f.cm = half / gs; f.shape = pat.shape;
+  return f;
 }
+const stampFootprint = (ctx, f, x, y, pxPerCm) => { const h = f.cm * f.k * pxPerCm; ctx.imageSmoothingEnabled = true; ctx.drawImage(f.cv, x - h, y - h, h * 2, h * 2); };
 
-// Draws the composited wall, mask handles, previews and the spray HUD.
+// screens that hide the whole wall: nothing is drawn under them (app.overlay ids, see also covered())
+const COVERS = new Set(['menu', 'gallery', 'spots', 'learn', 'achv', 'bbook']);
+const NW = 28, NR = 26, NG = 6; // compared fields: numbers and references of the top layer, references of the guides
+const EDGE = 78, BLEED = 46;    // the wall's drop shadow: how far it reaches outside and under the wall's edge (device px)
+
+// Draws the composited wall, mask handles, previews and the spray HUD on two canvases:
+//  - #view, the wall layer: wall, shadow, feature pictures on the wall (extDraw) and lesson guides
+//  - #viewTop, the top layer: reticle, mask handles, snap marks, peels, battle and jam marks, virtual hands
+// A layer is drawn only when something on it changed. Paint, the zoom, the lesson, the cursor and the tools are noticed
+// by themselves; anything else that changes the picture calls view.invalidate(). As a safety net the wall is
+// drawn at least once a second and the top layer twice.
 export class View {
   constructor(app, canvas, mini) {
     this.app = app; this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this.top = document.createElement('canvas'); this.top.id = 'viewTop'; this.top.setAttribute('aria-hidden', 'true');
+    this.top.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    canvas.after(this.top); this.octx = this.top.getContext('2d');
     this.mini = mini; this.mctx = mini.getContext('2d');
-    this.comp = null; this.cctx = null; this.img = null; this.frame = 0;
-    this.cssW = 1; this.cssH = 1;
+    this._comp = null; this.cctx = null; this.img = null;
+    this.cssW = 1; this.cssH = 1; this.k = 1;
+    this.wallAll = this.topAll = this.miniDirty = true; // what has to be drawn again
+    this.rects = new Int32Array(8 * 4); this.nRects = 0;  // changed parts of the wall layer (device px: x0 y0 x1 y1)
+    this.at = { s: 0, ox: 0, oy: 0, comp: null };        // the zoom the wall layer was drawn with
+    this.N = new Float64Array(NW); this.N0 = new Float64Array(NW); this.R = new Array(NR).fill(null); this.R0 = new Array(NR).fill(null);
+    this.G = new Array(NG).fill(null); this.G0 = new Array(NG).fill(null);
+    this.wallT = this.topT = this.miniT = this.flushT = this.lastT = this.hotT = 0;
+    this.battle0 = null; this.wasCovered = false; this.beat = true; // beat: the safety redraws (the stale test turns them off)
+    this.stats = { wall: 0, part: 0, over: 0 };          // drawn frames, for the measuring tools
+    this.dialogs = document.getElementsByTagName('dialog'); this.ends = document.getElementsByClassName('ura-end');
+    this.watch();
   }
+  // everything may have changed: draw both layers on the next frame
+  invalidate() { this.wallAll = this.topAll = true; }
+  watch() {
+    const app = this.app;
+    app.on((w) => {
+      if (typeof w === 'string') { this.topAll = true; if (w !== 'history' && w !== 'belt' && w !== 'dist' && w !== 'zoom') this.wallAll = true; }
+      else if (w && ('wall' in w || 'loading' in w)) this.invalidate();
+    });
+    // a click or a slider anywhere may switch something on the wall on or off, also a little later
+    const ui = (e) => { this.topAll = true; this.hotT = performance.now() + 250; if (e.target !== this.cv && !/^(key|pointer)/.test(e.type)) this.wallAll = true; };
+    for (const t of ['click', 'input', 'change', 'close', 'keydown', 'keyup', 'pointerdown', 'pointerup']) window.addEventListener(t, ui, true);
+    for (const t of ['wheel', 'pointercancel', 'blur', 'focus']) window.addEventListener(t, () => { this.topAll = true; }, { capture: true, passive: true });
+    this.cv.addEventListener('pointermove', () => { this.topAll = true; }, { passive: true });
+    document.addEventListener('visibilitychange', () => this.invalidate());
+    document.fonts?.addEventListener?.('loadingdone', () => { this.lcache = null; this.invalidate(); });
+  }
+  // The composited wall. Reading it always gives the picture of right now, also while the view
+  // itself draws nothing (menu on top), so thumbnails and previews are never old.
+  get comp() { this.flush(); return this._comp; }
+  set comp(c) { this._comp = c; }
   setupWall() {
     const { W, H } = this.app.eng;
-    this.comp = document.createElement('canvas'); this.comp.width = W; this.comp.height = H;
-    this.cctx = this.comp.getContext('2d');
+    this._comp = document.createElement('canvas'); this._comp.width = W; this._comp.height = H;
+    this.cctx = this._comp.getContext('2d');
     this.img = this.cctx.createImageData(W, H);
+    this.invalidate(); this.miniDirty = true;
     this.fit();
   }
   resize() {
     const r = this.cv.parentElement.getBoundingClientRect();
     this.cssW = Math.max(1, r.width); this.cssH = Math.max(1, r.height);
-    const k = (window.devicePixelRatio || 1) * this.app.settings.renderScale;
+    this.dpr = window.devicePixelRatio || 1;
+    const k = this.dpr * this.app.settings.renderScale;
     this.k = k;
-    this.cv.width = Math.round(this.cssW * k); this.cv.height = Math.round(this.cssH * k);
+    const w = Math.round(this.cssW * k), h = Math.round(this.cssH * k);
+    for (const c of [this.cv, this.top]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } // setting the size also wipes the canvas
+    this.invalidate();
   }
   fitScale() { const { W, H } = this.app.eng; return Math.min((this.cssW - 40) / W, (this.cssH - 40) / H); }
   fit() {
@@ -91,36 +159,148 @@ export class View {
     v.oy = Math.min(this.cssH - m, Math.max(m - H * v.s, v.oy));
   }
 
-  draw(now) {
-    const app = this.app, ctx = this.ctx;
-    if (!app.eng || !this.comp) return;
-    app.compositeDirty(this.cctx, this.img);
-    const v = app.view, k = this.k;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.cv.width, this.cv.height);
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    const { W, H } = app.eng;
-    // only the part of the wall that is on screen: at high zoom the whole wall is tens of thousands of px wide
-    const vw = this.cssW, vh = this.cssH, pad = 60;
-    const rx0 = Math.max(v.ox, -pad), ry0 = Math.max(v.oy, -pad), rx1 = Math.min(v.ox + W * v.s, vw + pad), ry1 = Math.min(v.oy + H * v.s, vh + pad);
-    if (rx1 > rx0 && ry1 > ry0) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-      ctx.fillStyle = '#000'; ctx.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
-      ctx.restore();
-      // source rectangle in whole wall pixels, so the destination stays screen-sized
-      const sx0 = Math.max(0, Math.floor((Math.max(v.ox, 0) - v.ox) / v.s)), sy0 = Math.max(0, Math.floor((Math.max(v.oy, 0) - v.oy) / v.s));
-      const sx1 = Math.min(W, Math.ceil((Math.min(v.ox + W * v.s, vw) - v.ox) / v.s) + 1), sy1 = Math.min(H, Math.ceil((Math.min(v.oy + H * v.s, vh) - v.oy) / v.s) + 1);
-      ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = v.s < 1 ? 'high' : 'low';
-      if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(this.comp, sx0, sy0, sx1 - sx0, sy1 - sy0, v.ox + sx0 * v.s, v.oy + sy0 * v.s, (sx1 - sx0) * v.s, (sy1 - sy0) * v.s);
+  // Is the whole wall hidden behind a screen? Then there is nothing to draw.
+  covered() {
+    const app = this.app;
+    if (document.hidden || COVERS.has(app.overlay) || app.ura?.hub?.visible) return true;
+    for (let i = 0; i < this.ends.length; i++) if (this.ends[i].open) return true;
+    return false;
+  }
+  modal() { const D = this.dialogs; for (let i = 0; i < D.length; i++) if (D[i].open) return true; return false; }
+
+  // paint that changed since the last call goes to the wall picture; remembers which part of the screen that is
+  flush() {
+    const app = this.app, eng = app.eng;
+    if (this.flushing || !eng || !this._comp || this.img.width !== eng.W || this.img.height !== eng.H) return;
+    if (!app.fullRedraw && eng.dx1 < 0 && !(app.gpu && app.gpu.on)) return;
+    this.flushing = true; eng.lastRects = null;
+    try {
+      if (!app.compositeDirty(this.cctx, this.img)) return;
+    } finally { this.flushing = false; }
+    this.miniDirty = true; if (app.selMask) this.topAll = true;
+    const L = eng.lastRects; if (!L) { this.wallAll = true; return; }
+    for (let i = 0; i < L.length && !this.wallAll; i++) this.addRect(L[i]);
+  }
+  // a changed wall rectangle, as whole device px on screen; near ones are drawn as one
+  addRect(r) {
+    const v = this.app.view, k = this.k, m = 2 + 2 * v.s, R = this.rects;
+    if (v.s !== this.at.s || v.ox !== this.at.ox || v.oy !== this.at.oy) { this.wallAll = true; return; }
+    let x0 = Math.max(0, Math.floor((v.ox + r.x * v.s - m) * k)), y0 = Math.max(0, Math.floor((v.oy + r.y * v.s - m) * k));
+    let x1 = Math.min(this.cv.width, Math.ceil((v.ox + (r.x + r.w) * v.s + m) * k)), y1 = Math.min(this.cv.height, Math.ceil((v.oy + (r.y + r.h) * v.s + m) * k));
+    if (x1 <= x0 || y1 <= y0) return;
+    for (let i = 0; i < this.nRects; i++) {
+      const o = i * 4, a0 = Math.min(x0, R[o]), b0 = Math.min(y0, R[o + 1]), a1 = Math.max(x1, R[o + 2]), b1 = Math.max(y1, R[o + 3]);
+      const both = (x1 - x0) * (y1 - y0) + (R[o + 2] - R[o]) * (R[o + 3] - R[o + 1]);
+      if (this.nRects < 8 && (a1 - a0) * (b1 - b0) > both * 1.25) continue;
+      // join, take the old one out and look again: the joined one may touch others
+      x0 = a0; y0 = b0; x1 = a1; y1 = b1; this.nRects--;
+      const l = this.nRects * 4; R[o] = R[l]; R[o + 1] = R[l + 1]; R[o + 2] = R[l + 2]; R[o + 3] = R[l + 3]; i = -1;
     }
-    if (this.extDraw) for (const f of this.extDraw) f(ctx, now); // feature overlays (e.g. blackbook sketch reference)
+    const o = this.nRects++ * 4; R[o] = x0; R[o + 1] = y0; R[o + 2] = x1; R[o + 3] = y1;
+  }
+
+  // has anything the layers show changed? Compared field by field, so nothing has to tell and nothing is allocated
+  look(now) {
+    const app = this.app, c = app.cursor, L = app.lesson, can = app.can, N = this.N, R = this.R, G = this.G, wt = app.wetTool, d = app.demo;
+    N[0] = c.sx; N[1] = c.sy; N[2] = c.inside ? 1 : 0; N[3] = app.dist; N[4] = app.angle; N[5] = app.tiltDeg; N[6] = app.tiltDir;
+    N[7] = app.penTilt ? app.penTilt.a : -1; N[8] = app.penTilt ? app.penTilt.dir : 0; N[9] = app.sel; N[10] = app.distLocked ? 1 : 0; N[11] = app.press != null ? 1 : 0;
+    N[12] = app.ghostRot || 0; N[13] = app.ghostScale || 1; N[14] = app.tapeW || 5; N[15] = app.masks.length; N[16] = app.settings.capDial ?? 3;
+    N[17] = wt ? (app.wet[app.tool]?.load ?? 1) : 0; N[18] = wt ? (can.wload ?? 1) : 0; N[19] = app.peels.length; N[20] = this.extDraw ? this.extDraw.length : 0;
+    N[21] = app.demoFF ? 1 : 0; N[22] = this.cssW; N[23] = this.cssH;
+    R[0] = app.tool; R[1] = can.colorId; R[2] = can.capId; R[3] = app.selMask; R[4] = app.hoverMask; R[5] = app.drag; R[6] = app.snapHit; R[7] = app.curStencil;
+    R[8] = app.curSticker; R[9] = app.pasteSrc; R[10] = app.battle; R[11] = app.jam; R[12] = d; R[13] = this.warn(can); R[14] = wt ? app.wet[app.tool]?.id : null;
+    R[15] = wt ? app.wet[app.tool]?.colorId : null; R[16] = app.eng; R[17] = L; R[18] = app.lastWet; R[19] = app.wst; R[20] = this.drawBattle;
+    let ch = false;
+    for (let i = 0; i < NW; i++) if (N[i] !== this.N0[i]) { this.N0[i] = N[i]; ch = true; }
+    for (let i = 0; i < NR; i++) if (R[i] !== this.R0[i]) { this.R0[i] = R[i]; ch = true; }
+    if (ch) this.topAll = true;
+    // things that move by themselves
+    else if (d || app.battle || app.jam || app.drag || app.wst || app.peels.length || now - app.ghostT < 750 || now < this.hotT || this.drawBattle !== this.battle0) this.topAll = true;
+    G[0] = L; G[1] = L && L.view; G[2] = L ? L.phase : null; G[3] = L && L.ghost ? L.p?.images?.[L.phase] : null; G[4] = !!(L && L.guides && !d); G[5] = app.eng;
+    for (let i = 0; i < NG; i++) if (G[i] !== this.G0[i]) { this.G0[i] = G[i]; this.wallAll = true; }
+  }
+
+  draw(now) {
+    const app = this.app;
+    if (!app.eng || !this._comp) return;
+    if (!this.battle0) this.battle0 = this.drawBattle; // as the features left it: a later replacement is a mode with its own hands
+    if (this.covered()) {
+      // only the wall picture is kept fresh, now and then, so coming back is instant
+      this.wasCovered = true; this.nRects = 0;
+      if (now - this.flushT > 400) { this.flushT = now; this.flush(); }
+      return;
+    }
+    if (this.wasCovered) { this.wasCovered = false; this.invalidate(); }
+    else if (now - this.lastT < 95 && now >= this.lastT && this.modal()) return; // dimmed behind a dialog: ten pictures a second are plenty
+    this.lastT = now;
+    if ((window.devicePixelRatio || 1) !== this.dpr) this.resize(); // moved to another screen
+    const v = app.view, at = this.at;
+    this.flush();
+    if (v.s !== at.s || v.ox !== at.ox || v.oy !== at.oy || this._comp !== at.comp) {
+      at.s = v.s; at.ox = v.ox; at.oy = v.oy; at.comp = this._comp;
+      this.invalidate(); this.miniDirty = true;
+      const c = app.cursor; if (c.inside) { c.px = (c.sx - v.ox) / v.s; c.py = (c.sy - v.oy) / v.s; } // the wall moved under a still cursor
+    }
+    this.look(now);
+    if (this.wallAll || (this.beat && Math.abs(now - this.wallT) > 1000)) {
+      this.wallAll = false; this.nRects = 0; this.wallT = now; this.stats.wall++;
+      this.drawWall(now, 0, 0, this.cv.width, this.cv.height);
+    } else if (this.nRects) {
+      const R = this.rects; this.stats.part++;
+      for (let i = 0; i < this.nRects; i++) this.drawWall(now, R[i * 4], R[i * 4 + 1], R[i * 4 + 2], R[i * 4 + 3]);
+      this.nRects = 0;
+    }
+    if (this.topAll || (this.beat && Math.abs(now - this.topT) > 500)) { this.topAll = false; this.topT = now; this.stats.over++; this.drawTop(now); }
+    if (this.miniDirty && Math.abs(now - this.miniT) > 90) { this.miniDirty = false; this.miniT = now; this.drawMini(); }
+  }
+
+  // the wall layer, or one rectangle of it (device px)
+  drawWall(now, x0, y0, x1, y1) {
+    const app = this.app, ctx = this.ctx, v = app.view, k = this.k, { W, H } = app.eng;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (x0 > 0 || y0 > 0 || x1 < this.cv.width || y1 < this.cv.height) { ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); }
+    ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    this.drawShadow(ctx, v.ox * k, v.oy * k, (v.ox + W * v.s) * k, (v.oy + H * v.s) * k, x0, y0, x1, y1);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    // only the part of the wall that is on screen, in whole wall pixels: at high zoom the whole wall is tens of thousands of px wide
+    const vw = this.cssW, vh = this.cssH;
+    const sx0 = Math.max(0, Math.floor((Math.max(v.ox, 0) - v.ox) / v.s)), sy0 = Math.max(0, Math.floor((Math.max(v.oy, 0) - v.oy) / v.s));
+    const sx1 = Math.min(W, Math.ceil((Math.min(v.ox + W * v.s, vw) - v.ox) / v.s) + 1), sy1 = Math.min(H, Math.ceil((Math.min(v.oy + H * v.s, vh) - v.oy) / v.s) + 1);
+    ctx.imageSmoothingEnabled = v.s < 3; ctx.imageSmoothingQuality = v.s < 1 ? 'high' : 'low';
+    if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(this._comp, sx0, sy0, sx1 - sx0, sy1 - sy0, v.ox + sx0 * v.s, v.oy + sy0 * v.s, (sx1 - sx0) * v.s, (sy1 - sy0) * v.s);
+    if (this.extDraw) for (const f of this.extDraw) f(ctx, now); // feature pictures on the wall (e.g. blackbook sketch reference)
     this.drawLesson(ctx, now);
+    ctx.restore();
+  }
+  // Drop shadow around the wall: blurred once into a small picture, then stretched along the edges.
+  // X0..Y1 = the wall on screen, cx0..cy1 = the part being drawn (device px).
+  drawShadow(ctx, X0, Y0, X1, Y1, cx0, cy0, cx1, cy1) {
+    if (X0 <= cx0 && Y0 <= cy0 && X1 >= cx1 && Y1 >= cy1) return; // only wall here
+    const C = EDGE + BLEED, S = C * 2 + 2;
+    if (!this.shadow) {
+      const c = this.shadow = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+      g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fillStyle = '#000'; g.fillRect(EDGE, EDGE, S - EDGE * 2, S - EDGE * 2);
+    }
+    const x0 = Math.round(X0), y0 = Math.round(Y0), x1 = Math.round(X1), y1 = Math.round(Y1), w = x1 - x0, h = y1 - y0, sh = this.shadow;
+    const bx = Math.min(BLEED, w >> 1), by = Math.min(BLEED, h >> 1), cw = EDGE + bx, ch = EDGE + by;
+    ctx.fillStyle = '#000'; ctx.fillRect(Math.max(x0, cx0), Math.max(y0, cy0), Math.min(x1, cx1) - Math.max(x0, cx0), Math.min(y1, cy1) - Math.max(y0, cy0));
+    // corners, then the four sides (only the part that can be seen)
+    ctx.drawImage(sh, 0, 0, cw, ch, x0 - EDGE, y0 - EDGE, cw, ch); ctx.drawImage(sh, S - cw, 0, cw, ch, x1 - bx, y0 - EDGE, cw, ch);
+    ctx.drawImage(sh, 0, S - ch, cw, ch, x0 - EDGE, y1 - by, cw, ch); ctx.drawImage(sh, S - cw, S - ch, cw, ch, x1 - bx, y1 - by, cw, ch);
+    const l = Math.max(x0 + bx, cx0), r = Math.min(x1 - bx, cx1), t = Math.max(y0 + by, cy0), b = Math.min(y1 - by, cy1);
+    if (r > l) { ctx.drawImage(sh, C, 0, 1, EDGE, l, y0 - EDGE, r - l, EDGE); ctx.drawImage(sh, C, S - EDGE, 1, EDGE, l, y1, r - l, EDGE); }
+    if (b > t) { ctx.drawImage(sh, 0, C, EDGE, 1, x0 - EDGE, t, EDGE, b - t); ctx.drawImage(sh, S - EDGE, C, EDGE, 1, x1, t, EDGE, b - t); }
+  }
+  // the top layer: everything that follows the hand or moves by itself
+  drawTop(now) {
+    const app = this.app, ctx = this.octx, v = app.view, k = this.k;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.top.width, this.top.height); ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (app.lesson?.view) this.drawLessonHand(ctx, v, app.eng.ppc * v.s);
     this.drawBattle(ctx);
     this.drawMaskUI(ctx, now);
     this.drawPeels(ctx, now);
     this.drawHud(ctx, now);
-    if (++this.frame % 6 === 0) this.drawMini();
   }
 
   P(x, y) { const v = this.app.view; return [v.ox + x * v.s, v.oy + y * v.s]; }
@@ -221,7 +401,6 @@ export class View {
       }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(C.cv, 0, 0); ctx.restore();
     }
-    this.drawLessonHand(ctx, v, k);
   }
   drawLessonGuides(ctx, L, g, P, k, img, showG) {
     ctx.save();
@@ -269,7 +448,7 @@ export class View {
       if (!d.wet && d.tilt > 0.02) {
         // tilted model stroke: show the real tilted footprint and the mist direction
         const fp = footprint(d.cap, Math.max(2, d.dist), d.tilt, d.tiltDir, 0, k, d.color.hex, 1);
-        ctx.globalAlpha = 0.5; ctx.drawImage(fp.cv, X - fp.off, Y - fp.off); ctx.globalAlpha = 1;
+        ctx.globalAlpha = 0.5; stampFootprint(ctx, fp, X, Y, k); ctx.globalAlpha = 1;
         const L2 = Math.max(18, fp.shape.far * k + 12), ex = X + Math.cos(d.tiltDir) * L2, ey = Y + Math.sin(d.tiltDir) * L2;
         ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(ex, ey);
         const a = d.tiltDir; ctx.moveTo(ex, ey); ctx.lineTo(ex - Math.cos(a - 0.5) * 8, ey - Math.sin(a - 0.5) * 8); ctx.moveTo(ex, ey); ctx.lineTo(ex - Math.cos(a + 0.5) * 8, ey - Math.sin(a + 0.5) * 8); ctx.stroke();
@@ -367,18 +546,9 @@ export class View {
     // reticle: the real footprint of this cap at this distance and tilt, plus its outline
     const tA = app.penTilt ? app.penTilt.a : app.tiltDeg * Math.PI / 180, tD = app.penTilt ? app.penTilt.dir : app.tiltDir;
     const fp = footprint(app.cap, app.dist, tA, tD, app.cap.shape === 'flat' ? app.angle : 0, ppc * s, app.colorOf(app.can).hex);
-    if (R > 2.5) { ctx.globalAlpha = app.press != null ? 0.25 : 0.55; ctx.drawImage(fp.cv, x - fp.off, y - fp.off); ctx.globalAlpha = 1; }
+    if (R > 2.5) { ctx.globalAlpha = app.press != null ? 0.25 : 0.55; stampFootprint(ctx, fp, x, y, ppc * s); ctx.globalAlpha = 1; }
     const sh = fp.shape, k = ppc * s;
-    const outline = (w, col) => {
-      ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.lineWidth = w;
-      ctx.beginPath();
-      if (sh.tilted) { ctx.rotate(sh.dir); const a = Math.max(3, sh.far * k), c = Math.max(3, sh.near * k), bq = Math.max(3, sh.side * k);
-        ctx.ellipse(0, 0, a, bq, 0, -Math.PI / 2, Math.PI / 2); ctx.ellipse(0, 0, c, bq, 0, Math.PI / 2, Math.PI * 1.5); }
-      else if (sh.flat) { ctx.rotate(sh.angle); ctx.ellipse(0, 0, Math.max(3, R), Math.max(2, R * sh.ay), 0, 0, Math.PI * 2); }
-      else ctx.arc(0, 0, Math.max(3, R), 0, Math.PI * 2);
-      ctx.stroke(); ctx.restore();
-    };
-    outline(3, 'rgba(0,0,0,0.55)'); outline(1.4, 'rgba(255,255,255,0.9)');
+    this.ring(ctx, sh, x, y, R, k * fp.k, 3, 'rgba(0,0,0,0.55)'); this.ring(ctx, sh, x, y, R, k * fp.k, 1.4, 'rgba(255,255,255,0.9)');
     if (app.cap.shape === 'flat') {
       ctx.strokeStyle = '#ff2d95'; ctx.lineWidth = 1.5; ctx.beginPath();
       ctx.moveTo(x - Math.cos(app.angle) * R, y - Math.sin(app.angle) * R); ctx.lineTo(x + Math.cos(app.angle) * R, y + Math.sin(app.angle) * R); ctx.stroke();
@@ -406,12 +576,7 @@ export class View {
     ctx.fillText(`${app.dist.toFixed(app.dist < 10 ? 1 : 0)} cm${app.distLocked ? ' · lukittu' : ''}${tA > 0.02 ? ` · ${Math.round(tA * 180 / Math.PI)}°` : ''}`, gx + 16, my + 4);
     // can state
     const can = app.can;
-    let warn = '';
-    if (can.clogged) warn = app.unclogT > 0 ? 'Puhdistetaan…' : 'Tukossa – U';
-    else if (can.empty && app.settings.realism !== 'rento') warn = 'Tyhjä – N';
-    else if (can.frac < 0.1 && app.settings.realism !== 'rento') warn = 'Loppumassa';
-    else if (app.shaking) warn = 'Ravistetaan…';
-    else if (can.shake < 0.3) warn = 'Ravista – R';
+    const warn = this.warn(can);
     if (warn) {
       ctx.font = '700 13px "Barlow Condensed", "Arial Narrow", sans-serif';
       const tw = ctx.measureText(warn).width;
@@ -419,6 +584,26 @@ export class View {
       ctx.fillStyle = can.clogged || can.empty ? '#ff6b6b' : '#ffe14d'; ctx.fillText(warn, x - tw / 2, y + Math.max(R, 8) + 25);
     }
     ctx.restore();
+  }
+  // outline of the solid mark: a circle, a flat cap's ellipse or the egg shape of a tilted can
+  ring(ctx, sh, x, y, R, k, w, col) {
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.lineWidth = w;
+    ctx.beginPath();
+    if (sh.tilted) {
+      ctx.rotate(sh.dir); const a = Math.max(3, sh.far * k), c = Math.max(3, sh.near * k), bq = Math.max(3, sh.side * k);
+      ctx.ellipse(0, 0, a, bq, 0, -Math.PI / 2, Math.PI / 2); ctx.ellipse(0, 0, c, bq, 0, Math.PI / 2, Math.PI * 1.5);
+    } else if (sh.flat) { ctx.rotate(sh.angle); ctx.ellipse(0, 0, Math.max(3, R), Math.max(2, R * sh.ay), 0, 0, Math.PI * 2); }
+    else ctx.arc(0, 0, Math.max(3, R), 0, Math.PI * 2);
+    ctx.stroke(); ctx.restore();
+  }
+  // what is wrong with the can right now ('' = nothing)
+  warn(can) {
+    const app = this.app, real = app.settings.realism !== 'rento';
+    if (can.clogged) return app.unclogT > 0 ? 'Puhdistetaan…' : 'Tukossa – U';
+    if (can.empty && real) return 'Tyhjä – N';
+    if (can.frac < 0.1 && real) return 'Loppumassa';
+    if (app.shaking) return 'Ravistetaan…';
+    return can.shake < 0.3 ? 'Ravista – R' : '';
   }
   drawWetHud(ctx) {
     const app = this.app, c = app.cursor, s = app.view.s, ppc = app.eng.ppc;
@@ -459,10 +644,10 @@ export class View {
   drawMini() {
     const app = this.app, v = app.view, { W, H } = app.eng;
     const show = W * v.s > this.cssW + 2 || H * v.s > this.cssH + 2;
-    this.mini.parentElement.hidden = !show;
+    if (this.mini.parentElement.hidden === show) this.mini.parentElement.hidden = !show;
     if (!show) return;
     const mw = this.mini.width, mh = this.mini.height, ctx = this.mctx;
-    ctx.drawImage(this.comp, 0, 0, mw, mh);
+    ctx.drawImage(this._comp, 0, 0, mw, mh);
     const x0 = -v.ox / v.s / W * mw, y0 = -v.oy / v.s / H * mh;
     ctx.strokeStyle = '#ff2d95'; ctx.lineWidth = 2;
     ctx.strokeRect(x0, y0, this.cssW / v.s / W * mw, this.cssH / v.s / H * mh);
