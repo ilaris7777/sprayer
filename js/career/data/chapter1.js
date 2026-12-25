@@ -333,7 +333,7 @@ registerMissions([
       ['', 'Takarivissä seisoi joku kultaisessa pipossa. Se lähti ennen kuin tuomaristo ehti puhua.', { not: { fails: { 'c1-13': 1 } }, last: { fresh: true } }],
       ['', 'Se kultainen pipo oli taas takarivissä. Nyt se jäi katsomaan loppuun asti, melkein.', { fails: { 'c1-13': 1 }, last: { fresh: true } }],
       ['raami', 'Tuo oli se hetki. Ratavarressa on seiniä, joille sä olet nyt valmis.'],
-      ['sanni', 'Sun nimi on nyt Haaralan seinällä, kirjaimellisesti. Ja ikkunan lapusta joku on vetänyt kysymysmerkin yli.', { last: { fresh: true } }],
+      ['sanni', 'Sun nimi on nyt Haaralan seinällä. Kirjaimellisesti. Ja ikkunan lapusta joku on vetänyt kysymysmerkin yli.', { last: { fresh: true } }],
       ['sanni', 'Sun nimi on nyt Haaralan seinällä. Kirjaimellisesti.', { last: { fresh: false } }],
     ],
     lose: [

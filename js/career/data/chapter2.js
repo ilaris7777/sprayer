@@ -125,7 +125,7 @@ registerMissions([
   },
   {
     id: 'c2-04', chapter: 2, type: 'battle', title: 'Utu ja sähkökaappi', giver: 'utu', district: 'ratavarsi', spot: 'rata-kaappi',
-    brief: 'Utu on Kylmä Sivun uusin jäsen ja Hallan lähettämä. Asemanseudun sähkökaappi, kuusi minuuttia, kaappi jaetaan keskeltä.',
+    brief: 'Utu on Kylmän Sivun uusin jäsen ja Hallan lähettämä. Asemanseudun sähkökaappi, kuusi minuuttia, kaappi jaetaan keskeltä.',
     intro: [
       ['utu', '...', { not: { fails: { 'c2-04': 1 } } }],
       ['utu', 'Taas.', { fails: { 'c2-04': 1 } }],
@@ -174,7 +174,7 @@ registerMissions([
         ['', 'Kello on seitsemän aamulla. Telaat viikon työt valkoiseksi yksi kerrallaan, myös omasi.', { not: { picked: { 'c2-v1': 'buffaa' } } }],
         ['', 'Kello on seitsemän aamulla. Telaat viikon työt valkoiseksi yksi kerrallaan. Oman paikkasi osaat jo.', { picked: { 'c2-v1': 'buffaa' } }],
         ['mirja', 'Tämä on tunnelin hinta. Kaikki häviää, ja siksi kaikki maalaa parhaansa.'],
-        ['', 'Yhden ruudun kohdalla huomaat, että joku on jo pessyt sen. Siinä oli Kylmä Sivun kappale. Halla buffaa omansa itse.'],
+        ['', 'Yhden ruudun kohdalla huomaat, että joku on jo pessyt sen. Siinä oli Kylmän Sivun työ. Halla buffaa omansa itse.'],
         ['mirja', 'Tässä palkka. Ensi maanantaina taas?'],
       ] },
       { when: { not: { count: { telaus: 2 } } }, scene: [
@@ -342,7 +342,7 @@ registerMissions([
       ['kannas', 'Jäi kesken ja aika loppui. No, tervetuloa rakennusalalle.', { last: ['quit', 'time'] }],
     ],
     requires: { missions: ['c2-08'] },
-    params: { wall: 'wood', seed: 1211, minScore: 5.5, criteria: { sommittelu: 5.0 }, theme: 'Iso, iloinen kappale aitaan: oma nimesi tai sana KOTI.', client: { name: 'Ratavarren Asunnot', wants: ['Oranssi ja musta', 'Iloinen ja kaukaa luettava', 'Ei mitään synkkää'] } },
+    params: { wall: 'wood', seed: 1211, minScore: 5.5, criteria: { sommittelu: 5.0 }, theme: 'Iso, iloinen työ aitaan: oma nimesi tai sana KOTI.', client: { name: 'Ratavarren Asunnot', wants: ['Oranssi ja musta', 'Iloinen ja kaukaa luettava', 'Ei mitään synkkää'] } },
     constraints: { timeMin: 20, requireColors: ['c106', 'g0'], minColors: 3, maxColors: 5 },
     estimateCans: [3, 4], consumes: G,
     reward: { money: 115, rep: 45, rel: { kannas: 1 }, lean: { muraali: 1 } }, penalty: { money: 28, rep: 13 },

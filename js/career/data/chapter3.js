@@ -132,7 +132,7 @@ registerMissions([
       goal: 'Kuuntele, mitä Halla haluaa',
       ask: 'Mitä vastaat Hallalle?',
       scene: [
-        ['', 'Kellohallin lamppu surisee. Halla nojaa tiiliseinään, ja sen takana on Kylmä Sivun vanha piece, puoliksi noessa.'],
+        ['', 'Kellohallin lamppu surisee. Halla nojaa tiiliseinään, ja sen takana on Kylmän Sivun vanha piece, puoliksi noessa.'],
         ['', 'Nurkassa on kaksi vanhaa nimeä vierekkäin. Niistä ei saa enää selvää. Halla seisoo niiden vasemmalla puolella.', { meta: { ending: 'kaksi' } }],
         ['halla', 'Sä telasit oman seinäsi itse. Siksi mä kysyn sulta enkä keneltäkään paremmalta.', { picked: { 'c2-v1': 'buffaa' } }],
         ['halla', 'Sun kuva on esitteessä. Mä tarjoan sulle seinän, josta kukaan ei ota kuvaa.', { picked: { 'c2-v1': 'kuva' } }],
@@ -276,7 +276,7 @@ registerMissions([
       ['halla', 'Mä otan vasemman. Tottumuksesta.', { picked: { 'c3-05': 'vierekkain' } }],
       ['kajo', 'Yö on meidän olohuone. Termari on sun takana. Älä potkaise sitä, siinä on kaikki.', { crew: 'yovuoro' }],
       ['tilda', 'Lampun alla keltainen valehtelee ja sininen nauraa sille. Jos epäilet, kysy multa.', { crew: 'savykartta' }],
-      ['ruusu', 'Kaksitoista minuuttia, neljä kirjainta. Kolme minuuttia kappale. Mä lasken ääneen, jos se auttaa.', { crew: 'betonikukat' }],
+      ['ruusu', 'Kaksitoista minuuttia ja {tag}. Mä jaoin ajan jo kirjaimille. Mä lasken ääneen, jos se auttaa.', { crew: 'betonikukat' }],
       ['raami', 'Lampun alla kaikki näyttää lämpimältä. Kauempana siniseltä. Mieti värit sen mukaan.'],
     ],
     win: [
@@ -397,7 +397,7 @@ registerMissions([
       ['ruusu', 'Mä laskin neljä purkkia ja sä käytit vähemmän. Mä en ole koskaan laskenut väärin. Ennen tätä.', { last: { fresh: true }, not: { last: { ml: 1400 } } }],
       ['ruusu', 'Neljä purkkia, niin kuin mä laskin. Mä hymyilin äsken. Se meni jo ohi.', { last: { fresh: true, ml: 1400 }, not: { last: { ml: 2100 } } }],
       ['ruusu', 'Yli viisi purkkia. Siis joko väärin tai hienoa. Mä kävelin sen ympäri kolmesti. Se on hienoa.', { last: { fresh: true, ml: 2100 } }],
-      ['', 'Viikkoa myöhemmin Jonna näyttää puhelimesta kuvan: kontti on jossain kaukaisessa satamassa, ja joku on ottanut siitä kuvan.'],
+      ['', 'Viikkoa myöhemmin Jonna ojentaa puhelimensa. Kontti on jossain kaukaisessa satamassa, ja joku on ottanut siitä kuvan.'],
     ],
     lose: [
       ['ruusu', 'Tämä ei lähde laivaan. Maalataan päälle ja yritetään uudestaan.', { last: ['miss', 'far'] }],
@@ -460,10 +460,10 @@ registerMissions([
       ['jonna', 'Kahden parhaan joukossa pääkontissa! Tehdaskorttelin studioilta soitettiin jo. Ne haluaa puhua sun kanssa tilaustöistä.', { not: { last: { place: 1 } } }],
       ['jonna', 'Sä voitit pääkontin! Tehdaskorttelin studioilta soitettiin jo. Ne haluaa puhua tilaustöistä. Mä sanoin, että jonoon.', { last: { place: 1 } }],
       ['halla', 'Mä en katsonut tulostaulua. Valehtelen. Katsoin kolme kertaa.'],
-      ['kajo', 'Tänään kukaan ei mene nukkumaan. Joku mies laittoi äsken kultaisen pipon taskuun ja lähti vesitornille päin. Me huomataan sellaiset.', { crew: 'yovuoro', last: { fresh: true } }],
-      ['tilda', 'Mä keitin juhlakeiton sun kontin väreissä. Se maistuu kamalalta. Yksi mies kultaisessa pipossa otti silti kaksi lautasta ja lähti vesitornille päin.', { crew: 'savykartta', last: { fresh: true } }],
-      ['ruusu', 'Satakaksi ihmistä taputti. Siis satayksi. Yksi laittoi kultaisen pipon taskuun ja lähti vesitornille päin.', { crew: 'betonikukat', last: { fresh: true } }],
-      ['', 'Laiturin päässä joku laittaa kultaisen pipon taskuunsa ja lähtee kävelemään kohti vesitornia.', { crew: false, last: { fresh: true } }],
+      ['kajo', 'Tänään kukaan ei mene nukkumaan. Tähkä laittoi äsken kultaisen piponsa taskuun ja lähti vesitornille päin. Me huomataan sellaiset.', { crew: 'yovuoro', last: { fresh: true } }],
+      ['tilda', 'Mä keitin juhlakeiton sun kontin väreissä. Se maistuu kamalalta. Tähkä otti silti kaksi lautasta ja lähti vesitornille päin.', { crew: 'savykartta', last: { fresh: true } }],
+      ['ruusu', 'Satakaksi ihmistä taputti. Siis satayksi. Tähkä laittoi kultaisen piponsa taskuun ja lähti vesitornille päin.', { crew: 'betonikukat', last: { fresh: true } }],
+      ['', 'Laiturin päässä Tähkä laittaa kultaisen piponsa taskuun ja lähtee kävelemään kohti vesitornia.', { crew: false, last: { fresh: true } }],
     ],
     lose: [
       ['jonna', 'Ei tällä kertaa. Mutta jamit jatkuu, ja pääkontti odottaa.', { last: ['miss', 'far', 'rule'] }],
