@@ -460,6 +460,102 @@ function kaari() {
   };
 }
 
+// ---------- level 4: a wall that already draws ----------
+// The rendered gable at this seed (js/surfaces/render.js): copper downpipe, a crack in the plaster and an electrical cabinet.
+const GABLE = { seed: 47, pipe: [204.3, 214.6], foot: 169, crack: [[326.2, 51.5], [327.5, 54.2], [330, 56], [333, 57.6], [334.4, 59.2], [338.5, 60.8], [343.4, 62.5]], box: { x: 334.6, y: 91, w: 47.8, h: 85.4 } };
+function osat() {
+  const { can, st, Sh, contours } = K;
+  const region = { x: 126, y: 4, w: 264, h: 178 }, [p0, p1] = GABLE.pipe, px = (p0 + p1) / 2, c = [px, 31], sea = 126;
+  // palm leaves: a bent spine with a pointed blade around it
+  const leaf = (dx, dy, up, wd) => {
+    const q = (t) => { const a = (1 - t) ** 2, b = 2 * t * (1 - t), d = t * t; return [c[0] * a + (c[0] + dx * 0.5) * b + (c[0] + dx) * d, c[1] * a + (c[1] + dy * 0.5 - up) * b + (c[1] + dy) * d]; };
+    const spine = Array.from({ length: 21 }, (_, i) => q(i / 20)), side = (s) => spine.map((p, i) => { const a = spine[Math.max(0, i - 1)], b = spine[Math.min(20, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = wd * Math.sin(Math.PI * (i / 20) ** 0.75) + (i < 2 ? 2.5 : 0); return [p[0] - (b[1] - a[1]) / l * w * s, p[1] + (b[0] - a[0]) / l * w * s]; });
+    return { shape: Sh.poly([...side(1), ...side(-1).reverse()]), spine: spine.slice(3, 17), full: spine.slice(0, 20) };
+  };
+  const back = [[-52, 38, 26, 6], [52, 38, 26, 6], [-20, -17, 8, 6], [20, -17, 8, 6]].map((a) => leaf(...a)), front = [[-68, 12, 30, 7], [68, 12, 30, 7], [-30, 47, 18, 6], [30, 47, 18, 6], [-46, -14, 12, 6], [46, -14, 12, 6], [0, -22, 0, 6]].map((a) => leaf(...a));
+  const backS = Sh.union(...back.map((l) => l.shape)), frontS = Sh.union(...front.map((l) => l.shape)), leaves = Sh.union(backS, frontS), nuts = Sh.union(Sh.circle(px - 7.5, c[1] + 9, 5.2), Sh.circle(px + 7.5, c[1] + 9, 5.2), Sh.circle(px, c[1] + 15, 5.4));
+  const pipe = Sh.rect(p0, 0, p1 - p0, GABLE.foot + 2), sun = Sh.minus(Sh.circle(px, 100, 44), Sh.rect(0, sea, 400, 80)), water = Sh.union(...[[150, 298, 131], [138, 312, 141], [147, 304, 151.5]].map(([a, b, y]) => Sh.stroke([[[a, y], [b, y]]], 11.5)), Sh.rect(150, sea, 148, 20));
+  const sand = Sh.poly(curve([[148, 176], [166, 162], [190, 152], [px, 149], [230, 152], [254, 162], [272, 176]])), G = GABLE.box;
+  const cloud = Sh.union(Sh.circle(306, 38, 11), Sh.circle(322, 28, 14), Sh.circle(342, 26, 15), Sh.circle(359, 36, 12), Sh.rect(306, 34, 53, 15)), bolt = [[322, 45], ...GABLE.crack, [337, 74], [347.5, 75.5], [342.5, 88]];
+  const waves = [[[146, 134], [170, 134]], [[256, 137], [288, 137]], [[158, 145], [176, 145]], [[270, 148], [296, 148]], [[262, 129.5], [276, 129.5]]], line = 2.4, ringed = [leaves, nuts, sand, cloud, Sh.stroke([bolt], 3)], O = Sh.union(...ringed.map((s) => Sh.grow(s, line))), solid = Sh.union(...ringed);
+  return {
+    ...onWall('render', GABLE.seed, region), cans: [can('c106', 'superfat'), can('c131', 'superfat'), can('c140', 'nyfat'), can('c142', 'nyfat'), can('c105', 'superfat'), can('c148', 'nyfat'), can('g2', 'superfat'), can('c102', 'nyfat'), can('g0', 'nyfat'), can('g7', 'universal')],
+    shapes: { sun: Sh.minus(sun, pipe), water: Sh.minus(water, pipe), sky: Sh.union(sun, water), gSky: Sh.grow(Sh.union(sun, water), 3), behind: Sh.rect(p0, 56, p1 - p0, 98), back: Sh.minus(backS, frontS), front: frontS, leaves, gLeaves: Sh.grow(leaves, 3), crown: Sh.rect(px - 30, 6, 60, 46), trunk: Sh.rect(px - 9, 62, 18, 84), nuts, sand, foot: Sh.rect(px - 22, 154, 44, 16), gGround: Sh.grow(Sh.union(sand, nuts), 3),
+      cloud, bolt: Sh.stroke([bolt], 2.8), boltC: Sh.stroke([bolt], 1.6), gStorm: Sh.union(Sh.grow(cloud, 3), Sh.stroke([bolt], 8)), outline: Sh.minus(O, solid), ...Object.fromEntries(ringed.map((s, i) => [`r${i}`, Sh.grow(s, line / 2)])), waves: Sh.stroke(waves, 1.6), g5: Sh.union(Sh.grow(O, 2.5), Sh.stroke(front.concat(back).map((l) => l.spine), 4)), g5w: Sh.union(water, sun) },
+    phases: [
+      { title: 'Aurinko putken taakse', goal: 'Katso seinää ennen luonnosta. Kuparinen syöksytorvi on valmis palmun runko, joten kaikki sen takana oleva maalataan ensin. Teippaa putki, niin se pysyy puhtaana.',
+        steps: ['Teippi putken päälle aurinkoa ja merta varten (T)', 'Oranssi aurinko, puolikas kummallekin puolelle putkea, ja sen alle turkoosi meri', 'Irrota teippi (P) ja tarkista, että kupari on ennallaan'],
+        tips: ['Teippi putken päälle maksaa minuutin. Putken puhdistaminen maksaa illan.', 'Kun taustan kaksi puolikasta osuvat kohdakkain, silmä uskoo niiden jatkuvan putken takana.'],
+        show: { zones: [['sun', 0], ['water', 1]] },
+        model: (Z) => [{ mask: Sh.rect(p0 - 0.3, 40, p1 - p0 + 0.6, 134) }, ...neat(Z.sun, 0, { cap: 'superfat', dist: 15, speed: 32, step: 2.6, line: { dist: 8 } }), ...neat(Z.water, 1, { cap: 'superfat', dist: 14, speed: 34, step: 2.6, line: { dist: 8 } }), { unmask: true }],
+        checks: [{ type: 'peeled' }, { type: 'feature', id: 'pipe', mode: 'keep', zone: 'behind', max: 0.12, w: 3 }, { type: 'cover', zone: 'sun', color: 0, need: 0.88, w: 2, label: 'Aurinko' }, { type: 'cover', zone: 'water', color: 1, need: 0.85, w: 2, label: 'Meri' }, { type: 'clean', allow: 'gSky', base: 'sky', tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Putki on runko', goal: 'Lehdet kasvavat putken yläpäästä ja peittävät sen. Tummat lehdet taakse, kirkkaat eteen, ja putkesta tulee puu.',
+        steps: ['Tummanvihreät takalehdet ensin: kaksi ylös ja kaksi sivuille alas', 'Lime-vihreät etulehdet niiden päälle, tyvi aina putken kohdalla', 'Tumma keskisuoni jokaiseen lehteen yhdellä vedolla'],
+        tips: ['Vie maali kiinni seinän omaan osaan. Jos väliin jää rako, putki on taas pelkkä putki.', 'Lehti on leveä keskeltä ja terävä kärjestä: aloita läheltä, käy kaukana ja palaa lähelle.'],
+        show: { zones: [['back', 2], ['front', 3]] },
+        model: (Z) => [...neat(Z.back, 2, { dist: 10, speed: 28, line: { dist: 5 } }), ...back.map((l) => st(2, l.full, { cap: 'nyfat', dist: 5, speed: 30 })), ...neat(Z.front, 3, { dist: 10, speed: 28, line: { dist: 5 } }), ...front.map((l) => st(3, l.full, { cap: 'nyfat', dist: 5, speed: 30 })), ...[...front, ...back].map((l) => st(2, l.spine, { cap: 'universal', dist: 9, speed: 24 }))],
+        checks: [{ type: 'feature', id: 'pipe', mode: 'use', zone: 'crown', color: [2, 3], need: 0.6, w: 3 }, { type: 'cover', zone: 'front', color: [2, 3], need: 0.85, w: 2, label: 'Etulehdet' }, { type: 'cover', zone: 'back', color: [2, 3], need: 0.75, w: 2, label: 'Takalehdet' }, { type: 'clean', allow: 'gLeaves', base: 'leaves', color: [2, 3], tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Saari putken juureen', goal: 'Hiekkasaari peittää kohdan, jossa putki loppuu. Kolme kookospähkinää lehtien alle, ja puu on valmis.',
+        steps: ['Vaalea oranssi Super Fat, noin 14 cm seinästä', 'Hiekka saa mennä putken alapään yli: siihen runko juurtuu', 'Ruskealla kolme pähkinää aivan lehtien tyveen'],
+        tips: ['Kohta, jossa seinän osa loppuu, paljastaa tempun. Peitä se aina jollakin.', 'Vaalea väri tumman sokkelin päällä vaatii tavallista paksumman kerroksen.'],
+        show: { zones: [['sand', 4], ['nuts', 5]] },
+        model: (Z) => [...neat(Z.sand, 4, { cap: 'superfat', dist: 14, speed: 24, step: 2.4, line: { dist: 8 } }), ...neat(Z.nuts, 5, { dist: 8, speed: 26, line: { dist: 5, speed: 26 } })],
+        checks: [{ type: 'feature', id: 'pipe', mode: 'use', zone: 'foot', color: 4, need: 0.7, w: 3 }, { type: 'cover', zone: 'sand', color: 4, need: 0.85, w: 2, label: 'Hiekka' }, { type: 'cover', zone: 'nuts', color: 5, need: 0.8, label: 'Kookospähkinät' }, { type: 'clean', allow: 'gGround', base: 'sand', color: [4, 5], tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Halkeama on salama', goal: 'Halkeama kulkee vinosti alas kuin salama. Maalaa sen yläpuolelle ukkospilvi, seuraa halkeamaa keltaisella ja jatka viiva sähkökaapin reunalle asti.',
+        steps: ['Tummanharmaa pilvi halkeaman yläpäähän', 'Keltainen NY Fat, noin 9 cm: ensin halkeamaa pitkin, sitten kaksi terävää mutkaa', 'Pysäytä salama juuri ennen kaappia'],
+        tips: ['Älä taistele halkeamaa vastaan. Se on viiva, jonka seinä on piirtänyt jo valmiiksi.', 'Sähkökaappi jätetään aina rauhaan: siinä on varoituksia, jotka jonkun täytyy nähdä. Kuvassa se on nyt vitsin loppu.'],
+        show: { zones: [['cloud', 6]], lines: [{ polys: [bolt], can: 7 }] },
+        model: (Z) => [...neat(Z.cloud, 6, { cap: 'superfat', dist: 12, speed: 40, step: 2.6, line: { dist: 7 } }), st(7, bolt, { cap: 'nyfat', dist: 9, speed: 17 })],
+        checks: [{ type: 'feature', id: 'crack', mode: 'use', color: 7, ring: 1, need: 0.5, max: 1, w: 3 }, { type: 'feature', id: 'box', mode: 'keep', max: 0.05, w: 2 }, { type: 'cover', zone: 'cloud', color: 6, need: 0.85, w: 2, label: 'Pilvi' }, { type: 'cover', zone: 'boltC', color: 7, need: 0.8, w: 2, label: 'Salama' }, { type: 'clean', allow: 'gStorm', base: 'cloud', color: [6, 7], tol: 0.2 }, { type: 'drips', max: 1 }] },
+      { title: 'Ääriviiva sitoo kaiken', goal: 'Musta ääriviiva lehtiin, pähkinöihin, saareen, pilveen ja salamaan. Aurinko ja meri jäävät ilman, niin ne pysyvät kaukana.',
+        steps: ['Musta NY Fat läheltä, noin 7 cm seinästä', 'Putkeen ei tule ääriviivaa: sen omat reunat riittävät', 'Lopuksi muutama valkoinen aalto mereen'],
+        tips: ['Edessä olevat asiat saavat ääriviivan, kaukaiset eivät. Syvyys syntyy siitä.', 'Kun olet valmis, kysy ohikulkijalta, missä putki on. Jos hän joutuu etsimään, onnistuit.'],
+        show: { zones: [['outline', 8]], lines: [{ polys: waves, can: 9 }] },
+        model: (Z) => [...ringed.flatMap((_, i) => contours(Z[`r${i}`]).map((p) => st(8, p, { cap: 'nyfat', dist: 7, speed: 23 }))), ...waves.map((p) => st(9, p, { cap: 'universal', dist: 13, speed: 22 }))],
+        checks: [{ type: 'cover', zone: 'outline', color: 8, need: 0.6, w: 3, label: 'Ääriviiva' }, { type: 'cover', zone: 'waves', color: 9, need: 0.5, w: 2, label: 'Aallot' }, { type: 'feature', id: 'box', mode: 'keep', max: 0.05, w: 2 }, { type: 'clean', allow: 'g5', base: 'outline', color: 8, tol: 0.3 }, { type: 'drips', max: 2 }] },
+    ],
+  };
+}
+
+// ---------- level 4: from the sketch to the wall ----------
+function luonnoksesta() {
+  const { box, can, st, Sh, fillS, rollRect, tool } = K;
+  const region = box(272, 156), u = 25, gx = region.x + 98, gy = region.y + 14, k = 0.27, py = region.y + 42, px = region.x + 18;
+  const big = ([x, y]) => [gx + x * u, gy + y * u], small = ([x, y]) => [px + 3 + x * u * k, py + 3 + y * u * k], mirror = (p) => p.map(([x, y]) => [6 - x, y]);
+  // the fox in grid squares: x 0..6, y 0..5
+  const half = [[3, 1.5], [2.15, 1.3], [0.95, 0.2], [0.75, 2], [0.3, 3.05], [1.55, 3.95], [3, 4.8]], face = [...half, ...mirror(half).reverse().slice(1)];
+  const cheek = [[0.3, 3.05], [1.7, 2.95], [2.55, 3.75], [3, 4.8], [1.55, 3.95]], ear = [[1.2, 0.95], [1.05, 1.75], [1.85, 1.5]], eye = [[1.75, 2.5], [2.45, 2.75]], nose = [[2.65, 4.2], [3.35, 4.2], [3, 4.7]];
+  const both = (p) => [p, mirror(p)], close = (p) => [...p, p[0]], lines = [close(face), ...both([cheek[0], cheek[1], cheek[2], cheek[3]]), ...both(close(ear)), ...both(eye), close(nose)];
+  const grid = (f) => [...Array.from({ length: 7 }, (_, i) => [f([i, 0]), f([i, 5])]), ...Array.from({ length: 6 }, (_, i) => [f([0, i]), f([6, i])])], G = grid(big), marks = face.slice(0, -1).map(big);
+  const P2 = (p) => Sh.poly(p.map(big)), F = P2(face), C = Sh.union(...both(cheek).map(P2)), E = Sh.union(...both(ear).map(P2)), Nn = P2(nose), orange = Sh.minus(F, Sh.union(C, E)), sketch = lines.map((p) => p.map(big)), ow = 3.2;
+  const shine = both([[1.02, 0.75], [0.95, 1.9], [0.62, 2.75]]).map((p) => p.map(big)), panel = { x: region.x + 6, y: region.y + 5, w: region.w - 12, h: region.h - 10 };
+  return {
+    region, wall: 'buff', seed: 26, cans: [can('g6', 'skinny'), can('c102', 'universal'), can('c106', 'superfat'), can('g7', 'superfat'), can('c112', 'nyfat'), can('g0', 'nyfat'), tool('c136', 'r25'), tool('g7', 'r18')],
+    shapes: { grid: Sh.stroke(G, 5), marks: Sh.union(...marks.map(([x, y]) => Sh.circle(x, y, 4))), line: Sh.stroke(sketch, 1.6), gLine: Sh.stroke(sketch, 7), face: F, orange, cheek: C, ear: E, orangeCore: Sh.minus(P2(face), Sh.union(Sh.grow(C, 2.5), Sh.grow(E, 2.5), Sh.stroke([close(face).map(big)], 5))), gFace: Sh.grow(F, 3.5), nose: Nn,
+      ink: Sh.stroke(sketch.filter((_, i) => i !== 5 && i !== 6), ow), eyes: Sh.stroke([sketch[5], sketch[6]], 5), gInk: Sh.union(Sh.stroke(sketch, ow + 6), Nn), shine: Sh.stroke(shine, 2) },
+    prep: (Z) => [...rollRect(panel, 6, 25, { every: 1 }), ...rollRect({ x: px, y: py, w: 6 * u * k + 6, h: 5 * u * k + 6 }, 7, 18, { every: 1 }), ...fillS({ ...Z.orange, x: px + 3 + (Z.orange.x - gx) * k, y: py + 3 + (Z.orange.y - gy) * k, ppc: Z.orange.ppc / k }, 2, { cap: 'skinny', dist: 9, speed: 34, step: 0.9 }),
+      ...grid(small).map((p) => st(4, p, { cap: 'superskinny', dist: 2.5, speed: 60, pause: 0.02 })), ...lines.map((p) => st(5, p.map(small), { cap: 'superskinny', dist: 4, speed: 22, pause: 0.02 }))],
+    data: { marks },
+    phases: [
+      { title: 'Ruudukko seinään', goal: 'x', steps: [], tips: [], show: { lines: [{ polys: G, can: 0 }] },
+        model: () => G.map((p, i) => st(0, i % 2 ? p.slice().reverse() : p, { cap: 'skinny', dist: 7, speed: 34 })),
+        checks: [{ type: 'width', id: 'g', guide: apart(G, 3), color: 0, cal: true, cvOk: 0.2, w: 4, label: 'Ruudukko' }, { type: 'clean', allow: 'grid', base: 'grid', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }] },
+      { title: 'Kulmat ruutu kerrallaan', goal: 'x', steps: [], tips: [], show: { dots: 'marks' },
+        model: (Z, D) => D.marks.map(([x, y]) => st(1, [[x - 0.5, y], [x + 0.5, y]], { cap: 'universal', dist: 13, speed: 5 })),
+        checks: [{ type: 'dots', points: 'marks', color: 1, r: 1.8, w: 4, label: 'Kulmat' }, { type: 'clean', allow: 'marks', base: 'marks', color: 1, tol: 0.4 }, { type: 'drips', max: 1 }] },
+      { title: 'Viiva pisteestä pisteeseen', goal: 'x', steps: [], tips: [], show: { lines: [{ polys: sketch, can: 1 }] },
+        model: () => sketch.map((p) => st(1, p, { cap: 'universal', dist: 12, speed: 30 })),
+        checks: [{ type: 'cover', zone: 'line', color: 1, need: 0.6, w: 4, label: 'Luonnosviiva' }, { type: 'clean', allow: 'gLine', base: 'line', color: 1, tol: 0.4 }, { type: 'drips', max: 1 }] },
+      { title: 'Väri omaan ruutuunsa', goal: 'x', steps: [], tips: [], show: { zones: [['orange', 2], ['cheek', 3], ['ear', 4]] },
+        model: (Z) => [...neat(Z.orange, 2, { cap: 'superfat', dist: 14, speed: 34, step: 2.6, line: { dist: 6 } }), ...neat(Z.cheek, 3, { cap: 'nyfat', dist: 11, speed: 26, line: { dist: 6 } }), ...neat(Z.ear, 4, { dist: 8, speed: 28, line: { dist: 5 } })],
+        checks: [{ type: 'cover', zone: 'orange', color: 2, need: 0.88, w: 3, label: 'Oranssi' }, { type: 'cover', zone: 'cheek', color: 3, need: 0.85, w: 2, label: 'Valkoiset posket' }, { type: 'cover', zone: 'ear', color: 4, need: 0.8, label: 'Korvat' }, { type: 'clean', allow: 'gFace', base: 'face', color: [2, 3, 4], tol: 0.15 }, { type: 'drips', max: 2 }] },
+      { title: 'Outline ja katse', goal: 'x', steps: [], tips: [], show: { zones: [['ink', 5], ['eyes', 5], ['nose', 5]], lines: [{ polys: shine, can: 3 }] },
+        model: (Z) => [...sketch.map((p, i) => st(5, p, { cap: 'nyfat', dist: i === 5 || i === 6 ? 24 : 14, speed: i === 5 || i === 6 ? 14 : 22 })), ...fillS(Z.nose, 5, { cap: 'nyfat', dist: 7, speed: 26, step: 1.7 }), ...shine.map((p) => st(3, curve(p), { cap: 'nyfat', dist: 5, speed: 26 }))],
+        checks: [{ type: 'cover', zone: 'ink', color: 5, need: 0.82, w: 3, label: 'Outline' }, { type: 'cover', zone: 'eyes', color: 5, need: 0.75, w: 2, label: 'Silmät' }, { type: 'cover', zone: 'orangeCore', color: 2, need: 0.8, label: 'Oranssi ehjänä' }, { type: 'clean', allow: 'gInk', base: 'ink', color: 5, tol: 0.2 }, { type: 'drips', max: 2 }] },
+    ],
+  };
+}
+
 export default {
   lessons: [
     { id: 'p1-seina', track: 'path', level: 1, title: 'Paikka seinällä', short: 'Koko, reunat ja tyhjä tila: tagi, joka sopii omalle paikalleen.', build: seina },
@@ -471,6 +567,8 @@ export default {
     { id: 'p4-kolmivari', track: 'path', level: 4, title: 'Valo kolmella sävyllä', short: 'Vaalea, perus ja tumma: kirjaimet pyöristyvät, kun valo tulee yhdestä suunnasta.', build: kolmivari },
     { id: 'p4-yovalo', track: 'path', level: 4, title: 'Yöseinä', short: 'Katulampun alla: värit, jotka kestävät keltaisen valon, ja varjot poispäin lampusta.', build: yovalo },
     { id: 'p4-kaari', track: 'path', level: 4, title: 'Kaareva pinta', short: 'Vesitornin kylki kääntyy pois: pystyviivat pysyvät pystyssä ja kirjaimet kapenevat reunaa kohti.', build: kaari },
+    { id: 'p4-osat', track: 'path', level: 4, title: 'Seinän osat mukaan', short: 'Putkesta palmun runko, halkeamasta salama ja kaapista kuvan ainoa kohta, johon ei kosketa.', build: osat },
+    { id: 'p4-luonnoksesta', track: 'path', level: 4, title: 'Luonnoksesta seinälle', short: 'Sama ruudukko paperissa ja seinässä: pieni kettu kasvaa isoksi ruutu kerrallaan.', build: luonnoksesta },
   ],
   styles: [], styleAfter: {}, styleGroups: [],
   // own block at the end of each level's basics, so the list shows one heading per level
