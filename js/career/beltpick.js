@@ -124,7 +124,7 @@ export function beltPicker(career, m, { onShop = null } = {}) {
     value() {
       const pick = chosen.map((k) => byKey.get(k)).filter(Boolean).map((g) => firstCan(g).id);
       const capPref = {}; for (const k of chosen) if (byKey.get(k)) capPref[byKey.get(k).colorId] = capOf(k);
-      if (chosen.length) (career.d.belts ||= {})[m.type] = { keys: chosen.slice(), caps: Object.fromEntries(chosen.map((k) => [k, capOf(k)])) }; // for the next job of this kind
+      if (chosen.length) { const mem = (career.d.belts ||= {}); delete mem[m.type]; mem[m.type] = { keys: chosen.slice(), caps: Object.fromEntries(chosen.map((k) => [k, capOf(k)])) }; } // the newest is last; for the next job of this kind
       return { pick, capPref };
     },
     get chosen() { return chosen.slice(); },
