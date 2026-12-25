@@ -174,7 +174,7 @@ export function createBattle(app, view, actions) {
       if (hist.length > 300) hist = hist.slice(-300);
       save('battles', 1, hist);
     }
-    app.emit({ battleDone: { rival: b.w.id, res: resK, me: sP, them: sR, dq, style: b.plan.style, mode: b.mode } }); // career + achievements listen
+    app.emit({ battleDone: { rival: b.w.id, res: resK, me: sP, them: sR, dq, style: b.plan.style, mode: b.mode, verdict: dq ? null : vP } }); // career + achievements listen (verdict: the player's half, read by js/career/taidot.js)
     const snap = snapshot(app.eng);
     renderResult({ b, vP, vR, sP, sR, resK, dq, imgP: crop(snap, HALF_P, app.eng.ppc), imgR: crop(snap, HALF_R, app.eng.ppc) });
     b.opts.onResult?.({ b, vP, vR, sP, sR, resK, dq });

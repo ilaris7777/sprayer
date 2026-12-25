@@ -48,6 +48,7 @@ for (const id of list.split(',').filter(Boolean)) {
     if (await vis('.ura-scene[open]')) { if (!shot) { shot = true; await page.waitForTimeout(300); await page.screenshot({ path: `${out}/${id}-2-tarina.png` }); } await scenes(); continue; }
     if (await vis('.urad-choice[open]')) { await page.waitForTimeout(700); await page.screenshot({ path: `${out}/${id}-2-valinta.png` }); await page.locator('.urad-choice .urad-card button:not([disabled])').first().click(); await page.waitForTimeout(700); continue; }
     if (await vis('.ura-result[open]')) { await page.waitForTimeout(1300); result = await page.locator('.ura-result').innerText(); await page.screenshot({ path: `${out}/${id}-4-tulos.png` }); await page.evaluate(() => document.querySelector('.ura-result[open]')?.querySelector('.btn.accent')?.click()); await page.waitForTimeout(300); break; }
+    if (live && abort && !(await page.evaluate(() => !!window.__app.ura.runner.active))) { await page.waitForTimeout(300); if (!(await vis('.ura-result[open]'))) { result = 'left without a fine, the mission stays open'; await page.screenshot({ path: `${out}/${id}-4-lahto.png` }); break; } continue; } // taidot: lesson types cost nothing to leave
     if (live) continue;
     const s = await page.evaluate(() => { const a = window.__app, r = a.ura.runner.active, l = document.querySelector('#loading'); return { run: !!r, load: !!l && !l.hidden && l.offsetParent !== null, on: !!(a.lesson || a.battle || a.jam || a.career || a.blackbook?.book?.isOpen?.()) }; });
     if (s.run && s.on && !s.load) {

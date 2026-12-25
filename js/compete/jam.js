@@ -31,8 +31,9 @@ const frame = () => new Promise((r) => { let done = false; const go = () => { if
 const cleanTheme = (s) => String(s || '').toUpperCase().replace(/[^A-ZÅÄÖ0-9]/g, '').slice(0, 8);
 
 // slot geometry: the player sits in the middle, neighbours on both sides
-export function jamSlots(n) {
-  const k = n + 1, me = Math.floor(k / 2);
+// (career, right 'paikka': place 'vasen' or 'oikea' puts the player on an edge)
+export function jamSlots(n, place = null) {
+  const k = n + 1, me = place === 'vasen' ? 0 : place === 'oikea' ? k - 1 : Math.floor(k / 2);
   return { me, W: k * SLOT_W, slots: Array.from({ length: k }, (_, i) => ({ x: i * SLOT_W, y: 0, w: SLOT_W, h: WALL_H })) };
 }
 // share of the player's points that went outside their own slot (3 cm grace)
@@ -178,7 +179,7 @@ export function createJam(app, view, actions) {
     const writers = cfg.lineup.map((id) => WRITER_BY_ID[id]).filter(Boolean);
     if (dlg.open) dlg.close();
     if (app.lesson) app.learn.quit(false);
-    const geo = jamSlots(writers.length);
+    const geo = jamSlots(writers.length, ext ? opts.slotPlace : null);
     const ok = await loadLongWall(cfg.wall, geo.W, cfg.seed);
     if (!ok) return false;
     actions.closeMenu();
@@ -201,7 +202,7 @@ export function createJam(app, view, actions) {
     clearInterval(timer); timer = setInterval(updateBar, 250); updateBar();
     focusMine();
     app.fullRedraw = true;
-    app.toast(`Jam alkaa! Sinun slottisi on keskellä. Aikaa ${cfg.limit} min.`, 3400);
+    app.toast(`Jam alkaa! Sinun slottisi on ${geo.me === 0 ? 'vasemmassa reunassa' : geo.me === geo.slots.length - 1 && geo.me > 1 ? 'oikeassa reunassa' : 'keskellä'}. Aikaa ${cfg.limit} min.`, 3400);
     return true;
   }
   function focusMine() { const j = app.jam; if (!j || !app.eng) return; const s = j.me; view.fitRect({ x: s.x - 40, y: s.y, w: s.w + 80, h: s.h }); j.whole = false; }

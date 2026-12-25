@@ -30,7 +30,10 @@ check(await page.isVisible('#uradStatsBtn') && await page.isVisible('#uradWallBt
 await ev(() => { const u = window.__app.ura; u.debug.complete('c1-01', 'c1-02', 'c1-03', 'c1-04'); u.missions.MISSION_BY_ID['c1-05'].params.minScore = 1; u.hub.openMission('c1-05'); });
 await page.waitForSelector('.ura-brief[open] .urad-belt');
 const bp0 = await ev(() => ({ slots: document.querySelectorAll('.urad-slot:not(.empty)').length, rows: document.querySelectorAll('.urad-rtab tr').length, reach: [...document.querySelectorAll('.urad-slot .urad-r')].map((e) => e.textContent) }));
-check(bp0.slots === 4 && bp0.rows > 8 && bp0.reach.every((t) => /\d+ m$/.test(t)), `picker: ${bp0.slots} cans on the belt, reach per cap table (${bp0.rows - 1} caps), slot reach ${bp0.reach[0]}`);
+check(bp0.slots === 2 && bp0.rows > 8 && bp0.reach.every((t) => /\d+ m$/.test(t)), `picker: ${bp0.slots} cans on the belt (the job allows two colours), reach per cap table (${bp0.rows - 1} caps), slot reach ${bp0.reach[0]}`);
+for (let i = 0; i < 2; i++) { await page.locator('.urad-bagchip:not([disabled])').first().click(); await wait(80); } // more may be carried, and the picker says so
+const bpo = await ev(() => ({ slots: document.querySelectorAll('.urad-slot:not(.empty)').length, over: document.querySelectorAll('.urad-slot.over').length, warn: document.querySelector('.urad-belt .ura-warn')?.textContent || '' }));
+check(bpo.slots === 4 && bpo.over === 2 && /2/.test(bpo.warn), `over the limit: ${bpo.slots} on belt, ${bpo.over} marked, "${bpo.warn}"`);
 // take the first can off, put a skinny on the (new) first slot, click a reach row
 await page.locator('.urad-slot:not(.empty) .urad-x').first().click(); await wait(100);
 const firstKey = await ev(() => document.querySelector('.urad-slot:not(.empty)').dataset.key);
