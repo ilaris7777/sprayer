@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : +args.splice(i, 2)[1]; };
 const jobs = opt('jobs', 4), limit = opt('t', 240), port = args[0] || '8765', what = args[1] || 'core';
 const GROUPS = {
-  core: ['smoke', 'integtest', 'menushot', 'polishtest', 'opastustest'],
+  core: ['smoke', 'integtest', 'menushot', 'polishtest', 'opastustest', 'tallennustest'],
   ura: ['uratest', 'uraui', 'uraAtest', 'uraBtest', 'uraCtest', 'uraDtest', 'taidottest', 'kellotest'],
   modes: ['jamtest', 'turnaustest', 'dailytest', 'achievementstest', 'writerstest', 'blackbooktest'],
 };

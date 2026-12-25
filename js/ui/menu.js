@@ -40,7 +40,7 @@ export function createMenu(app, view, actions) {
   function showMenu() {
     hide(gal); hide(spots); if (app.learn) app.learn.hide();
     const n = app.history ? app.history.undoStack.length : 0;
-    $('#menu [data-go=free] small').textContent = app.ura?.runner?.active ? 'Jatka keikkaa, seinä odottaa' : app.lesson ? 'Vapaa maalaus – lopettaa tehtävän' : n ? 'Jatka maalausta – seinä odottaa' : 'Vapaa maalaus – oma seinä, oma tagi';
+    $('#menu [data-go=free] small').textContent = app.ura?.runner?.active ? 'Jatka keikkaa, seinä odottaa' : app.lesson ? 'Vapaa maalaus – lopettaa tehtävän' : n || app.turva?.waiting ? 'Jatka maalausta, seinä odottaa' : 'Vapaa maalaus – oma seinä, oma tagi';
     $('#menuNote').textContent = gallery.available ? '' : 'Galleria ei ole käytettävissä tässä selaimessa.';
     show(menu);
   }
@@ -109,6 +109,7 @@ export function createMenu(app, view, actions) {
       return { card, st };
     });
     $('#spGrid').replaceChildren(...cards.map((c) => c.card));
+    app.turva?.cards($('#spGrid')); // [turva] unfinished walls first
     for (const { st } of cards) { if (gen !== spotGen || spots.hidden) return; await new Promise((r) => setTimeout(r, 0)); drawPreview(st); }
   }
   function drawPreview(st) {

@@ -261,7 +261,7 @@ export function createHub(app, view, actions) {
     hide(); actions.showMenu();
   }, true);
 
-  return { open, hide, render, runner, ui, get visible() { return !root.hidden; }, startMission, openMission, map, root, list, onRender: (f) => renderHooks.push(f) };
+  return { open, hide, render, showSlots, runner, ui, get visible() { return !root.hidden; }, startMission, openMission, map, root, list, onRender: (f) => renderHooks.push(f) };
 }
 
 // ---------- what the map shows ----------

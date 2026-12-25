@@ -34,9 +34,9 @@ const actions = {
   async changeWall(id, force = false, skipAsk = false, seed, fromLesson = false) {
     if (app.battle) { app.toast('Battle on kesken: lopeta tai luovuta se ensin', 2600); return false; }
     if (app.lesson && !fromLesson) { learn.quit(false); skipAsk = true; }
-    const dirty = app.history && app.history.canUndo && !app.lesson;
+    const dirty = app.history && (app.history.canUndo || app.turva?.wall.resumed) && !app.lesson;
     if (dirty && !skipAsk) {
-      const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
+      const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', app.turva?.keeps || 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
       if (!ok) { $('#wallSel').value = app.settings.wall; return false; }
     }
     if (!await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0))) return false; // another wall was chosen meanwhile
@@ -50,15 +50,15 @@ const actions = {
     const d = new Date(), p = (n) => String(n).padStart(2, '0');
     await actions.saveBlob(blob, `sprayer6500-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.png`);
   },
-  async saveBlob(blob, filename) {
+  async saveBlob(blob, filename, done = 'Kuva tallennettu') {
     if (downloads) {
-      try { await downloads.save({ filename, data: blob }); app.toast('Kuva tallennettu'); } catch { app.toast('Tallennus peruttiin'); }
+      try { await downloads.save({ filename, data: blob }); app.toast(done); } catch { app.toast('Tallennus peruttiin'); }
       return;
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    app.toast(`Kuva tallennettu: ${filename}`);
+    app.toast(`${done}: ${filename}`);
   },
   saveWork: () => menu.openSave(),
   showMenu: () => menu.showMenu(),
@@ -143,6 +143,7 @@ loop = startLoop({
   if (!new URLSearchParams(location.search).has('studio')) menu.showMenu();
   if (!await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7)) return; // a mode already brought its own wall
   view.setupWall();
+  await app.turva?.wall.resume(); // [turva] the unfinished wall comes back
   app.emit('history'); app.emit('zoom');
 })();
 window.__app = app; // dev console & smoke tests
