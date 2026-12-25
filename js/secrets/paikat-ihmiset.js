@@ -133,7 +133,7 @@ hidden('ss-kissa', [
     brief: 'Kissa istuu joka aamu rullaoven edessä ja odottaa, että ovessa tapahtuisi jotain. Tero on päättänyt antaa periksi. Oveen tulee kissan nimi.',
     intro: [['tero', 'Asiakkaat kysyy jo, onko se mun esimies. Tehdään siitä sitten virallista.'], ['', 'Valuma istuu kahden metrin päässä ja katsoo ensin purkkia ja sitten sinua, samassa järjestyksessä kuin kaikki asiakkaat.'], ['tero', 'Kuusi kirjainta. Se on pitkä nimi noin pienelle, mutta en mä ruvennut kinaamaan.']],
     win: [['', 'Kissa kävelee nimensä päästä päähän, haistaa viimeistä kirjainta ja istuu sen eteen niin, ettei sitä näe.'], ['tero', 'Se tykkää. Tai sitten siellä lukee nyt VALUM. Kumpikin käy.']], lose: [['tero', 'Se katsoi sitä ja lähti. Mulla ei ole sille muuta palautetta.']],
-    requires: { missions: ['ss-kissa-1'] }, params: { wall: 'shutter', seed: 8851, minScore: 4.6, client: 'Tero', theme: 'Sana VALUMA rullaoveen. Jätä yhteen kirjaimeen valuma, jonka olet tehnyt tarkoituksella.', prove: ['letters'] },
+    requires: { missions: ['ss-kissa-1'] }, params: { wall: 'shutter', seed: 8851, minScore: 4.6, client: { name: 'Haaralan Pyöräpaja', wants: ['Sana VALUMA kissan korkeudelta luettavaksi', 'Yhteen kirjaimeen valuma, jonka teit tarkoituksella', 'Muuten siistit reunat'], minScore: 4.6 }, theme: 'Sana VALUMA rullaoveen. Jätä yhteen kirjaimeen valuma, jonka olet tehnyt tarkoituksella.', prove: ['letters'] },
     constraints: { timeMin: 14, minColors: 2 }, estimateCans: [1, 2], reward: { money: 22, rep: 10, lossRep: 2, rel: { tero: 1, valuma: 2 } } },
 ]);
 

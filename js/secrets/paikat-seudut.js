@@ -99,7 +99,7 @@ hidden('ss-majakka', [
     ],
     win: [['', 'Veneestä katsoen torni on valkoinen. Laiturilta katsoen se ei ole.'], ['ilmari', 'Mä kävelin edestakaisin puoli tuntia. Siinä on kohta, jossa se ilmestyy. Mä laitoin siihen kiven.']],
     lose: [['ilmari', 'Lokki huomasi. Ne istui kaikki sen päällä. Vaaleampaa.']],
-    requires: { missions: ['ss-majakka-1'] }, params: { wall: 'majakka', seed: 8804, minScore: 5.7, criteria: { pinta: 5 }, client: 'Ilmari Luoto', theme: 'Vaaleat sävyt valkoiselle kiville. Muodon tekee reuna ja varjo, ei väri.' },
+    requires: { missions: ['ss-majakka-1'] }, params: { wall: 'majakka', seed: 8804, minScore: 5.7, criteria: { pinta: 5 }, client: { name: 'Ilmari Luoto', wants: ['Vaaleaa valkoisen päälle, ei yhtään tummaa pintaa', ['Pohja peittää kiven tasaisesti', 'pinta', 5], 'Muoto näkyy vasta, kun valo osuu siihen sivusta'], minScore: 5.7 }, theme: 'Vaaleat sävyt valkoiselle kiville. Muodon tekee reuna ja varjo, ei väri.' },
     constraints: { timeMin: 18, maxColors: 4, minColors: 2 }, estimateCans: [2, 3], reward: { money: 60, rep: 20, lossRep: 3, rel: { ilmari: 1 } } },
   { id: 'ss-majakka-3', chapter: 3, type: 'jury', title: 'Luettavaksi laivasta', giver: 'ilmari', district: 'satama', spot: 'satama-majakka',
     brief: 'Kerran vuodessa ohi menee laiva, jonka miehistö vilkuttaa. Ilmari haluaa tänä vuonna vastata. Yksi sana, luettavaksi kolmen kilometrin päästä.',
@@ -181,7 +181,7 @@ hidden('ss-numero', [
     ],
     win: [['', 'Leena vetää seisontajarrusta. Vaunu nytkähtää kaksi senttiä ja pysähtyy.'], ['leena', 'Nyt se on käynyt jossain.']],
     lose: [['leena', 'Tuollaista paikkaa ei ole kartassa. Mä en löytäisi sieltä kahvilaa. Yritä uudestaan.']],
-    params: { wall: 'wagon', seed: 8821, minScore: 5.5, client: 'Leena Hiekkala', theme: 'Paikan nimi vaunun kylkeen, keksitty tai kaivattu. Kirjaimet pysyvät ikkunoiden alapuolella.', prove: ['letters'] },
+    params: { wall: 'wagon', seed: 8821, minScore: 5.5, client: { name: 'Leena Hiekkala', wants: ['Yksi paikannimi, keksitty tai kaivattu', 'Kirjaimet ikkunoiden alapuolella', 'Luettava myös laiturin toisesta päästä'], minScore: 5.5 }, theme: 'Paikan nimi vaunun kylkeen, keksitty tai kaivattu. Kirjaimet pysyvät ikkunoiden alapuolella.', prove: ['letters'] },
     constraints: { timeMin: 18, minColors: 3 }, estimateCans: [2, 3], reward: { money: 48, rep: 18, lossRep: 3, rel: { leena: 2 }, items: [{ label: 'Matkalippu, jossa ei ole määränpäätä' }] } },
 ]);
 
