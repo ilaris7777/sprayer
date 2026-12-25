@@ -158,3 +158,25 @@ test('caches never win over a career, and a value left in the safe place is foun
   assert.equal(ls.getItem('sprayer6500:varalla'), null); ls.limit = Infinity; // something else on the site gave room before the next start
   r = await reload(); assert.equal(r.S.load('career', 1, null)?.slots[0].money, 3);
 });
+
+// ---------- the unfinished wall as tiles ----------
+const L = await import('../js/tallennus/laatat.js');
+const engine = (W = 256, H = 200) => ({ W, H, rgba: new Uint8ClampedArray(W * H * 4), ov: new Uint8ClampedArray(W * H * 4), th: new Float32Array(W * H), fin: new Uint8Array(W * H) });
+test('a tile tells when its paint changes, and goes through packing the same to the last bit', async () => {
+  const a = engine(), b = engine(); assert.equal(L.tileCount(a), 4);
+  for (let k = 0; k < 4; k++) assert.equal(L.look(a, k), 0, 'bare');
+  const i = 140 * 256 + 200; a.rgba.set([10, 200, 30, 255], i * 4); a.th[i] = 0.123456; a.fin[i] = 3; a.ov[i * 4 + 3] = 9; // tile 3, shorter than the others
+  const h = L.look(a, 3); assert.notEqual(h, 0); assert.deepEqual([0, 1, 2].map((k) => L.look(a, k)), [0, 0, 0]);
+  a.fin[i] = 4; assert.notEqual(L.look(a, 3), h); a.fin[i] = 3; assert.equal(L.look(a, 3), h, 'back to the same paint');
+  const raw = L.copyTile(a, 3), packed = await L.zip(raw); assert.equal(raw.byteLength, 128 * 72 * L.BPP); assert.ok(packed.byteLength < raw.byteLength / 50);
+  assert.ok(L.pasteTile(b, 3, await L.unzip(packed))); assert.equal(L.look(b, 3), h); assert.deepEqual(b.th, a.th); assert.deepEqual(b.rgba, a.rgba); assert.deepEqual(b.ov, a.ov); assert.deepEqual(b.fin, a.fin);
+  assert.equal(L.pasteTile(b, 3, new ArrayBuffer(8)), false, 'a cut tile is not painted');
+});
+test('one save of a wall: changed tiles in, bare ones out, undone strokes gone', async () => {
+  wipe(); const { tx, get } = await import('../js/shared/idb.js'), all = ['walls', 'tiles', 'strokes'], buf = () => new ArrayBuffer(4);
+  await tx(all, 'readwrite', (s) => L.writeWall(s, { id: 's1', n: 3, meta: { id: 's1', rev: 1 }, tiles: [{ k: 0, b: buf() }, { k: 5, b: buf(), z: true }], strokes: [0, 1, 2].map((k) => ({ k, v: `veto ${k}` })) }));
+  await tx(all, 'readwrite', (s) => L.writeWall(s, { id: 's2', n: 1, meta: { id: 's2', rev: 1 }, tiles: [], strokes: [{ k: 0, v: 'muu' }] }));
+  await tx(all, 'readwrite', (s) => L.writeWall(s, { id: 's1', n: 2, meta: { id: 's1', rev: 2 }, tiles: [{ k: 0, b: null }], strokes: [{ k: 1, v: 'uusi' }] }));
+  assert.equal((await get('walls', 's1')).rev, 2); assert.equal(await get('tiles', ['s1', 0]), undefined); assert.equal((await get('tiles', ['s1', 5])).z, true);
+  assert.deepEqual(await Promise.all([0, 1, 2].map((k) => get('strokes', ['s1', k]))), ['veto 0', 'uusi', undefined]); assert.equal(await get('strokes', ['s2', 0]), 'muu');
+});

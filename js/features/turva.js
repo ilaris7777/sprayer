@@ -1,9 +1,11 @@
-// Feature 'turva': what the player makes does not get lost. The career's safety copies and its file (js/tallennus/),
-// and one calm message when the browser has no room left. The storing itself is in shared/storage.js.
+// Feature 'turva': what the player makes does not get lost. The career's safety copies and its file, the unfinished
+// studio wall (both in js/tallennus/), and one calm message when the browser has no room left. The storing itself is in shared/storage.js.
 import { onTrouble } from '../shared/storage.js';
 import { flushCopies } from '../tallennus/kopiot.js';
 import { initCareerFiles } from '../tallennus/uranapit.js';
 import { loadAll } from '../career/state.js';
+import { createWallSave } from '../tallennus/seina.js';
+import { wallCards } from '../tallennus/kesken.js';
 
 const at = (t) => { const d = new Date(t); return `${d.getDate()}.${d.getMonth() + 1}. klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`; };
 function words(e) {
@@ -17,14 +19,24 @@ function words(e) {
 export default {
   id: 'turva',
   init(app, view, actions) {
+    const mode = () => !!(app.lesson || app.battle || app.jam || app.ura.runner.active);
     const told = new Set(), started = performance.now();
     onTrouble((e) => {
       if (told.has(e.kind)) return; const text = words(e); if (!text) return;
       told.add(e.kind); setTimeout(() => app.toast(text, 8000), Math.max(0, 1500 - (performance.now() - started))); // the menu is up first
     });
-    const leaving = () => { flushCopies(true); };
+    const wall = createWallSave(app, view, actions);
+    const leaving = () => { flushCopies(true); wall.saveNow(); };
     addEventListener('pagehide', leaving);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leaving(); });
-    app.turva = { files: initCareerFiles(app, app.ura.hub, actions), flushCopies };
+    app.turva = {
+      wall, flushCopies, files: initCareerFiles(app, app.ura.hub, actions),
+      cards: (grid) => wallCards(app, actions, wall, grid),
+      get waiting() { return !mode() && (wall.resumed || wall.others().length > 0); }, // an unfinished wall to go on with
+      // the words of "Vaihda seinä?" when the wall is not really lost
+      get keeps() { return wall.works && wall.current && !mode() ? 'Nykyinen maalaus jää keskeneräisiin, ja voit jatkaa sitä kohdasta Maalaa. Neljä viimeisintä säilyy, joten tallenna tärkeä työ galleriaan.' : null; },
+    };
+    // the menu was up before the walls were read
+    wall.ready.then(() => { const t = document.querySelector('#menu [data-go=free] small'); if (t && wall.list.length && !mode()) t.textContent = 'Jatka maalausta, seinä odottaa'; });
   },
 };

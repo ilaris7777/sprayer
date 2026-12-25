@@ -33,9 +33,9 @@ const actions = {
   async changeWall(id, force = false, skipAsk = false, seed, fromLesson = false) {
     if (app.battle) { app.toast('Battle on kesken: lopeta tai luovuta se ensin', 2600); return false; }
     if (app.lesson && !fromLesson) { learn.quit(false); skipAsk = true; }
-    const dirty = app.history && app.history.canUndo && !app.lesson;
+    const dirty = app.history && (app.history.canUndo || app.turva?.wall.resumed) && !app.lesson;
     if (dirty && !skipAsk) {
-      const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
+      const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', app.turva?.keeps || 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
       if (!ok) { $('#wallSel').value = app.settings.wall; return false; }
     }
     await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0));
@@ -132,6 +132,7 @@ loop = startLoop({
   if (!new URLSearchParams(location.search).has('studio')) menu.showMenu();
   await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7);
   view.setupWall();
+  await app.turva?.wall.resume(); // [turva] the unfinished wall comes back
   app.emit('history'); app.emit('zoom');
 })();
 window.__app = app; // dev console & smoke tests
