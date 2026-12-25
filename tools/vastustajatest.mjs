@@ -65,9 +65,10 @@ for (let i = 0; i < 20 && await page.locator('dialog[open]').count(); i++) { awa
 
 // ---- a career jam: the mission card must not cover the first slot's name ----
 await start('sk-runot-3'); await page.waitForTimeout(1500);
-const j = await page.evaluate(() => { const j = window.__app.jam, h = document.querySelector('.ura-hud:not([hidden])')?.getBoundingClientRect(); return j && { theme: j.theme, hud: j.hud, seen: !!h, rivals: j.rivals.map((x) => [x.w.id, x.w.ch, x.plan.styleId, x.plan.skill]), toast: document.querySelector('#toast.on')?.getBoundingClientRect().toJSON(), bar: document.querySelector('#jamBar').getBoundingClientRect().toJSON() }; });
+const j = await page.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), j = window.__app.jam, h = document.querySelector('.ura-hud:not([hidden])')?.getBoundingClientRect(); return j && { theme: j.theme, hud: j.hud, seen: !!h, low: !!h && h.left - st.left < 40 && h.top - st.top > st.height / 2, rivals: j.rivals.map((x) => [x.w.id, x.w.ch, x.plan.styleId, x.plan.skill]), toast: document.querySelector('#toast.on')?.getBoundingClientRect().toJSON(), bar: document.querySelector('#jamBar').getBoundingClientRect().toJSON() }; });
 console.log('    ', JSON.stringify(j));
-ok(j && j.rivals.every((x) => x[1] === 5), 'the jam writers have grown with the chapter'); ok(j && (!j.seen || j.hud), 'the names know where the mission card is');
+ok(j && j.rivals.every((x) => x[1] === 5), 'the jam writers have grown with the chapter'); ok(j?.seen && j.low === !!j.hud, `the mission card does not cover a slot's name (card ${j?.low ? 'bottom left, name lifted' : 'away from the names'})`);
+ok(j && (!j.toast || j.toast.top >= j.bar.bottom), 'the start message is below the jam bar');
 await page.evaluate(() => window.__app.jamUI.focusAll()); await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/jam.png` });
 await page.evaluate(() => { window.__app.jamUI.quit?.(); }); await page.waitForTimeout(400);

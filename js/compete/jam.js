@@ -208,11 +208,11 @@ export function createJam(app, view, actions) {
     app.toast(`Jam alkaa! Sinun slottisi on ${geo.me === 0 ? 'vasemmassa reunassa' : geo.me === geo.slots.length - 1 && geo.me > 1 ? 'oikeassa reunassa' : 'keskellä'}. Aikaa ${cfg.limit} min.`, 3400);
     return true;
   }
-  // where the career's mission card is (bottom left of the stage), so that the first slot's name stays above it
+  // the career's mission card when it sits bottom left of the stage: the first slot's name stays above it
   function seeHud() {
     const j = app.jam, h = document.querySelector('.ura-hud:not([hidden])'), st = $('#stage'); if (!j) return;
     if (!h || !st) { j.hud = null; return; }
-    const a = h.getBoundingClientRect(), b = st.getBoundingClientRect(); j.hud = a.width && a.left - b.left < 40 ? { right: a.right - b.left + 6, top: a.top - b.top } : null;
+    const a = h.getBoundingClientRect(), b = st.getBoundingClientRect(); j.hud = a.width && a.left - b.left < 40 && a.top - b.top > b.height / 2 ? { right: a.right - b.left + 6, top: a.top - b.top } : null;
   }
   function focusMine() { const j = app.jam; if (!j || !app.eng) return; const s = j.me; view.fitRect({ x: s.x - 40, y: s.y, w: s.w + 80, h: s.h }); j.whole = false; }
   function focusAll() { view.fit(); if (app.jam) app.jam.whole = true; }
