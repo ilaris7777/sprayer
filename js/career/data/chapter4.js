@@ -1,6 +1,7 @@
 import { registerMissions } from '../missions.js';
 import { registerSpot, registerNpc, SPOT_BY_ID } from '../world.js';
 import { withBrief } from './brief.js';
+import { registerCond } from '../cond.js';
 
 // Chapter 4: Tilaukset (Tehdaskortteli). Rakentaja B, docs/ura.md kohta 7.
 // 17 missions: 6 commissions (tilaus) with client briefs, 5 exams, 2 jury pieces,
@@ -12,6 +13,11 @@ import { withBrief } from './brief.js';
 // work. Myrsky, the quarter's wildstyle master, calls commissions selling out;
 // two battles later he paints the brewery's frame with you. Halla bids for the
 // same brewery wall and loses it to you, and remembers.
+
+// The road the player is on. Before the crossroads (c4-00) the first missions read where the hand leans.
+const tie = (r) => ({ any: [{ route: r }, { route: false, lean: r }] });
+// Lost work is remembered (chapters 4-7): { fails: { 'c4-06': 1 } } = failed at least once before.
+registerCond('fails', (v, c) => Object.entries(v).every(([id, n]) => (c.ms(id).fails || 0) >= n));
 
 // new people of the quarter (fictional)
 [
@@ -33,12 +39,22 @@ registerMissions([
     id: 'c4-01', chapter: 4, type: 'tilaus', title: 'Paahteen sähkökaappi', giver: 'samu', client: 'samu', district: 'tehdas', spot: 'tehdas-kaappi',
     brief: 'Ensimmäinen oikea tilaus Tehdaskorttelissa. Samu haluaa kahvilansa kulman sähkökaapin näyttävän siltä, että sen takana keitetään hyvää kahvia. Pieni pinta, tarkka työ.',
     intro: [
-      ['raami', 'Tervetuloa Tehdaskortteliin. Täällä seinillä on hinta. Lue brief kahdesti ja kysy kerran.'],
+      ['raami', 'Tervetuloa Tehdaskortteliin. Täällä seinillä on hinta. Lue tilaus kahdesti ja kysy kerran.'],
       ['samu', 'Mä en tiedä graffitista mitään, mutta mä tiedän mitä mun asiakkaat tykkää. Lämmintä ruskeaa ja vähän vaaleanpunaista. Ja niin siistiä, että kaupungin sähkömiehetkin hymyilee.'],
       ['raami', 'Metallikaappi valuu herkästi. Ohuet kerrokset ja kauempaa.'],
+      ['kajo', 'Kaappi. Päivänvalossa. Okei. Mä katson kadun toiselta puolelta, varjosta.', { crew: 'yovuoro' }],
+      ['tilda', 'Kahvinruskea ja vaaleanpunainen. Sehän on mokkakakku. Älä nuole kaappia.', { crew: 'savykartta' }],
+      ['ruusu', 'Metri kertaa metri neljäkymmentä. Kaksi purkkia ja yksi tippa ohi. Mä lasken sen tipan.', { crew: 'betonikukat' }],
     ],
-    win: [['samu', 'Asiakkaat ottaa siitä kuvia ennen kuin tulee sisään. Kahvit on sulle ilmaiset tästä eteenpäin.'], ['raami', 'Ensimmäinen lasku maksettu. Tervetuloa töihin.']],
-    lose: [['samu', 'Hmm. Valuu vähän. Voisitko tulla vielä kerran, kun kaappi on kuivunut?']],
+    win: [
+      ['samu', 'Asiakkaat ottaa siitä kuvia ennen kuin tulee sisään. Kahvit on sulle ilmaiset tästä eteenpäin.'],
+      ['samu', 'Sun porukka istui terassilla koko ajan. Ne tilasi yhden kahvin. Yhden. Ja kuusi lusikkaa.', tie('crew')],
+      ['samu', 'Yksi kaupungin nainen kuvasi kaapin ja kirjoitti jotain kansioon. Onko se hyvä vai huono asia?', tie('muraali')],
+      ['samu', 'Yksi mies seisoi kaapin edessä ja puhui valosta vartin. Kahvi jäi juomatta. Aaro jotain.', tie('valo')],
+      ['samu', 'Joku huppupäinen katsoi sitä kauan. Ei tilannut mitään. Suoristi yhden tuolin ja lähti.', tie('puhdas')],
+      ['raami', 'Ensimmäinen lasku maksettu. Tervetuloa töihin.'],
+    ],
+    lose: [['samu', 'Hmm. Valuu vähän. Voisitko tulla vielä kerran, kun kaappi on kuivunut?'], ['samu', 'Mä en ole vihainen. Mä poltin ensimmäisen vuoden jokaisen kahvierän.', { fails: { 'c4-01': 2 } }]],
     params: {
       wall: 'kaappi', seed: 4101, theme: 'Kahvilan nimi tai oma tagisi kaapin kokoisena, lämpimin värein.',
       client: { name: 'Kahvila Paahde', colors: ['c146', 'c113'], size: 'sähkökaapin etuovet, noin 1 x 1,4 m', minScore: 6.0,
@@ -46,13 +62,19 @@ registerMissions([
     },
     constraints: { timeMin: 12, maxColors: 4 },
     estimateCans: [2, 4], consumes: { hanskat: 1 },
-    reward: { money: 180, rep: 50 }, penalty: { money: 45, rep: 15 },
+    reward: { money: 180, rep: 50, rel: { samu: 1 } }, penalty: { money: 45, rep: 15 },
   },
   {
     id: 'c4-02', chapter: 4, type: 'exam', title: 'Tentti: 3D-palikka', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio',
     brief: 'Raami pitää Pajakoulun iltakurssia Leenan studiolla. Tilaajat haluavat syvyyttä: kirjaimet, jotka nousevat seinästä.',
-    intro: [['raami', 'Tilaaja ei osaa sanoa 3D, se sanoo "että se pomppaa". Tänään opit, miten se tehdään.'], ['aho', 'Studion kahvinkeitin on teidän. Kunhan kukaan ei maalaa sitä.']],
-    win: [['raami', 'Yksi valosuunta, kaikki varjot samaan suuntaan. Noin se pomppaa.']],
+    intro: [['raami', 'Tilaaja ei osaa sanoa 3D, se sanoo "että se pomppaa". Tänään opit, miten se tehdään.'], ['aho', 'Studion kahvinkeitin on teidän. Kunhan kukaan ei maalaa sitä.'], ['aho', 'Leena Aho. Museon Leena on se toinen. Me saadaan toistemme posti, ja kyllä me luetaan se.', { done: 'c2-06' }]],
+    win: [
+      ['raami', 'Yksi valosuunta, kaikki varjot samaan suuntaan. Noin se pomppaa.'],
+      ['raami', 'Sun kirjaimet nojaa toisiinsa. Ne on kuin porukka bussipysäkillä.', tie('crew')],
+      ['raami', 'Sä astuit kolme kertaa taakse katsomaan. Niin tekee ihminen, jolle seinä on liian pieni.', tie('muraali')],
+      ['raami', 'Sä päätit valon ensin ja kirjaimen vasta sitten. Kyllä mä näin.', tie('valo')],
+      ['raami', 'Et vilkaissut kertaakaan, katsooko joku. Mä tunnen yhden toisen samanlaisen.', tie('puhdas')],
+    ],
     lose: [['raami', 'Varjot katsoo eri suuntiin. Päätä mistä valo tulee ennen kuin painat suutinta.']],
     params: { lesson: 'p3-3d-palikka', minScore: 68 },
     fee: 8, reward: { money: 45, rep: 30 }, penalty: { money: 0, rep: 0 },
@@ -65,8 +87,14 @@ registerMissions([
       goal: 'Auta panimolla ja kuuntele mitä korttelissa puhutaan',
       scene: [
         ['', 'Höyry nousee värjäämön katosta. Ossi pesee tynnyreitä ja kertoo, kuka korttelissa maalaa mitäkin.'],
-        ['ossi', 'Myrsky kävi eilen. Sanoi, että tilaustöitä tekevät writerit on mainostoimistoja purkeilla.'],
-        ['ossi', 'Mä sanoin sille, että mun olut on myös tilaustyö. Se ei nauranut.'],
+        ['ossi', 'Myrsky kävi eilen. Sanoi, että tilaustöitä tekevät writerit on mainostoimistoja purkeilla.', { noFlag: 'myrskyAlly' }],
+        ['ossi', 'Mä sanoin sille, että mun olut on myös tilaustyö. Se ei nauranut.', { noFlag: 'myrskyAlly' }],
+        ['ossi', 'Myrsky kävi eilen. Kantoi tynnyrin yksin portille ja kysyi sitten ohimennen, missä sä maalaat ensi viikolla.', { flag: 'myrskyAlly' }],
+        ['ossi', 'Satamassa on kuulemma kuusi tyhjää seinää ja kuusi varausta. Mäkin varaan joskus saunan ja jätän menemättä.', { route: 'crew' }],
+        ['ossi', 'Se Varis teki naapurille seinän yhdessä päivässä. Ihan hyvä seinä. Mä en vaan muista, mitä siinä oli.', { route: 'muraali' }],
+        ['ossi', 'Täällä kävi yksi Rasmus. Muisti mun nimen, koiran nimen ja oluen nimen. Koira tykkäsi siitä kovasti.', { route: 'valo' }],
+        ['ossi', 'Se tunnelijuttu oli lehdessä. Mä kuljen siitä töihin. Mainosta mä en ole ikinä katsonut, mutta seinää mä katson.', { route: 'puhdas' }],
+        ['ossi', 'Sun seinän edessä kuvattiin eilen häät. Kolmannet tässä kuussa. Mä olen taustalla kaikissa.', { flag: 'panimoSeina' }],
         ['ossi', 'Tässä palkka. Ja pullo panimon omenalimsaa, työvuorossa ei maistella muuta.'],
       ],
       after: 'Tynnyrivuoro tehty.',
@@ -75,9 +103,20 @@ registerMissions([
   },
   {
     id: 'c4-04', chapter: 4, type: 'exam', title: 'Tentti: fade', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Liukuva värivaihto ilman rajaa. Studioiden brief pyytää sitä, joten opettele se ensin koulun purkeilla.',
-    intro: [['raami', 'Fade on kärsivällisyyttä. Kaksi väriä sulaa toisiinsa vain, jos sä et pelkää sumua.']],
-    win: [['raami', 'Ei rajaa missään. Leena tulee tykkäämään.']],
+    brief: 'Liukuva värivaihto ilman rajaa. Studioiden tilaus pyytää sitä, joten opettele se ensin koulun purkeilla.',
+    intro: [
+      ['raami', 'Fade on kärsivällisyyttä. Kaksi väriä sulaa toisiinsa vain, jos sä et pelkää sumua.'],
+      ['kajo', 'Ajattele aamua. Ei siinäkään ole rajaa. Mä olen katsonut niitä aika monta.', { crew: 'yovuoro' }],
+      ['tilda', 'Fade on kastike. Jos se juoksettuu, ota uusi kattila äläkä selitä.', { crew: 'savykartta' }],
+      ['ruusu', 'Kaksi väriä, kymmenen ohutta kerrosta, nolla rajaa. Mä lasken ääneen, jos haluat.', { crew: 'betonikukat' }],
+    ],
+    win: [
+      ['raami', 'Ei rajaa missään. Leena Aho tulee tykkäämään.'],
+      ['raami', 'Lähetit siitä kuvan porukalle ennen kuin se oli kuiva. Kyllä mä näin.', tie('crew')],
+      ['raami', 'Sun naamasta näkee, että sä mietit jo samaa viidessä metrissä.', tie('muraali')],
+      ['raami', 'Valokin on fade. Älä kerro Aarolle, että mä sanoin niin. Se muuttaa tänne.', tie('valo')],
+      ['raami', 'Halla opetteli tämän samassa nurkassa. Se ei kysynyt mitään. Sä saat kysyä.', tie('puhdas')],
+    ],
     lose: [['raami', 'Raja näkyy. Kauempaa, nopeammin ja useammalla kerroksella.']],
     requires: { missions: ['c4-02'] },
     params: { lesson: 'p3-fade', minScore: 70 },
@@ -90,7 +129,14 @@ registerMissions([
       ['aho', 'Edellinen maalari käytti kaksitoista purkkia ja tiili näkyi silti läpi. Sä saat kokeilla.'],
       ['raami', 'Tiilen saumat on varjoja valmiina. Käytä niitä, älä taistele niitä vastaan.'],
     ],
-    win: [['aho', 'Sauma ja kirjain yhdessä. Tuo jää päätyyn pitkäksi aikaa.'], ['', 'Joku on teipannut kuvan työstäsi studioiden ilmoitustaululle.']],
+    win: [
+      ['aho', 'Sauma ja kirjain yhdessä. Tuo jää päätyyn pitkäksi aikaa.'],
+      ['', 'Joku on teipannut kuvan työstäsi studioiden ilmoitustaululle.'],
+      ['', 'Kuvan reunaan on kirjoitettu yksi sana: MEIDÄN. Käsiala on tuttu satamasta.', tie('crew')],
+      ['', 'Kuvan alla on käyntikortti. Mirja Saarela, kulttuuritoimi. Kortin takana lukee: SOITA.', tie('muraali')],
+      ['', 'Kuva on otettu yöllä. Alla lukee: ILLALLA VIELÄ PAREMPI. T: AARO', tie('valo')],
+      ['', 'Seuraavana aamuna kuva on poissa. Leena sanoo, että sen otti nainen, jolla oli huppu.', tie('puhdas')],
+    ],
     lose: [['raami', 'Tiili voitti tällä kertaa. Paksumpi cap ja lähempää täyttöön.']],
     requires: { missions: ['c4-02'] },
     params: { wall: 'brick', seed: 4105, minScore: 6.0, criteria: { pinta: 5.5 }, theme: '3D-kirjaimet omalla tagillasi tiilen saumoja hyödyntäen.' },
@@ -103,15 +149,19 @@ registerMissions([
     brief: 'Myrsky on maalannut Tehdaskorttelissa pidempään kuin studiot ovat olleet studioita. Hän ei pidä siitä, että uusi writer maalaa kahvilan kaappeja rahasta.',
     intro: [
       ['myrsky', 'Sä olet se tilaustyöläinen. Kaappeja ja kylttejä. Kivaa.'],
+      ['myrsky', 'Porukkakin tuli mukaan. Hyvä. Tuuli kulkee yksin, ja se kaataa metsiä.', tie('crew')],
+      ['myrsky', 'Ja kohta kaupungin kansio kainalossa. Virastossa ei tuule koskaan.', tie('muraali')],
+      ['myrsky', 'Mä kuulin, että sä tykkäät valoista. Salamakin on valo. Se ei jää poseeraamaan.', tie('valo')],
+      ['myrsky', 'Halla sanoi susta yhden hyvän sanan. Yhden. Katsotaan, kestääkö se tuulta.', tie('puhdas')],
       ['myrsky', 'Täällä kirjaimet ei ole logoja. Kaksitoista minuuttia, harkkoseinä, sä vasemmalla. Näytä onko sulla omaa käsialaa.'],
       ['raami', 'Älä yritä voittaa sitä wildstylessa. Voita omalla tyylillä.'],
     ],
     win: [['myrsky', 'Hm. Sulla on oma kallistus. Se on enemmän kuin useimmilla.'], ['myrsky', 'Mut se ei vielä tarkoita, että mä tykkään susta.']],
-    lose: [['myrsky', 'Kyltit ja kaapit tekee kädestä varovaisen. Tuu takaisin kun uskallat.']],
+    lose: [['myrsky', 'Kyltit ja kaapit tekee kädestä varovaisen. Tuu takaisin kun uskallat.'], ['myrsky', 'Taas sä. Hyvä. Ei myrskykään tule vain kerran.', { fails: { 'c4-06': 2 } }]],
     requires: { missions: ['c4-05'] },
     params: { rival: 'myrsky', limitMin: 12, mustWin: true },
     estimateCans: [2, 4],
-    reward: { money: 180, rep: 100, lossRep: 10 }, penalty: { money: 25, rep: 20 },
+    reward: { money: 180, rep: 100, lossRep: 10, rel: { myrsky: 1 } }, penalty: { money: 25, rep: 20 },
   },
 
   // ---------- keskivaihe ----------
@@ -122,7 +172,12 @@ registerMissions([
       ['aho', 'Kolmekymmentä studiota ja kukaan ei löydä oikeaa ovea. Mä haluan, että käytävän alku sanoo "tervetuloa", mutta ei mainostoimiston fontilla.'],
       ['aho', 'Petrooli ja valkoinen, toinen liukuu toiseen. Sun fade-tentti oli hieno.'],
     ],
-    win: [['aho', 'Vierailijat pysähtyy käytävän alkuun ja ottaa kuvan. Sitä mä tilasin.'], ['raami', 'Tilaaja tiesi mitä halusi ja sä teit sen. Harvinaista molemmilta.']],
+    win: [
+      ['aho', 'Vierailijat pysähtyy käytävän alkuun ja ottaa kuvan. Sitä mä tilasin.'],
+      ['raami', 'Tilaaja tiesi mitä halusi ja sä teit sen. Harvinaista molemmilta.'],
+      ['aho', 'Ja studion puhelimeen on soitettu sulle neljä kertaa. Neljä eri ihmistä, sama kysymys. Mä en ole vastaanottovirkailija.', { route: false }],
+      ['aho', 'Nyt kaikki löytää oikean oven. Mä kaipaan jo sitä aikaa, kun ei löytänyt.', { route: true }],
+    ],
     lose: [['aho', 'Fade katkeaa keskeltä. Mä odotan, maalataan se uudestaan.']],
     requires: { missions: ['c4-04'] },
     params: {
