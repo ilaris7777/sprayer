@@ -16,6 +16,33 @@ page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 await page.goto(url);
 await page.waitForFunction(() => window.__app && window.__app.eng && window.__app.viewer.comp, null, { timeout: 180000 });
 await page.waitForTimeout(500);
+// synthetic pictures, both looks: runs with beads, chrome, candy over chrome, neon on light and dark, wet paint,
+// day and night, at the resolutions of matala (4), normaali (6) and ultra (10)
+const synth = await page.evaluate(async () => {
+  const { compositeRegion, setFine, isFine } = await import('./js/render/compositor.js');
+  const { GLCompositor, testEngine, diffStats } = await import('./js/render/gl-compositor.js');
+  const gc = new GLCompositor(), was = isFine(), rows = [], shots = {};
+  for (const fine of [true, false]) for (const ppc of [4, 6, 10]) for (const night of [false, true]) {
+    setFine(fine);
+    const e = testEngine(224, 160, ppc, night), cpu = new Uint8ClampedArray(e.W * e.H * 4);
+    compositeRegion(e, cpu, 0, 0, e.W, e.H); gc.composite(e, null);
+    const g = gc.read(), d = diffStats(cpu, g);
+    let w = null; for (let i = 0; i < cpu.length && !w; i += 4) for (let c = 0; c < 3; c++) if (Math.abs(cpu[i + c] - g[i + c]) === d.max) { const j = i >> 2; w = { x: j % e.W, y: (j / e.W) | 0, c, cpu: cpu[i + c], gpu: g[i + c], fin: e.fin[j] }; break; }
+    // drying: redrawing two rectangles only must give the same picture as redrawing everything
+    e.now += 3; for (let t = 0; t < e.tiles.length; t++) e.drying.tile(t);
+    compositeRegion(e, cpu, 0, 0, e.W, e.H); gc.composite(e, [{ x: 0, y: 0, w: 128, h: 160 }, { x: 128, y: 0, w: 96, h: 160 }]);
+    const g2 = gc.read(), key = ppc + '/' + night;
+    // the comparison must not be empty: the looks differ from each other, and wet paint differs from drier paint
+    const wetGain = diffStats(g, g2).mean, look = fine ? null : diffStats(g2, shots[key]).mean; shots[key] = g2;
+    rows.push({ fine, ppc, night, mean: d.mean, max: d.max, big: d.big, dried: diffStats(cpu, g2).mean, wetGain, look, worst: w });
+  }
+  setFine(was); gc.destroy();
+  return rows;
+});
+for (const r of synth) console.log(`synthetic ${r.fine ? 'hieno ' : 'vanha '} ppc ${String(r.ppc).padStart(2)} ${r.night ? 'night' : 'day  '}: mean ${r.mean.toFixed(3)}, max ${r.max}, >8: ${(r.big * 100).toFixed(3)} %, dried ${r.dried.toFixed(3)}, wet against dry ${r.wetGain.toFixed(2)}${r.look == null ? '' : `, against hieno ${r.look.toFixed(2)}`}`, r.max > 8 ? JSON.stringify(r.worst) : '');
+const synthOk = synth.every((r) => r.mean < 1 && r.dried < 1 && r.big < 0.005 && (r.look == null || r.look > 1) && (r.fine && r.ppc > 4.5 ? r.wetGain > 0.2 : r.wetGain === 0));
+console.log('synthetic', synthOk ? 'OK' : 'FAIL');
+if (process.env.SYNTH) { await browser.close(); process.exit(synthOk ? 0 : 1); } // only this part
 const st0 = await page.evaluate(() => ({ on: __app.gpu.on, status: __app.gpu.status(), test: __app.gpu.test, W: __app.eng.W, H: __app.eng.H, glCanvas: __app.viewer.comp === (__app.gpu.gc && __app.gpu.gc.canvas) }));
 console.log('start (auto):', JSON.stringify(st0));
 // SwiftShader here: auto keeps the CPU path, so switch to "Päällä" to test the GPU path
@@ -172,7 +199,7 @@ if (autoS.on) {
 }
 await page.screenshot({ path: out + '/3-end.png' });
 console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
-const pass = st0.on && night && full.mean < 2 && inc.mean < 2 && !offS.on && autoS.on && lost && !lost.on && lost.backOn && !errors.length;
+const pass = st0.on && synthOk && night && full.mean < 2 && inc.mean < 2 && !offS.on && autoS.on && lost && !lost.on && lost.backOn && !errors.length;
 console.log(pass ? 'PASS' : 'FAIL', 'screenshots in', out);
 await browser.close();
 process.exit(pass ? 0 : 1);

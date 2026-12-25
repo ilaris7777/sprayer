@@ -1,4 +1,6 @@
 import { COLOR_BY_ID } from '../data/palette.js';
+import { CAP_BY_ID } from '../data/caps.js';
+import { PAINTS, ML_PER_SEC_AT_FLOW1 } from '../data/paints.js';
 import { hexToRgb } from '../shared/color.js';
 import { HOT } from '../surfaces/kit.js';
 
@@ -45,6 +47,19 @@ function reach(m, w, h, r) {
   for (let y = 0; y < h; y++) for (const d of [1, -1]) { let far = r + 1; for (let k = 0; k < w; k++) { const i = y * w + (d > 0 ? k : w - 1 - k); far = m[i] ? 0 : far + 1; if (far <= r) a[i] = 1; } }
   for (let x = 0; x < w; x++) for (const d of [1, -1]) { let far = r + 1; for (let k = 0; k < h; k++) { const i = (d > 0 ? k : h - 1 - k) * w + x; far = a[i] ? 0 : far + 1; if (far <= r) b[i] = 1; } }
   return b;
+}
+
+// Millilitres sprayed in a list of stroke log entries (js/judging/strokelog.js). The player's points
+// carry the real flow; the model hand logs none, so there it is the cap's own flow at the paint's pressure.
+const PRESSURE = Object.fromEntries(Object.values(PAINTS).map((p) => [p.finish, p.pressure]));
+export function sprayedMl(log, colorIds = null) {
+  let ml = 0;
+  for (const s of log || []) {
+    if (s.kind !== 'spray' || (colorIds && !colorIds.includes(s.color))) continue;
+    const rated = (CAP_BY_ID[s.cap]?.flow ?? 1) * (PRESSURE[s.fin] ?? PAINTS.matte.pressure), p = s.pts;
+    for (let i = 1; i < p.length; i++) ml += (p[i - 1][4] ?? rated) * (p[i][2] - p[i - 1][2]) * ML_PER_SEC_AT_FLOW1;
+  }
+  return ml;
 }
 
 const CHECKS = {
@@ -208,6 +223,10 @@ const CHECKS = {
     const lum = ck.zones.map((k) => { const z = Z[k]; let s = 0, n = 0; for (let i = 0; i < z.m.length; i++) if (z.m[i] && C.cls[i] !== -1) { n++; s += C.lum[i]; } return n > z.n * 0.5 ? s / n : null; });
     if (lum.some((v) => v == null)) return { s: 0, msg: 'Kaikkia ruutuja ei ole maalattu' };
     let ok = 0; for (let k = 1; k < lum.length; k++) if (lum[k] < lum[k - 1] - 4) ok++;
+    if (ck.even) { // even: how far (share of the mean step) the steps may differ from each other before points go
+      const d = lum.slice(1).map((v, k) => lum[k] - v), m = d.reduce((a, b) => a + b) / d.length, err = m > 4 ? Math.max(...d.map((v) => Math.abs(v - m))) / m : 2, s = clamp01(1 - (err - ck.even) / 0.8);
+      return { s, msg: s > 0.8 ? 'Sävyt vaihtuvat yhtä suurin askelin' : m <= 4 ? 'Sävyt ovat lähes samat, lisää eroa' : `Askel ${d.indexOf(Math.max(...d)) + 1} ylhäältä laskien hyppää, askel ${d.indexOf(Math.min(...d)) + 1} jää pieneksi` };
+    }
     if (ck.label) return { s: ok / (lum.length - 1), msg: `${ck.label}: ${ok + 1}/${lum.length}${ok < lum.length - 1 ? ` – ${ck.hint || 'sävyt eivät porrastu'}` : ''}` };
     return { s: ok / (lum.length - 1), msg: `Kerrokset syvenevät ${ok + 1}/${lum.length} ruudussa${ok < lum.length - 1 ? ' – lisää yksi kerros per ruutu' : ''}` };
   },
@@ -254,6 +273,18 @@ const CHECKS = {
   shook(C, ck, Z, ctx) {
     const v = ctx.shakeAtFirst ?? 0;
     return { s: clamp01((v - 0.3) / 0.55), msg: v >= 0.8 ? 'Purkki ravistettu ennen ensimmäistä vetoa' : `Ravistus ${Math.round(v * 100)} % ennen ensimmäistä vetoa – pidä R pohjassa pidempään` };
+  },
+  // paint budget: { type: 'budget', ml: 40, tol: 0.25, color: 1 } passes when the phase used at most ml millilitres
+  // of spray paint; above that the score slides to 0 at ml * (1 + tol). color (can index or a list) counts only those
+  // cans, without it all of them. ctx.log = the phase's strokes (js/judging/strokelog.js): undone strokes don't count,
+  // and rollers and brushes are not spray paint. hint replaces the advice given when the budget breaks.
+  budget(C, ck, Z, ctx) {
+    const only = ck.color == null ? null : [ck.color].flat().map((k) => ctx.L.cans[k]?.colorId);
+    const used = sprayedMl(ctx.log, only);
+    if (used <= 0) return { s: 0, name: 'Maalibudjetti', msg: 'Maalia ei ole vielä käytetty' }; // a bare wall is no thrift
+    const over = used - ck.ml, s = over <= 0 ? 1 : clamp01(1 - over / (ck.ml * (ck.tol ?? 0.25)));
+    const ml = (v) => (ck.ml < 10 ? fmt(v) : String(over > 0 ? Math.ceil(v) : Math.round(v)));
+    return { s, name: 'Maalibudjetti', msg: `Käytit ${ml(used)} ml, tavoite ${ml(ck.ml)} ml${over <= 0 ? '' : `: ${ck.hint || 'pidä vauhti yllä ja limitä vähemmän'}`}` };
   },
   peeled(C, ck, Z, ctx) { return ctx.masks ? { s: 0, msg: 'Maski on vielä seinässä – irrota se (P)' } : { s: 1, msg: 'Maskit irrotettu' }; },
 };
