@@ -407,7 +407,7 @@ export class PaintEngine {
     const amt = Math.PI * rd * rd * a * 0.5; // paint in one speckle
     const n = Math.min(CLOUD.X.length - 8, coverPx / amt);
     if (n > 0) {
-      scatter(pat, n, x0, y0, x1 - x0, y1 - y0, this.st, CLOUD, 0.12);
+      scatter(pat, n, x0, y0, x1 - x0, y1 - y0, this.st, CLOUD, 0.15);
       const C = CLOUD, near = C.near;
       if (near) this.touch(C.x0 - 1, C.y0 - 1, C.x1 + 1, C.y1 + 1);
       for (let k = near; k < C.n; k++) { const x = C.X[k], y = C.Y[k]; if (!near || x < C.x0 || x > C.x1 || y < C.y0 || y > C.y1) this.touch(x - 1, y - 1, x + 1, y + 1); }

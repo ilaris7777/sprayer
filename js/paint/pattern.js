@@ -76,7 +76,7 @@ export function scatter(pat, n, x0, y0, mx, my, st, C, kern = 0) {
   const t0 = (s & 1023) / 1024, u1 = ((s >>> 10) & 1023) / 1024, u2 = (s >>> 20) / 4096;
   const nc = (n * g.pCore + u0) | 0, nr = (n * (g.pRing - g.pCore) + u1) | 0, nf = (n * (1 - g.pRing) + u2) | 0;
   const nd = (nc * g.cFlat + u1) | 0, nb = nc - nd;
-  const cs2 = g.cSig * g.cSig, cSig = Math.sqrt(Math.max(cs2 * 0.2, cs2 - kern));
+  const cs2 = g.cSig * g.cSig, cSig = Math.sqrt(Math.max(cs2 * 0.2, cs2 - kern)), ringS = Math.sqrt(Math.max(g.ringS * g.ringS * 0.2, g.ringS * g.ringS - kern));
   for (let j = 0, q = TN / Math.max(1, nb); j < nb; j++, k++) { // the dense middle
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
     const r = RAY[((j + (s >>> 20) / 4096) * q) | 0] * cSig, a = (j * GOLD + a0 + ((s >>> 8) & 127)) & TM;
@@ -91,7 +91,7 @@ export function scatter(pat, n, x0, y0, mx, my, st, C, kern = 0) {
   for (let j = 0; j < nr; j++, k++) { // the ring most caps print
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
     const a = (j * GOLD + a1 + a0 + ((s >>> 12) & 127)) & TM;
-    const r = g.ringR * (p0 ? 1 + p1 * COS[(p0 * (a + pr)) & TM] : 1) + NRM[s & TM] * g.ringS;
+    const r = g.ringR * (p0 ? 1 + p1 * COS[(p0 * (a + pr)) & TM] : 1) + NRM[s & TM] * ringS;
     X[k] = COS[a] * r; Y[k] = SIN[a] * r; A[k] = 1;
   }
   C.near = k;
