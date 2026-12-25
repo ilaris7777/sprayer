@@ -108,11 +108,13 @@ export function stylesNear(writer, target, R = Math.random, { limitS = Infinity,
 }
 
 // half: { x, y, w, h } in wall cm. limitS: battle time. target: the jury score to aim at (career).
+// recipe: [style, hand, seed] of a tested plan (recipes.js), used as it is.
 // Returns { strokes, cans, style, styleId, estS, rate, scale, skill, wobble, sign, still }
-export function planFor(writer, { half, limitS = 600, seed = 1, word, target, want, wall } = {}) {
+export function planFor(writer, { half, limitS = 600, seed = 1, word, target, want, wall, recipe } = {}) {
+  if (recipe) seed = recipe[2];
   const R = rngOf(seed * 7919 + writer.id.length * 31);
   const tag = word || writer.tag;
-  const order = target != null ? stylesNear(writer, target, R, { limitS, want }) : writer.styles.slice().sort(() => R() - 0.5);
+  const order = recipe ? [recipe[0]] : target != null ? stylesNear(writer, target, R, { limitS, want }) : writer.styles.slice().sort(() => R() - 0.5);
   let pick = null;
   for (const id of order) {
     const b = buildStyle(id, tag); if (!b) continue;
@@ -122,7 +124,7 @@ export function planFor(writer, { half, limitS = 600, seed = 1, word, target, wa
   }
   if (!pick) pick = { id: 's-tagi', ...buildStyle('s-tagi', tag) };
   const { B } = pick, rg = B.region;
-  const skill = handFor(writer, pick.id, target), shake = 1 - skill, sh2 = shake * shake;
+  const skill = recipe ? recipe[1] : handFor(writer, pick.id, target), shake = 1 - skill, sh2 = shake * shake;
   const s0 = Math.min(1, (half.w - 36) / rg.w, (half.h - 20) / rg.h), pad = Math.max(0, Math.min(34, ((half.h - 24) / s0 - rg.h) / 2));
   const c = sign(writer, { pad, id: pick.id, B, Z: pick.Z, D: pick.D, phases: pick.phases, cans: B.cans.map((k) => ({ ...k })), R, n: [...tag].length });
   // respect at the split line: some writers leave more air on both sides

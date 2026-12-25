@@ -74,6 +74,9 @@ function oneLine(c) {
     }
     return [...out, ...rest];
   });
+  // a hollow in one line is a single stroke, and the jury refuses a single stroke as unfinished: she signs it off with a short underline
+  const all = c.phases.flat().filter((s) => s.pts);
+  if (all.length === 1) { const xs = all[0].pts.map((p) => p[0]), ys = all[0].pts.map((p) => p[1]), a = Math.min(...xs), b = Math.max(...xs), y = Math.min(c.B.region.y + c.B.region.h - 3, Math.max(...ys) + 7); c.phases.push([st(all[0].can, [[a + (b - a) * 0.12, y + 1.5], [a + (b - a) * 0.5, y], [a + (b - a) * 0.9, y - 1.5]], { cap: all[0].cap, dist: all[0].dist, speed: 30 })]); }
 }
 
 // Halla: a cold mist rises from the feet of the letters, and she never comes near the line between two pieces

@@ -1,6 +1,7 @@
 // The opponents of the career: how far a writer has come, which score they aim at and what Halla has noticed.
 // Free play gives null everywhere, and the writers paint at their own level as before.
 import { writerAt, targetFor, skillAt } from './writers.js';
+import { WALL, RECIPES } from './recipes.js';
 
 // jobs that come back all through the career follow the player, everything else its own chapter
 const moves = (m) => !!(m.repeat || m.daily || m.rivalOf || m.turnOf || /^(uu|d)-/.test(m.id || ''));
@@ -18,22 +19,28 @@ export function jamEdges(match, writers) {
 
 // Halla remembers the player's weakest side (career.d.rivals.halla.weak, js/career/rivalmem.js), picks a style that needs it and says so.
 export const COUNTER = {
-  muoto: { styles: ['s-dub', 's-3d-persp'], line: 'Sun kirjainten reunat horjuu. Mä teen tänään ihan suoraa.' },
-  flow: { styles: ['s-silver', 's-full'], line: 'Sun kirjaimet kulkee vielä eri tahtiin. Kato, miten mun kulkee.' },
-  tekniikka: { styles: ['s-fade', 's-irtovarjo'], line: 'Sulla on kiire, ja se näkyy jäljessä. Mä otan tänään rauhallisen häivytyksen.' },
-  vari: { styles: ['s-fade', 's-full'], line: 'Sun värit riitelee keskenään. Mun värit on vanhoja kavereita.' },
-  sommittelu: { styles: ['s-3d-persp', 's-full'], line: 'Sulla jää tila aina väärään paikkaan. Mä täytän omani.' },
-  omap: { styles: ['s-irtovarjo', 's-silver'], line: 'Siistiä jälkeä, mutta kenen? Mun työn tunnistaa kylmästä.' },
-  pinta: { styles: ['s-silver', 's-fade'], line: 'Sä et kuuntele seinää. Mä maalaan tänään sen mukaan.' },
+  muoto: { styles: ['s-dub', 's-3d-persp'], saw: 'Sun kirjainten reunat horjuu.', does: 'Mä teen tänään ihan suoraa.' },
+  flow: { styles: ['s-silver', 's-full'], saw: 'Sun kirjaimet kulkee vielä eri tahtiin.', does: 'Kato, miten mun kulkee.' },
+  tekniikka: { styles: ['s-fade', 's-irtovarjo'], saw: 'Sulla on kiire, ja se näkyy jäljessä.', does: 'Mä otan tän ihan rauhassa.' },
+  vari: { styles: ['s-fade', 's-full'], saw: 'Sun värit riitelee keskenään.', does: 'Mun värit on vanhoja kavereita.' },
+  sommittelu: { styles: ['s-3d-persp', 's-full'], saw: 'Sulla jää tila aina väärään paikkaan.', does: 'Mä täytän omani.' },
+  omap: { styles: ['s-irtovarjo', 's-silver'], saw: 'Siistiä jälkeä, mutta kenen?', does: 'Mun työn tunnistaa kylmästä.' },
+  pinta: { styles: ['s-silver', 's-fade'], saw: 'Sä et kuuntele seinää.', does: 'Mä maalaan tänään sen mukaan.' },
 };
 export function grudge(match, id) {
   if (!match || id !== 'halla') return null;
   return COUNTER[match.career?.d.rivals?.halla?.weak] || null;
 }
 
-// a rival for this match: { w, target, want, line }. styles: the style is given by the job. edge: tournament rounds.
-export function rivalFor(match, w, { styles, edge } = {}) {
+// a rival for this match: { w, target, want, line, recipe }. styles: the style is given by the job. edge: tournament rounds. wall: its id.
+// A fixed job has tested plans (recipes.js); elsewhere the target is corrected by what the wall does to a score.
+export function rivalFor(match, w, { styles, edge, wall } = {}, random = Math.random) {
   if (!match || !w) return { w: styles ? { ...w, styles } : w };
-  const g = styles ? null : grudge(match, w.id), at = writerAt(w, match.ch);
-  return { w: styles ? { ...at, styles } : at, target: targetFor(at, match.ch, match.params, edge), want: g?.styles, line: g?.line };
+  const g = styles ? null : grudge(match, w.id), at = writerAt(w, match.ch), aim = targetFor(at, match.ch, match.params, edge);
+  let list = match.ch === (match.m?.chapter || 0) ? RECIPES[match.m.id]?.[w.id] || [] : [];
+  if (styles) list = list.filter((r) => styles.includes(r[0]));
+  const liked = g ? list.filter((r) => g.styles.includes(r[0])) : []; if (liked.length) list = liked;
+  return { w: styles ? { ...at, styles } : at, aim, target: aim - (WALL[wall] || 0), want: g?.styles, grudge: g, recipe: list.length ? list[Math.floor(random() * list.length) % list.length] : null };
 }
+// what Halla says: what she saw, and what she does about it when the plan really does it
+export const grudgeLine = (g, styleId) => (g ? (g.styles.includes(styleId) ? `${g.saw} ${g.does}` : g.saw) : null);

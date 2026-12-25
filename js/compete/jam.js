@@ -190,9 +190,9 @@ export function createJam(app, view, actions) {
     let wi = 0;
     geo.slots.forEach((slot, i) => {
       if (i === geo.me) return;
-      const rv = rivalFor(match, writers[wi], { edge: edges?.[writers[wi].id] }), w = rv.w, seed = cfg.seed != null ? (cfg.seed * 7919 + i * 104729) >>> 0 : (Math.random() * 2 ** 31) >>> 0;
+      const rv = rivalFor(match, writers[wi], { edge: edges?.[writers[wi].id], wall: cfg.wall }), w = rv.w, seed = rv.recipe ? rv.recipe[2] : cfg.seed != null ? (cfg.seed * 7919 + i * 104729) >>> 0 : (Math.random() * 2 ** 31) >>> 0;
       wi++;
-      const plan = planFor(w, { half: slot, limitS, seed, word: theme || undefined, target: rv.target, want: rv.want, wall: app.eng.wall.params });
+      const plan = planFor(w, { half: slot, limitS, seed, word: theme || undefined, target: rv.target, want: rv.want, wall: app.eng.wall.params, recipe: rv.recipe });
       const log = new StrokeLog();
       const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: plan.wobble });
       // writers drop in a little apart, like at a real jam

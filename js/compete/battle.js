@@ -6,7 +6,7 @@ import { measure } from '../judging/metrics.js';
 import { verdict, fmtScore, isLineWork } from '../judging/jury.js';
 import { letterEvidence } from '../judging/letters.js';
 import { juryContext } from '../judging/context.js';
-import { careerMatch, rivalFor } from '../rivals/career.js';
+import { careerMatch, rivalFor, grudgeLine } from '../rivals/career.js';
 import { createShouts } from '../rivals/shouts.js';
 import { compositeRegion } from '../render/compositor.js';
 import { load, save } from '../shared/storage.js';
@@ -126,7 +126,7 @@ export function createBattle(app, view, actions) {
     let w = o.writer || WRITER_BY_ID[o.rivalId || pickId] || WRITERS[0];
     // in the career the rival has grown with the chapter and aims at its bar (js/rivals/career.js); free play: the writer as is
     const match = careerMatch(app), set = o.styleId ? [o.styleId] : o.writer && match && w.styles.length === 1 ? w.styles : undefined;
-    const rv = rivalFor(match, match && WRITER_BY_ID[w.id] ? { ...w, styles: WRITER_BY_ID[w.id].styles } : w, { styles: set, edge: o.edge });
+    const rv = rivalFor(match, match && WRITER_BY_ID[w.id] ? { ...w, styles: WRITER_BY_ID[w.id].styles } : w, { styles: set, edge: o.edge, wall: o.wall || 'buff' });
     w = rv.w;
     dlg.close();
     if (app.lesson) app.learn.quit(false);
@@ -134,11 +134,11 @@ export function createBattle(app, view, actions) {
     if (!ok) return;
     actions.closeMenu();
     lastOpts = o;
-    const limitS = o.limitS || (o.limitMin ?? limitMin) * 60, seed = o.seed ?? ((Math.random() * 2 ** 31) >>> 0);
-    const plan = planFor(w, { half: HALF_R, limitS, seed, word: o.word, target: rv.target, want: rv.want, wall: app.eng.wall.params });
+    const limitS = o.limitS || (o.limitMin ?? limitMin) * 60, seed = rv.recipe?.[2] ?? o.seed ?? ((Math.random() * 2 ** 31) >>> 0);
+    const plan = planFor(w, { half: HALF_R, limitS, seed, word: o.word, target: rv.target, want: rv.want, wall: app.eng.wall.params, recipe: rv.recipe });
     const log = new StrokeLog();
     const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: plan.wobble });
-    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, opts: o, line: rv.line || null, target: rv.target, mode: o.mode, onEnd: o.onEnd };
+    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, opts: o, line: grudgeLine(rv.grudge, plan.styleId), target: rv.aim, mode: o.mode, onEnd: o.onEnd };
     app.slog.reset();
     bar.hidden = false; $('#btName').textContent = `vs ${w.name} (${w.tag})`; $('#btStyle').textContent = plan.style;
     clearInterval(timer); timer = setInterval(() => { updateBar(); if (app.battle && !app.battle.ended && !app.menu?.isOpen?.()) shouts.update(app.battle, app.slog.active); }, 250); updateBar();

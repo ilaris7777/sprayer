@@ -3,9 +3,9 @@
 // CURVE: [score at each hand of plan.js KNOTS, then seconds of painting] of a style without a signature move.
 export const EXP = {
   nappi: { 's-tagi': 4.9, 's-hollow': 4.65, 's-throw2l': 6.15, 's-throw': 6.1, 's-block': 6.05 },
-  sirkka: { 's-oneliner': 4.9, 's-hollow': 5.4, 's-tagi': 5.4 },
+  sirkka: { 's-oneliner': 4.9, 's-hollow': 5.35, 's-tagi': 5.35, 's-throw2l': 6.25, 's-block': 6.1 },
   rosti: { 's-fatcap': 3.65, 's-hollow': 4.6, 's-tagi': 4.35, 's-throw2l': 6.25, 's-raw': 4.05 },
-  poro: { 's-kaikuviiva': 5.6, 's-oneliner': 5.3, 's-oldenglish': 4.95 },
+  poro: { 's-kaikuviiva': 5.55, 's-oneliner': 5.3, 's-oldenglish': 4.9, 's-throw': 7.25, 's-block': 6.35 },
   utu: { 's-throw': 7.2, 's-kuplat': 5.4, 's-silver': 5.95, 's-fade': 7.05, 's-pilvet': 8 },
   kuura: { 's-kimalle': 7.9, 's-kuplat': 7.15, 's-oldenglish': 5.25 },
   kiisu: { 's-throw': 7.8, 's-kuplat': 7.4, 's-calli': 4.95, 's-freestyle': 8.15, 's-blockc': 8.4 },

@@ -1,5 +1,6 @@
 import { WRITERS, WRITER_BY_ID, RANKS7 } from '../rivals/writers.js';
 import { careerMatch, ROUND_EDGE } from '../rivals/career.js';
+import { WALL } from '../rivals/recipes.js';
 import { easyEnough } from '../rivals/plan.js';
 import { writerAt, targetFor } from '../rivals/writers.js';
 import { SURFACES, SURFACE_BY_ID } from '../surfaces/index.js';
@@ -66,7 +67,7 @@ function newState(o = {}) {
   const seats = ['me', w[0], w[1], w[2], w[3], w[4], w[5], w[6]];
   const walls = shuffle(SURFACES.map((s) => s.id)), styles = shuffle(STYLE_POOL);
   // the career's bracket: styles in which the round's rival can stay near the chapter's bar
-  if (o.match) { const w = writerAt(WRITER_BY_ID.vorna, o.match.ch); for (const r of [0, 1, 2]) { const i = styles.findIndex((id, k) => k >= r && easyEnough(w, id, targetFor(w, o.match.ch, o.match.params, ROUND_EDGE[r]))); if (i > r) [styles[r], styles[i]] = [styles[i], styles[r]]; } }
+  if (o.match) { const w = writerAt(WRITER_BY_ID.vorna, o.match.ch); for (const r of [0, 1, 2]) { const i = styles.findIndex((id, k) => k >= r && easyEnough(w, id, targetFor(w, o.match.ch, o.match.params, ROUND_EDGE[r]) - (WALL[SURFACE_BY_ID[o.walls?.[r]] ? o.walls[r] : walls[r % walls.length]] || 0))); if (i > r) [styles[r], styles[i]] = [styles[i], styles[r]]; } }
   const cfg = [0, 1, 2].map((r) => ({ wall: SURFACE_BY_ID[o.walls?.[r]] ? o.walls[r] : walls[r % walls.length], styleId: o.styles?.[r] || styles[r % styles.length], limitS: (o.limitsMin?.[r] || LIMITS_MIN[r]) * 60 }));
   const qf = [0, 2, 4, 6].map((i) => ({ a: seats[i], b: seats[i + 1], w: null }));
   return { v: 1, at: Date.now(), cfg, rounds: [qf, [], []], round: 0, out: false, done: false, champion: null, rematch: 0, fresh: [], awarded: false };
