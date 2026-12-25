@@ -79,7 +79,7 @@ ok(/1 V/.test(g.sirkka) && /1 T/.test(g.sirkka) && /5,5/.test(g.sirkka), `record
 ok(g.beaten.join() === 'nappi,sirkka', 'beaten badges ' + g.beaten.join());
 ok(g.tag === 'LOIMU', 'throw-up tag rendered');
 await page.screenshot({ path: `${out}/gallery.png` });
-await page.click('.wrfilter button:nth-child(6)');
+await page.click('.wrfilter button:nth-child(8)');
 const kings = await page.$$eval('#dlgWriterit .wrcard', (c) => c.map((x) => x.dataset.writer));
 ok(kings.join() === 'loimu,tahka,kaamo', 'King filter: ' + kings.join());
 await page.screenshot({ path: `${out}/gallery-king.png` });

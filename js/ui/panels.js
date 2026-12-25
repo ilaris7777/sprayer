@@ -156,7 +156,8 @@ function showToast(app, msg, ms) {
   const over = app.overlay || app.ura?.hub?.visible || document.querySelector('dialog[open]');
   const r = $('#stage').getBoundingClientRect();
   t.style.setProperty('--tx', `${Math.round(over ? innerWidth / 2 : r.left + r.width / 2)}px`);
-  t.style.setProperty('--ty', `${Math.round(over ? 18 : r.top + 44)}px`);
+  const bar = [...document.querySelectorAll('#jamBar, #battleBar')].find((e) => !e.hidden)?.getBoundingClientRect(); // writerit: a running battle or jam has a bar here, the message goes under it
+  t.style.setProperty('--ty', `${Math.round(bar?.height ? bar.bottom + 8 : over ? 18 : r.top + 44)}px`);
   if (t.showPopover) { try { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch { /* page is closing */ } }
   void t.offsetWidth; t.classList.add('on');
   toastT = setTimeout(() => { t.classList.remove('on'); toastT = setTimeout(() => { try { t.hidePopover(); } catch { /* hidden already */ } }, 300); }, ms);

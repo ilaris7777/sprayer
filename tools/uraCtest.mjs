@@ -169,7 +169,7 @@ check(tbat.rival === 'sumu' && tbat.belt && tbat.realism === 'hardcore', `tourna
 await page.waitForTimeout(3500);
 await dismissScenes();
 await stroke([[0.12, 0.4], [0.2, 0.6], [0.28, 0.4], [0.36, 0.6]], 1600);
-await page.evaluate(() => window.__app.battleUI.finish(true));
+await page.evaluate(() => window.__app.battleUI.finish(false)); // the rival paints to the end: cut off after five seconds both halves can be empty, a draw that is played again
 await page.waitForSelector('#dlgBattleRes[open]', { timeout: 180000 });
 await page.waitForTimeout(500);
 await page.locator('#brClose').click();

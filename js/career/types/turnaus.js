@@ -18,7 +18,7 @@ registerMissionType('turnaus', {
     out.push('Kahdeksan writerin kaavio, kolme kierrosta. Häviö pudottaa ulos.');
     if (p.field?.length) out.push(`Ensimmäinen vastustaja: ${WRITER_BY_ID[p.field[0]]?.name || p.field[0]}`);
     if (p.walls?.length) out.push(`Seinät: ${p.walls.map(wallName).join(', ')}`);
-    out.push(`Ajat: ${(p.limitsMin || [6, 5, 4]).join(', ')} min`);
+    out.push(`Ajat: ${(p.limitsMin || p.limits || [6, 5, 4]).join(', ')} min`);
     if (p.champBonus) out.push(`Mestarille lisäpalkkio ${p.champBonus.money || 0} € ja ${p.champBonus.rep || 0} mainetta`);
     return out;
   },
@@ -43,7 +43,7 @@ registerMissionType('turnaus', {
     };
     ctx.ui.hideHub?.();
     app.tournament.runExternal({
-      field: p.field, walls: p.walls, styles: p.styles, limitsMin: p.limitsMin, title: p.title || m.title, sub: 'Urapolku', titles: false, tag: ctx.career.tag,
+      field: p.field, walls: p.walls, styles: p.styles, limitsMin: p.limitsMin || p.limits, /* writerit: c3-13 calls them limits */ title: p.title || m.title, sub: 'Urapolku', titles: false, tag: ctx.career.tag,
       onEnd, onGiveUp: () => app.ura?.runner.abort(),
     });
     ctx.mountBelt();

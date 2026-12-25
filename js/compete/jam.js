@@ -1,4 +1,6 @@
-import { WRITERS, WRITER_BY_ID, RANKS } from '../rivals/writers.js';
+import { WRITERS, WRITER_BY_ID, RANKS7 } from '../rivals/writers.js';
+import { careerMatch, rivalFor, jamEdges } from '../rivals/career.js';
+import { juryContext } from '../judging/context.js';
 import { planFor } from '../rivals/plan.js';
 import { StrokePlayer } from '../lessons/painter.js';
 import { StrokeLog } from '../judging/strokelog.js';
@@ -110,7 +112,7 @@ export function createJam(app, view, actions) {
     rnd.onclick = () => { const o = THEMES.filter((t) => t !== cfg.theme); cfg.theme = o[Math.floor(Math.random() * o.length)]; inp.value = cfg.theme; saveCfg(); hint.textContent = themeHint(); };
     const clr = el('button', 'btn ghost', 'Ei teemaa'); clr.type = 'button';
     clr.onclick = () => { cfg.theme = ''; inp.value = ''; saveCfg(); hint.textContent = themeHint(); };
-    const themeHint = () => (cfg.theme ? `Kaikki maalaavat sanan ${cfg.theme}. Sinäkin.` : 'Jokainen maalaa oman nimensä.');
+    const themeHint = () => (cfg.theme ? `Kaikki maalaavat sanan ${cfg.theme}. Sinäkin: jos sanaa ei löydy, lähtee enintään piste.` : 'Jokainen maalaa oman nimensä.');
     const hint = el('small', 'muted', themeHint());
     tw.append(inp, rnd, clr); th.append(tw);
     const thw = el('div', 'jrow sub'); thw.append(el('span', 'jlab', ''), hint);
@@ -129,7 +131,7 @@ export function createJam(app, view, actions) {
       if (i === geo.me) { c.classList.add('me'); c.append(el('span', 'jslot', `Slotti ${i + 1}`), el('b', 'jtag', 'SINÄ'), el('small', '', 'Keskellä seinää')); }
       else {
         const w = WRITER_BY_ID[cfg.lineup[wi++]];
-        c.append(el('span', 'jslot', `Slotti ${i + 1}`), el('b', 'jtag', w.tag), el('small', '', `${w.name} · ${RANKS[w.rank]}`), el('p', '', w.bio));
+        c.append(el('span', 'jslot', `Slotti ${i + 1}`), el('b', 'jtag', w.tag), el('small', '', `${w.name} · ${RANKS7[w.rank7]}`), el('p', '', w.bio));
       }
       strip.append(c);
     }
@@ -183,15 +185,16 @@ export function createJam(app, view, actions) {
     const ok = await loadLongWall(cfg.wall, geo.W, cfg.seed);
     if (!ok) return false;
     actions.closeMenu();
-    const limitS = cfg.limit * 60, theme = cleanTheme(cfg.theme);
+    const limitS = cfg.limit * 60, theme = cleanTheme(cfg.theme), match = ext ? careerMatch(app) : null, edges = match && jamEdges(match, writers);
     const rivals = [];
     let wi = 0;
     geo.slots.forEach((slot, i) => {
       if (i === geo.me) return;
-      const w = writers[wi++], seed = cfg.seed != null ? (cfg.seed * 7919 + i * 104729) >>> 0 : (Math.random() * 2 ** 31) >>> 0;
-      const plan = planFor(w, { half: slot, limitS, seed, word: theme || undefined });
+      const rv = rivalFor(match, writers[wi], { edge: edges?.[writers[wi].id], wall: cfg.wall }), w = rv.w, seed = rv.recipe ? rv.recipe[2] : cfg.seed != null ? (cfg.seed * 7919 + i * 104729) >>> 0 : (Math.random() * 2 ** 31) >>> 0;
+      wi++;
+      const plan = planFor(w, { half: slot, limitS, seed, word: theme || undefined, target: rv.target, want: rv.want, wall: app.eng.wall.params, recipe: rv.recipe });
       const log = new StrokeLog();
-      const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: 0.04 + (1 - w.skill) * 0.25 });
+      const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: plan.wobble });
       // writers drop in a little apart, like at a real jam
       rivals.push({ w, slot, i, plan, log, player, acc: 0, late: 1 + i * 1.3 + Math.random() * 2 });
     });
@@ -199,11 +202,17 @@ export function createJam(app, view, actions) {
     app.slog.reset();
     perf.ticks = 0; perf.ms = 0; perf.worst = 0;
     buildBar();
-    clearInterval(timer); timer = setInterval(updateBar, 250); updateBar();
+    clearInterval(timer); timer = setInterval(() => { updateBar(); seeHud(); }, 250); updateBar();
     focusMine();
     app.fullRedraw = true;
     app.toast(`Jam alkaa! Sinun slottisi on ${geo.me === 0 ? 'vasemmassa reunassa' : geo.me === geo.slots.length - 1 && geo.me > 1 ? 'oikeassa reunassa' : 'keskellä'}. Aikaa ${cfg.limit} min.`, 3400);
     return true;
+  }
+  // the career's mission card when it sits bottom left of the stage: the first slot's name stays above it
+  function seeHud() {
+    const j = app.jam, h = document.querySelector('.ura-hud:not([hidden])'), st = $('#stage'); if (!j) return;
+    if (!h || !st) { j.hud = null; return; }
+    const a = h.getBoundingClientRect(), b = st.getBoundingClientRect(); j.hud = a.width && a.left - b.left < 40 && a.top - b.top > b.height / 2 ? { right: a.right - b.left + 6, top: a.top - b.top } : null;
   }
   function focusMine() { const j = app.jam; if (!j || !app.eng) return; const s = j.me; view.fitRect({ x: s.x - 40, y: s.y, w: s.w + 80, h: s.h }); j.whole = false; }
   function focusAll() { view.fit(); if (app.jam) app.jam.whole = true; }
@@ -306,6 +315,12 @@ export function createJam(app, view, actions) {
   }
   const setWait = (v, sub) => { const i = wait.querySelector('.jwbar i'); if (i) i.style.width = `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`; if (sub) wait.querySelector('.jws').textContent = sub; };
 
+  // the theme word is looked for in every slot (battle.js themeCheck). A career job that asks for letters has the stricter check
+  // in the player's context already, and the writers are then asked for theirs.
+  function slotContext(j, e) {
+    const mission = j.ext ? juryContext(app) : {}, brief = j.theme && !mission.letters ? { brief: { word: j.theme } } : {};
+    return e.me ? { ...mission, ...brief } : { ...(mission.letters && e.r.plan.letters ? { letters: e.r.plan.letters } : {}), ...brief };
+  }
   async function judge(j) {
     const eng = app.eng, mine = app.slog.active;
     const tr = trespass(mine, j.me);
@@ -315,7 +330,7 @@ export function createJam(app, view, actions) {
       const e = all[k];
       setWait(k / all.length, `Tuomaristo kiertää seinää: ${e.me ? 'sinun slottisi' : e.r.w.name}`);
       await frame();
-      const v = judgeHalf(eng, e.slot, e.strokes, j.d0, 11 + e.i * 17);
+      const v = judgeHalf(eng, e.slot, e.strokes, j.d0, 11 + e.i * 17, slotContext(j, e));
       const dq = e.me && tr.dq;
       entries.push({ ...e, v, dq, score: v.refused || dq ? 0 : v.total });
     }
@@ -377,6 +392,7 @@ export function createJam(app, view, actions) {
         : place === n - 1 ? `Viimeinen tällä kertaa, pisteesi ${fmtScore(meE.score)}. Seuraavassa jamissa uusi yritys.`
         : `Sinun pisteesi ${fmtScore(meE.score)}. Voittaja ${rank[0].r.w.name} sai ${fmtScore(rank[0].score)}.`));
     if (!meE.dq && tr.over > 0 && tr.share > 0.01) head.append(el('small', 'jwarn', `Varoitus: ${Math.round(tr.share * 100)} % vedoistasi meni naapurin puolelle.`));
+    if (meE.v.theme) head.append(el('small', meE.v.theme.ok ? '' : 'jwarn', meE.v.theme.cost ? `${meE.v.theme.line} Vähennys ${fmtScore(meE.v.theme.cost)}.` : meE.v.theme.line));
     const pano = panorama(snap, j, rank, ppc); pano.className = 'jpano';
     const list = el('div', 'jrank');
     rank.forEach((e, ri) => {
@@ -386,7 +402,7 @@ export function createJam(app, view, actions) {
       const thumb = crop(snap, e.slot, ppc, 96);
       const who = el('div', 'jwho');
       who.append(el('b', '', e.me ? 'Sinä' : `${e.r.w.name} · ${e.r.w.tag}`),
-        el('small', '', e.me ? `Slotti ${e.i + 1}` : `${RANKS[e.r.w.rank]} · ${e.r.plan.style} · slotti ${e.i + 1}`));
+        el('small', '', e.me ? `Slotti ${e.i + 1}` : `${RANKS7[e.r.w.rank7]} · ${e.r.plan.style} · slotti ${e.i + 1}`));
       const js = el('div', 'bjs');
       if (!e.v.refused && !e.dq) for (const jd of e.v.judges) { const t = el('span', 'bj', `${jd.name} ${fmtScore(jd.score)}`); t.style.setProperty('--jc', JC[jd.id]); js.append(t); }
       who.append(js);
@@ -425,7 +441,7 @@ export function createJam(app, view, actions) {
       const [x0, y0] = P(s.x, 0), [, y1] = P(s.x, WALL_H);
       if (i) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke(); ctx.setLineDash([]); }
       // names along the bottom edge of the wall, kept on screen: the top has the bars
-      const ly = Math.min(y1 - 10, view.cssH - 14), lx = x0 + 9;
+      const lx = x0 + 9, low = Math.min(y1 - 10, view.cssH - 14), ly = j.hud && lx < j.hud.right && low > j.hud.top ? j.hud.top - 10 : low; // the mission's card sits in the corner
       ctx.fillStyle = SLOT_COLORS[i]; ctx.fillRect(lx - 3, ly - 13, 3, 18);
       const r = j.rivals.find((q) => q.i === i);
       view.tag(ctx, i === j.geo.me ? 'SINÄ' : `${r.w.name.toUpperCase()} · ${r.w.tag}`, lx, ly, false);

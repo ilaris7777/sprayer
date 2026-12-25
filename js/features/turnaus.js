@@ -8,6 +8,6 @@ export default {
     const t = createTournament(app, view, actions);
     app.tournament = t;
     actions.openTournament = () => t.open();
-    addMenuItem({ go: 'turnaus', title: 'Turnaus', sub: 'Kahdeksan writeriä, kolme kierrosta, yksi kruunu', order: 55, open: () => t.open() });
+    addMenuItem({ go: 'turnaus', title: 'Turnaus', sub: 'Kahdeksan writeriä, kolme kierrosta, yksi kruunu', order: 55, keepMenu: true, open: () => t.open() });
   },
 };

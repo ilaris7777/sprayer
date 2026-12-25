@@ -1,7 +1,7 @@
 // Writerit gallery: every fictional AI writer as a card with a throw-up of
 // its tag, bio, skill, signature style and the player's record against it
 // (localStorage 'battles'). Opened from the battle setup dialog.
-import { WRITERS, RANKS, isUnlocked } from './writers.js';
+import { WRITERS, RANKS7, isUnlocked } from './writers.js';
 import { BY_ID, STYLES } from '../lessons/catalog.js';
 import { load, save } from '../shared/storage.js';
 
@@ -46,12 +46,13 @@ export function createWriterGallery(app) {
     c.dataset.writer = w.id;
     const tw = el('div', 'wrthrow'); const t = el('span', 'wrtag', w.tag); t.style.transform = `rotate(${((i * 37) % 7) - 3}deg)`; tw.append(t);
     const head = el('div', 'wrhead');
-    head.append(el('b', 'wrname', w.name), el('span', `wrrank k${w.rank}`, RANKS[w.rank]));
+    head.append(el('b', 'wrname', w.name), el('span', `wrrank k${w.rank}`, RANKS7[w.rank7]));
     const skill = el('div', 'wrskill'); skill.title = `Taito ${Math.round(w.skill * 10)}/10`;
     const pips = el('span', 'wrpips'); const n = Math.round(w.skill * 10);
     for (let k = 0; k < 10; k++) pips.append(el('i', k < n ? 'on' : ''));
     skill.append(el('small', '', 'Taito'), pips, el('small', 'wrnum', `${n}/10`));
     const sig = el('p', 'wrsig'); sig.append(el('small', '', 'Tunnusmerkki'), el('span', '', w.sig || styleTitle(w.styles[0])));
+    if (w.move) { sig.append(el('small', '', 'Seinästä tunnistaa'), el('span', '', w.move)); } // the signature move of js/rivals/signature.js
     const sts = el('div', 'wrstyles'); for (const s of w.styles) sts.append(el('span', '', styleTitle(s)));
     const r = rec[w.id], played = r ? r.w + r.l + r.d : 0;
     const stat = el('div', 'wrrec');
@@ -80,14 +81,14 @@ export function createWriterGallery(app) {
     sum.append(el('span', '', `Voitetut ${beat}/${WRITERS.length}`), el('span', '', `Voitot ${W}`), el('span', '', `Tappiot ${L}`));
     top.append(ttl, sum);
     const seg = el('div', 'seg wrfilter');
-    [['Kaikki', -1], ...RANKS.map((r, k) => [r, k])].forEach(([lab, k]) => {
+    [['Kaikki', -1], ...RANKS7.map((r, k) => [r, k])].forEach(([lab, k]) => {
       const b = el('button', '', lab); b.type = 'button'; b.setAttribute('aria-pressed', String(k === filter));
       b.addEventListener('click', () => { filter = k; render(); }); seg.append(b);
     });
     const grid = el('div', 'wrgrid');
     let idx = 0;
     WRITERS.forEach((w, i) => {
-      if (filter >= 0 && w.rank !== filter) return;
+      if (filter >= 0 && w.rank7 !== filter) return;
       grid.append(card(w, i, rec, isUnlocked(i, beaten) || studio(), idx++));
     });
     const row = el('div', 'row end');

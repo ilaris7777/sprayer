@@ -1,4 +1,5 @@
-import { WRITERS, WRITER_BY_ID, RANKS } from '../rivals/writers.js';
+import { WRITERS, WRITER_BY_ID, RANKS7 } from '../rivals/writers.js';
+import { careerMatch, ROUND_EDGE, cupField, cupStyles } from '../rivals/career.js';
 import { SURFACES, SURFACE_BY_ID } from '../surfaces/index.js';
 import { BY_ID, STYLES, styleWord } from '../lessons/catalog.js';
 import { fmtScore } from '../judging/jury.js';
@@ -59,9 +60,11 @@ function newState(o = {}) {
   const byskill = WRITERS.slice().sort((a, b) => a.skill - b.skill);
   // seven writers: one from the middle sits this one out
   const drop = 1 + Math.floor(Math.random() * (byskill.length - 2));
-  const w = o.field?.length === 7 && o.field.every((id) => WRITER_BY_ID[id]) ? o.field : byskill.filter((_, i) => i !== drop).map((x) => x.id);
+  const w = o.match ? cupField(o.match) : o.field?.length === 7 && o.field.every((id) => WRITER_BY_ID[id]) ? o.field : byskill.filter((_, i) => i !== drop).map((x) => x.id);
   const seats = ['me', w[0], w[1], w[2], w[3], w[4], w[5], w[6]];
   const walls = shuffle(SURFACES.map((s) => s.id)), styles = shuffle(STYLE_POOL);
+  // the career's bracket: styles in which the round's rivals stay near the chapter's bar
+  if (o.match) styles.unshift(...cupStyles(o.match, w, [0, 1, 2].map((r) => (SURFACE_BY_ID[o.walls?.[r]] ? o.walls[r] : walls[r % walls.length])), styles));
   const cfg = [0, 1, 2].map((r) => ({ wall: SURFACE_BY_ID[o.walls?.[r]] ? o.walls[r] : walls[r % walls.length], styleId: o.styles?.[r] || styles[r % styles.length], limitS: (o.limitsMin?.[r] || LIMITS_MIN[r]) * 60 }));
   const qf = [0, 2, 4, 6].map((i) => ({ a: seats[i], b: seats[i + 1], w: null }));
   return { v: 1, at: Date.now(), cfg, rounds: [qf, [], []], round: 0, out: false, done: false, champion: null, rematch: 0, fresh: [], awarded: false };
@@ -149,7 +152,7 @@ export function createTournament(app, view, actions) {
     if (id === 'me') s.classList.add('me');
     if (m.w) s.classList.add(m.w === id ? 'won' : 'lost');
     if (fresh && m.w === id) s.classList.add('fresh');
-    const nm = el('span', 'tn'); nm.append(el('b', '', nameOf(id)), el('small', '', id === 'me' ? 'Sinun tagisi' : RANKS[WRITER_BY_ID[id]?.rank ?? 0]));
+    const nm = el('span', 'tn'); nm.append(el('b', '', nameOf(id)), el('small', '', id === 'me' ? 'Sinun tagisi' : RANKS7[WRITER_BY_ID[id]?.rank7 ?? 0]));
     s.append(tagChip(id), nm, el('span', 'tsc', m.w ? (m.quit && m.w !== id && (m.a === 'me' || m.b === 'me') ? 'luov.' : fmtScore(score)) : ''));
     return s;
   }
@@ -207,7 +210,7 @@ export function createTournament(app, view, actions) {
       const nx = el('div', 'tnext');
       const l = el('div', 'tnl'); l.append(tagChip(opp, 'mid'));
       const tx = el('div', 'tnt');
-      tx.append(el('b', '', `${ROUND_NAMES[S.round]}: ${w.name}`), el('span', 'muted small', `${RANKS[w.rank]} · taito ${Math.round(w.skill * 10)}/10. ${w.bio}`));
+      tx.append(el('b', '', `${ROUND_NAMES[S.round]}: ${w.name}`), el('span', 'muted small', `${RANKS7[w.rank7]} · taito ${Math.round(w.skill * 10)}/10. ${w.bio}`));
       const facts = el('div', 'tfacts');
       for (const [k, v] of [['Seinä', wallName(c.wall)], ['Tyyli', styleName(c.styleId)], ['Aika', `${c.limitS / 60} min`]]) { const f = el('span', 'tf'); f.append(el('small', '', k), el('b', '', v)); facts.append(f); }
       tx.append(facts); l.append(tx); nx.append(l);
@@ -283,7 +286,7 @@ export function createTournament(app, view, actions) {
     const m = myMatch(); if (!m) return;
     const c = S.cfg[S.round], opp = m.a === 'me' ? m.b : m.a;
     dlg.close();
-    await app.battleUI.start({ rivalId: opp, wall: c.wall, limitS: c.limitS, styleId: c.styleId, mode: 'tournament', onEnd });
+    await app.battleUI.start({ rivalId: opp, wall: c.wall, limitS: c.limitS, styleId: c.styleId, mode: 'tournament', edge: ROUND_EDGE[S.round], brief: { style: c.styleId }, onEnd });
     if (app.battle) {
       const bs = document.querySelector('#btStyle');
       if (bs) bs.textContent = `${ROUND_NAMES[S.round]} · ${styleName(c.styleId)}`;
@@ -307,7 +310,7 @@ export function createTournament(app, view, actions) {
   // career: a fresh bracket that never touches the saved one. o: newState options + ext fields
   function runExternal(o = {}) {
     if (ext) endExt(true);
-    kept = S; ext = o; S = newState(o);
+    kept = S; ext = o; S = newState({ ...o, match: careerMatch(app) });
     render();
     return true;
   }

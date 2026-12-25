@@ -1,9 +1,13 @@
-import { WRITERS, WRITER_BY_ID, RANKS, isUnlocked } from '../rivals/writers.js';
+import { WRITERS, WRITER_BY_ID, RANKS7, isUnlocked } from '../rivals/writers.js';
 import { planFor } from '../rivals/plan.js';
 import { StrokePlayer } from '../lessons/painter.js';
 import { StrokeLog } from '../judging/strokelog.js';
 import { measure } from '../judging/metrics.js';
-import { verdict, fmtScore } from '../judging/jury.js';
+import { verdict, fmtScore, isLineWork } from '../judging/jury.js';
+import { letterEvidence } from '../judging/letters.js';
+import { juryContext } from '../judging/context.js';
+import { careerMatch, rivalFor, grudgeLine } from '../rivals/career.js';
+import { createShouts } from '../rivals/shouts.js';
 import { compositeRegion } from '../render/compositor.js';
 import { load, save } from '../shared/storage.js';
 
@@ -32,13 +36,31 @@ export function halfView(eng, h) {
   }
   return { W, H, ppc, rgba, fin, dripCount: 0, wall: { lit, hot, params: wl.params } };
 }
+// The theme of a jam (a word) and the style of a tournament round are looked at too, softly: a miss costs up to one point
+// and the result says it aloud (verdict.theme = { word | style, ok, cost, line }). brief: { word, style }
+// (block and dub: their black shadow melts into the black outline, so the outline is what can be asked)
+const STYLE_MARK = { 's-fade': ['fade', 'häivytys'], 's-3d-persp': ['d3', '3D'], 's-3d-valo': ['d3', '3D'], 's-block': ['outline', 'outline'], 's-blockc': ['d3', 'varjo'], 's-dub': ['outline', 'outline'], 's-throw': ['outline', 'outline'], 's-throw2l': ['outline', 'outline'], 's-kuplat': ['outline', 'outline'], 's-freestyle': ['outline', 'outline'], 's-wild': ['outline', 'outline'], 's-wildfull': ['outline', 'outline'], 's-piece': ['outline', 'outline'], 's-silver': ['chrome', 'kromi'], 's-neonputki': ['neon', 'neon'] };
+export function themeCheck(M, v, brief) {
+  if (!brief || v.refused) return v;
+  let t = null;
+  if (brief.word && M.img.letters) {
+    const e = letterEvidence(M.img.letters, brief.word, isLineWork(M.img)), cost = e >= 0.5 ? 0 : Math.round(Math.min(1, (0.5 - e) * 2 + 0.2) * 10) / 10;
+    t = { word: brief.word, ok: !cost, cost, line: cost ? `Teemana oli ${brief.word}. Tuomarit eivät löytäneet sanaa seinältä.` : `Teema ${brief.word} löytyi seinältä.` };
+  } else if (brief.style && STYLE_MARK[brief.style]) {
+    const [k, name] = STYLE_MARK[brief.style], sig = v.tech?.[k]; if (!sig) return v;
+    t = { style: brief.style, ok: sig.ok, cost: sig.ok ? 0 : 0.5, line: sig.ok ? `Kierroksen tyyli näkyy: ${name} on paikallaan.` : `Kierroksen tyylistä puuttui ${name}.` };
+  }
+  if (!t) return v;
+  if (t.cost) { v.total = Math.max(1, Math.round((v.total - t.cost) * 10) / 10); for (const j of v.judges) j.score = Math.max(1, Math.round((j.score - t.cost) * 10) / 10); }
+  v.theme = t; return v;
+}
 // jury verdict for one half: drips counted by where they started
 export function judgeHalf(eng, h, strokes, d0 = 0, salt = 0, jctx = {}) {
   const hv = halfView(eng, h);
   const M = measure(hv, strokes, { surfaceParams: eng.wall.params });
   const n = eng.dripXs.slice(d0).filter((x) => x >= h.x && x < h.x + h.w).length;
   if (!M.img.empty) { M.st.drips = n; M.st.dripsIntended = Math.min(M.st.dripsIntended || 0, n); }
-  return verdict(M, { ...jctx, salt });
+  return themeCheck(M, verdict(M, { ...jctx, salt }), jctx.brief);
 }
 function snapshot(eng) {
   const c = document.createElement('canvas'); c.width = eng.W; c.height = eng.H;
@@ -59,6 +81,7 @@ export function createBattle(app, view, actions) {
   let limitMin = load('battleLimit', 1, 10);
   let pickId = load('battleRival', 1, 'nappi');
   let timer = null;
+  const shouts = createShouts($('#stage') || document.body);
 
   const recordOf = (id) => {
     const r = { w: 0, l: 0, d: 0 };
@@ -71,23 +94,26 @@ export function createBattle(app, view, actions) {
 
   function openPicker() {
     const body = $('#btBody'); body.replaceChildren();
-    const grid = el('div', 'btgrid');
+    const grid = el('div', 'btgrid compact');
     WRITERS.forEach((w, i) => {
       const open = unlocked(i), r = recordOf(w.id);
       const c = el('button', `btcard${w.id === pickId ? ' on' : ''}`); c.type = 'button'; c.disabled = !open;
-      c.append(el('span', 'bttag', w.tag), el('b', '', w.name), el('small', 'btrank', `${RANKS[w.rank]} · taito ${Math.round(w.skill * 10)}/10`),
-        el('p', '', open ? w.bio : 'Lukittu: voita edellinen writer avataksesi.'),
-        el('small', 'btrec', r.w + r.l + r.d ? `Voitot ${r.w} · tappiot ${r.l}${r.d ? ` · tasan ${r.d}` : ''}` : 'Ei vielä battleja'));
-      c.onclick = () => { pickId = w.id; save('battleRival', 1, pickId); openPicker(); };
+      // compact cards: every writer and the start button fit on a small laptop, the chosen one's story is below the grid
+      c.append(el('span', 'bttag', w.tag), el('b', '', w.name), el('small', 'btrank', `${RANKS7[w.rank7]} · taito ${Math.round(w.skill * 10)}/10`),
+        el('small', 'btrec', !open ? 'Lukittu' : r.w + r.l + r.d ? `Voitot ${r.w} · tappiot ${r.l}${r.d ? ` · tasan ${r.d}` : ''}` : 'Ei vielä battleja'));
+      if (!open) c.title = 'Voita edellinen writer, niin tämä aukeaa.';
+      c.onclick = () => { pickId = w.id; save('battleRival', 1, pickId); openPicker(); document.querySelector('.btcard.on')?.focus({ preventScroll: true }); };
       grid.append(c);
     });
+    const pw = WRITER_BY_ID[pickId] || WRITERS[0], info = el('div', 'btinfo');
+    info.append(el('span', 'bttag', pw.tag), el('p', '', pw.bio), el('p', 'muted', pw.move ? `Seinästä tunnistaa: ${pw.move}.`.replace('..', '.') : `Tunnusmerkki: ${pw.sig}.`));
     const opts = el('div', 'btopts');
     const sel = el('select'); sel.id = 'btLimit';
     for (const m of LIMITS) { const o = el('option', '', `${m} min`); o.value = m; if (m === limitMin) o.selected = true; sel.append(o); }
     sel.onchange = () => { limitMin = +sel.value; save('battleLimit', 1, limitMin); };
     const lab = el('label', '', 'Aikaraja '); lab.append(sel);
     opts.append(lab, el('span', 'muted small', 'Sinä maalaat vasemman puolen, vastustaja oikean. Battlessa ei ole undoa. Älä maalaa toisen puolelle.'));
-    body.append(grid, opts);
+    body.append(grid, info, opts);
     if (!dlg.open) dlg.showModal();
   }
 
@@ -98,21 +124,25 @@ export function createBattle(app, view, actions) {
   async function start(opts) {
     const o = opts && !(opts instanceof Event) ? opts : {};
     let w = o.writer || WRITER_BY_ID[o.rivalId || pickId] || WRITERS[0];
-    if (o.styleId) w = { ...w, styles: [o.styleId] };
+    // in the career the rival has grown with the chapter and aims at its bar (js/rivals/career.js); free play: the writer as is
+    const match = careerMatch(app), set = o.styleId ? [o.styleId] : o.writer && match && w.styles.length === 1 ? w.styles : undefined;
+    const rv = rivalFor(match, match && WRITER_BY_ID[w.id] ? { ...w, styles: WRITER_BY_ID[w.id].styles } : w, { styles: set, edge: o.edge, wall: o.wall || 'buff' });
+    w = rv.w;
     dlg.close();
     if (app.lesson) app.learn.quit(false);
     const ok = await actions.changeWall(o.wall || 'buff', true, false, o.wallSeed);
     if (!ok) return;
     actions.closeMenu();
     lastOpts = o;
-    const limitS = o.limitS || (o.limitMin ?? limitMin) * 60, seed = o.seed ?? ((Math.random() * 2 ** 31) >>> 0);
-    const plan = planFor(w, { half: HALF_R, limitS, seed, word: o.word });
+    const limitS = o.limitS || (o.limitMin ?? limitMin) * 60, seed = rv.recipe?.[2] ?? o.seed ?? ((Math.random() * 2 ** 31) >>> 0);
+    const plan = planFor(w, { half: HALF_R, limitS, seed, word: o.word, target: rv.target, want: rv.want, wall: app.eng.wall.params, recipe: rv.recipe });
     const log = new StrokeLog();
-    const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: 0.04 + (1 - w.skill) * 0.25 });
-    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, opts: o, mode: o.mode, onEnd: o.onEnd };
+    const player = new StrokePlayer(app.eng, plan.strokes, plan.cans, { seed, log, wobble: plan.wobble });
+    app.battle = { w, plan, log, player, limitS, t: 0, acc: 0, delay: 3, d0: app.eng.dripXs.length, ended: false, tick, opts: o, line: grudgeLine(rv.grudge, plan.styleId), target: rv.aim, mode: o.mode, onEnd: o.onEnd };
     app.slog.reset();
     bar.hidden = false; $('#btName').textContent = `vs ${w.name} (${w.tag})`; $('#btStyle').textContent = plan.style;
-    clearInterval(timer); timer = setInterval(updateBar, 250); updateBar();
+    clearInterval(timer); timer = setInterval(() => { updateBar(); if (app.battle && !app.battle.ended && !app.menu?.isOpen?.()) shouts.update(app.battle, app.slog.active); }, 250); updateBar();
+    shouts.begin(app.battle);
     app.fullRedraw = true;
     app.toast(`Battle alkaa: ${w.name} maalaa oikealla. Aikaa ${Math.round(limitS / 60)} min.`, 3200);
   }
@@ -122,6 +152,7 @@ export function createBattle(app, view, actions) {
     const left = b.limitS - Math.max(0, b.t - b.delay);
     $('#btTime').textContent = b.t < b.delay ? `alkaa ${Math.ceil(b.delay - b.t)}` : mmss(left);
     $('#btTime').classList.toggle('hurry', left < 60);
+    if (b.player.done && !b.told) { b.told = true; $('#btStyle').textContent = b.plan.still ? 'Valmis. Seisoo ja katsoo.' : `${b.plan.style}, valmis`; }
     $('#btProg').style.setProperty('--v', `${Math.round(b.player.progress * 100)}%`);
   }
 
@@ -152,11 +183,17 @@ export function createBattle(app, view, actions) {
       while (!b.player.done && guard-- > 0) { b.player.step(dt); eng.now += dt; eng.stepDrips(dt); }
     }
     for (let k = 0; k < 600; k++) { app.eng.now += 1 / 240; app.eng.stepDrips(1 / 240); }
-    clearInterval(timer); bar.hidden = true;
+    clearInterval(timer); bar.hidden = true; shouts.hide();
     app.battle = null; app.fullRedraw = true;
     judge(b);
   }
 
+  // both halves by the same rules. The player's half also knows the career mission (its letters, the works before it);
+  // the rival's half is asked for its own word. A style battle looks at the ready letters on both.
+  function sideContext(b, side) {
+    const o = b.opts, mission = juryContext(app), tplOf = o.tpl ? (side === 'L' ? o.tpl.mask : b.plan.template) : null;
+    return { ...(side === 'L' ? mission : mission.letters && b.plan.letters ? { letters: b.plan.letters } : {}), ...(o.jury || {}), ...(tplOf ? { template: tplOf } : {}), ...(o.brief ? { brief: o.brief } : {}) };
+  }
   function judgeSide(h, strokes, side, jctx) { return judgeHalf(app.eng, h, strokes, sideD0, side === 'L' ? 11 : 29, jctx); }
   let sideD0 = 0;
   function judge(b) {
@@ -165,7 +202,7 @@ export function createBattle(app, view, actions) {
     // street code: painting over the rival's half disqualifies
     let pts = 0, over = 0;
     for (const r of mine) for (const p of r.pts || []) { pts++; if (p[0] > 203) over++; }
-    const vP = judgeSide(HALF_P, mine, 'L', b.opts.jury), vR = judgeSide(HALF_R, b.log.active, 'R', b.opts.jury);
+    const vP = judgeSide(HALF_P, mine, 'L', sideContext(b, 'L')), vR = judgeSide(HALF_R, b.log.active, 'R', sideContext(b, 'R'));
     const dq = pts > 20 && over / pts > 0.06;
     const sP = vP.refused || dq ? 0 : vP.total, sR = vR.refused ? 0 : vR.total;
     const resK = Math.abs(sP - sR) < 0.05 ? 'draw' : sP > sR ? 'win' : 'loss';
@@ -202,11 +239,12 @@ export function createBattle(app, view, actions) {
     head.append(el('b', '', resK === 'win' ? 'VOITTO!' : resK === 'loss' ? 'TAPPIO' : 'TASAPELI'),
       el('span', '', dq ? 'Hylätty: maalasit vastustajan työn päälle. Street code: toisen työn päälle ei mennä.' : resK === 'win' ? `Voitit ${b.w.name}n ${fmtScore(sP)}–${fmtScore(sR)}.` : resK === 'loss' ? `${b.w.name} voitti ${fmtScore(sR)}–${fmtScore(sP)}.` : `Tasan ${fmtScore(sP)}–${fmtScore(sR)}.`));
     const cols = el('div', 'bcols');
-    cols.append(side('Sinä', vP, sP, imgP, ''), side(`${b.w.name} · ${b.w.tag}`, vR, sR, imgR, `${RANKS[b.w.rank]} · ${b.plan.style}`));
+    cols.append(side('Sinä', vP, sP, imgP, ''), side(`${b.w.name} · ${b.w.tag}`, vR, sR, imgR, `${RANKS7[b.w.rank7]} · ${b.plan.style}`));
+    for (const [k, v] of [vP, vR].entries()) if (v.theme) cols.children[k].append(el('p', `btheme${v.theme.ok ? '' : ' miss'}`, v.theme.cost ? `${v.theme.line} Vähennys ${fmtScore(v.theme.cost)}.` : v.theme.line));
     const cm = el('div', 'bcomm');
     if (!vP.refused) { cm.append(el('h4', '', 'Tuomarit sinun työstäsi')); for (const j of vP.judges) { const p = el('p', ''); p.append(el('b', '', `${j.name}: `), document.createTextNode(j.comment)); cm.append(p); } }
     const next = WRITERS.findIndex((w) => w.id === b.w.id) + 1;
-    if (resK === 'win' && WRITERS[next] && hist.filter((h) => h.rival === b.w.id && h.res === 'win').length === 1) cm.append(el('p', 'bunlock', `Uusi vastustaja avattu: ${WRITERS[next].name} (${RANKS[WRITERS[next].rank]})`));
+    if (resK === 'win' && WRITERS[next] && hist.filter((h) => h.rival === b.w.id && h.res === 'win').length === 1) cm.append(el('p', 'bunlock', `Uusi vastustaja avattu: ${WRITERS[next].name} (${RANKS7[WRITERS[next].rank7]})`));
     body.append(head, cols, cm);
     // a mode with its own screen (daily, style battle) goes back there instead of the battle picker
     $('#brAgain').textContent = lastOpts.againLabel || (lastOpts.again ? 'Takaisin' : 'Uusi battle');
@@ -216,7 +254,7 @@ export function createBattle(app, view, actions) {
   $('#btStart').onclick = () => start();
   $('#btCancel').onclick = () => dlg.close();
   $('#btDone').onclick = async () => { if (app.battle && await actions.confirm('Lopeta battle?', 'Työsi menee tuomaristolle nyt. Vastustaja maalaa työnsä loppuun.', 'Tuomaristolle')) finish(false); };
-  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; if (!OWN_HIST(b.opts.mode)) { hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); } clearInterval(timer); bar.hidden = true; app.battle = null; app.fullRedraw = true; app.emit({ battleDone: { rival: b.w.id, res: 'loss', quit: true, mode: b.mode } }); b.opts.onQuit?.(b); try { b.onEnd?.({ res: 'loss', me: 0, them: 0, quit: true, rival: b.w.id }); } catch (e) { console.error(e); } } };
+  $('#btQuit').onclick = async () => { if (app.battle && await actions.confirm('Luovuta battle?', 'Battle päättyy tappioon ilman arviointia.', 'Luovuta')) { const b = app.battle; if (!OWN_HIST(b.opts.mode)) { hist.push({ rival: b.w.id, res: 'loss', me: 0, them: 0, style: b.plan.style, at: Date.now(), quit: true }); save('battles', 1, hist); } clearInterval(timer); bar.hidden = true; shouts.hide(); app.battle = null; app.fullRedraw = true; app.emit({ battleDone: { rival: b.w.id, res: 'loss', quit: true, mode: b.mode } }); b.opts.onQuit?.(b); try { b.onEnd?.({ res: 'loss', me: 0, them: 0, quit: true, rival: b.w.id }); } catch (e) { console.error(e); } } };
   $('#brAgain').onclick = () => { res.close(); if (lastOpts.again) lastOpts.again(); else openPicker(); };
   $('#brSave').onclick = () => { res.close(); actions.saveWork(); };
   $('#brClose').onclick = () => res.close();
