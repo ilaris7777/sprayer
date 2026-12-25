@@ -26,7 +26,10 @@ export function cupField(match) {
 export function cupStyles(match, field, walls, pool) {
   const left = pool.slice();
   return ROUND_EDGE.map((edge, r) => {
-    const foes = [field.slice(0, 1), field.slice(1, 3), field.slice(3)][r].map((id) => writerAt(WRITER_BY_ID[id], match.ch));
+    const ids = [field.slice(0, 1), field.slice(1, 3), field.slice(3)][r], foes = ids.map((id) => writerAt(WRITER_BY_ID[id], match.ch));
+    // a style that everyone who can meet the player in this round has a tested plan for (recipes.js) goes first
+    const plans = ids.map((id) => RECIPES[match.m?.id]?.[id] || []), ready = match.ch === (match.m?.chapter || 0) && left.find((s) => plans.every((l) => l.some((x) => x[0] === s)));
+    if (ready) { left.splice(left.indexOf(ready), 1); return ready; }
     const gap = (id) => Math.max(...foes.map((w) => styleGap(w, id, wallAim(targetFor(w, match.ch, match.params, edge), walls[r]))));
     let best = left[0], bg = 9; for (const id of left) { const g = gap(id); if (g < bg - 1e-9) { bg = g; best = id; } if (g <= 0.35) break; }
     left.splice(left.indexOf(best), 1); return best;

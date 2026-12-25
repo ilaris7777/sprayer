@@ -23,7 +23,7 @@ const { WRITERS, WRITER_BY_ID, writerAt, targetFor, CHAPTER_BARS } = await impor
 const { planFor, expectAt, KNOTS } = await import('../js/rivals/plan.js');
 const { jamEdges, ROUND_EDGE, cupField, cupStyles, wallAim } = await import('../js/rivals/career.js');
 const { WALL, RECIPES } = await import('../js/rivals/recipes.js');
-const { stylesNear, handFor } = await import('../js/rivals/plan.js');
+const { stylesNear, handFor, styleGap } = await import('../js/rivals/plan.js');
 const { jamSlots } = await import('../js/compete/jam.js');
 const { judgeHalf } = await import('../js/compete/battle.js');
 const { STYLE_POOL } = await import('../js/compete/daily.js');
@@ -62,7 +62,9 @@ export function paintJob(j, ppc = 6, dir = null) {
   const plan = planFor(w, { half, limitS: j.limitS || 600, seed: j.seed, target: j.target, word: j.word, wall: wall.params, recipe: j.recipe });
   const eng = new PaintEngine(wall, { seed: 99 }), log = new StrokeLog();
   paintLive(eng, plan, log, j.recipe ? j.recipe[2] : j.seed);
-  const v = judgeHalf(eng, half, log.active, 0, 29, plan.letters ? { letters: plan.letters } : {});
+  // the rival is held to the round's style and the jam's word just as the player is (themeCheck in js/compete/battle.js)
+  const brief = j.type === 'turnaus' ? { style: plan.styleId } : j.type === 'jam' && j.word ? { word: j.word } : null;
+  const v = judgeHalf(eng, half, log.active, 0, 29, { ...(plan.letters ? { letters: plan.letters } : {}), ...(brief ? { brief } : {}) });
   if (dir) fs.writeFileSync(`${dir}/${[j.m, j.id, plan.styleId, j.skill, j.seed].filter((x) => x != null).join('_')}.png`, png(eng, half));
   return { score: v.refused ? 0 : v.total, style: plan.styleId, skill: plan.skill, est: Math.round(plan.estS), q: v.q, crit: v.criteria?.map((c) => c.score), top: v.caps || null, lett: v.tech?.letters?.v, comments: v.advice?.map?.((a) => a.k || a), drips: eng.dripXs.length };
 }
@@ -112,22 +114,25 @@ async function careerJobs() {
     const add = (id, o = {}) => { const w = WRITER_BY_ID[id]; if (w) out.push({ m: m.id, type: m.type, id, ...base, target: targetFor(writerAt(w, ch), ch, p, o.edge), ...o }); };
     if (m.type === 'battle' && p.rival) add(p.rival, { half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 });
     if (m.type === 'jam') (p.writers || []).forEach((id, i) => add(id, { edge: jamEdges({ ch }, p.writers.map((x) => WRITER_BY_ID[x]))[id], half: slotOf(p, i), wallW: 160 * ((p.writers || []).length + 1), word: p.theme || undefined }));
-    if (m.type === 'turnaus') { // three draws of the bracket's styles; the later rounds take the strongest and a middle writer of the field
+    if (m.type === 'turnaus') { // three draws of the bracket's styles; the bracket fixes who can meet the player when: field[0], then 1 or 2, then 3 to 6
       const match = { ch, params: p, m }, field = cupField(match), walls = (p.walls || []).slice(0, 3), draws = [1, 2, 3].map((q) => { let R = q * 7919; const r = () => (R = (R * 16807) % 2147483647) / 2147483647; return cupStyles(match, field, walls, STYLE_POOL.map((id) => [r(), id]).sort((x, y) => x[0] - y[0]).map((x) => x[1])); });
-      [0, 1, 2].forEach((r) => add(field[[0, 2, 6][r]], { round: r + 1, edge: ROUND_EDGE[r], draws: draws.map((d) => d[r]), wall: walls[r], limitS: ((p.limitsMin || p.limits)?.[r] || 6 - r) * 60, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 }));
+      field.forEach((id, i) => { const r = i > 2 ? 2 : i ? 1 : 0; add(id, { round: r + 1, edge: ROUND_EDGE[r], draws: draws.map((d) => d[r]), wall: walls[r], limitS: ((p.limitsMin || p.limits)?.[r] || 6 - r) * 60, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 }); });
     }
     if (/^(paiva|tyyli)$/.test(m.type) && p.rival) add(p.rival, { style: p.style, word: p.word === 'tag' ? 'KIVI' : p.word, half: { x: 200, y: 0, w: 200, h: 200 }, wallW: 400 });
   }
   return out;
 }
 
+function writeRecipes(wall, out) {
+  const at = new URL('../js/rivals/recipes.js', import.meta.url), head = fs.readFileSync(at, 'utf8').split('\n').slice(0, 4).join('\n');
+  fs.writeFileSync(at, `${head}\nexport const WALL = ${JSON.stringify(wall)};\nexport const RECIPES = {\n${Object.entries(out).map(([m, o]) => `  '${m}': ${JSON.stringify(o)},`).join('\n')}\n};\n`);
+}
 // Tested plans for the career's fixed jobs: try a style and a hand, paint it on the job's wall, correct by what came out, keep three that land near the target.
-async function findRecipes(jobs, n, ppc) {
+async function findRecipes(jobs, n, ppc, all) {
   const C = crew(n, ppc), out = Object.fromEntries(Object.entries(RECIPES).map(([m, o]) => [m, { ...o }])), off = {}, t0 = Date.now(); let left = jobs.length, tries = 0;
   const save = () => {
     const wall = { ...WALL }; for (const [k, l] of Object.entries(off)) if (l.length >= 8 && k !== 'buff') wall[k] = Math.round(mean(l) * 100) / 100;
-    const head = fs.readFileSync(new URL('../js/rivals/recipes.js', import.meta.url), 'utf8').split('\n').slice(0, 4).join('\n');
-    fs.writeFileSync(new URL('../js/rivals/recipes.js', import.meta.url), `${head}\nexport const WALL = ${JSON.stringify(wall)};\nexport const RECIPES = {\n${Object.entries(out).map(([m, o]) => `  '${m}': ${JSON.stringify(o)},`).join('\n')}\n};\n`);
+    writeRecipes(all ? wall : WALL, out); // a few rivals say little about a wall: only a full search changes WALL
   };
   // with --check: the plans on file are painted again first (at this --ppc), and those that moved out are dropped
   if (process.argv.includes('--check')) await Promise.all(jobs.map(async (j) => {
@@ -154,6 +159,34 @@ async function findRecipes(jobs, n, ppc) {
   }));
   save(); await C.end();
 }
+// The tournaments: the round's style is common to all, so a style counts only when everyone who can meet the player in that round has a tested plan in it.
+async function findCups(jobs, n, ppc) {
+  const C = crew(n, ppc), t0 = Date.now(), found = {}, rounds = {}; let tries = 0;
+  for (const j of jobs) (rounds[`${j.m}/${j.round}`] ||= []).push(j);
+  await Promise.all(Object.entries(rounds).map(async ([key, foes]) => {
+    const [lo, hi] = CHAPTER_BARS[foes[0].ch], all = foes.map((j) => writerAt(WRITER_BY_ID[j.id], j.ch));
+    const order = STYLE_POOL.map((id) => [Math.max(...foes.map((j, i) => styleGap(all[i], id, wallAim(j.target, j.wall)))), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    let ok = 0;
+    for (const style of order.slice(0, 16)) {
+      if (ok >= 4) break;
+      const got = await Promise.all(foes.map(async (j, i) => {
+        const w = { ...all[i], styles: [style] }, good = []; let bias = WALL[j.wall] ?? 0;
+        for (let k = 0; k < 7 && good.length < 2; k++) {
+          const seed = 9000 + k * 131, hand = Math.round((handFor(w, style, j.target - bias) + (k % 3 - 1) * 0.02) * 100) / 100, r = await C.run({ ...j, style: undefined, recipe: [style, hand, seed], seed }); tries++;
+          bias = 0.4 * bias + 0.6 * (r.score - (expectAt(w, style, hand) ?? r.score));
+          if (r.score >= Math.max(lo + 0.3, j.target - 0.6) - 0.001 && r.score <= Math.min(hi + 0.9, j.target + 0.5) + 0.001) good.push([style, hand, seed, r.score]);
+          if (k === 3 && !good.length) break;
+        }
+        return good;
+      }));
+      const pass = got.every((g) => g.length); if (pass) { ok++; foes.forEach((j, i) => ((found[j.m] ||= {})[j.id] ||= []).push(got[i])); }
+      console.log(`${key} ${style.padEnd(14)} ${pass ? 'ok' : '--'} ${foes.map((j, i) => `${j.id} ${j.target.toFixed(1)}: ${got[i].map((g) => g[3]).join(' ') || '-'}`).join(', ')} · ${tries} plans, ${Math.round((Date.now() - t0) / 1000)} s`);
+    }
+  }));
+  // style by style first, so that the first plans of a list are in different styles
+  const cups = Object.fromEntries(Object.entries(found).map(([m, o]) => [m, Object.fromEntries(Object.entries(o).map(([id, l]) => [id, [...l.map((x) => x[0]), ...l.map((x) => x[1]).filter(Boolean)]]))]));
+  writeRecipes(WALL, { ...RECIPES, ...cups }); await C.end();
+}
 async function main() {
   const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : +A[i + 1]; }, flag = (k) => A.includes(k);
   const free = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--j') && !/^--(ppc|seeds|png)$/.test(A[i - 1] || '') && !/^https?:/.test(a));
@@ -164,7 +197,7 @@ async function main() {
     styles.forEach((s, i) => console.log(s.padEnd(17), KS.map((k, q) => `${k}: ${res.slice((i * KS.length + q) * seeds, (i * KS.length + q + 1) * seeds).map((r) => f1(r.score)).join(' ')}`).join(' | ')));
   } else if (flag('--career')) {
     const jobs = (await careerJobs()).filter((j) => !ids || ids.includes(j.id) || ids.includes(j.m));
-    if (flag('--recipes')) return findRecipes(jobs.filter((j) => j.type !== 'turnaus'), n, ppc);
+    if (flag('--recipes')) return flag('--cups') ? findCups(jobs.filter((j) => j.type === 'turnaus'), n, ppc) : findRecipes(jobs.filter((j) => j.type !== 'turnaus'), n, ppc, !ids);
     const plan = (j, k) => { const list = RECIPES[j.m]?.[j.id] || []; return list.length ? { ...j, recipe: list[k % list.length], seed: 0 } : { ...j, ...(j.draws ? { style: j.draws[k % 3] } : {}), target: wallAim(j.target, j.wall), seed: 3000 + k * 131 }; };
     const res = await pool(jobs.flatMap((j) => Array.from({ length: seeds }, (_, k) => plan(j, k))), n, ppc);
     for (const [i, j] of jobs.entries()) {
