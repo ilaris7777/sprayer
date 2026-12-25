@@ -137,3 +137,24 @@ test('a wrong, broken or odd file is refused with a reason and never changes the
   const far = F.readCareer(seal({ ...d, dx: { wall: [{ thumb: 'https://example.com/x.png' }, { thumb: ' javascript:1' }, { thumb: '//example.com/x' }, { thumb: 'data:text/html,x' }] } }));
   assert.deepEqual(far.d.dx.wall.map((w) => w.thumb), ['', '', '', '']);
 });
+
+// ---------- saves made with older versions of the game (localStorage as those versions left it) ----------
+const { readFileSync } = await import('node:fs');
+const old = JSON.parse(readFileSync(new URL('./fixtures/vanhat-tallennukset.json', import.meta.url), 'utf8'));
+for (const [name, store] of Object.entries(old)) test(`a save made with ${name} loads unchanged and nobody is told anything`, async () => {
+  wipe(); for (const [k, v] of Object.entries(store)) ls.setItem(k, v);
+  const r = await reload(); r.hear(); await settle();
+  for (const [k, v] of Object.entries(store)) { assert.equal(ls.getItem(k), v, k); const o = JSON.parse(v); assert.deepEqual(r.S.load(k.slice('sprayer6500:'.length), o.v, null), o.data); }
+  assert.deepEqual(r.heard, []); assert.equal(K.brokenCareer(store[KEY]), false);
+  const all = JSON.parse(store[KEY]).data; assert.deepEqual(all.slots.map((d) => d?.tag), ['KIVI', undefined, 'MURU']);
+  const c = ST.loadCareer(0); assert.equal(c.money, all.slots[0].money); assert.equal(c.d.inv.cans.length, all.slots[0].inv.cans.length); assert.deepEqual(Object.keys(c.d.missions), Object.keys(all.slots[0].missions));
+  assert.equal(c.save(), true); assert.equal(ST.loadAll().slots[2].money, all.slots[2].money);
+  const f = F.readCareer(F.careerToText(c.d)); assert.ok(f.ok, f.why); assert.deepEqual(f.d, JSON.parse(JSON.stringify(c.d)));
+});
+
+test('caches never win over a career, and a value left in the safe place is found even when its mark could not be written', async () => {
+  wipe(); ls.setItem('muu-sivu', 'x'.repeat(500)); ls.limit = ls.used; let r = await reload();
+  assert.equal(r.S.save('career', 1, all(career('KIVI', { money: 3 }))), 'varalla'); await settle();
+  assert.equal(ls.getItem('sprayer6500:varalla'), null); ls.limit = Infinity; // something else on the site gave room before the next start
+  r = await reload(); assert.equal(r.S.load('career', 1, null)?.slots[0].money, 3);
+});
