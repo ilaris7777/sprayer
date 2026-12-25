@@ -43,11 +43,13 @@ export function rowsOf(W, ppc, at = 0.5) {
     const out = new Float64Array(W), L = []; let norm = 0, last = NaN;
     for (let o = 0; o < oct; o++) norm += 0.5 ** (o + 1);
     for (let o = 0; o < oct; o++) { const m = 2 ** o; L.push(lattice(noise, (xc) => xOf(xc) * m, 0.5 ** (o + 1) / norm)); }
-    return (yc) => {
+    const f = (yc) => {
       const yv = yOf(yc);
       if (yv !== last) { last = yv; for (let o = 0; o < oct; o++) L[o](yv * 2 ** o, out, o > 0); }
       return out;
     };
+    f.row = out; // the reused row itself, for a c.all() callback whose rows are filled by its second argument
+    return f;
   };
   return {
     noise: (noise, fx, ox, fy, oy = 0) => make(noise, (xc) => xc * fx + ox, (yc) => yc * fy + oy, 1),
@@ -117,7 +119,8 @@ export function makeCanvas(W, H, ppc) {
     const py0 = Math.max(0, Math.floor(y0 * ppc)), py1 = Math.min(H - 1, Math.ceil(y1 * ppc));
     for (let y = py0; y <= py1; y++) { const yc = (y + 0.5) / ppc; for (let x = px0; x <= px1; x++) fn(y * W + x, (x + 0.5) / ppc, yc); }
   };
-  const all = (fn) => { for (let y = 0; y < H; y++) { const yc = (y + 0.5) / ppc; for (let x = 0; x < W; x++) fn(y * W + x, (x + 0.5) / ppc, yc, x, y); } };
+  // pre(yc, y) runs once before each row: the place to fill row fields
+  const all = (fn, pre) => { for (let y = 0; y < H; y++) { const yc = (y + 0.5) / ppc; if (pre) pre(yc, y); for (let x = 0; x < W; x++) fn(y * W + x, (x + 0.5) / ppc, yc, x, y); } };
   const set = (i, r, g, b) => { const o = i * 3; albedo[o] = r; albedo[o + 1] = g; albedo[o + 2] = b; };
   const mix = (i, r, g, b, k) => { const o = i * 3; albedo[o] += (r - albedo[o]) * k; albedo[o + 1] += (g - albedo[o + 1]) * k; albedo[o + 2] += (b - albedo[o + 2]) * k; };
   const mul = (i, k) => { const o = i * 3; albedo[o] *= k; albedo[o + 1] *= k; albedo[o + 2] *= k; };
