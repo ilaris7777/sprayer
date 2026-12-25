@@ -55,6 +55,12 @@ export const LESSON_SKILLS = {};
 for (const [skill, ids] of Object.entries(MAP)) for (const id of ids.split(' ')) (LESSON_SKILLS[id] ||= []).push(skill);
 LESSON_SKILLS.luonnos = ['sommittelu']; // a passed page of the sketchbook (mission type luonnos) teaches composition
 export const skillsOfLesson = (id) => LESSON_SKILLS[id] || [];
+// a shared wall (apurina) teaches only what the player painted: the skills of the lesson that show in the titles of those phases
+const PHASE = {
+  taytto: /fill|täyt|pohja|väri|pinta|kerro/i, d3: /3d|varjo|kylki|kyljet|syvyy/i, outline: /outline|reunaviiva|ääriviiva/i, fade: /häivy|fade|liuku|sävy/i,
+  kirjain: /kirjain|kirjaim|luonnos|runko|rungot|tagi|sana/i, viiva: /viiva|veto|kaari|kaaret/i, valine: /teip|pahvi|sapluuna|tela|sivel|mask/i, sommittelu: /tausta|maisema|hahmo/i, erikois: /kromi|neon|candy|hehku/i,
+};
+export function skillsOfPhases(id, titles) { const all = skillsOfLesson(id), hit = all.filter((s) => PHASE[s] && titles.some((t) => PHASE[s].test(t))); return hit.length ? hit : all.slice(0, 1); }
 
 // ---------- techniques the jury can see (docs/ura2-sopimus.md, section 6) ----------
 // name = the word in "Raati haluaa nähdä: ...", miss = what to do next time, lesson = where it is practised (the first that exists)
@@ -96,13 +102,37 @@ export function wallProof(verdict) {
 }
 
 // ---------- level rules ----------
-// les = { lessonId: { best, n, d } }: passed lessons, n = times passed, d = of those in a drill job. Returns 0, 1 or 2 (a third level needs a wall).
+// les = { lessonId: { best, n, d, s? } }: passed lessons, n = times passed, d = of those as practice, s = only these skills (a shared wall).
+// Returns 0, 1 or 2 (a third level needs a wall).
 export function levelFromLessons(skill, les) {
   let lessons = 0, passes = 0, drills = 0, again = false;
   for (const [id, r] of Object.entries(les || {})) {
-    if (!r || !skillsOfLesson(id).includes(skill)) continue;
+    if (!r || !(r.s || skillsOfLesson(id)).includes(skill)) continue;
     lessons++; passes += r.n || 1; drills += r.d || 0;
     if ((r.n || 1) >= 2 && (r.best || 0) >= LESSON_AGAIN) again = true;
   }
   return !lessons ? 0 : lessons >= 2 || again || (drills && passes >= 2) ? 2 : 1;
+}
+
+// ---------- what to practise after a wall ----------
+// the measured parts of a verdict (judging/jury.js, verdict.parts) -> { why: what the jury noticed, l: lessons that practise it (the first that exists) }
+const P = (why, l) => ({ why, l: l.split(' ') });
+export const PARTS = {
+  edges: P('Reunat jäi pehmeiksi', 't-cutback p2-cutback p1-etaisyys'), solid: P('Täyttö jäi laikukkaaksi', 't-fill p1-tayttö'), smooth: P('Kaaret nykivät', 't-skaari p1-kaaret'), steady: P('Viivan leveys vaihteli', 't-vaaka t-pysty'),
+  slant: P('Kirjaimet kallistui eri suuntiin', 'p2-kallistus t-kirjainrytmi'), spit: P('Purkki sylki pisaroita', 'p1-ravistus'), dry: P('Jälki jäi kuivaksi', 'p1-etaisyys'), drips: P('Valumia tuli liikaa', 'p1-valumat t-sekoitus'),
+  overspray: P('Sumu levisi rajojen yli', 'p1-etaisyys p1-pahvi'), outline: P('Outline jäi kesken', 't-outline p2-hollow'), tilt: P('Kallistus jäi käyttämättä', 't-kallistus p1-kallistus'), tiltAll: P('Kallistus meni joka vetoon', 't-kallistus p1-kallistus'),
+  still: P('Käsi pysähtyi vedon aikana', 't-pysaytys p1-nopeus'), long: P('Vedot jäi lyhyiksi', 't-pitka p2-oneliner'), distance: P('Etäisyys vaihteli', 'p1-etaisyys'), close: P('Purkki oli liian lähellä', 'p1-etaisyys'),
+  contrast: P('Sävyt on liian lähellä toisiaan', 'p3-varit p3-fade'), wall: P('Väri hukkui seinään', 'p1-seina p3-varit'), harmony: P('Värit riiteli keskenään', 'p3-varit'), mud: P('Värit meni mudaksi', 't-hayvytys p1-hayvytys'), fade: P('Häivytys jäi rajaksi', 't-hayvytys p3-fade p1-hayvytys'),
+  ncolors1: P('Yksi väri ei kantanut', 'p3-varit p1-hayvytys'), ncolors2: P('Kolmas väri puuttui', 'p3-varit p3-fade'), ncolors: P('Värejä oli liikaa', 'p3-varit'),
+  size: P('Työ jäi pieneksi', 'p1-seina p3-piece'), sizeBig: P('Työ ei mahtunut seinälle', 'p1-seina'), margin: P('Reunoille ei jäänyt tilaa', 'p1-seina'), balance: P('Paino oli yhdellä puolella', 'p1-seina p3-piece'), clutter: P('Ympärille jäi roiskeita', 'p1-etaisyys'), density: P('Pinta jäi harvaksi', 'p1-seina t-fill'),
+  variety: P('Sama ote joka vedossa', 'p1-capit p1-kallistus'), layers: P('Kerroksia oli vähän', 'p2-throwup p3-piece'), features: P('Seinän omat muodot jäi käyttämättä', 'p4-osat p3-tiilisauma'), fit: P('Pinta söi maalin', 'p2-betoni p2-dusting'), fitSmooth: P('Sileä pinta valutti', 'p3-pelti p1-valumat'),
+};
+const CRIT = { tekniikka: 'solid', muoto: 'smooth', flow: 'slant', vari: 'harmony', sommittelu: 'balance', omap: 'variety', pinta: 'fit' }; // an older verdict without parts: the weakest criterion
+// the weakest parts of a verdict as lessons: [{ id, why }], worst first. has(id) tells if the lesson exists.
+export function weakLessons(verdict, has, n = 2) {
+  if (!verdict || verdict.refused) return [];
+  const parts = verdict.parts ? Object.values(verdict.parts).flat().filter((p) => p && p.w > 0 && p.s < 6.5 && PARTS[p.k]).map((p) => ({ k: p.k, c: (10 - p.s) * p.w })) : (verdict.criteria || []).filter((c) => c.score < 6.5 && CRIT[c.id]).map((c) => ({ k: CRIT[c.id], c: 10 - c.score }));
+  const out = [];
+  for (const { k } of parts.sort((a, b) => b.c - a.c)) { const id = PARTS[k].l.find(has); if (id && !out.some((x) => x.id === id)) out.push({ id, why: PARTS[k].why }); if (out.length >= n) break; }
+  return out;
 }

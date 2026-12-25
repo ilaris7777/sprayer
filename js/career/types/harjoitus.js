@@ -18,6 +18,7 @@ async function drills(ctx) {
       if (r?.stopped || run.ended) return;
       if (!r) return leave(ctx, Object.keys(got).length ? 'Harjoitus jäi kesken. Tehdyt toistot jäivät silti käteen.' : LEAVE.toast);
       if (!got[id] || r.total > got[id].total) got[id] = r;
+      app.emit({ drillDone: { id, total: r.total } }); // taidot.js: every finished drill is practice, also when the rest is left for another day
       if (todo[i + 1]) app.toast(`${titleOf(id)}: ${r.total}/100. Seuraavaksi ${titleOf(todo[i + 1])} (${i + 2}/${todo.length}).`, 3200);
     }
     tries++; const list = ids.map((id) => ({ id, total: got[id].total })), avg = mean(list.map((x) => x.total)); if (avg < bar) remember(ctx, avg);

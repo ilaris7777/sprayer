@@ -196,7 +196,7 @@ export async function lessonMission(ctx, { shared = false } = {}) {
         if (help) { side.line('hyva'); await new Promise((ok) => setTimeout(ok, 1500)); if (run.tidied) return; } // a moment to look at the shared wall
         tidy(ctx);
         const lines = [help ? `Oma osuutesi ${r.total}/100. ${help.name} teki loput: ${joinFi(help.split.theirs.map((i) => help.titles[i])).toLowerCase()}.` : `Tulos ${r.total}/100.`];
-        return ctx.done({ score: r.total / 10, ok: true, lines, stars: r.stars, ...extraPay(ctx, r.total, bar), extra: { lesson: { id, total: r.total, tries, helper: !!help } } });
+        return ctx.done({ score: r.total / 10, ok: true, lines, stars: r.stars, ...extraPay(ctx, r.total, bar), extra: { lesson: { id, total: r.total, tries, ...(help ? { mine: help.split.mine.map((i) => help.titles[i]) } : {}) } } });
       }
       // under the bar: what to fix, in this person's words, and the mission stays open
       const weak = weakest(r.rows, r.phases, 3), kind = weak[0]?.kind || 'muu', drill = hasLesson(p.drill) ? p.drill : drillOf(kind, id), lose = tries === 1 ? linesOf(m.lose, career).map((l) => l[1]) : [];
