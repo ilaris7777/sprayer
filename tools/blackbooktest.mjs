@@ -143,7 +143,10 @@ await page.evaluate(() => __app.blackbook.book.open());
 await page.waitForTimeout(300);
 await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
-check(!(await page.isVisible('#bbook')) && await page.isVisible('#menu'), 'Escape returns to the menu');
+await page.waitForSelector('#bbook', { state: 'hidden', timeout: 5000 }).catch(() => {}); // the book fades out, slowly on a loaded machine
+const esc = { book: await page.isVisible('#bbook'), menu: await page.isVisible('#menu') };
+if (esc.book || !esc.menu) console.log('state', JSON.stringify(await page.evaluate(() => ({ overlay: __app.overlay, busy: __app.isBusy?.(), focus: document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName, dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => `${d.id} ${d.className}`) }))));
+check(!esc.book && esc.menu, `Escape returns to the menu (book ${esc.book}, menu ${esc.menu})`);
 
 console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
 console.log(fails.length ? `FAILED: ${fails.length}` : 'ALL OK');
