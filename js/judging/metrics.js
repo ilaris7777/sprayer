@@ -1,5 +1,7 @@
 import { CAP_BY_ID } from '../data/caps.js';
 import { COLOR_BY_ID } from '../data/palette.js';
+import { seenStrokes, labelGrid } from './seen.js';
+import { letterMetrics, sideBand } from './letters.js';
 
 // Measurements of a finished wall for the jury: the paint itself (sampled
 // every 0.5 cm), the wall's hotspot features and the player's stroke log.
@@ -120,19 +122,22 @@ function signature(G, P, bb) {
   }
   return out;
 }
+// 0 = the same picture. A tag covers so little that any two tags look alike cell by cell, so the difference is also weighed against the paint there is.
 export function sigDistance(a, b) {
   if (!a || !b || a.length !== b.length) return 1;
-  let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
-  return d / (a.length * 15);
+  let d = 0, sum = 0; for (let i = 0; i < a.length; i++) { d += Math.abs(a[i] - b[i]); sum += a[i] + b[i]; }
+  return Math.max(d / (a.length * 15), sum ? 0.4 * d / sum : 0);
 }
 
-export function imageMetrics(eng) {
+// keep (optional object) gets the sampled grid G and the painted cells P
+export function imageMetrics(eng, keep) {
   const G = sampleGrid(eng), { gw, gh, cm } = G, n = gw * gh, A = cm * cm;
   const P = new Uint8Array(n), mist = new Uint8Array(n);
   let painted = 0;
   for (let k = 0; k < n; k++) { if (G.a[k] > 0.35) { P[k] = 1; painted++; } else if (G.a[k] > 0.04) mist[k] = 1; }
   const m = { areaCm2: painted * A, wallCm2: n * A, empty: painted * A < 60 };
   if (m.empty) return m;
+  if (keep) { keep.G = G; keep.P = P; }
 
   // main mass: the biggest pieces until 92 % of paint; everything else is clutter
   const comps = components(P, gw, gh);
@@ -261,6 +266,25 @@ export function imageMetrics(eng) {
   m.features = feats;
   m.sig = signature(G, P, bb);
   return m;
+}
+
+// Real fades: the share of paint where the colour slides all the way over 12 cm or more. The narrow mix at the seam of two flat colours does not count
+// (img.blend counts it too). Works on 1 cm means, so spray grain does not matter.
+export function wideFade(G, P) {
+  const w = G.gw >> 1, h = G.gh >> 1, C = new Float32Array(w * h * 3), on = new Uint8Array(w * h); let n = 0, f = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = 2 * y * G.gw + 2 * x, o = y * w + x; let c = 0; for (const k of [a, a + 1, a + G.gw, a + G.gw + 1]) if (P[k]) { c++; C[o * 3] += G.rgb[k * 3]; C[o * 3 + 1] += G.rgb[k * 3 + 1]; C[o * 3 + 2] += G.rgb[k * 3 + 2]; } if (c > 2) { on[o] = 1; n++; C[o * 3] /= c; C[o * 3 + 1] /= c; C[o * 3 + 2] /= c; } }
+  const d = (a, b) => Math.hypot(C[a * 3] - C[b * 3], C[a * 3 + 1] - C[b * 3 + 1], C[a * 3 + 2] - C[b * 3 + 2]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x; if (!on[k]) continue;
+    for (const s of [1, w]) {
+      const q = s === 1 ? x : y, m = s === 1 ? w : h; if (q < 6 || q > m - 7) continue;
+      const p = [k - 6 * s, k - 3 * s, k, k + 3 * s, k + 6 * s]; if (!p.every((i) => on[i])) continue;
+      const ab = d(p[0], p[4]); if (ab < 40) continue;
+      const st = [d(p[0], p[1]), d(p[1], p[2]), d(p[2], p[3]), d(p[3], p[4])];
+      if (Math.max(...st) < ab * 0.5 && st[0] + st[1] + st[2] + st[3] < ab * 1.35 && st.filter((v) => v > ab * 0.12).length >= 3) { f++; break; }
+    }
+  }
+  return n ? f / n : 0;
 }
 
 // ---------- strokes ----------
@@ -404,8 +428,16 @@ export function strokeMetrics(strokes, dripCount = 0) {
   return s;
 }
 
-export function measure(eng, strokes, { surfaceParams } = {}) {
-  const img = imageMetrics(eng);
-  const st = strokeMetrics(strokes, eng.dripCount);
-  return { img, st, surface: surfaceParams || eng.wall.params || {} };
+// ox: where the judged part begins on the wall (cm). A battle half on the right is found by itself: its strokes are outside the picture.
+export function measure(eng, strokes, { surfaceParams, ox } = {}) {
+  const keep = {}, img = imageMetrics(eng, keep);
+  const st = strokeMetrics(strokes, eng.dripCount), surface = surfaceParams || eng.wall.params || {};
+  if (img.empty) return { img, st, surface };
+  if (ox == null) { const w = keep.G.gw * keep.G.cm, xs = strokes.filter((r) => r.pts.length).map((r) => r.pts[0][0]).sort((a, b) => a - b); ox = xs.length && xs[xs.length >> 1] > w ? w : 0; }
+  Object.defineProperty(img, 'paint', { value: { P: keep.P, gw: keep.G.gw, gh: keep.G.gh, cm: keep.G.cm }, enumerable: false }); // for the template of a style battle
+  img.fadeWide = wideFade(keep.G, keep.P);
+  const labels = labelGrid(keep.G, keep.P, img.colors);
+  img.letters = letterMetrics(keep.G, keep.P, img.colors, strokes, labels);
+  img.side = sideBand(labels, img.colors);
+  return { img, st, surface, seen: seenStrokes(keep.G, keep.P, strokes, { ox }) };
 }
