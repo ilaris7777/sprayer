@@ -150,7 +150,7 @@ registerMissions([
     brief: 'Etiketti tarvitsee yhden kirjaimen, eikä Ossi enää kysy riviä keneltäkään. Hän pyytää tagisi ensimmäisen kirjaimen kuudella eri tavalla ja kertoo samalla enemmän kuin aikoi.',
     intro: [
       ['ossi', 'Sun tagin eka kirjain. Se on sun, joten kenenkään ei tarvitse suuttua. Piirrä kuusi, mä valitsen yhden.'],
-      ['ossi', 'Mä oon ostanut Pirkolta kirjan joka perjantai yhdeksäntoista vuotta. Niitä on kohta tuhat.'],
+      ['ossi', 'Mä oon ostanut Pirkolta kirjan joka perjantai seitsemäntoista vuotta. Niitä on kohta yhdeksänsataa.'],
       ['ossi', 'Mä oon lukenut niistä neljä. Älä kerro sille.'],
     ],
     win: [
@@ -171,7 +171,7 @@ registerMissions([
       ask: 'Miten runo loppuu?',
       lead: 'Pirkko maalauttaa pihaan sen sanan, jolla rivi alkaa.',
       scene: [
-        ['pirkko', 'Tämä tuli kirjalaatikon pohjalla yhdeksäntoista vuotta sitten. Joku on odottanut bussia ja kirjoittanut reunaan.'],
+        ['pirkko', 'Tämä tuli kirjalaatikon pohjalla seitsemäntoista vuotta sitten. Joku on odottanut bussia ja kirjoittanut reunaan.'],
         ['', 'Kivi ei kysy tietä. Lanka ei muista solmujaan. Uni tulee sisään kengät jalassa. Ukkonen pyytää anteeksi vasta aamulla.'],
         ['', 'Viides rivi puuttuu. Kulma on revitty pois.'],
         ['pirkko', 'Mä ostan jokaisen laatikon avaamatta. Kaikki luulee, että mä rakastan kirjoja. Mä etsin tuota kulmaa.'],
@@ -187,7 +187,7 @@ registerMissions([
           after: [['', 'Pirkko lukee rivin ääneen kahdesti. Toisella kerralla hän katsoo ulos.'], ['pirkko', 'Siihen ei saa lisätä mitään. Mä yritin jo.']] },
         { id: 'me', name: 'Me myöhästyttiin yhdessä.', short: 'ME', color: '#9be564', body: ['Kaksi ihmistä, yksi pysäkki eikä mitään kiirettä.'], perk: 'Pihaan maalataan ME',
           set: { note: runoNote('Me myöhästyttiin yhdessä.') }, line: 'Viides rivi: Me myöhästyttiin yhdessä.',
-          after: [['', 'Pirkko nauraa, eikä oikein pääse siitä irti.'], ['pirkko', 'Yhdeksäntoista vuotta mä oon lukenut tätä surullisena.']] },
+          after: [['', 'Pirkko nauraa, eikä oikein pääse siitä irti.'], ['pirkko', 'Seitsemäntoista vuotta mä oon lukenut tätä surullisena.']] },
       ],
     },
     requires: { missions: ['sk-runot-5', 'c6-05'] },
@@ -441,6 +441,7 @@ registerMissions([
 // and the first one (1996) is missing. The negative has been the wedge of a fuse cabinet door all along.
 // NEVER say who the two hands are. The game only shows how they paint (the left one starts from the lower corner and fills without
 // a sketch, compare c6-07; the right one is fast and bold, compare c6-10) and that both still come by, never together.
+// The piece itself is HÖYRY of the secret ending (loput.js): halves leaning apart, a middle letter that holds both. The word is not told.
 // Choice sk-valokuvat-6 (kuva | tyhja), flag ensimmainenKehys. The last mission sets kertunKuva (the secret ending needs it).
 // ---------------------------------------------------------------------------------------------------------------
 registerChain({
@@ -590,9 +591,9 @@ registerMissions([
       lead: 'Avajaiset ovat perjantaina. Kerttu ei kysy tätä keneltäkään muulta.',
       scene: [
         ['kerttu', 'Älä heiluta vatia. Se tulee, kun se tulee. Niin kuin vesi viidenteen kerrokseen.'],
-        ['', 'Kuva nousee reunoista. Ensin portaat, sitten säiliö, sitten piece, joka peittää koko kyljen. Vuosi 1996.'],
+        ['', 'Kuva nousee reunoista. Ensin portaat, sitten säiliö, sitten piece, joka kiertää koko kyljen. Torni kaartuu, eikä sanan alkua ja loppua näe.'],
         ['', 'Siinä on kaksi kättä. Vasen on aloittanut alakulmasta ja täyttänyt suoraan, ilman luonnosta. Oikea on vetänyt nopeammin kuin kukaan uskaltaisi.'],
-        ['', 'Keskellä ne menevät toistensa läpi, eikä saumaa löydy. Kulmassa on kaksi pientä kirjainta: HH.'],
+        ['', 'Vasen puoli kallistuu vasempaan, oikea oikeaan, ja keskimmäinen kirjain pitää molemmista kiinni. Kulmassa on kaksi pientä kirjainta: HH.'],
         ['kerttu', 'Samalta vuodelta kuin se lupapaperi, jota Leena museolla säilyttää. Ensimmäinen luvallinen vuosi.', { flag: 'tagiRatkesi' }],
         ['kerttu', 'Mä muistan sen päivän. Ne nauroi niin, että tikkaat heilui.'],
         ['kerttu', 'Molemmat käy täällä vieläkin. Istuu samalla portaalla ja katsoo ylös. Ei koskaan yhtä aikaa.'],
@@ -629,7 +630,7 @@ registerMissions([
       ]) },
       { when: { picked: { 'sk-valokuvat-6': 'tyhja' } }, win: kuvanLoppu([
         ['kerttu', 'Kaksi ihmistä pysähtyi tyhjän kehyksen eteen. Toinen tiistaina, toinen keskiviikkona.'],
-        ['kerttu', 'Kumpikin laittoi sormen lasiin samaan kohtaan ja sanoi, että sauma oli tuossa. Siinä lasissa ei ole mitään.'],
+        ['kerttu', 'Kumpikin laittoi sormen lasiin, samaan kohtaan, ja sanoi: tuossa oli se keskimmäinen. Siinä lasissa ei ole mitään.'],
       ]) },
     ],
     requires: { missions: ['sk-valokuvat-6', 'c7-05'] },
