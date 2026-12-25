@@ -9,7 +9,7 @@
 //       min / under  score 0..10          weak / strong  the lowest and the highest criterion of the verdict
 //       first  the first try ever         fresh  the first pass (not a replay)        try  at least the third try
 //       ml     at least so much paint     spare  at least so big a part of the time was left
-//       won    the rival was beaten (when a battle passes on points)        place  a jam or festival place, 1 = first, at least this good
+//       won    beat the rival (some battles pass on points), won the jam or the cup        place  a jam or festival place, 1 = first, at least this good
 //   { fails: { 'c1-09': 1 } }     failed there at least so many times, ever (stays true after a pass)
 //   { firstTry: 'c1-13' | [..] }  passed without a single failure
 // The result lives in memory only: win and lose lines are read right after it, nothing has to be saved.
@@ -28,6 +28,7 @@ export function howOf(out) {
   if (x.dq) return 'out';
   if (x.res === 'draw') return 'draw';
   if (r.ok) return 'rule';
+  if (x.reached != null) return (m.params?.round ?? 3) - x.reached <= 1 && x.reached > 0 ? 'close' : x.reached ? 'miss' : 'far'; // a cup: one round short, or out at once
   if (x.them != null && x.me != null) { const d = x.them - x.me; return d <= 0.6 ? 'close' : d >= 2.2 ? 'far' : 'miss'; }
   const p = m.params || {}, bar = p.minScore == null ? null : p.minScore > 10 ? p.minScore / 10 : p.minScore, s = r.score || 0;
   if (bar == null && x.place != null && p.place != null) return x.place + 1 >= (x.of || 99) ? 'far' : x.place + 1 - p.place <= 1 ? 'close' : 'miss'; // a jam decided by the place
@@ -43,7 +44,7 @@ const PART = {
   weak: (v, o) => arr(v).includes(edge(o, 1)), strong: (v, o) => arr(v).includes(edge(o, -1)),
   first: (v, o, c) => (c.ms(o.m.id).tries <= 1) === !!v, fresh: (v, o) => !o.replay === !!v, try: (v, o, c) => c.ms(o.m.id).tries >= v,
   ml: (v, o) => (o.use?.ml || 0) >= v,
-  won: (v, o) => (o.res?.extra?.res === 'win') === !!v,
+  won: (v, o) => { const x = o.res?.extra || {}; return (x.res === 'win' || x.champion === true || (o.m.type === 'jam' && x.place === 0)) === !!v; },
   place: (v, o) => { const pl = o.res?.extra?.place; return pl != null && (o.m.type === 'jam' ? pl + 1 : pl) <= v; }, // jams count from zero
   spare: (v, o) => { const lim = (o.m.constraints?.timeMin || 0) * 60; return lim > 0 && o.time <= lim * (1 - v); },
 };
