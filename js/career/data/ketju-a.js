@@ -100,7 +100,7 @@ registerMissions([
       ['nappi', 'Tää on kauhea. Tää on huonoin seinä, minkä mä oon ikinä nähnyt! Kato tota P:tä! Se on luovuttanut!'],
       ['', 'Sitten hän nauraa niin, että lokki lähtee. Pullat menevät Napin piikkiin. Seinästä hän ottaa kuvan.'],
     ],
-    lose: [['nappi', 'Siis sun puoli on huonompi kuin tämä? TÄMÄ?'], ['nappi', 'Uudestaan. Mä en halua olla paras näin.']],
+    lose: [['nappi', 'Meniks sullakin noin huonosti? SULLAKIN?'], ['nappi', 'Uudestaan! Tänään on mun vuoro olla huono, ei sun!']],
     requires: { missions: ['sk-nappi-3', 'c3-01'] },
     params: { rival: 'nappi', limitMin: 10, mustWin: false, minScore: 5.5, wall: 'buff', seed: 8104 },
     estimateCans: [2, 3], consumes: G,
