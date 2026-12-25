@@ -289,7 +289,7 @@ function varit() {
 // ---------- level 3: a paint budget ----------
 function budjetti() {
   const { box, can, st, Sh, letterZones, fillS, traceS, BLACK } = K;
-  const region = box(186, 94), set = letters('PIHI', { x: region.x + 12, y: region.y + 9, w: region.w - 34, h: region.h - 18 }, { t: 0.32, ow: 0.052, gap: -0.03, shadow: [0.07, 0.08] }), { h, t, y } = set;
+  const region = box(180, 92), set = letters('PIHI', { x: region.x + 18, y: region.y + 9, w: region.w - 42, h: region.h - 18 }, { t: 0.32, ow: 0.052, gap: -0.03, shadow: [0.07, 0.08] }), { h, t, y } = set;
   const lit = set.L.letters.flatMap((l) => [l.x0, ...(l.ch === 'H' ? [l.x1] : [])]).map((x) => curve([[x - t * 0.22, y + h * 0.42], [x - t * 0.25, y + h * 0.1], [x - t * 0.1, y - t * 0.2]]));
   return {
     region, wall: 'buff', seed: 33, cans: [can('c106', 'skinny'), can('c102', 'superfat'), can(BLACK, 'nyfat'), can('g7', 'universal')],
