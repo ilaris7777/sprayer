@@ -386,3 +386,117 @@ registerMissions([
     penalty: { money: 40, rep: 12 },
   },
 ]);
+
+// ---------- Kontin vastaus (Satama, chapters 3–6) ----------
+// The container from c3-14 comes back with an answer on its other side. Ulappa writes with a dictionary, answers one question and asks
+// another, and saves the player's own word (picked in sk-kontti-1) for the very last answer. The two never meet. Painted words are in capitals.
+registerNpc({ id: 'ulappa', name: 'Ulappa', role: 'Vastaaja meren takaa', color: '#3fb8c9', bio: 'Maalaa luvallista satamamuuria meren toisella puolella. Kirjoittaa sanakirjan kanssa. Vastaa aina yhteen kysymykseen ja kysyy uuden.' });
+const word = (id) => ({ picked: { 'sk-kontti-1': id } });
+const wordTheme = (w) => `Sana ${w} ja kysymysmerkki koko kontin kylkeen. Kirjaimille varjo tai 3D yhteen suuntaan.`;
+registerChain({
+  id: 'kontti', name: 'Kontin vastaus', district: 'satama', npc: 'ulappa', color: '#3fb8c9', order: 30,
+  text: 'Kontti palasi mereltä, ja joku on maalannut sen toiseen kylkeen vastauksen.',
+  blurb: 'Kontti palasi mereltä, ja joku on maalannut sen toiseen kylkeen vastauksen.',
+  missions: ['sk-kontti-1', 'sk-kontti-2', 'sk-kontti-3', 'sk-kontti-4', 'sk-kontti-5', 'sk-kontti-6', 'sk-kontti-7'],
+});
+registerMissions([
+  {
+    id: 'sk-kontti-1', chapter: 3, type: 'valinta', chain: 'kontti', ...S, title: 'Kontti tuli takaisin', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Kontti, jonka maalasit merelle, seisoo taas laiturilla. Jonnalla on rahtikirja kädessä ja ilme, jota rahtikirjassa ei ole.',
+    params: {
+      goal: 'Kierrä kontin ympäri ja päätä, mitä vastaat',
+      ask: 'Minkä sanan lähetät takaisin?',
+      lead: 'Yksi sana mahtuu. Kysymysmerkki perään, niin siihen on pakko vastata.',
+      scene: [
+        ['jonna', 'Rahtikirja. Lasti: kaksikymmentä tonnia sitruunoita. Vauriot: ei ole. Huomautukset: kyljessä tekstiä.'],
+        ['jonna', 'Muistatko sen kuvan? Joku kuvasi sun konttia jossain kaukana. No. Nyt me tiedetään, kuka.'],
+        ['jonna', 'Perämies sanoi, että siellä satamassa oli jono sun maalauksen edessä. Se luuli ensin, että ne jonottaa sitruunoita.', { score: { 'c3-14': 8 } }],
+        ['', 'Toinen kylki oli tyhjä, kun laiva lähti. Nyt siinä on isoja sinisiä kirjaimia.'],
+        ['ulappa', 'HYVÄ PÄIVÄ {tag}. MINUN SEINÄN TAKANA ON MERI. MITÄ ON SINUN SEINÄN TAKANA? TERVEISIN ULAPPA'],
+        ['jonna', 'Se on kirjoitettu sanakirjan kanssa. Jokainen sana on oikein, ja kaikki seisoo vähän liian suorassa.'],
+        ['jonna', 'Sama laiva lähtee takaisin torstaina. Mä en painosta. Mä vaan sanon, että torstaina.'],
+      ],
+      options: [
+        { id: 'meri', name: 'MERI?', short: 'MERI', color: '#3fb8c9', body: ['Sama vesi molemmissa päissä. Ehkä.'],
+          set: { rel: { ulappa: 1 } }, line: 'Kylkeen tulee sana MERI ja kysymysmerkki.',
+          after: [['jonna', 'Siis sä kysyt mereltä, onko se meri. Mä tykkään tästä jo.']] },
+        { id: 'koti', name: 'KOTI?', short: 'KOTI', color: '#ffb35c', body: ['Lyhyt sana, jota on vaikea löytää sanakirjasta.'],
+          set: { rel: { ulappa: 1 } }, line: 'Kylkeen tulee sana KOTI ja kysymysmerkki.',
+          after: [['jonna', 'Koti. Sille ei ole rahtikirjassa koodia. Mä laitan: muut tavarat.']] },
+        { id: 'kahvi', name: 'KAHVI?', short: 'KAHVI', color: '#a9764a', body: ['Jos joku tulee käymään, sitähän siltä kysytään.'],
+          set: { rel: { ulappa: 1 } }, line: 'Kylkeen tulee sana KAHVI ja kysymysmerkki.',
+          after: [['jonna', 'Se on ainoa kysymys, jolla tässä satamassa on ikinä saatu mitään aikaan.']] },
+      ],
+    },
+    requires: { missions: ['c3-14'] },
+    reward: { money: 0, rep: 10 },
+  },
+  {
+    id: 'sk-kontti-2', chapter: 3, type: 'jury', chain: 'kontti', ...S, title: 'Yksi sana merelle', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Kontti lähtee torstaina samaan satamaan. Kylkeen mahtuu yksi sana ja yksi kysymysmerkki, niin isosti, että sen lukee laiturilta, jolla et ole koskaan käynyt.',
+    intro: [
+      ['jonna', 'Mä kirjoitin rahtikirjaan: lasti, yksi sana. Satamavahti kysyi, paljonko se painaa.'],
+      ['jonna', 'Mä sanoin, että se selviää perillä.'],
+      ['kajo', 'Joku toisella puolella merta valvoo sun takia. Mä pidän siitä ihmisestä jo nyt.', { crew: 'yovuoro' }],
+      ['tilda', 'Aurinko syö punaisen ensin, niin kuin jälkiruuan. Laita alle jotain, mikä kestää matkan.', { crew: 'savykartta' }],
+      ['ruusu', 'Kontti on kuusi metriä. Mä jaoin sen jo sun kirjaimille. Kysymysmerkki saa loput.', { crew: 'betonikukat' }],
+      ['raami', 'Kun kirjoittaa kauas, kirjoitetaan isosti. Ja vähän.', { crew: false }],
+    ],
+    win: [
+      ['', 'Torstaina laiva irtoaa laiturista. Sun sana erottuu vielä, kun laivaa ei enää erota.'],
+      ['jonna', 'Nyt odotetaan. Mä en ole hyvä siinä. Mä tein siitä listan.'],
+    ],
+    lose: [['jonna', 'Perämies luki sen ääneen. Se ei ollut sana millään kielellä, ja se mies osaa kuutta. Vielä kerran.']],
+    requires: { missions: ['sk-kontti-1'] },
+    skills: { d3: 1, kirjain: 1 },
+    params: { wall: 'container', seed: 8302, minScore: 5.9, criteria: { muoto: 5.8 }, theme: 'Yksi sana ja kysymysmerkki koko kontin kylkeen. Kirjaimille varjo tai 3D yhteen suuntaan.', prove: ['d3'] },
+    variants: [
+      { when: word('meri'), params: { theme: wordTheme('MERI') } },
+      { when: word('koti'), params: { theme: wordTheme('KOTI') } },
+      { when: word('kahvi'), params: { theme: wordTheme('KAHVI') } },
+    ],
+    constraints: { timeMin: 18, minColors: 3, maxColors: 6 },
+    estimateCans: [3, 5], consumes: G,
+    reward: { money: 65, rep: 26, rel: { jonna: 1 } }, penalty: { money: 16, rep: 8 },
+  },
+  {
+    id: 'sk-kontti-3', chapter: 4, type: 'mentori', chain: 'kontti', ...S, title: 'Viisi kuvaa ovessa', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Kontti on taas laiturilla. Ulappa on vastannut, kysynyt ja maalannut oven sisäpuolelle viisi pientä kuvaa. Ne ovat ohje. Luultavasti.',
+    intro: [
+      ['jonna', 'Rahtikirja. Lasti: pumppuja, kolme polkupyörää ja yksi kysymys. Mä tein niille oman sarakkeen.'],
+      ['ulappa', 'SINUN KYSYMYS ON HYVÄ. SIIHEN VASTAAN VIIMEISEKSI. OSAATKO ILLAN?'],
+      ['jonna', 'Kuva yksi: joku vetää teippiä. Kuva kaksi: joku vetää lisää teippiä. Kuva kolme on joko aurinko tai appelsiini. Aloitetaan.'],
+    ],
+    win: [
+      ['', 'Viides kuva on pelkkä peukalo. Sä luulit sitä virheeksi. Nyt sä tiedät, mitä se tarkoittaa.'],
+      ['jonna', 'Siellä aurinko laskee mereen. Täällä se nousee siitä. Se on koko ajan jommankumman puolella.'],
+    ],
+    lose: [['jonna', 'Mä katsoin kuvaa kaksi nyt kolmannen kerran. Se irrottaa sen teipin paljon hitaammin.']],
+    requires: { missions: ['sk-kontti-2', 'c4-01'] },
+    params: { lesson: 'p3-iltaraidat', minScore: 62, note: 'Iltaraidat: teipit ensin, raidat vaakavedoin lämpimästä kylmään, teippi irti vasta lopuksi.', skill: { valine: 2 } },
+    reward: { money: 0, rep: 18, rel: { ulappa: 1 } },
+  },
+  {
+    id: 'sk-kontti-4', chapter: 4, type: 'tilaus', chain: 'kontti', ...S, title: 'Meidän ilta', giver: 'jonna', client: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Ulappa kysyi, osaatko illan. Satamayhtiö maksaa vastauksen, koska kontti on alkanut kiinnostaa myös toimistossa. Kivisataman ilta raitoina, lämpimästä kylmään, ja oma nimesi päälle.',
+    intro: [
+      ['jonna', 'Toimisto kysyi, miksi yksi kontti käy koko ajan samassa satamassa. Mä sanoin, että se on asiakassuhde.'],
+      ['@crew', 'Me tultiin pitämään teippiä. Viisi ihmistä ja yksi teippi. Kyllä tämä tästä.', { route: 'crew' }],
+      ['mirja', 'Kaupungilla on neljä ystävyyskaupunkia. Yksikään niistä ei ole ikinä vastannut mihinkään.', { route: 'muraali' }],
+      ['hovi', 'Kansainvälinen kontti! Siihen mahtuisi pieni logo. Ihan pikkujuttu.', { route: 'valo' }],
+      ['jonna', 'Mä kirjasin sen logon. Se on kohdassa vauriot.', { route: 'valo' }],
+      ['halla', 'Joku, joka ei tiedä, kuka sä oot. Ja vastaa silti. ...Maalaa se hyvin.', { route: 'puhdas' }],
+    ],
+    win: [
+      ['', 'Iltavuoro jää katsomaan konttia. Trukkikuski sammuttaa moottorin, mitä se ei ole tehnyt kertaakaan työaikana.'],
+      ['jonna', 'Mä kirjoitin lastiksi: ilta, yksi kappale. Toimisto ei kysynyt mitään.'],
+    ],
+    lose: [['jonna', 'Tuo on enemmän aamu. Kaunis aamu. Mutta siellä pyydettiin iltaa.']],
+    requires: { missions: ['sk-kontti-3', 'c4-07'] },
+    skills: { valine: 2, fade: 1 },
+    params: { wall: 'container', seed: 8304, minScore: 6.4, criteria: { vari: 6.2 }, theme: 'Kivisataman ilta raitoina, lämpimästä väristä kylmään, ja oma nimesi sen päällä.', prove: ['mask'], client: { name: 'Satamayhtiö', wants: ['Vaakaraidat teipillä tai pahvilla rajattuina', 'Lämmin ylhäällä, kylmä alhaalla', 'Oma nimesi niin, että se tunnistetaan meren takana'] } },
+    constraints: { timeMin: 24, minColors: 5 },
+    estimateCans: [4, 6], consumes: G,
+    reward: { money: 130, rep: 33, rel: { jonna: 1, ulappa: 1 } }, penalty: { money: 32, rep: 10 },
+  },
+]);
