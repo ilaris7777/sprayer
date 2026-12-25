@@ -313,7 +313,7 @@ function budjetti() {
       { title: 'Varjo ja valot: 50 ml', goal: 'Viimeiset 50 ml viimeistelevät työn: varjo oikealle alas yhdellä pyyhkäisyllä ja lyhyet valkoiset valot vasempaan hartiaan.',
         steps: ['Ensin varjo mustalla: ohut kerros riittää, koska outline kantaa sen', 'Sitten valkoinen universal, noin 12 cm, yksi veto valoa kohti', 'Lopeta, kun budjetti on täynnä, vaikka mieli tekisi jatkaa'],
         tips: ['Varjo antaa eniten näköä millilitraa kohti. Siksi se maalataan viimeisillä pisaroilla.', 'Tyhjenevä purkki alkaa yskiä. Säästä valot purkille, jossa on vielä painetta.'],
-        show: { zones: [['shadow', 2], ['lit', 3]] }, model: (Z) => [...K.contours(inset(Z.shadow, 1.4)).map((p) => st(2, p, { cap: 'nyfat', dist: 12, speed: 62 })), ...lit.map((p) => st(3, p, { cap: 'universal', dist: 12, speed: 28 }))],
+        show: { zones: [['shadow', 2], ['lit', 3]] }, model: (Z) => [...K.contours(inset(Z.shadow, 1.4)).map((p) => st(2, p, { cap: 'nyfat', dist: 13, speed: 54 })), ...lit.map((p) => st(3, p, { cap: 'universal', dist: 12, speed: 28 }))],
         checks: [{ type: 'budget', ml: 50, tol: 0.5, w: 2, hint: 'yksi pyyhkäisy varjoon riittää' }, { type: 'cover', zone: 'shadow', color: 2, need: 0.72, w: 2, label: 'Varjo' }, { type: 'cover', zone: 'lit', color: 3, need: 0.42, w: 2, label: 'Valot' }, { type: 'clean', allow: 'gAll', base: 'fill', tol: 0.15 }, { type: 'drips', max: 1 }] },
     ],
   };
@@ -357,6 +357,51 @@ function kolmivari() {
   };
 }
 
+// ---------- level 4: a wall under a street lamp ----------
+// The lamp of the night wall at this seed (js/surfaces/yotiili.js): every light and shadow of the piece is measured from it.
+const LAMP = { seed: 4, x: 134.4, y: 13 };
+function yovalo() {
+  const { can, st, Sh, fillS, traceS, starS, layoutWord } = K;
+  const region = { x: 14, y: 0, w: 272, h: 182 }, h = 80, t = 26, ow = 4.4, y = 78, lx = LAMP.x, ly = LAMP.y;
+  const L = layoutWord('YO', { h, x: 73, y, gap: 4.5, sx: 1.05 }), o = L.letters[1], ox = (o.x0 + o.x1) / 2, far = (S, f) => Sh.scale(S, f, lx, ly);
+  const S = Sh.union(Sh.stroke(L.strokes, t), Sh.circle(ox - 15, y - 28, 8.5), Sh.circle(ox + 15, y - 28, 8.5)), O = Sh.grow(S, ow);
+  const warm = Sh.minus(S, far(S, 1.075)), cold = Sh.minus(S, far(S, 0.925)), shadow = Sh.minus(Sh.toward(O, lx, ly, -0.13), O);
+  const moon = Sh.minus(Sh.circle(258, 38, 13), Sh.circle(252, 34, 11.5)), stars = [[224, 22], [250, 74], [274, 66], [232, 52], [36, 30], [62, 44]];
+  return {
+    ...onWall('yotiili', LAMP.seed, region), cans: [can('c130', 'superfat'), can('c132', 'soft'), can('g0', 'nyfat'), can('c101', 'nyfat'), can('g7', 'universal')],
+    shapes: { fill: S, core: Sh.minus(S, Sh.union(Sh.grow(warm, 2), Sh.grow(cold, 2))), warm, cold, warmCore: Sh.minus(S, far(S, 1.04)), coldCore: Sh.minus(Sh.minus(S, far(S, 0.955)), warm), outline: Sh.minus(O, S), olc: Sh.grow(S, ow / 2), shadow, moon, sky: Sh.union(moon, ...stars.map(([a, b]) => Sh.circle(a, b, 3))),
+      g1: Sh.grow(O, 1.5), gAll: Sh.grow(Sh.union(O, shadow), 2.5), gSky: Sh.union(Sh.grow(moon, 3), ...stars.map(([a, b]) => Sh.circle(a, b, 6))) },
+    data: { stars },
+    phases: [
+      { title: 'Väri, joka kestää lampun', goal: 'Katulampun keltainen valo syö värejä: keltainen ja valkoinen näyttävät samalta, tummansininen mustalta. Turkoosi pysyy omana itsenään, joten täytä kirjaimet sillä.',
+        steps: ['Turkoosi Super Fat, noin 16 cm seinästä', 'Tiili imee, joten limitä vedot puoliksi', 'Katso väriä sekä lampun alla että varjon puolella ennen kuin jatkat'],
+        tips: ['Merkitse purkit teipinpalalla, kun on vielä valoisaa. Yöllä korkki valehtelee.', 'Tee koeveto lampun alle ja toinen pimeään: sama väri voi olla kaksi eri väriä.'],
+        show: { zones: [['fill', 0]] }, model: (Z) => fillS(Z.fill, 0, { step: 2.7, dist: 16, speed: 36 }),
+        checks: [{ type: 'cover', zone: 'fill', color: 0, need: 0.9, w: 3, label: 'Fill' }, { type: 'clean', allow: 'g1', base: 'fill', color: 0, tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Yön puoli', goal: 'Tumma turkoosi jokaisen muodon siihen reunaan, joka on kauimpana lampusta. Y:ssä se on vasen kylki, Ö:ssä oikea, koska lamppu on niiden välissä.',
+        steps: ['Purkki 2, soft-cap, noin 13 cm seinästä', 'Osoita ensin kädellä lamppua: tumma tulee vastakkaiselle puolelle', 'Seuraa reunaa ja täytä nauha sisäänpäin'],
+        tips: ['Yöllä valo ei tule vasemmalta ylhäältä vaan lampusta. Jokaisella kirjaimella on oma suuntansa.', 'Lampusta kaukana tumma nauha saa olla leveämpi.'],
+        show: { zones: [['cold', 1]] }, model: (Z) => neat(Z.cold, 1, { cap: 'soft', dist: 13, speed: 25, line: { cap: 'soft', dist: 14, speed: 22 } }),
+        checks: [{ type: 'cover', zone: 'coldCore', color: 1, need: 0.8, w: 3, label: 'Yön puoli' }, { type: 'cover', zone: 'core', color: 0, need: 0.85, w: 2, label: 'Fill näkyy yhä' }, { type: 'clean', allow: 'g1', base: 'cold', color: 1, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Varjot poispäin lampusta', goal: 'Musta outline ja varjo, joka karkaa lampusta poispäin. Mitä kauempana lamppu on, sitä pidemmäksi varjo venyy.',
+        steps: ['Musta NY Fat, varjo ensin noin 11 cm seinästä', 'Ajattele naru lampusta kirjaimen kulmaan: varjo jatkaa samaa narua', 'Outline lopuksi kauempaa ja hitaasti, niin se on leveä'],
+        tips: ['Ulkovalossa varjot leviävät kuin viuhka. Jos ne ovat yhdensuuntaisia, kuva näyttää päivältä.', 'Musta katoaa pimeässä tiileen. Juuri siksi kirjain näyttää irtoavan seinästä.'],
+        show: { zones: [['outline', 2], ['shadow', 2]] }, model: (Z) => [...neat(Z.shadow, 2, { dist: 11, speed: 24, line: { speed: 20 } }), ...traceS(Z.olc, 2, { cap: 'nyfat', dist: 22, speed: 15 })],
+        checks: [{ type: 'cover', zone: 'outline', color: 2, need: 0.82, w: 3, label: 'Outline' }, { type: 'cover', zone: 'shadow', color: 2, need: 0.8, w: 3, label: 'Varjot' }, { type: 'cover', zone: 'core', color: 0, need: 0.8, label: 'Kirjaimet ehjinä' }, { type: 'clean', allow: 'gAll', base: 'shadow', color: 2, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Lampun reuna', goal: 'Vaaleankeltainen reuna sinne, mihin lamppu osuu ensimmäisenä. Sama valo on jo seinässä, sinä vain jatkat sen kirjaimiin.',
+        steps: ['Purkki 4, noin 9 cm seinästä', 'Lyhyet ja reippaat vedot lampun puoleiseen reunaan', 'Ö:n sisällä valo osuu alareunaan, älä unohda sitä'],
+        tips: ['Valitse valon väri lampusta. Puhdas valkoinen näyttäisi täällä liimatulta.', 'Mitä lähempänä lamppua muoto on, sitä kirkkaampi reuna.'],
+        show: { zones: [['warm', 3]] }, model: (Z) => neat(Z.warm, 3, { dist: 9, speed: 30, line: { speed: 25 } }),
+        checks: [{ type: 'cover', zone: 'warmCore', color: 3, need: 0.8, w: 3, label: 'Valoreuna' }, { type: 'layers', zones: ['warmCore', 'core', 'coldCore'], label: 'Valosta varjoon', hint: 'lampun puoli vaaleimmaksi, yön puoli tummimmaksi', w: 2 }, { type: 'clean', allow: 'g1', base: 'warm', color: 3, tol: 0.25 }, { type: 'drips', max: 1 }] },
+      { title: 'Kuu ja tähdet pimeään', goal: 'Lampun valo ei ylety reunoille, ja siellä valkoinen näyttää kylmältä. Maalaa kuunsirppi oikealle ylös ja tähdet pimeisiin kohtiin.',
+        steps: ['Valkoinen universal, noin 8 cm seinästä', 'Kuun reuna ensin, sitten täyttö', 'Tähti on kaksi lyhyttä vetoa ristiin, pysty vähän vaakaa pidempi'],
+        tips: ['Lämmin valo ja kylmä valo samassa kuvassa: siitä syntyy yön tuntu.', 'Älä vie tähtiä lampun alle. Siellä ne hukkuvat kellertävään.'],
+        show: { zones: [['moon', 4]], dots: 'stars' }, model: (Z, D) => [...neat(Z.moon, 4, { dist: 8, speed: 32, step: 1.8, edge: 1, line: { dist: 4, speed: 28 } }), ...D.stars.flatMap(([a, b]) => [st(4, [[a - 2.6, b], [a + 2.6, b]], { cap: 'universal', dist: 9, speed: 17, pause: 0.05 }), st(4, [[a, b - 3.6], [a, b + 3.6]], { cap: 'universal', dist: 9, speed: 17 })])],
+        checks: [{ type: 'cover', zone: 'moon', color: 4, need: 0.8, w: 3, label: 'Kuu' }, { type: 'dots', points: 'stars', color: 4, r: 2, w: 2, label: 'Tähdet' }, { type: 'clean', allow: 'gSky', base: 'sky', color: 4, tol: 0.3 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+
 export default {
   lessons: [
     { id: 'p1-seina', track: 'path', level: 1, title: 'Paikka seinällä', short: 'Koko, reunat ja tyhjä tila: tagi, joka sopii omalle paikalleen.', build: seina },
@@ -366,6 +411,7 @@ export default {
     { id: 'p3-varit', track: 'path', level: 3, title: 'Kolmen värin sopimus', short: 'Vaalea, keskisävy ja tumma samasta perheestä ja yksi vieras väri.', build: varit },
     { id: 'p3-budjetti', track: 'path', level: 3, title: 'Yhden purkin throw-up', short: 'Valmis throw-up 400 millilitralla: joka vaiheella on oma osuutensa.', build: budjetti },
     { id: 'p4-kolmivari', track: 'path', level: 4, title: 'Valo kolmella sävyllä', short: 'Vaalea, perus ja tumma: kirjaimet pyöristyvät, kun valo tulee yhdestä suunnasta.', build: kolmivari },
+    { id: 'p4-yovalo', track: 'path', level: 4, title: 'Yöseinä', short: 'Katulampun alla: värit, jotka kestävät keltaisen valon, ja varjot poispäin lampusta.', build: yovalo },
   ],
   styles: [], styleAfter: {}, styleGroups: [],
   // own block at the end of each level's basics, so the list shows one heading per level
