@@ -9,7 +9,7 @@ import { loadLibrary, slap, hitSticker, peelSticker } from './tools/stickers.js'
 import { pasteOnWall } from './tools/paste.js';
 import { PALETTE, COLOR_BY_ID, paintTypeFor } from './data/palette.js';
 import { SURFACE_BY_ID } from './surfaces/index.js';
-import { wallFor } from './surfaces/baker.js';
+import { wallFor, isKept } from './surfaces/baker.js';
 import { compositeRegion, setFine } from './render/compositor.js';
 import { syncDrying } from './render/drying.js';
 import { rasterizeMasks, newMaskId, maskOutline, hitMask, forgetStencilRasters } from './tools/masks.js';
@@ -144,9 +144,10 @@ export class App {
     const W = WALL_CM.w * ppc, H = WALL_CM.h * ppc;
     const job = this.wallJob = {}; // the newest request wins: an older wall that is still being built is dropped
     job.done = new Promise((r) => { job.end = r; });
-    this.emit({ loading: true });
+    const spec = { id, W, H, ppc, seed };
+    this.emit({ loading: true, spec: isKept(spec) ? null : spec }); // spec: this wall has to be built first (js/ui/wall-look.js)
     let wall = null;
-    try { wall = await wallFor({ id, W, H, ppc, seed }); } catch (e) { job.end(); this.emit({ loading: false }); throw e; }
+    try { wall = await wallFor(spec); } catch (e) { job.end(); this.emit({ loading: false }); throw e; }
     if (!wall || this.wallJob !== job) {
       this.emit({ loading: false, more: true }); // the newer wall is still on its way
       job.end();

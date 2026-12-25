@@ -2,6 +2,7 @@ import { App } from './app.js';
 import { View } from './render/view.js';
 import { startLoop } from './shared/loop.js';
 import { createMenuBg } from './ui/menubg.js';
+import { createWallLook } from './ui/wall-look.js';
 import { createAudio } from './audio/audio.js';
 import { buildUI, confirmDlg, refreshLevels, openSettings, openHelp, $ } from './ui/panels.js';
 import { createMenu } from './ui/menu.js';
@@ -107,6 +108,7 @@ app.battleUI = battle;
 buildUI(app, view, actions);
 bindInput(app, view, actions);
 app.actions = actions;
+createWallLook(app);
 for (const f of FEATURES) { try { f.init(app, view, actions); } catch (e) { console.error('feature', f.id, e); } }
 view.resize();
 new ResizeObserver(() => { view.resize(); if (app.eng) view.clampPan(); }).observe($('#stage'));

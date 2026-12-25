@@ -16,6 +16,7 @@ function keep(key, wall) {
   let sum = 0; for (const w of kept.values()) sum += sizeOf(w);
   for (const [k, w] of kept) { if (kept.size === 1 || (kept.size <= KEEP && sum <= LIMIT)) break; kept.delete(k); sum -= sizeOf(w); }
 }
+export const isKept = (s) => kept.has(wallKey(s.id, s.W, s.H, s.seed));
 export const keptWalls = () => [...kept].map(([key, w]) => ({ key, mb: Math.round(sizeOf(w) / 1e6) }));
 
 // ---- the crew: workers stay around for a while after the last job ----
@@ -111,5 +112,5 @@ export function wallAside(spec) {
   return old ? Promise.resolve(old) : bakeSpec(spec, {});
 }
 
-// A small wall ahead of everything else, for a first look; null when there are no workers.
-export const quickWall = (id, W, H, ppc, seed) => send({ id, W, H, ppc, seed }, { first: true, tag: 'look' }).catch(() => null);
+// A small wall ahead of everything else, for a first look; null when there are no workers or another look was asked for.
+export const quickWall = (id, W, H, ppc, seed) => { queue = queue.filter((j) => j.tag !== 'look' || j.resolve(null)); return send({ id, W, H, ppc, seed }, { first: true, tag: 'look' }).catch(() => null); };
