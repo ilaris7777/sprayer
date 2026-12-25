@@ -96,7 +96,7 @@ function fadeDrill() {
   const cone = (p, a, b) => Sh.union(...p.map(([s, e]) => Sh.poly([[s[0] - a, s[1] - 3], [s[0] + a, s[1] - 3], [e[0] + b, e[1] + 4], [e[0] - b, e[1] + 4]])));
   return {
     region, wall: 'buff', seed: 23, cans: [can('c106', 'superfat'), can('c102', 'superfat'), can('g7', 'nyfat'), can('c110', 'nyfat'), can(BLACK, 'skinny'), can('c126', 'universal')],
-    shapes: { body: B, fins: F, nose: Nn, hull: Sh.union(B, F), cone1: cone(long, 6, 14), cone2: cone(short, 5, 9), ...Object.fromEntries(rockets.flatMap((q, i) => [[`a${i}`, strip(q, q.y + y0 + 1, q.y + y0 + L1)], [`b${i}`, strip(q, q.y + y0 + 1, q.y + y0 + L2Z, 3)]])) },
+    shapes: { body: B, fins: F, nose: Nn, hull: Sh.union(B, F), cone1: cone(long, 6, 14), hot: Sh.union(...rockets.map((q) => strip(q, q.y + y0 + 1, q.y + y0 + 11, 3))), ...Object.fromEntries(rockets.flatMap((q, i) => [[`a${i}`, strip(q, q.y + y0 + 1, q.y + y0 + L1)], [`b${i}`, strip(q, q.y + y0 + 1, q.y + y0 + L2Z, 3)]])) },
     prep: (Z) => [...fillS(Z.fins, 3, { cap: 'nyfat', dist: 9, speed: 30, step: 1.8 }), ...fillS(Z.body, 2, { cap: 'nyfat', dist: 9, speed: 28, step: 1.8 }), ...fillS(Z.nose, 3, { cap: 'nyfat', dist: 8, speed: 26, step: 1.7 }),
       ...traceS(Z.hull, 4, { cap: 'skinny', dist: 9, speed: 24 }), ...rockets.map((q) => st(5, ell(q.x, q.y - 5, 1.8, 1.8, 0, 2 * PI, 12), { cap: 'universal', dist: 9, speed: 12 }))],
     phases: [{
@@ -112,7 +112,7 @@ function fadeDrill() {
       tips: ['Vaalea sulaa tummempaan, kun viimeinen kolmannes on pelkkää sumua.', 'Maalaa kun oranssi on vielä vähän märkä: värit sekoittuvat pehmeämmin.', 'Hengitä ulos vedon aikana, niin hartia pysyy alhaalla ja liuku tasaisena.'],
       show: { lines: [{ polys: short, can: 1 }] },
       model: () => short.map((p) => st(1, p, { cap: 'superfat', dist: [10, 42], speed: [14, 112], pause: 0.5 })),
-      checks: [...rockets.map((q, i) => ({ type: 'fade', zone: `b${i}`, top: 1, bottom: 0, name: `Raketti ${i + 1}`, w: 1 })), { type: 'clean', allow: 'cone1', base: 'cone1', color: 1, tol: 0.3 }, { type: 'drips', max: 1 }],
+      checks: [...rockets.map((q, i) => ({ type: 'fade', zone: `b${i}`, top: 1, bottom: 0, name: `Raketti ${i + 1}`, w: 1 })), { type: 'cover', zone: 'hot', color: 1, need: 0.88, name: 'Kirkas alku', label: 'Keltainen suuttimen alla' }, { type: 'clean', allow: 'cone1', base: 'cone1', color: 1, tol: 0.3 }, { type: 'drips', max: 1 }],
     }],
   };
 }
