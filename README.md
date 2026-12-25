@@ -1,6 +1,6 @@
 # Sprayer 6500
 
-Selaimessa toimiva spraymaalauspeli (vain tietokoneelle). Laillista graffitia: spraystudio, opetusmoodi, tuomaristo ja battle fiktiivisiä AI-writereita vastaan.
+Selaimessa toimiva spraymaalauspeli (vain tietokoneelle). Laillista graffitia: spraystudio, opetusmoodi, tuomaristo, battlet, jamit ja turnaukset fiktiivisiä AI-writereita vastaan sekä urapolku toysta kingiksi: neljä reittiä, valintoja, jotka muuttavat tarinaa, ja seitsemän loppua.
 
 - Puhdas JavaScript (ES-moduulit) ja Canvas 2D, ei build-vaihetta eikä palvelinta.
 - Peli ei käytä verkkoa, API-avaimia eikä ajonaikaista tekoälyä.
