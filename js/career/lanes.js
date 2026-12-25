@@ -9,8 +9,8 @@ import { met } from './cond.js';
 
 // lane colours are the pin colours of the map too; the route lane takes the colour and the name of the player's own route
 export const LANES = [
-  { id: 'paa', name: 'Pääjuoni', color: '#f7f6f2' }, { id: 'reitti', name: 'Reitti', color: '#c7b8ff' }, { id: 'sivu', name: 'Sivujutut', color: '#ff9d5c' }, { id: 'oppi', name: 'Oppi', color: '#a892ff' },
-  { id: 'arvo', name: 'Arvokeikat', color: '#f5c518' }, { id: 'paiva', name: 'Päivän keikat', color: '#5fe0c6' }, { id: 'toisto', name: 'Toistettavat', color: '#b4b5b8' },
+  { id: 'paa', name: 'Pääjuoni', short: 'Juoni', color: '#f7f6f2' }, { id: 'reitti', name: 'Reitti', color: '#c7b8ff' }, { id: 'sivu', name: 'Sivujutut', color: '#ff9d5c' }, { id: 'oppi', name: 'Oppi', color: '#a892ff' },
+  { id: 'arvo', name: 'Arvokeikat', short: 'Arvo', color: '#f5c518' }, { id: 'paiva', name: 'Päivän keikat', short: 'Päivän', color: '#5fe0c6' }, { id: 'toisto', name: 'Toistettavat', short: 'Toistot', color: '#b4b5b8' },
 ];
 export const LANE_BY_ID = Object.fromEntries(LANES.map((l) => [l.id, l]));
 const LEARN = new Set(['exam', 'mentori', 'apurina', 'harjoitus']);

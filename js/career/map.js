@@ -13,6 +13,7 @@ import { now as clock } from './cond.js';
 //   map.prop(id, { x, y, r })                        a place of your own for map.hit, in map space 1000 x 640
 //   map.pin(id, { x, y, color, icon, label, n } | null)   an extra pin, or null to take it away
 //   map.layer(id, fn | null)                         fn(ctx, now, toPx) is drawn over the districts and under the pins
+//   map.pinAt(mx, my)                                the pin under a point (pins of the hub carry ids: [mission ids])
 //   map.night()                                      true between 22 and 5 on the player's own clock (the lighthouse is lit)
 const INK = '#2b2520', PAPER = '#e9dcc0';
 
@@ -162,11 +163,12 @@ export function createMap(canvas) {
       g.restore();
       g.strokeStyle = INK; g.lineWidth = open ? 2 : 1.2; g.globalAlpha = open ? 1 : 0.55; hand(g, pts, R, 1.4, true); g.stroke(); g.globalAlpha = 1;
       // label with marker underline
-      const [lx, ly] = toPx(d.x, d.y - d.r * 0.42); const fs = Math.round(Math.max(13, 21 * fit.s));
+      const [lx, ly] = toPx(d.x, d.y - d.r * (open ? 0.74 : 0.42)); const fs = Math.round(Math.max(13, 21 * fit.s));
       g.save(); g.translate(lx, ly); g.rotate(((R() - 0.5) * 0.12));
       g.font = `${fs}px Bungee, Impact, sans-serif`; g.textAlign = 'center';
       const tw = g.measureText(d.name.toUpperCase()).width;
       if (open) { g.strokeStyle = d.color + 'c0'; g.lineWidth = fs * 0.55; g.lineCap = 'round'; g.beginPath(); g.moveTo(-tw / 2, fs * 0.08); g.lineTo(tw / 2, -fs * 0.02); g.stroke(); }
+      if (open) { g.strokeStyle = '#efe4cc'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeText(d.name.toUpperCase(), 0, fs * 0.3); } // the name sits on the edge, clear of the pins
       g.fillStyle = open ? INK : 'rgba(60,50,40,.55)'; g.fillText(d.name.toUpperCase(), 0, fs * 0.3);
       if (!open) { g.font = '600 12px "Barlow Condensed", sans-serif'; g.fillText(`Luku ${state.chapterOf(d)}`, 0, fs * 0.3 + 15); }
       g.restore();
@@ -191,7 +193,7 @@ export function createMap(canvas) {
   const night = () => { const h = clock().getHours(); return h >= 22 || h < 5; };
   function beam(now) { // the lighthouse is lit at night, like any other lighthouse
     const p = places.get('majakka'), k = Math.max(0.8, fit.s), [x, y0] = toPx(p.x, p.y), y = y0 - 38 * k, a = still ? 2.6 : (now / 3800) % (Math.PI * 2);
-    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(58,62,104,.34)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(70,78,140,.26)'; ctx.fillRect(0, 0, W, H); ctx.restore();
     ctx.save(); ctx.translate(x, y);
     for (const t of [a, a + Math.PI]) { const L = 190 * fit.s, gr = ctx.createRadialGradient(0, 0, 2, 0, 0, L); gr.addColorStop(0, 'rgba(255,240,170,.62)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, L, t - 0.13, t + 0.13); ctx.closePath(); ctx.fill(); }
     ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, 0, 3.4 * k, 0, 7); ctx.fill(); ctx.restore();
@@ -219,13 +221,13 @@ export function createMap(canvas) {
     ctx.fillStyle = INK; ctx.font = '700 12px "Barlow Condensed", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.n > 1 ? String(p.n) : p.icon || '!', p.flag ? 7.5 : 0, p.flag ? -16.5 : -12.5);
     (p.dots || []).slice(0, 3).forEach((c, i) => { ctx.fillStyle = c; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(8 + i * 6, -3, 2.9, 0, 7); ctx.fill(); ctx.stroke(); });
     ctx.restore();
-    if (p.label) label(p.label, x, y, k);
+    if (p.label) label(p.label, x, y);
   }
-  function label(t, x, y, k) { // a strip of tape beside the pin, on the side that has room
-    ctx.save(); ctx.font = '700 14px "Barlow Condensed", sans-serif'; const w = ctx.measureText(t).width + 14, right = x + 16 * k + w < W - 8;
-    ctx.translate(right ? x + 15 * k : x - 15 * k - w, y - 20 * k); ctx.rotate(-0.02);
-    ctx.fillStyle = '#0004'; ctx.fillRect(2, 3, w, 20); ctx.fillStyle = '#fdf8ea'; ctx.fillRect(0, 0, w, 20); ctx.fillStyle = '#ff2d95'; ctx.fillRect(right ? 0 : w - 4, 0, 4, 20); ctx.strokeStyle = 'rgba(43,37,32,.6)'; ctx.lineWidth = 1; ctx.strokeRect(0, 0, w, 20);
-    ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(t, right ? 9 : 5, 14.5); ctx.restore();
+  function label(t, x, y) { // a strip of tape under the pin, where it covers neither the name of the district nor the pin itself
+    ctx.save(); ctx.font = '700 14px "Barlow Condensed", sans-serif'; const w = ctx.measureText(t).width + 16, lx = Math.max(8, Math.min(W - w - 8, x - w / 2));
+    ctx.translate(lx, y + 7); ctx.rotate(-0.02);
+    ctx.fillStyle = '#0004'; ctx.fillRect(2, 3, w, 20); ctx.fillStyle = '#fdf8ea'; ctx.fillRect(0, 0, w, 20); ctx.fillStyle = '#ff2d95'; ctx.fillRect(0, 0, w, 2.5); ctx.strokeStyle = 'rgba(43,37,32,.6)'; ctx.lineWidth = 1; ctx.strokeRect(0, 0, w, 20);
+    ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(t, 8, 15.5); ctx.restore();
   }
 
   function draw(now = performance.now()) {
@@ -252,6 +254,11 @@ export function createMap(canvas) {
     for (const d of DISTRICTS) { const [x, y] = toPx(d.x, d.y); if (Math.hypot((mx - x) / (d.r * fit.s), (my - y) / (d.r * fit.s * 0.8)) < 0.95) return d; }
     return null;
   }
+  // the pin under a point, the one on top first
+  function pinAt(mx, my) {
+    const list = [...state.pins, ...extraPins.values()].sort((a, b) => !!b.next - !!a.next || b.y - a.y);
+    return list.find((p) => { const [x, y] = toPx(p.x, p.y), k = p.small ? 0.74 : p.next ? 1.24 : 1; return mx > x - 11 * k && mx < x + (p.flag ? 19 : 11) * k && my > y - 30 * k && my < y + 3; }) || null;
+  }
   // a click on a drawing: true when some handler took it
   function click(mx, my, event) {
     for (const p of places.values()) {
@@ -262,7 +269,7 @@ export function createMap(canvas) {
     return false;
   }
   return {
-    resize, draw, hit, click, night, toPx,
+    resize, draw, hit, click, pinAt, night, toPx,
     set(s) { state = { ...state, ...s }; if (s.visible || s.chapterOf || s.relayer || s.marks || s.spot) layer = null; }, relayer() { layer = null; },
     layer(id, fn) { if (fn) layers.set(id, fn); else layers.delete(id); }, pin(id, p) { if (p) extraPins.set(id, p); else extraPins.delete(id); },
     prop(id, p) { places.set(id, { cy: 0, r: 20, ...p, id }); }, get animated() { return !calm() || night(); },

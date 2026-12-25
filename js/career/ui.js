@@ -2,13 +2,15 @@ import { NPCS, CHAPTERS, chapterByN, DISTRICT_BY_ID, SPOT_BY_ID, CHAIN_BY_ID, RO
 import { MISSION_TYPES, chapterProgress, describeChecks, missionStatus } from './missions.js';
 import { linesOf, fill, resolve } from './text.js';
 import { SKILL_BY_ID, skillText } from './skills.js';
-import { getCareer, onCareer } from './state.js';
-import { RANKS, ROMAN, STEPS, KING_STEPS, fmtMoney, fmtMl, fmtTime, penaltyOf, payout, REPLAY, TOOL_BY_ID } from './economy.js';
+import { getCareer } from './state.js';
+import { RANKS, fmtMoney, fmtMl, fmtTime, penaltyOf, payout, REPLAY } from './economy.js';
+import { COLOR_BY_ID } from '../data/palette.js';
+import { SURFACE_BY_ID } from '../surfaces/index.js';
+import { onCareer } from './state.js';
+import { ROMAN, STEPS, KING_STEPS, TOOL_BY_ID } from './economy.js';
 import { TALK, laneKey, laneInfo, barOf, scoreOf, starsOf, goalText, whyNow, nextStory, openTrial, missionOf } from './lanes.js';
 import { chainState } from './story.js';
 import { BY_ID as LESSON_BY_ID, styleWord } from '../lessons/catalog.js';
-import { COLOR_BY_ID } from '../data/palette.js';
-import { SURFACE_BY_ID } from '../surfaces/index.js';
 
 // Career UI kit: element helper, NPC portrait, mission HUD on the stage,
 // brief, story scene and result dialogs. Shared by hub.js and the builders.
