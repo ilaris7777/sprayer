@@ -98,14 +98,14 @@ vec3 finePaint(vec3 c, ivec2 p, out float neonLit) {
     gx = dead(gx, 0.5); gy = dead(gy, 0.5);
     float rel = (gx * 0.5 + gy * 0.72) * 0.06; rel = rel / (1.0 + abs(rel) * 4.5);
     q = (1.03 - (T > 5.0 ? 0.1 : T * 0.02)) * (1.0 + rel * (f == 5 ? 0.5 : 1.0)) * (1.0 + rf);
-    float fs = (f == 5 ? 0.15 : 0.3 + 1.25 * fg + 1.9 * cm) * a;
+    float fs = (f == 5 ? 0.15 : 0.3 + 1.25 * fg + 1.9 * cm + wv) * a;
     if (rel > 0.02) hi = (rel - 0.02) * 150.0 * fs;
-    if (rf > 0.03) hi += (rf - 0.03) * 190.0 * fs;
+    if (rf > 0.03) hi += (rf - 0.03) * 140.0 * fs;
   }
   float shd = texelFetch(uShade, p, 0).r, spec = texelFetch(uSpec, p, 0).r, cover = T > 0.8 ? (T > 2.05 ? 0.5 : (T - 0.8) * 0.4) : 0.0;
   q *= 1.0 + (shd - 1.0) * (f == 6 ? 0.22 : f == 5 ? 0.75 : 1.0 - cover) * (1.0 - 0.5 * cm);
-  if (uGrainOn == 1 && f != 6) q *= 1.0 + (texelFetch(uGrain, p, 0).r - 1.0) * (f == 5 ? 0.42 - a * 0.22 : (0.55 - a * 0.25) * (1.0 - (T > 2.5 ? 0.75 : T * 0.3)));
-  q *= 1.0 - 0.1 * wv;
+  if (uGrainOn == 1 && f != 6) q *= 1.0 + (texelFetch(uGrain, p, 0).r - 1.0) * (f == 5 ? 0.42 - a * 0.22 : (0.55 - a * 0.25) * (1.0 - (T > 2.5 ? 0.75 : T * 0.3)) * (1.0 - 0.6 * wv));
+  q *= 1.0 - 0.14 * wv;
   if (cm > 0.0) {
     int e = 2 * uW, i = p.y * uW + p.x; float j = 1.0;
     if (i > e && i + e < uW * uH) j = (shd + texelFetch(uShade, at(i - 2), 0).r + texelFetch(uShade, at(i + 2), 0).r + texelFetch(uShade, at(i - e), 0).r + texelFetch(uShade, at(i + e), 0).r) * 0.2;
@@ -125,10 +125,10 @@ vec3 finePaint(vec3 c, ivec2 p, out float neonLit) {
     neonLit = v * a;
   }
   if (fg > 0.06) {
-    float k = 1.0 + 0.08 * fg + 0.06 * wv, v = dot(pc, vec3(0.3, 0.59, 0.11)), u = x / float(uW);
+    float k = 1.0 + 0.08 * fg + 0.12 * wv, v = dot(pc, vec3(0.3, 0.59, 0.11)), u = x / float(uW);
     pc = (v + (pc - v) * k) * (1.0 - 0.03 * fg);
     float qs = (floor(x * 0.8 + y * 0.6 + (gx * 0.8 + gy * 0.6) * 1.5 + 256.0) - 256.0) / uPpc, sn = 0.5 + 0.5 * sin(qs * 0.105 + 1.1 * sin(qs * 0.043));
-    hi += fg * a * ((1.12 - 0.72 * y / float(uH)) * 24.0 * (1.0 - 0.55 * u * u) * (0.4 + 0.6 * sn * sn * sn) + spec * 130.0);
+    hi += fg * (1.0 + 1.1 * wv) * a * ((1.12 - 0.72 * y / float(uH)) * 24.0 * (1.0 - 0.55 * u * u) * (0.4 + 0.6 * sn * sn * sn) + spec * 130.0);
   }
   if (uNightOn == 1) {
     vec3 ar = mix(uNtCool, uNtWarm, float(texelFetch(uGlow, p, 0).r) / 255.0);

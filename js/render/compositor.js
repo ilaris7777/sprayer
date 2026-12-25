@@ -259,16 +259,16 @@ function fineRegion(eng, O, x0, y0, w, h, masks, lv, D) {
           let rel = (gx * 0.5 + gy * 0.72) * 0.06; if (rel !== 0) rel = rel / (1 + (rel < 0 ? -rel : rel) * 4.5);
           q = (1.03 - (T > 5 ? 0.1 : T * 0.02)) * (1 + rel * (f === 5 ? 0.5 : 1)) * (1 + rf);
           if (rel > 0.02 || rf > 0.03) {
-            const fs = (f === 5 ? 0.15 : 0.3 + 1.25 * fg + 1.9 * cm) * a;
+            const fs = (f === 5 ? 0.15 : 0.3 + 1.25 * fg + 1.9 * cm + wv) * a;
             if (rel > 0.02) hi = (rel - 0.02) * 150 * fs;
-            if (rf > 0.03) hi += (rf - 0.03) * 190 * fs;
+            if (rf > 0.03) hi += (rf - 0.03) * 140 * fs;
           }
         }
         // relief of the wall: reads through a thin coat, a third coat fills most of it
         const fill = T > 0.8 ? (T > 2.05 ? 0.5 : (T - 0.8) * 0.4) : 0;
         q *= 1 + (shade[i] - 1) * (f === 6 ? 0.22 : f === 5 ? 0.75 : 1 - fill) * (1 - 0.5 * cm);
-        if (grain && f !== 6) q *= 1 + (grain[i] - 1) * (f === 5 ? 0.42 - a * 0.22 : (0.55 - a * 0.25) * (1 - (T > 2.5 ? 0.75 : T * 0.3)));
-        if (wv !== 0) q *= 1 - 0.1 * wv;
+        if (grain && f !== 6) q *= 1 + (grain[i] - 1) * (f === 5 ? 0.42 - a * 0.22 : (0.55 - a * 0.25) * (1 - (T > 2.5 ? 0.75 : T * 0.3)) * (1 - 0.6 * wv)); // wet film levels out
+        if (wv !== 0) q *= 1 - 0.14 * wv;
         if (cm > 0) {
           // chrome: the horizon bends with the film and with the wall; metal flakes glitter
           const e = 2 * W, j = i > e && i + e < N ? (shade[i] + shade[i - 2] + shade[i + 2] + shade[i - e] + shade[i + e]) * 0.2 : 1, c = j > 1.06 ? 1.06 - j : j < 0.94 ? 0.94 - j : 0;
@@ -292,9 +292,9 @@ function fineRegion(eng, O, x0, y0, w, h, masks, lv, D) {
         }
         if (fg > 0.06) {
           // gloss: deeper colour and the soft light of the sky, bent by the film
-          const c = 1 + 0.08 * fg + 0.06 * wv, v = pr * 0.3 + pg * 0.59 + pb * 0.11, z = 1 - 0.03 * fg;
+          const c = 1 + 0.08 * fg + 0.12 * wv, v = pr * 0.3 + pg * 0.59 + pb * 0.11, z = 1 - 0.03 * fg;
           pr = (v + (pr - v) * c) * z; pg = (v + (pg - v) * c) * z; pb = (v + (pb - v) * c) * z;
-          hi += fg * a * (vg * HG[x] * STR[(x * 0.8 + y * 0.6 + (gx * 0.8 + gy * 0.6) * 1.5 + 256) | 0] + spec[i] * 130);
+          hi += fg * (1 + 1.1 * wv) * a * (vg * HG[x] * STR[(x * 0.8 + y * 0.6 + (gx * 0.8 + gy * 0.6) * 1.5 + 256) | 0] + spec[i] * 130);
         }
         if (nt) {
           const t = glow[i] * I255, z = 0.55 * neonLit; let ar = nt[3] + (nt[0] - nt[3]) * t, ag = nt[4] + (nt[1] - nt[4]) * t, ab = nt[5] + (nt[2] - nt[5]) * t;
