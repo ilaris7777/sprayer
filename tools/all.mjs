@@ -6,7 +6,7 @@ const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--
 const jobs = opt('jobs', 4), limit = opt('t', 240), port = args[0] || '8765', what = args[1] || 'core';
 const GROUPS = {
   core: ['smoke', 'integtest', 'menushot', 'polishtest', 'opastustest'],
-  ura: ['uratest', 'uraui', 'uraAtest', 'uraBtest', 'uraCtest', 'uraDtest'],
+  ura: ['uratest', 'uraui', 'uraAtest', 'uraBtest', 'uraCtest', 'uraDtest', 'taidottest', 'kellotest'],
   modes: ['jamtest', 'turnaustest', 'dailytest', 'achievementstest', 'writerstest', 'blackbooktest'],
 };
 GROUPS.all = [...GROUPS.ura, ...GROUPS.modes, ...GROUPS.core];
