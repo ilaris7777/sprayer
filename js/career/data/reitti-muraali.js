@@ -10,14 +10,15 @@
 //   - Kannas says "tomorrow" about everything (rm-4-3, HUOMENNA in rm-4-10); the big wall says HUOMENTA (rm-6-k).
 //   - Riina Varis looks at the clock in every scene until she draws a line of her own.
 // Flags: kissanMaali 'halpa'|'kunnon'|'pohja', koulunNimet 'oma'|'kaikki'|'kissa', varisRatkaisu 'haastettu'|'opetettu',
-//   lisapaiva 'ei'|'maksettu'|'talkoot', koulunSeina, kuittiLoytyi, arkistoLeima, kuuRatkesi, torinSeina, nelosenSeina, kaupunginKasiala.
+//   lisapaiva 'ei'|'maksettu'|'talkoot', koulunSeina, paivatytSivut, kuittiLoytyi, arkistoLeima, kuuRatkesi, sumuMukana, torinSeina,
+//   nelosenSeina, kaupunginKasiala.
 import { registerMissions, registerPayMod } from '../missions.js';
 import { registerNpc, registerSpot, SPOT_BY_ID, NPCS } from '../world.js';
 import { withBrief } from './brief.js';
 
 const R = 'muraali';
 [
-  { id: 'vilja', name: 'Vilja', role: 'Haaralan koulu, 3B', color: '#ffb84d', bio: 'Yhdeksän vuotta. Piirtää kissoille kypärät, koska kissat ajaa kovaa. Kysyy asioita, joihin aikuisilla ei ole lomaketta.' },
+  { id: 'vilja', name: 'Vilja', role: 'Haaralan koulu, 3B', color: '#ffb84d', bio: 'Yhdeksän vuotta. Piirtää kissoille kypärät, koska kissat ajavat kovaa. Kysyy asioita, joihin aikuisilla ei ole lomaketta.' },
   { id: 'sumu', name: 'Sumu', role: 'Seinäpalvelu Variksen pilvimaalari', color: '#a9b8c6', writer: 'sumu', bio: 'On maalannut samat kaksi pilveä yhteentoista seinään. Haluaisi maalata jotain, millä on kulmia.' },
   { id: 'reino', name: 'Reino Halme', role: 'Eläkkeellä, linja 4', color: '#c9b27c', bio: 'Ajoi ratikkaa numero neljä niin kauan kuin sellainen oli. Luettelee pysäkit ääneen, kun jännittää.' },
 ].forEach((n) => { if (!NPCS[n.id]) registerNpc(n); });
@@ -63,7 +64,7 @@ registerMissions([
       ['vilja', 'Tänään.'],
     ],
     win: [
-      ['', 'Kaksikymmentäneljä lasta on hiljaa. Sannin mukaan se on kevään ennätys.'],
+      ['', 'Kaksikymmentäneljä lasta on hiljaa. Sannin mukaan se on kouluvuoden ennätys.'],
       ['vilja', 'Kypärä on vinossa. Se on hyvä. Se ajaa kovaa.'],
       ['vilja', 'Jos joku kysyy, kuka tän piirsi, saako sanoa että me?'],
     ],
@@ -104,7 +105,7 @@ registerMissions([
     ],
     win: [
       ['', 'Raami laskee kuppinsa paperin yläkulmaan. Kun kuppi nousee, siihen jää ruskea rengas, jossa on yksi lovi.'],
-      ['raami', 'Kupissa on särö. Se vuotaa aina joka puolelta paitsi yhdestä. ...Kello on viittä vaille neljä. Vie se noin.'],
+      ['raami', 'Kupin pohjasta on lohjennut pala. Rengas jää aina auki samasta kohdasta. ...Kello on viittä vaille neljä. Vie se noin.'],
       ['raami', 'Pidä sitä leimana. Siitä näkee, missä se on tehty.'],
     ],
     lose: [['raami', 'Paperista näkee, että sulla on kiire. Sulla onkin, mutta paperin ei tarvitse tietää sitä.']],
@@ -186,7 +187,7 @@ registerMissions([
         ['', 'Pertti Kannas katsoo pitkään ratapihalle päin. Siellä ei tapahdu mitään.'],
       ],
       options: [
-        { id: 'halpa', name: 'Ota ylijäämä ja säästä', short: 'BEIGE', color: '#d9c7a3', body: ['Yhdeksänkymppiä jää sulle.', 'Maali kestää yhden talven, ja kaikki tietää sen jo nyt.'], perk: '90 € heti',
+        { id: 'halpa', name: 'Ota ylijäämä ja säästä', short: 'BEIGE', color: '#d9c7a3', body: ['Yhdeksänkymppiä jää sulle.', 'Maali kestää yhden talven, ja kaikki tietävät sen jo nyt.'], perk: '90 € heti',
           set: { money: 90, flags: { kissanMaali: 'halpa' } }, line: 'Otit ylijäämän. Lompakko kiittää heti, talvi vastaa myöhemmin.',
           after: [['kannas', 'Järkevä päätös. En mä sano, että hyvä, mutta järkevä.'], ['vilja', 'Kissa voi olla beige. Jos se on ollut hiekkalaatikossa.']] },
         { id: 'pohja', name: 'Ylijäämä pohjaksi, budjetti pintaan', short: 'KAKSI KERROSTA', color: '#e8b84a', when: { done: 'c4-11' }, why: 'Tämän keinon oppii telapohjan tentissä', body: ['Ilmainen maali jää alle, ja koulun rahalla ostetaan hyvä pinta.', 'Et tienaa etkä häviä.'], perk: 'Telapohjan tentissä opittu',
@@ -237,7 +238,7 @@ registerMissions([
   },
   {
     id: 'rm-4-v2', chapter: 4, route: R, type: 'valinta', title: 'Tyhjä kulma', giver: 'sanni', district: 'haarala', spot: 'haarala-koulu',
-    brief: 'Koulun muuri on pohjamaalattu ja liidulla piirretty. Yksi kulma on vielä tyhjä. Siihen tulee nimi, ja kaikki odottaa, että sä sanot kenen.',
+    brief: 'Koulun muuri on pohjamaalattu ja liidulla piirretty. Yksi kulma on vielä tyhjä. Siihen tulee nimi, ja kaikki odottavat, että sä sanot kenen.',
     params: {
       goal: 'Päätä, kenen nimi muuriin tulee',
       ask: 'Kenen nimi tyhjään kulmaan?',
@@ -256,7 +257,7 @@ registerMissions([
         { id: 'kaikki', name: 'Kaikki kaksikymmentäviisi', short: '25', color: '#9be564', body: ['Pienillä kirjaimilla ja aakkosjärjestyksessä.', 'Sun nimi on siinä missä muutkin.'],
           set: { flags: { koulunNimet: 'kaikki' }, rel: { sanni: 1, vilja: 1 } }, line: 'Kulmaan tulee kaksikymmentäviisi nimeä, ja yksi niistä on sun.',
           after: [['vilja', 'Mä olen viimeinen, koska mä olen V. Se on paras paikka. Siinä on tilaa.'], ['mirja', 'Kaksikymmentäviisi tekijää. Mun lomakkeessa on viisi riviä. Mä teen uuden lomakkeen.']] },
-        { id: 'kissa', name: 'Vain kissan nimi', short: 'PERTTI', color: '#f5c518', body: ['Kulmaan tulee PERTTI ja vuosi.', 'Tekijät jää kertomuksen varaan.'],
+        { id: 'kissa', name: 'Vain kissan nimi', short: 'PERTTI', color: '#f5c518', body: ['Kulmaan tulee PERTTI ja vuosi.', 'Tekijät jäävät kertomuksen varaan.'],
           set: { flags: { koulunNimet: 'kissa' }, rel: { kannas: 1, vilja: 1 } }, line: 'Kulmassa lukee PERTTI. Kukaan muu ei halunnut tilaa.',
           after: [['kannas', 'Muurissa. Mun nimi. ...Täällä on pölyinen piha.'], ['sanni', 'Ja jos joku kysyy, kuka sen teki?'], ['vilja', 'Me kerrotaan.']] },
       ],
@@ -364,7 +365,7 @@ registerMissions([
     params: {
       wall: 'brick', seed: 8503, theme: 'Kirjahylly tiiliseinään: värikkäitä selkiä tiilien tahdissa ja yksi kirja vinossa. Yhdessä selässä lukee jotain, vaikka tagisi.', prove: ['letters'],
       client: { name: 'Kirjakauppa Sivupino', colors: ['c112', 'c130', 'g0'], size: 'kutomon pääty kaupan oven vieressä, noin 5 x 3 m', minScore: 6.6,
-        wants: [['Selät kulkee tiilien tahdissa', 'pinta', 6.2], ['Yhden kirjan nimi luetaan kadulta', 'muoto', 6.0], 'Yksi kirja vinossa'] },
+        wants: [['Selät kulkevat tiilien tahdissa', 'pinta', 6.2], ['Yhden kirjan nimi luetaan kadulta', 'muoto', 6.0], 'Yksi kirja vinossa'] },
     },
     constraints: { timeMin: 28, minColors: 4, maxColors: 8 },
     estimateCans: [4, 7], consumes: { hanskat: 1 },
@@ -375,7 +376,7 @@ registerMissions([
     brief: 'Kaupungin tarjousliitteet arkistoidaan rautatiemuseoon, koska kaupungintalon kellari kastui kerran. Leena Hiekkala päästää arkistoon vain sen, joka saa museon ratikkaan suoran raidan.',
     intro: [
       ['leena', 'Tämä on nelonen. Viimeinen ratikka, joka tässä kaupungissa kulki. Numero, raita ja vaakuna, alkuperäisellä leveydellä.'],
-      ['leena', 'Se vaunu, jonka sä maalasit keväällä, on nyt sisällä vitriinissä. Mä en ole sanonut sitä kenellekään, joten älä säkään.', { score: { 'c2-06': 7.5 } }],
+      ['leena', 'Se vaunu, jonka sä maalasit meille silloin alussa, on nyt sisällä vitriinissä. Mä en ole sanonut sitä kenellekään, joten älä säkään.', { score: { 'c2-06': 7.5 } }],
       ['leena', 'Mä leimaan kaiken, mikä tulee ovesta sisään. Kerran mä leimasin pizzan. Kun raita on suora, mä etsin sun paperin.'],
     ],
     win: [
@@ -388,7 +389,7 @@ registerMissions([
     params: {
       wall: 'wagon', seed: 8504, theme: 'Ratikan kylki: iso numero 4, suora raita koko matkalla ja kaupungin vaakuna omalla tavallasi. Viimeistely siveltimellä.', prove: ['clean'],
       client: { name: 'Kivisataman rautatiemuseo', colors: ['c111', 'c101', 'g1'], size: 'ratikan kylki, noin 8 x 2 m', minScore: 6.7,
-        wants: [['Raita on suora alusta loppuun', 'tekniikka', 6.3], ['Numero luetaan laiturilta', 'muoto', 6.0], 'Viimeistely siveltimellä', 'Ruuvit jää näkyviin, niitä on 312'] },
+        wants: [['Raita on suora alusta loppuun', 'tekniikka', 6.3], ['Numero luetaan laiturilta', 'muoto', 6.0], 'Viimeistely siveltimellä', 'Ruuvit jäävät näkyviin, niitä on 312'] },
     },
     constraints: { timeMin: 28, maxColors: 5, useTools: ['brush'] },
     estimateCans: [3, 5], consumes: { hanskat: 1 },
@@ -414,7 +415,7 @@ registerMissions([
   },
   {
     id: 'rm-5-6', chapter: 5, route: R, type: 'tarina', title: 'Kuussa on lovi', giver: 'sanni', district: 'satama', spot: 'satama-halli',
-    brief: 'Haaralan koulun 3B on retkellä satamassa. Sanni laskee lapsia, lapset laskee lokkeja, ja Vilja katsoo hallin päätyä.',
+    brief: 'Haaralan koulun 3B on retkellä satamassa. Sanni laskee lapsia, lapset laskevat lokkeja, ja Vilja katsoo hallin päätyä.',
     params: {
       goal: 'Lähde luokan mukaan satamaan',
       scene: [
@@ -465,7 +466,7 @@ registerMissions([
   // ---------- challenged: right in front of everyone, and a little cold afterwards ----------
   {
     id: 'rm-5-7h', chapter: 5, route: R, show: H, type: 'battle', title: 'Kaksi puolikasta', giver: 'varis', district: 'keskusta', spot: 'keskusta-tori',
-    brief: 'Torilla on yksi seinä ja sen keskellä teipistä vedetty viiva. Vasen puoli on sun, oikea Seinäpalvelu Variksen. Projektori on autossa, ja auton avaimet on Mirjan taskussa.',
+    brief: 'Torilla on yksi seinä ja sen keskellä teipistä vedetty viiva. Vasen puoli on sun, oikea Seinäpalvelu Variksen. Projektori on autossa, ja auton avaimet ovat Mirjan taskussa.',
     intro: [
       ['varis', 'Mun puolen maalaa Vorna. Hän on meillä töissä perjantaisin.'],
       ['vorna', 'Tänään on lauantai.'],
@@ -501,7 +502,7 @@ registerMissions([
     params: {
       wall: 'yotiili', seed: 8558, theme: 'Ikkuna, josta tulee lämmin valo pimeälle kujalle. Sumu tekee varjot, sä valon. Sana AUKI käy ikkunan alle.', prove: ['fade'],
       client: { name: 'Kahvila Paahteen iltapiste', colors: ['c103', 'c105', 'c124'], size: 'kujan tiiliseinä, noin 5 x 3 m, illalla', minScore: 6.8,
-        wants: [['Valo tuntuu lämpimältä', 'vari', 6.4], ['Varjot putoaa samaan suuntaan', 'tekniikka', 6.0], 'Näkyy kujan päähän asti'] },
+        wants: [['Valo tuntuu lämpimältä', 'vari', 6.4], ['Varjot putoavat samaan suuntaan', 'tekniikka', 6.0], 'Näkyy kujan päähän asti'] },
     },
     constraints: { timeMin: 18, maxColors: 7 },
     estimateCans: [3, 5], consumes: { hanskat: 1 },
@@ -647,7 +648,7 @@ registerMissions([
     params: { wall: 'render', seed: 8602, writers: ['vorna', 'virta'], limitMin: 20, theme: 'KATU', place: 2, minScore: 7.0 },
     variants: [{
       when: O, title: 'Nosturipäivä',
-      brief: 'Nosturi nousee kahteentoista metriin, ja sieltä seinä näyttää toiselta. Ennen isoa työtä molemmat ryhmät maalaa saman sanan vierekkäin, jotta nähdään, miten kaksi käsialaa mahtuu samaan seinään.',
+      brief: 'Nosturi nousee kahteentoista metriin, ja sieltä seinä näyttää toiselta. Ennen isoa työtä molemmat ryhmät maalaavat saman sanan vierekkäin, jotta nähdään, miten kaksi käsialaa mahtuu samaan seinään.',
       intro: [
         ['varis', 'Valjaat, kypärä, ei kahvia nosturiin. Raami, se koski sinua.'],
         ['raami', 'Kuppi on tyhjä. Melkein.'],
@@ -694,7 +695,7 @@ registerMissions([
       ['raami', 'Kukaan ei ole ikinä valittanut, että kuvassa on tilaa.'],
     ],
     win: [
-      ['', 'Keskelle jää kohta, jossa ei ole mitään. Kaikki viivat kiertää sen, niin kuin ihmiset kiertää toisen, joka odottaa.'],
+      ['', 'Keskelle jää kohta, jossa ei ole mitään. Kaikki viivat kiertävät sen, niin kuin ihmiset kiertävät toisen, joka odottaa.'],
       ['varis', 'Mä olisin heittänyt kuvan sen yli. Kaksi sekuntia, enkä mä olisi ikinä saanut tietää.'],
     ],
     lose: [['raami', 'Sä piilotit sen. Ei sitä pidä piilottaa. Anna sille tilaa.']],
@@ -718,7 +719,7 @@ registerMissions([
     requires: { missions: ['rm-6-3'] },
     skills: { kirjain: 2, valine: 2, viiva: 2 },
     params: {
-      wall: 'wood', seed: 8605, theme: 'Iso punainen numero 4 ja sen alla pysäkit KUTOMO, TORI ja SATAMA. Jos aika loppuu, numero ja yksi pysäkki riittää.', prove: ['letters', 'clean'],
+      wall: 'wood', seed: 8605, theme: 'Iso punainen numero 4 ja sen alla pysäkit KUTOMO, TORI ja SATAMA. Jos aika loppuu, numero ja yksi pysäkki riittävät.', prove: ['letters', 'clean'],
       client: { name: 'Kivisataman rautatiemuseo', colors: ['c110', 'c101', 'g0'], size: 'katoksen takaseinä, noin 4 x 2 m', minScore: 7.0,
         wants: [['Luetaan vauhdista', 'muoto', 6.7], ['Siistit kirjaimet siveltimellä', 'tekniikka', 6.5], 'Numero pystyssä, ei väärin päin'] },
     },
@@ -728,7 +729,7 @@ registerMissions([
   },
   {
     id: 'rm-6-6', chapter: 6, route: R, type: 'mentori', title: 'Penkiltä katsottuna', giver: 'varis', district: 'keskusta', spot: 'keskusta-pysakki', optional: true,
-    brief: 'Riina Varis on siirtänyt kuvia paperilta seinään yhdeksän vuotta. Projektori jää autoon, mutta mitat on hänen päässään. Nyt hän opettaa sulle, miten pieni luonnos pysyy samana, kun se kasvaa kaksikymmenkertaiseksi.',
+    brief: 'Riina Varis on siirtänyt kuvia paperilta seinään yhdeksän vuotta. Projektori jää autoon, mutta mitat ovat hänen päässään. Nyt hän opettaa sulle, miten pieni luonnos pysyy samana, kun se kasvaa kaksikymmenkertaiseksi.',
     intro: [
       ['varis', 'Kolme pistettä paperista, samat kolme pistettä seinään. Viiva vasta sitten. Se säästää neljä tuntia, enkä mä laskuta siitä.'],
       ['varis', 'Ja käy välillä penkillä. Kukaan muu kuin sinä ei katso tätä telineeltä.'],
@@ -779,12 +780,12 @@ registerMissions([
       ],
       options: [
         { id: 'perjantai', name: 'Maalaa perjantaiksi', short: 'AJOISSA', color: '#8d8f93', body: ['Täsmällisyyslisä on sata euroa, ja sopimus pitää.', 'Rappaus on vielä kostea, ja viimeinen vaihe tehdään kiireessä.'], perk: '100 € lisää, viimeinen vaihe 26 min',
-          set: { money: 100, flags: { lisapaiva: 'ei' } }, line: 'Seinä valmistuu ajoissa. Kostea rappaus ei sano mitään, vielä.',
+          set: { money: 100, flags: { lisapaiva: 'ei' } }, line: 'Seinä valmistuu ajoissa. Kostea rappaus ei sano vielä mitään.',
           after: [['mirja', 'Kiitos. Virallisesti.'], ['kerttu', 'Mä laitan kevääksi kalenteriin muistutuksen.']] },
         { id: 'maksettu', name: 'Maksa lisäpäivä itse', short: 'KUIVA', color: '#f5c518', when: { money: 90 }, why: 'Lompakossa ei ole yhdeksääkymmentä euroa', body: ['Yhdeksänkymmentä euroa omasta taskusta.', 'Seinä kuivuu, ja viimeiseen vaiheeseen jää aikaa.'], perk: 'Maksat 90 €, viimeinen vaihe 34 min',
           set: { money: -90, flags: { lisapaiva: 'maksettu' }, rel: { reino: 1, kannas: 1 } }, line: 'Ostit yhden päivän. Halvempaa ei ole myynnissä.',
           after: [['kannas', 'Yhdeksänkymppiä. Mä olen maksanut enemmän lounaasta, joka ei ollut edes hyvä.'], ['reino', 'Kyllä se odottaa.']] },
-        { id: 'talkoot', name: 'Kutsu kaikki kuivaamaan', short: 'TALKOOT', color: '#9be564', when: { rel: { kannas: 3 } }, why: 'Kannas ei lainaa kuivaimia ihan kenelle tahansa', body: ['Kannaksen rakennuskuivaimet, {crew} ja kaikki jatkojohdot, jotka tästä kaupungista löytyy.', 'Yksi yö. Reino tuo termarin.'], perk: 'Viimeinen vaihe 32 min',
+        { id: 'talkoot', name: 'Kutsu kaikki kuivaamaan', short: 'TALKOOT', color: '#9be564', when: { rel: { kannas: 3 } }, why: 'Kannas ei lainaa kuivaimia ihan kenelle tahansa', body: ['Kannaksen rakennuskuivaimet, {crew} ja kaikki jatkojohdot, jotka tästä kaupungista löytyvät.', 'Yksi yö. Reino tuo termarin.'], perk: 'Viimeinen vaihe 32 min',
           set: { flags: { lisapaiva: 'talkoot' }, rel: { kannas: 1, reino: 1, crew: 1 } }, line: 'Kolmekymmentä ihmistä kuivasi seinän yhdessä yössä. Kukaan ei lähettänyt laskua.',
           after: [['kannas', 'Mä lupasin ne huomiseksi ja toin ne tänään. Älä kerro kenellekään.'], ['kerttu', 'Kahdeksan kuivainta yhdessä pistorasiassa. Mä en nähnyt sitä. Mutta mä vaihdoin sulakkeen.']] },
       ],
@@ -794,7 +795,7 @@ registerMissions([
   },
   {
     id: 'rm-6-8', chapter: 6, route: R, type: 'tilaus', title: 'Neljäsataakaksi', giver: 'sanni', client: 'sanni', district: 'keskusta', spot: 'keskusta-pysakki', optional: true,
-    brief: '3B on istunut viikon pysäkillä ja laskenut, kuka ison seinän ohi kulkee. Tulokset on taulukossa. Niistä tehdään kuva pysäkin sähkökaappeihin, joita kukaan ei ole koskaan katsonut.',
+    brief: '3B on istunut viikon pysäkillä ja laskenut, kuka ison seinän ohi kulkee. Tulokset ovat taulukossa. Niistä tehdään kuva pysäkin sähkökaappeihin, joita kukaan ei ole koskaan katsonut.',
     intro: [
       ['vilja', 'Neljäsataakaksi ihmistä. Yksitoista koiraa. Yksi mies kulki ohi kolme kertaa, mutta se oli eksynyt.'],
       ['sanni', 'Kerro se toinenkin luku, Vilja.'],
@@ -805,9 +806,9 @@ registerMissions([
     requires: { missions: ['rm-6-3'] },
     skills: { sommittelu: 2, outline: 2 },
     params: {
-      wall: 'kaappi', seed: 8608, theme: 'Ohikulkijoita rivissä: isoja, selviä hahmoja ja joukossa ainakin yksi koira. Jos hahmot ei taivu, sana OHI ja yksi koira riittää.', prove: ['outline'],
+      wall: 'kaappi', seed: 8608, theme: 'Ohikulkijoita rivissä: isoja, selviä hahmoja ja joukossa ainakin yksi koira. Jos hahmot eivät taivu, sana OHI ja yksi koira riittävät.', prove: ['outline'],
       client: { name: 'Haaralan koulu, 3B', colors: ['c106', 'c130', 'g1'], size: 'pysäkin sähkökaapit, lasten korkeudella', minScore: 7.0,
-        wants: [['Jokaisen tunnistaa kadun yli', 'sommittelu', 6.5], ['Kaapin ovet ja saranat kuuluu kuvaan', 'pinta', 6.3], 'Ainakin yksi koira'] },
+        wants: [['Jokaisen tunnistaa kadun yli', 'sommittelu', 6.5], ['Kaapin ovet ja saranat kuuluvat kuvaan', 'pinta', 6.3], 'Ainakin yksi koira'] },
     },
     constraints: { timeMin: 28, maxColors: 6 },
     estimateCans: [3, 5], consumes: { hanskat: 1 },
@@ -880,7 +881,7 @@ registerMissions([
   },
   {
     id: 'rm-7-2', chapter: 7, route: R, type: 'luonnos', title: 'Yksi kirjain jokaiselta', giver: 'pirkko', district: 'tehdas', spot: 'tehdas-studio',
-    brief: 'Pyysit jokaiselta yhden kirjaimen. Ne tuli kuitin takana, lomakkeella, ruutupaperilla ja yksi pahvinpalalla. Nyt ne piirretään samaan kirjaan niin, että ne tuntee toisensa.',
+    brief: 'Pyysit jokaiselta yhden kirjaimen. Ne tulivat kuitin takana, lomakkeella, ruutupaperilla ja yksi pahvinpalalla. Nyt ne piirretään samaan kirjaan niin, että ne tuntevat toisensa.',
     intro: [
       ['kerttu', 'K. Se nojaa vähän, niin kuin avain ovessa, joka ei aukea. Mulla on siitä kokemusta.'],
       ['varis', 'V. Se on lintu, jos sen vetää nopeasti. Mä vedin sen hitaasti. Siihen meni ilta, eikä mua haittaa.'],
@@ -907,7 +908,7 @@ registerMissions([
       ['vilja', 'Pertti on yhä keltainen. Mä tarkistan joka maanantai.', { not: { flag: { kissanMaali: 'halpa' } } }],
       ['sanni', 'Sun nimen viereen on tullut lyijykynällä kaksikymmentäneljä muuta. Mä annoin luvan. Sitten mä lisäsin omani.', { flag: { koulunNimet: 'oma' } }],
       ['sanni', 'Ne käy katsomassa nimensä ennen ensimmäistä tuntia. Varsinkin ne, joilla on huono päivä.', { flag: { koulunNimet: 'kaikki' } }],
-      ['sanni', 'Joka syksy uudet ekaluokkalaiset kysyy, kuka on Pertti. Kannas on käynyt kertomassa. Kahdesti.', { flag: { koulunNimet: 'kissa' } }],
+      ['sanni', 'Uudet ekaluokkalaiset kysyy ensimmäisenä, kuka on Pertti. Kannas on käynyt kertomassa. Kahdesti.', { flag: { koulunNimet: 'kissa' } }],
     ],
     win: [
       ['vilja', 'Siinä lukee KOULU. Ihan niin kuin me oltais kirjoitettu se.'],
@@ -919,7 +920,7 @@ registerMissions([
     params: {
       wall: 'blocks', seed: 8703, theme: 'Sana KOULU kaupungin uusilla kirjaimilla. O on rengas, jossa on lovi, ja U on kissa selällään.', prove: ['letters', 'clean'],
       client: { name: 'Haaralan koulu', colors: ['c102', 'c126', 'g7'], size: 'portin vieressä, noin 8 x 3 m', minScore: 7.2,
-        wants: [['Luetaan portilta kadun yli', 'muoto', 7.0], ['Kirjaimet on samaa perhettä', 'flow', 6.6], 'O:ssa on lovi', 'Pohja telalla, reunat siveltimellä'] },
+        wants: [['Luetaan portilta kadun yli', 'muoto', 7.0], ['Kirjaimet ovat samaa perhettä', 'flow', 6.6], 'O:ssa on lovi', 'Pohja telalla, reunat siveltimellä'] },
     },
     constraints: { timeMin: 36, minColors: 3, maxColors: 6, useTools: ['roller', 'brush'] },
     estimateCans: [4, 7], consumes: { hanskat: 1 },
@@ -948,7 +949,7 @@ registerMissions([
     params: {
       wall: 'ratapiha', seed: 8799, theme: 'KIVISATAMA kaupungin omalla käsialalla: K nojaa, V on lintu ja M on avoin kansio. Nimen perään piste, joka on rengas ja jossa on lovi. Jos tila loppuu, KIVI riittää.', prove: ['letters', 'roller', 'brush'],
       client: { name: 'Kivisataman kaupunki', colors: ['c126', 'c102', 'g7'], size: 'aseman puoleinen pää, noin 20 x 2 m', minScore: 7.5,
-        wants: [['Luetaan liikkuvasta junasta', 'muoto', 7.0], ['Kirjaimet on samaa perhettä', 'flow', 6.8], ['Nimi kantaa koko seinän', 'sommittelu', 7.0], 'Pohja telalla, reunat siveltimellä', 'Piste, jossa on lovi'] },
+        wants: [['Luetaan liikkuvasta junasta', 'muoto', 7.0], ['Kirjaimet ovat samaa perhettä', 'flow', 6.8], ['Nimi kantaa koko seinän', 'sommittelu', 7.0], 'Pohja telalla, reunat siveltimellä', 'Piste, jossa on lovi'] },
       startToast: 'Kaupungin nimi, kaikkien kirjaimet. Pohja telalla, reunat siveltimellä, piste viimeisenä.',
     },
     constraints: { timeMin: 40, minColors: 4, maxColors: 9, useTools: ['roller', 'brush'] },
