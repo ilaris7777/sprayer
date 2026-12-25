@@ -8,6 +8,7 @@
 //   node aical.mjs --curve s-fade     how the score follows the hand in a style
 //   node aical.mjs --career --recipes [ids]  find three tested plans for every fixed battle and jam slot (js/rivals/recipes.js); goes on where
 //                                     it was left. With --check --ppc 6 the plans on file are measured again in the game's own quality and the ones that moved replaced. To search again, empty RECIPES first.
+//   node aical.mjs --career --rematch      the same for the rematches (uu-*): every rival, chapter and wall they can come on
 //   options: --png dir (a picture of every work)  --jobs n (threads, 3)  --ppc n (4; 6 = the game's normal quality, twice as slow and within 0.2)  --seeds n
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ const { StrokePlayer } = await import('../js/lessons/painter.js');
 const { StrokeLog } = await import('../js/judging/strokelog.js');
 const { WRITERS, WRITER_BY_ID, writerAt, targetFor, CHAPTER_BARS } = await import('../js/rivals/writers.js');
 const { planFor, expectAt, KNOTS } = await import('../js/rivals/plan.js');
-const { jamEdges, ROUND_EDGE, cupField, cupStyles } = await import('../js/rivals/career.js');
+const { jamEdges, ROUND_EDGE, cupField, cupStyles, wallAim } = await import('../js/rivals/career.js');
 const { WALL, RECIPES } = await import('../js/rivals/recipes.js');
 const { stylesNear, handFor } = await import('../js/rivals/plan.js');
 const { jamSlots } = await import('../js/compete/jam.js');
@@ -100,8 +101,12 @@ const slotOf = (p, i) => { const g = jamSlots(p.writers.length, p.slot); return 
 async function careerJobs() {
   const mem = {}; globalThis.localStorage ??= { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } }; globalThis.location ??= { search: '', href: '' };
   await import('../js/career/data/index.js'); const { MISSIONS } = await import('../js/career/missions.js');
-  const out = [];
-  for (const m of MISSIONS) {
+  const out = [], again = process.argv.includes('--rematch'), list = again ? [] : MISSIONS;
+  if (again) { // a rematch follows the player's chapter and is painted on one of the rival's own walls (js/career/rivalmem.js)
+    const { RIVALS } = await import('../js/career/kaupunki/kilpailijat.js'), { SPOT_BY_ID } = await import('../js/career/world.js');
+    for (const [id, r] of Object.entries(RIVALS)) for (const wall of new Set(r.spots.map((x) => SPOT_BY_ID[x]?.wall).filter(Boolean))) for (let c = r.ch; c <= 7; c++) list.push({ id: `uu-${id}/${c}/${wall}`, type: 'battle', chapter: c, params: { rival: id, limitMin: r.min, wall } });
+  }
+  for (const m of list) {
     const p = m.params || {}, ch = m.chapter || 0, base = { ch, wall: p.wall, wallSeed: p.seed, limitS: (p.limitMin || 10) * 60 };
     if (!ch) continue;
     const add = (id, o = {}) => { const w = WRITER_BY_ID[id]; if (w) out.push({ m: m.id, type: m.type, id, ...base, target: targetFor(writerAt(w, ch), ch, p, o.edge), ...o }); };
@@ -160,7 +165,7 @@ async function main() {
   } else if (flag('--career')) {
     const jobs = (await careerJobs()).filter((j) => !ids || ids.includes(j.id) || ids.includes(j.m));
     if (flag('--recipes')) return findRecipes(jobs.filter((j) => j.type !== 'turnaus'), n, ppc);
-    const plan = (j, k) => { const list = RECIPES[j.m]?.[j.id] || []; return list.length ? { ...j, recipe: list[k % list.length], seed: 0 } : { ...j, ...(j.draws ? { style: j.draws[k % 3] } : {}), target: j.target - (WALL[j.wall] || 0), seed: 3000 + k * 131 }; };
+    const plan = (j, k) => { const list = RECIPES[j.m]?.[j.id] || []; return list.length ? { ...j, recipe: list[k % list.length], seed: 0 } : { ...j, ...(j.draws ? { style: j.draws[k % 3] } : {}), target: wallAim(j.target, j.wall), seed: 3000 + k * 131 }; };
     const res = await pool(jobs.flatMap((j) => Array.from({ length: seeds }, (_, k) => plan(j, k))), n, ppc);
     for (const [i, j] of jobs.entries()) {
       const r = res.slice(i * seeds, (i + 1) * seeds), sc = r.map((x) => x.score), md = med(sc), [lo, hi] = CHAPTER_BARS[j.ch], a = lo + 0.3, b = hi + 0.9;

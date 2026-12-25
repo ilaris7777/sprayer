@@ -13,6 +13,9 @@ export function careerMatch(app) {
 }
 export const ROUND_EDGE = [0.3, 0.55, 0.8]; // a tournament gets harder by the round
 
+// The target on this wall. A wall that drips takes points from a loose hand but not from a steady one, so a high aim is not pushed further up:
+// when the guess is wrong, it is wrong in the player's favour.
+export const wallAim = (aim, wall) => { const t = aim - (WALL[wall] || 0); return t > aim ? Math.max(aim, Math.min(t, 7.9)) : t; };
 // The career's bracket. field: the job's seven, or seven writers up to params.maxRank (the old five ranks), weakest first.
 export function cupField(match) {
   const p = match.params, ok = p.field?.length === 7 && p.field.every((id) => WRITER_BY_ID[id]); if (ok) return p.field;
@@ -24,7 +27,7 @@ export function cupStyles(match, field, walls, pool) {
   const left = pool.slice();
   return ROUND_EDGE.map((edge, r) => {
     const foes = [field.slice(0, 1), field.slice(1, 3), field.slice(3)][r].map((id) => writerAt(WRITER_BY_ID[id], match.ch));
-    const gap = (id) => Math.max(...foes.map((w) => styleGap(w, id, targetFor(w, match.ch, match.params, edge) - (WALL[walls[r]] || 0))));
+    const gap = (id) => Math.max(...foes.map((w) => styleGap(w, id, wallAim(targetFor(w, match.ch, match.params, edge), walls[r]))));
     let best = left[0], bg = 9; for (const id of left) { const g = gap(id); if (g < bg - 1e-9) { bg = g; best = id; } if (g <= 0.35) break; }
     left.splice(left.indexOf(best), 1); return best;
   });
@@ -50,14 +53,15 @@ export function grudge(match, id) {
 }
 
 // a rival for this match: { w, target, want, line, recipe }. styles: the style is given by the job. edge: tournament rounds. wall: its id.
-// A fixed job has tested plans (recipes.js); elsewhere the target is corrected by what the wall does to a score.
+// A fixed job has tested plans (recipes.js), a rematch has them for every chapter and wall (uu-halla/4/underpass); elsewhere the target is corrected by what the wall does to a score.
 export function rivalFor(match, w, { styles, edge, wall } = {}, random = Math.random) {
   if (!match || !w) return { w: styles ? { ...w, styles } : w };
   const g = styles ? null : grudge(match, w.id), at = writerAt(w, match.ch), aim = targetFor(at, match.ch, match.params, edge);
-  let list = match.ch === (match.m?.chapter || 0) ? RECIPES[match.m.id]?.[w.id] || [] : [];
+  const m = match.m || {}, key = m.rivalOf ? `${m.id}/${match.ch}/${wall}` : match.ch === (m.chapter || 0) ? m.id : null;
+  let list = RECIPES[key]?.[w.id] || [];
   if (styles) list = list.filter((r) => styles.includes(r[0]));
   const liked = g ? list.filter((r) => g.styles.includes(r[0])) : []; if (liked.length) list = liked;
-  return { w: styles ? { ...at, styles } : at, aim, target: aim - (WALL[wall] || 0), want: g?.styles, grudge: g, recipe: list.length ? list[Math.floor(random() * list.length) % list.length] : null };
+  return { w: styles ? { ...at, styles } : at, aim, target: wallAim(aim, wall), want: g?.styles, grudge: g, recipe: list.length ? list[Math.floor(random() * list.length) % list.length] : null };
 }
 // what Halla says: what she saw, and what she does about it when the plan really does it
 export const grudgeLine = (g, styleId) => (g ? (g.styles.includes(styleId) ? `${g.saw} ${g.does}` : g.saw) : null);
