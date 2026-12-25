@@ -70,6 +70,7 @@ for (const id of ['box', 'blocks', 'bands']) W.push({ id: `${id}-hand`, set: 'tr
 const LIM = { hasty: { max: 5.4 } }; for (const w of W) Object.assign(w, LIM[w.id]);
 const lesson = (id, set, o = {}) => W.push({ id: o.name || id, set, letters: o.letters === undefined ? 'SPRAY' : o.letters, ...o, paint: (N) => N.paintLesson(id, o.opt) });
 lesson('p2-tagi', 'model', { min: 6.5 }); lesson('p2-throwup', 'model', { min: 7.3 }); lesson('p3-fullcolor', 'model', { min: 7.3 }); lesson('p4-wild', 'model', { min: 7.3 });
+lesson('p2-throwup', 'model', { name: 'uudestaan-p2-throwup', again: true, max: 6, opt: { wobble: 0.3, seed: 9 } }); lesson('p2-tagi', 'model', { name: 'uudestaan-p2-tagi', again: true, min: 5.5 }); // the same work in another mission
 lesson('s-tagi', 'model', { min: 6.5, letters: 'SPRAY' }); lesson('s-fade', 'model', { min: 7.3 }); lesson('s-roller', 'model', { min: 6.5 });
 // simple own tags and pieces, drawn letter by letter
 const skeleton = (N, word, box, slant) => N.fitWord(word, box, { slant, gap: 3 }).letters;
@@ -111,7 +112,7 @@ if (!isMainThread) {
       if (f && existsSync(f)) P = deserialize(inflateSync(readFileSync(f)));
       else { P = pack(await w.paint(N)); if (f) writeFileSync(f, deflateSync(serialize(P), { level: 1 })); }
       const run = (J, ctx) => { const M = J.measure(P.eng, P.strokes); if (P.ox && !M.img.empty) { M.st.dripsIntended = Math.min(M.st.dripsIntended || 0, M.st.drips); } const v = J.verdict(M, ctx); const { sig, judges, parts, ...rest } = v; return { ...rest, parts, words: judges?.map((j) => `${j.name} ${j.score}: ${j.comment}`), raw: raw(M) }; };
-      const t1 = Date.now(), letters = w.letters && { letters: { word: w.letters === 'x' ? P.word : w.letters } };
+      const t1 = Date.now(), letters = w.letters && { letters: { word: w.letters === 'x' ? P.word : w.letters }, ...(w.again ? { career: { rank: 1 }, previous: [{ id: 'c1-08', sig: now.measure(P.eng, P.strokes).img.sig }] } : {}) };
       parentPort.postMessage({ i, note: P.note, free: run(now, P.ox ? { ox: P.ox } : {}), let: letters ? run(now, { ...letters, ...(P.ox ? { ox: P.ox } : {}) }) : null, old: old ? run(old, {}) : null, ms: t1 - t0, jms: Date.now() - t1 });
     } catch (e) { parentPort.postMessage({ i, err: e.stack }); }
   });

@@ -108,9 +108,13 @@ function criteria(M, ctx) {
   ];
   // originality
   const tools = new Set(Object.keys(s.kinds));
-  let variety = 3.5 + Math.min(3.5, s.caps.length * 0.9) + (tools.size - 1) * 1.2 + (s.masks.length ? 1 : 0) + Math.min(1.5, s.special.length * 0.8) + (s.softUse ? 1 : 0) + (s.tiltN >= 2 && s.tiltShare <= 0.6 ? 1 : 0) + (m.blend > 0.03 ? 0.8 : 0);
+  // what counts is what can be seen in the finished work, not what was picked up from the bag
+  const capsSeen = seen ? Object.values(seen.caps).filter((v) => v >= 0.008).length : s.caps.length, kindsSeen = seen ? Object.values(seen.kinds).filter((v) => v >= 0.005).length : tools.size;
+  const maskSeen = seen ? seen.masked >= 25 || seen.maskKinds.length > 0 : s.masks.length > 0, tiltSeen = s.tiltN >= 2 && s.tiltShare <= 0.6 && (!seen || seen.tilt >= 0.015);
+  const softSeen = seen ? (seen.caps.soft || 0) >= 0.02 : s.softUse > 0, lights = seen ? Math.min(seen.lightN, Math.floor(seen.lightLen / 15)) : s.highlights;
+  let variety = 3.5 + Math.min(3.5, capsSeen * 0.9 + (seen && capsSeen < s.caps.length ? 0.4 : 0)) + Math.max(0, kindsSeen - 1) * 1.2 + (maskSeen ? 1 : 0) + Math.min(1.5, s.special.length * 0.8) + (softSeen ? 1 : 0) + (tiltSeen ? 1 : 0) + (m.blend > 0.03 ? 0.8 : 0);
   variety = clamp(variety);
-  const layers = clamp(3 + (s.fillThenLine && !lineWork ? 3 : 0) + Math.min(2, s.highlights * 0.7) + Math.min(2, s.colorChanges * 0.25) + (m.outline > 0.2 ? 1 : 0));
+  const layers = clamp(3 + (s.fillThenLine && !lineWork ? 3 : 0) + Math.min(2, lights * 0.7) + Math.min(2, s.colorChanges * 0.25) + (m.outline > 0.2 ? 1 : 0));
   const near = nearestOf(m, ctx), nearest = near.d;
   C.omap = [
     { k: 'variety', s: variety, w: 1.5 },
@@ -123,7 +127,8 @@ function criteria(M, ctx) {
   const over = feats.filter((f) => [2, 3, 7].includes(f.id) && f.over > 0.45);
   const porous = (surface.absorb ?? 0.3) > 0.35 || (surface.rough ?? 0.3) > 0.4;
   const smooth = (surface.absorb ?? 0.3) < 0.15;
-  const fatShare = s.caps.filter((c) => ['nyfat', 'pinkfat', 'superfat', 'astrofat', 'soft'].includes(c)).length + (s.kinds.roller ? 2 : 0);
+  const FATS = ['nyfat', 'pinkfat', 'superfat', 'astrofat', 'soft'];
+  const fatShare = seen ? FATS.reduce((a, c) => a + (seen.caps[c] || 0), 0) + (seen.kinds.roller || 0) >= 0.15 : s.caps.some((c) => FATS.includes(c)) || s.kinds.roller;
   let fit = 8;
   if (porous) fit += fatShare ? 1.5 : -2.5;
   if (smooth) fit += s.drips === 0 ? 1.5 : -Math.min(4, s.drips);
@@ -148,7 +153,7 @@ function criteria(M, ctx) {
   const hard = lineWork ? [parts[0], disc] : parts.slice(0, 3); // slant only counts in the average
   const craft = 0.5 * Math.min(...hard) + 0.5 * parts.reduce((a, v) => a + v, 0) / parts.length;
   const tech = out.tekniikka.score / 10;
-  const structure = Math.min(1, (m.nColors >= 2 ? 0.3 : 0) + Math.min(0.3, m.outline * (0.4 + m.outlineContrast)) + (s.fillThenLine ? 0.2 : 0) + (s.highlights ? 0.1 : 0) + (s.colorChanges >= 3 ? 0.1 : 0) + (s.masks.length ? 0.2 : 0) + (s.kinds.roller || s.kinds.brush ? 0.1 : 0) + (m.blend > 0.03 ? 0.1 : 0) + (s.tiltN >= 2 && s.tiltShare <= 0.6 ? 0.1 : 0));
+  const structure = Math.min(1, (m.nColors >= 2 ? 0.3 : 0) + Math.min(0.3, m.outline * (0.4 + m.outlineContrast)) + (s.fillThenLine ? 0.2 : 0) + (lights ? 0.1 : 0) + (s.colorChanges >= 3 ? 0.1 : 0) + (maskSeen ? 0.2 : 0) + (s.kinds.roller || s.kinds.brush ? 0.1 : 0) + (m.blend > 0.03 ? 0.1 : 0) + (tiltSeen ? 0.1 : 0));
   const complexity = lineWork ? 0.5 : Math.max(band(Math.max(m.lineness, s.lineLenCm / Math.sqrt(m.areaCm2)), [4.6, 0], [6.5, 0.6], [9, 1]), (s.kinds.roller || s.kinds.brush || s.lineLenCm > 0) ? band(m.nColors + (m.blend > 0.03 ? 1 : 0), [2, 0], [3, 0.55], [5, 0.9]) : 0);
   const size = band(m.areaCm2, [150, 0.15], [600, 0.5], [2000, 0.8], [5000, 1]);
   const ambition = lineWork ? 0.45 + 0.3 * size + 0.15 * structure : 0.2 * size + 0.35 * structure + 0.45 * complexity;
@@ -159,7 +164,7 @@ function criteria(M, ctx) {
   // ceilings of the whole verdict: [points, reason]
   const work = effort(M, lineWork), top = [[lineWork ? band(work, [0, 3.6], [0.4, 5], [0.75, 6.7], [1, 10]) : band(work, [0, 5.4], [0.3, 6], [0.7, 7.6], [1, 10]), 'effort']];
   if (letters != null && letters < 0.75) top.push([band(letters, [0.45, 4.5], [0.75, 8]), 'letters']);
-  if (ctx.career && nearest < 0.05 && !lineWork) top.push([6, 'repeat']);
+  if (ctx.career && nearest < 0.04 && !lineWork) top.push([6, 'repeat']); // the same tag again is what a tag is for
   if (ctx.template) { const t = templateFit(M, ctx.template); if (t) { C.muoto.push({ k: 'template', s: band(t.cover, [0.3, 1], [0.6, 5], [0.85, 9], [0.95, 10]), w: 1.5, v: Math.round(t.cover * 100) }); if (t.cover < 0.6) top.push([band(t.cover, [0.3, 3.5], [0.6, 5]), 'template']); } }
   const [lim, why] = top.reduce((a, b) => (b[0] < a[0] ? b : a));
   for (const c of CRITERIA) { const o = out[c.id]; if (o.score > lim) o.score = clamp(lim + Math.min(1, (o.score - lim) * 0.15)); }

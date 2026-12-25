@@ -121,10 +121,11 @@ function signature(G, P, bb) {
   }
   return out;
 }
+// 0 = the same picture. A tag covers so little that any two tags look alike cell by cell, so the difference is also weighed against the paint there is.
 export function sigDistance(a, b) {
   if (!a || !b || a.length !== b.length) return 1;
-  let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
-  return d / (a.length * 15);
+  let d = 0, sum = 0; for (let i = 0; i < a.length; i++) { d += Math.abs(a[i] - b[i]); sum += a[i] + b[i]; }
+  return Math.max(d / (a.length * 15), sum ? 0.4 * d / sum : 0);
 }
 
 // keep (optional object) gets the sampled grid G and the painted cells P
