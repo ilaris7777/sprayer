@@ -1,4 +1,6 @@
 import { COLOR_BY_ID } from '../data/palette.js';
+import { CAP_BY_ID } from '../data/caps.js';
+import { PAINTS, ML_PER_SEC_AT_FLOW1 } from '../data/paints.js';
 import { hexToRgb } from '../shared/color.js';
 
 // Automatic lesson grading on the paint buffer. Every check returns a score
@@ -35,6 +37,19 @@ export function classify(eng, L) {
   return { cls, alpha, lum, w, h, ppc, canon };
 }
 const setOf = (c) => new Set(Array.isArray(c) ? c : [c]);
+
+// Millilitres sprayed in a list of stroke log entries (js/judging/strokelog.js). The player's points
+// carry the real flow; the model hand logs none, so there it is the cap's own flow at the paint's pressure.
+const PRESSURE = Object.fromEntries(Object.values(PAINTS).map((p) => [p.finish, p.pressure]));
+export function sprayedMl(log, colorIds = null) {
+  let ml = 0;
+  for (const s of log || []) {
+    if (s.kind !== 'spray' || (colorIds && !colorIds.includes(s.color))) continue;
+    const rated = (CAP_BY_ID[s.cap]?.flow ?? 1) * (PRESSURE[s.fin] ?? PAINTS.matte.pressure), p = s.pts;
+    for (let i = 1; i < p.length; i++) ml += (p[i - 1][4] ?? rated) * (p[i][2] - p[i - 1][2]) * ML_PER_SEC_AT_FLOW1;
+  }
+  return ml;
+}
 
 const CHECKS = {
   cover(C, ck, Z) {
@@ -219,6 +234,16 @@ const CHECKS = {
     const v = ctx.shakeAtFirst ?? 0;
     return { s: clamp01((v - 0.3) / 0.55), msg: v >= 0.8 ? 'Purkki ravistettu ennen ensimmäistä vetoa' : `Ravistus ${Math.round(v * 100)} % ennen ensimmäistä vetoa – pidä R pohjassa pidempään` };
   },
+  // paint budget: { type: 'budget', ml: 40, tol: 0.25, color: 1 } passes when the phase used at most ml millilitres
+  // of spray paint; above that the score slides to 0 at ml * (1 + tol). color (can index or a list) counts only those
+  // cans, without it all of them. ctx.log = the phase's strokes (js/judging/strokelog.js): undone strokes don't count,
+  // and rollers and brushes are not spray paint. hint replaces the advice given when the budget breaks.
+  budget(C, ck, Z, ctx) {
+    const only = ck.color == null ? null : [ck.color].flat().map((k) => ctx.L.cans[k]?.colorId);
+    const used = sprayedMl(ctx.log, only), over = used - ck.ml, s = over <= 0 ? 1 : clamp01(1 - over / (ck.ml * (ck.tol ?? 0.25)));
+    const ml = (v) => (ck.ml < 10 ? fmt(v) : String(over > 0 ? Math.ceil(v) : Math.round(v)));
+    return { s, name: 'Maalibudjetti', msg: `Käytit ${ml(used)} ml, tavoite ${ml(ck.ml)} ml${over <= 0 ? '' : `: ${ck.hint || 'pidä vauhti yllä ja limitä vähemmän'}`}` };
+  },
   peeled(C, ck, Z, ctx) { return ctx.masks ? { s: 0, msg: 'Maski on vielä seinässä – irrota se (P)' } : { s: 1, msg: 'Maskit irrotettu' }; },
 };
 
@@ -268,7 +293,7 @@ export function grade(eng, ctx) {
     const f = CHECKS[ck.type]; if (!f) continue;
     const r = f(C, { ...ck, color: cn(ck.color), top: cn(ck.top), bottom: cn(ck.bottom) }, ctx.zones, ctx);
     const w = ck.w ?? 1;
-    rows.push({ name: ck.name || NAMES[ck.type], s: r.s, msg: r.msg, w });
+    rows.push({ name: ck.name || r.name || NAMES[ck.type], s: r.s, msg: r.msg, w });
     sum += r.s * w; wsum += w;
   }
   let score = Math.round(sum / Math.max(1e-6, wsum) * 100);
