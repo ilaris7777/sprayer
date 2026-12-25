@@ -402,6 +402,64 @@ function yovalo() {
   };
 }
 
+// ---------- level 4: the curved wall of a water tower ----------
+// The tank at this seed (js/surfaces/tower.js): centre of the visible curve and its radius. The wall turns away to the right.
+const TANK = { seed: 48, cx: 62.5, R: 267.8 };
+function kaari() {
+  const { can, st, Sh, fillS, traceS } = K;
+  const region = { x: 20, y: 24, w: 286, h: 170 }, y0 = 50, y1 = 168, H = y1 - y0, b = 22, ow = 3.2, gap = 4.2;
+  // five letters of equal width on the tank: seen from the ground they get narrower towards the side that turns away
+  const at = (i) => TANK.cx + TANK.R * Math.sin(-0.1 + 1.08 * i / 5), slot = Array.from({ length: 5 }, (_, i) => ({ a: at(i) + gap, z: at(i + 1) - gap }));
+  const make = {
+    T: (a, z, w, s) => [Sh.rect(a, y0, w, b), Sh.rect((a + z - s) / 2, y0, s, H)],
+    O: (a, z, w, s) => [Sh.rect(a, y0, s, H), Sh.rect(z - s, y0, s, H), Sh.rect(a, y0, w, b), Sh.rect(a, y1 - b, w, b)],
+    R: (a, z, w, s) => [Sh.rect(a, y0, s, H), Sh.rect(a, y0, w, b), Sh.rect(z - s, y0, s, H * 0.55), Sh.rect(a, y0 + H * 0.55 - b, w, b), Sh.poly([[a + w * 0.36, y0 + H * 0.54], [a + w * 0.36 + s * 1.1, y0 + H * 0.54], [z, y1], [z - s * 1.15, y1]])],
+    N: (a, z, w, s) => [Sh.rect(a, y0, s, H), Sh.rect(z - s, y0, s, H), Sh.poly([[a, y0], [a + s * 1.1, y0], [z, y1], [z - s * 1.1, y1]])],
+    I: (a, z, w, s) => [Sh.rect((a + z) / 2 - s * 0.58, y0, s * 1.16, H), Sh.rect(a, y0, w, b * 0.8), Sh.rect(a, y1 - b * 0.8, w, b * 0.8)],
+  };
+  const letter = [...'TORNI'].map((c, i) => { const { a, z } = slot[i], w = z - a; return Sh.union(...make[c](a, z, w, w * 0.34)); });
+  const S = Sh.union(...letter), O = Sh.grow(S, ow), plumb = Array.from({ length: 6 }, (_, i) => [[at(i), y0 - 12], [at(i), y1 + 12]]), turn = Sh.union(letter[2], letter[3], letter[4]);
+  // left edges of the upright stems: where the light catches, and where a leaning line would show first
+  const edge = [[0, (slot[0].a + slot[0].z) / 2 - (slot[0].z - slot[0].a) * 0.17, y0 + b], [1, slot[1].a, y0], [2, slot[2].a, y0], [3, slot[3].a, y0], [4, (slot[4].a + slot[4].z) / 2 - (slot[4].z - slot[4].a) * 0.197, y0 + b * 0.8]];
+  const lit = edge.map(([i, x, a]) => [[x + 4.2 - i * 0.35, a + 7], [x + 4.2 - i * 0.35, y1 - (i === 0 || i === 4 ? 30 : 46)]]);
+  return {
+    ...onWall('tower', TANK.seed, region), cans: [can('g7', 'skinny'), can('c110', 'superfat'), can('c112', 'soft'), can('g0', 'nyfat'), can('g7', 'nyfat')],
+    shapes: { fill: S, turn, l0: letter[0], l2: letter[2], l4: letter[4], end: Sh.union(letter[3], letter[4]), front: Sh.union(letter[0], letter[1]), outline: Sh.minus(O, S), olc: Sh.grow(S, ow / 2), plumb: Sh.stroke(plumb, 6), gLit: Sh.union(S, Sh.stroke(plumb, 6)), lit: Sh.stroke(lit, 2.2), g1: Sh.grow(O, 1.5), g2: Sh.grow(O, 2.5) },
+    phases: [
+      { title: 'Luotilangat', goal: 'Kaarevalla seinällä silmä pettää ja pystyviivat alkavat kallistua. Vedä ensin kuusi pystysuoraa apuviivaa: ne ovat sinun luotilankasi koko työn ajan.',
+        steps: ['Valkoinen skinny, noin 9 cm seinästä', 'Vedä ylhäältä alas niittirivien väliin, yksi viiva kerrallaan', 'Katso seuraavaa viivaa varten edellistä, älä säiliön reunaa'],
+        tips: ['Oikealla seinällä pystysuoran näyttää lanka ja sen päässä roikkuva paino. Silmä ei siihen pysty.', 'Huomaa välit: oikealle päin ne kapenevat, koska seinä kääntyy siellä poispäin.'],
+        show: { lines: [{ polys: plumb, can: 0 }] },
+        model: () => plumb.map((p) => st(0, p, { cap: 'skinny', dist: 9, speed: 30 })),
+        checks: [{ type: 'width', id: 'p', guide: plumb, color: 0, cal: true, w: 4, label: 'Langat' }, { type: 'clean', allow: 'plumb', base: 'plumb', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }] },
+      { title: 'Kirjain lankojen väliin', goal: 'Täytä jokainen kirjain omaan väliinsä. Leveys muuttuu, mutta korkeus ja pystyreunat pysyvät samoina.',
+        steps: ['Punainen Super Fat, noin 18 cm seinästä', 'Alhaalta ylös lyhyinä vaakavetoina, langasta lankaan', 'Metalli ei ime: ohut kerros, pidä käsi koko ajan liikkeessä'],
+        tips: ['Jos kaikki kirjaimet olisivat yhtä leveitä, viimeinen näyttäisi maasta katsottuna liian leveältä.', 'Seiso aina suoraan sen kohdan edessä, jota maalaat. Kurottaessa purkki kallistuu ja reuna karkaa.'],
+        show: { zones: [['fill', 1]] },
+        model: (Z) => fillS(Z.fill, 1, { step: 2.9, dist: 18, speed: 38, pause: 0.3 }),
+        checks: [{ type: 'cover', zone: 'fill', color: 1, need: 0.92, w: 3, label: 'Fill' }, { type: 'clean', allow: 'g1', base: 'fill', color: 1, tol: 0.15 }, { type: 'drips', max: 2, w: 2 }] },
+      { title: 'Seinä kääntyy pois', goal: 'Säiliö tummenee oikealle, joten kirjainten pitää tummua sen mukana. Sumuta syvää punaista kevyesti R:stä alkaen, eniten viimeiseen kirjaimeen.',
+        steps: ['Purkki 3, soft-cap, noin 20 cm seinästä', 'Nopeat pystyvedot, vasemmalla vain henkäys väriä', 'Hidasta sitä mukaa, kun menet oikealle'],
+        tips: ['Kun väri tummuu samaan tahtiin seinän kanssa, sana tuntuu kiertyvän säiliön ympäri.', 'Pystyvedot pystypinnassa: suunta kertoo muodon, vaikka kukaan ei huomaisi sitä.'],
+        show: { zones: [['turn', 2]] },
+        model: (Z) => down(Z.turn, 2.6).map((p) => { const k = Math.max(0, Math.min(1, (p[0][0] - at(2)) / (at(5) - at(2)))); return st(2, p, { cap: 'soft', dist: 20, speed: 42 - 16 * k, flow: 0.08 + 0.92 * k ** 1.2 }); }),
+        checks: [{ type: 'layers', zones: ['l0', 'l2', 'l4'], label: 'Tumma lisääntyy oikealle', hint: 'viimeinen kirjain saa eniten tummaa', w: 3 }, { type: 'cover', zone: 'l4', color: 2, need: 0.6, w: 2, label: 'Viimeinen kirjain' }, { type: 'cover', zone: 'front', color: 1, need: 0.9, label: 'Alkupää kirkkaana' }, { type: 'clean', allow: 'g1', base: 'turn', color: 2, tol: 0.2 }, { type: 'drips', max: 2 }] },
+      { title: 'Pystyt pystyssä', goal: 'Musta outline paljastaa jokaisen vinon viivan, joten vertaa sitä koko ajan lankaan. Vain R ja N saavat olla vinoja, ja nekin tarkoituksella.',
+        steps: ['Musta NY Fat, noin 17 cm seinästä', 'Pystyviiva yhtenä vetona ylhäältä alas, sama väli lankaan koko matkan', 'Sisäaukot viimeiseksi'],
+        tips: ['Laske polvista, älä vyötäröstä. Kun koko vartalo menee alas, viiva pysyy suorana.', 'Tarkista työ maasta. Sieltä kaikki muutkin sitä katsovat.'],
+        show: { zones: [['outline', 3]] },
+        model: (Z) => traceS(Z.olc, 3, { cap: 'nyfat', dist: 17, speed: 23 }),
+        checks: [{ type: 'cover', zone: 'outline', color: 3, need: 0.85, w: 3, label: 'Outline' }, { type: 'width', id: 'v', guide: edge.slice(1, 4).map(([, x]) => [[x - ow / 2, y0 + 6], [x - ow / 2, y1 - 6]]), color: 3, cal: true, w: 2, label: 'Pystyviivat', name: 'Luotisuorat pystyt' }, { type: 'clean', allow: 'g2', base: 'outline', color: 3, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: 'Valo auringon puolelle', goal: 'Aurinko tulee vasemmalta. Vedä jokaiseen kirjaimeen yksi valkoinen pystyvalo vasempaan reunaan, ja kavenna sitä kirjain kirjaimelta.',
+        steps: ['Valkoinen NY Fat läheltä, noin 7 cm seinästä', 'T saa leveimmän valon ja I kapeimman: mene joka kirjaimella vähän lähemmäs', 'Reipas veto, ettei valo lähde valumaan'],
+        tips: ['Kun valokin kapenee, kaari näkyy vielä puistonkin toiselta laidalta.', 'Langat saa jättää näkyviin. Ne kertovat, miten työ tehtiin.'],
+        show: { zones: [['lit', 4]] },
+        model: () => lit.map((p, i) => st(4, p, { cap: 'nyfat', dist: 7.5 - i, speed: 26 })),
+        checks: [{ type: 'cover', zone: 'lit', color: 4, need: 0.6, w: 3, label: 'Valot' }, { type: 'clean', allow: 'gLit', base: 'lit', color: 4, tol: 0.5 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+
 export default {
   lessons: [
     { id: 'p1-seina', track: 'path', level: 1, title: 'Paikka seinällä', short: 'Koko, reunat ja tyhjä tila: tagi, joka sopii omalle paikalleen.', build: seina },
@@ -412,6 +470,7 @@ export default {
     { id: 'p3-budjetti', track: 'path', level: 3, title: 'Yhden purkin throw-up', short: 'Valmis throw-up 400 millilitralla: joka vaiheella on oma osuutensa.', build: budjetti },
     { id: 'p4-kolmivari', track: 'path', level: 4, title: 'Valo kolmella sävyllä', short: 'Vaalea, perus ja tumma: kirjaimet pyöristyvät, kun valo tulee yhdestä suunnasta.', build: kolmivari },
     { id: 'p4-yovalo', track: 'path', level: 4, title: 'Yöseinä', short: 'Katulampun alla: värit, jotka kestävät keltaisen valon, ja varjot poispäin lampusta.', build: yovalo },
+    { id: 'p4-kaari', track: 'path', level: 4, title: 'Kaareva pinta', short: 'Vesitornin kylki kääntyy pois: pystyviivat pysyvät pystyssä ja kirjaimet kapenevat reunaa kohti.', build: kaari },
   ],
   styles: [], styleAfter: {}, styleGroups: [],
   // own block at the end of each level's basics, so the list shows one heading per level
