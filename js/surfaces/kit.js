@@ -126,67 +126,116 @@ export function makeCanvas(W, H, ppc) {
   return { W, H, ppc, Wc: W / ppc, Hc: H / ppc, albedo, height, hot, rect, all, set, mix, mul, add, toBytes };
 }
 
+// rect() visits whole pixels, so a shape ends at the last pixel it touches: that edge in cm
+const pxEnd = (c, v) => (Math.ceil(v * c.ppc) + 0.75) / c.ppc;
+
 // Vertical round pipe (downpipe, drain) with brackets. x = centre cm.
 export function pipe(c, { x, y0 = -5, y1, r = 5, col = [0.55, 0.56, 0.58], noise, shine = 0.35, bracketEvery = 120 }) {
-  c.rect(x - r - 1.5, y0, x + r + 1.5, y1, (i, xc, yc) => {
-    const d = (xc - x) / r;
+  const px = 1 / c.ppc;
+  c.rect(x - r - 1.5, y0, x + r + 3.5, y1, (i, xc, yc) => {
+    const d = (xc - x) / r, e = (1 - Math.abs(d)) * r;
     if (Math.abs(d) > 1) {
-      // contact shadow beside the pipe
-      const s = Math.abs(xc - x) - r; if (s < 1.5 && xc > x) c.mul(i, 0.75 + 0.17 * s);
+      // soft contact shadow beside the pipe
+      const s = Math.abs(xc - x) - r; if (xc > x) c.mul(i, 0.66 + 0.34 * smooth(-0.6, 3.5, s)); else if (s < 1.5) c.mul(i, 0.88 + 0.08 * s);
       return;
     }
-    const nz = Math.sqrt(1 - d * d), lam = clamp(0.35 + 0.75 * (nz * 0.8 - d * 0.45));
+    const nz = Math.sqrt(1 - d * d), lam = clamp(0.35 + 0.75 * (nz * 0.8 - d * 0.45)) * (0.72 + 0.28 * clamp(e / (2 * px)));
     const spec = Math.pow(clamp(1 - Math.abs(d + 0.35) * 4), 3) * shine;
-    const n = noise ? (noise(xc * 0.8, yc * 0.15) - 0.5) * 0.08 : 0;
-    const band = bracketEvery && ((yc - y0) % bracketEvery) < 3 ? 0.75 : 1;
+    const n = noise ? (noise(xc * 0.8, yc * 0.15) - 0.5) * 0.08 + (noise(xc * 1.7 + 9, yc * 0.03) - 0.5) * 0.05 : 0;
+    // brackets: a strap with a lit upper and a shaded lower edge
+    const q = bracketEvery ? (yc - y0) % bracketEvery : 9, band = q < 3 ? (q < 0.5 ? 1.12 : q > 2.6 ? 0.52 : 0.75) : q < 4 ? 0.86 + (q - 3) * 0.14 : 1;
     c.set(i, (col[0] + n) * lam * band + spec, (col[1] + n) * lam * band + spec, (col[2] + n) * lam * band + spec);
     c.height[i] = 0.9 + nz * 0.6; c.hot[i] = HOT.pipe;
   });
 }
 
-// Rectangular box (electrical cabinet, sign plate, door) with bevelled edge.
-export function box(c, { x0, y0, x1, y1, col, bevel = 1.2, raise = 0.35, kind = HOT.box, lockAt = null, noise }) {
-  c.rect(x0, y0, x1 + 1.5, y1 + 1.5, (i, xc, yc) => {
-    if (xc > x1 || yc > y1) { if (xc < x1 + 1.5 && yc < y1 + 1.5 && xc > x0 + 1 && yc > y0 + 1) c.mul(i, 0.7); return; }
+// Rectangular box (electrical cabinet, sign plate, door) with bevelled edge. door: true adds a door seam, hinges
+// and two rows of vents.
+export function box(c, { x0, y0, x1, y1, col, bevel = 1.2, raise = 0.35, kind = HOT.box, lockAt = null, noise, door = false }) {
+  const w = x1 - x0, h = y1 - y0, sheet = noise && tooth(Math.round(w * 97 + h * 31), c.ppc, 0.4);
+  c.rect(x0, y0, x1 + 4, y1 + 4, (i, xc, yc) => {
+    if (xc > x1 || yc > y1) { // soft shadow thrown down and to the right
+      if (xc > x0 + 1 && yc > y0 + 1) { const d = Math.hypot(Math.max(0, xc - x1), Math.max(0, yc - y1)); c.mul(i, 0.62 + 0.38 * smooth(0, 4, d)); }
+      return;
+    }
     const e = Math.min(xc - x0, x1 - xc, yc - y0, y1 - yc);
     const lit = e < bevel ? (xc - x0 < bevel || yc - y0 < bevel ? 1.18 : 0.72) : 1;
-    const n = noise ? (noise(xc * 0.5, yc * 0.5) - 0.5) * 0.05 : 0;
-    c.set(i, (col[0] + n) * lit, (col[1] + n) * lit, (col[2] + n) * lit);
-    c.height[i] = 0.6 + raise; c.hot[i] = kind;
+    let k = lit, ht = 0.6 + raise;
+    if (noise) {
+      const X = i % c.W, Y = (i / c.W) | 0, u = (xc - x0) / w, v = (yc - y0) / h;
+      // broad waves of the sheet, a soft sky sheen, dirt climbing from the ground
+      k *= 1 + (noise(xc * 0.035 + 3, yc * 0.045) - 0.5) * 0.1 + (0.5 - v) * 0.09 + Math.exp(-(((u - 0.3 - v * 0.22) / 0.13) ** 2)) * 0.05 + sheet[((Y & TM) << TS) | (X & TM)] * 0.006;
+      k *= 1 - smooth(0.7, 1, v) * (0.1 + 0.2 * noise(xc * 0.25, yc * 0.12 + 7));
+      k *= 1 - Math.max(0, noise(xc * 0.6 + 5, yc * 0.015) - 0.62) * 0.35 * (1 - v);
+    }
+    if (door && e > 1.6) {
+      const g = e - 2.2;
+      if (g > -0.2 && g < 0.2) { k *= 0.4; ht -= 0.12; } else if (g >= 0.2 && g < 0.75) k *= xc - x0 < 3.1 || yc - y0 < 3.1 ? 1.1 : 0.88;
+      // pressed louvres, high and low on the door
+      const m = Math.min(xc - x0, x1 - xc) - w * 0.22, ly = yc - y0, low = h - ly;
+      if (m > 0 && ((ly > h * 0.2 && ly < h * 0.2 + 7) || (low > 7 && low < 14))) { const s = ((ly > h * 0.5 ? low : ly - h * 0.2) % 1.75) / 1.75; k *= s < 0.32 ? 1.12 : s < 0.62 ? 0.42 : 0.96; if (m < 0.5) k = Math.max(k, 0.8); }
+    }
+    c.set(i, col[0] * k, col[1] * k, col[2] * k);
+    c.height[i] = ht; c.hot[i] = kind;
   });
-  if (lockAt) c.rect(lockAt[0] - 1.2, lockAt[1] - 1.2, lockAt[0] + 1.2, lockAt[1] + 1.2, (i, xc, yc) => {
-    const d = Math.hypot(xc - lockAt[0], yc - lockAt[1]); if (d < 1.1) { c.set(i, 0.2, 0.2, 0.21); c.height[i] = 1.1; }
-  });
+  if (door) for (const hy of [y0 + h * 0.13, y1 - h * 0.17]) c.rect(x0 + 1.4, hy, x0 + 3, hy + 6, (i, xc, yc) => { const d = (xc - x0 - 2.2) / 0.8, nz = Math.sqrt(Math.max(0, 1 - d * d)), k = (0.45 + 0.6 * nz - d * 0.2) * (Math.abs(yc - hy - 3) < 0.15 ? 0.55 : 1); c.set(i, col[0] * 0.85 * k, col[1] * 0.85 * k, col[2] * 0.85 * k); c.height[i] = 1.05 + nz * 0.15; });
+  if (lockAt) {
+    if (door) c.rect(lockAt[0] - 1.7, lockAt[1] - 3.4, lockAt[0] + 2.1, lockAt[1] + 3.8, (i, xc, yc) => {
+      const dx = Math.abs(xc - lockAt[0]) - 1.7, dy = Math.abs(yc - lockAt[1]) - 3.4;
+      if (dx > 0 || dy > 0) { if (xc > lockAt[0] - 1 && yc > lockAt[1] - 2.6) c.mul(i, 0.72); return; }
+      const k = Math.min(-dx, -dy) < 0.3 ? (xc < lockAt[0] - 1.3 || yc < lockAt[1] - 3 ? 1.3 : 0.7) : 1; c.set(i, 0.42 * k, 0.43 * k, 0.44 * k); c.height[i] = 1.02;
+    });
+    c.rect(lockAt[0] - 1.2, lockAt[1] - 1.2, lockAt[0] + 1.2, lockAt[1] + 1.2, (i, xc, yc) => {
+      const dx = xc - lockAt[0], dy = yc - lockAt[1], d = Math.hypot(dx, dy); if (d >= 1.1) return;
+      const k = clamp((1.1 - d) * c.ppc + 0.3), slot = Math.abs(dx) < 0.2 && Math.abs(dy) < 0.6, v = slot ? 0.05 : 0.24 - (dx + dy) * 0.07; c.mix(i, v, v, v * 1.05, k); c.height[i] = 1.1;
+    });
+  }
 }
 
 // Louvred vent grille.
 export function grille(c, { x0, y0, x1, y1, col = [0.5, 0.5, 0.5] }) {
-  c.rect(x0, y0, x1, y1, (i, xc, yc) => {
+  const X1 = pxEnd(c, x1), Y1 = pxEnd(c, y1);
+  c.rect(x0, y0, x1 + 2.5, y1 + 2.5, (i, xc, yc) => {
+    if (xc > X1 || yc > Y1) { if (xc > x0 + 1 && yc > y0 + 1) c.mul(i, 0.7 + 0.3 * smooth(0, 2.5, Math.hypot(Math.max(0, xc - x1), Math.max(0, yc - y1)))); return; }
     const e = Math.min(xc - x0, x1 - xc, yc - y0, y1 - yc);
     const s = ((yc - y0) % 2.2) / 2.2;
-    const k = e < 1.2 ? 1.05 : s < 0.55 ? 0.45 + s * 0.6 : 0.95;
+    const k = e < 1.2 ? (e < 0.3 ? (xc - x0 < 0.3 || yc - y0 < 0.3 ? 1.2 : 0.75) : e > 0.95 ? 0.7 : 1.05) : s < 0.55 ? 0.36 + s * 0.75 : s < 0.68 ? 1.12 : 0.95;
     c.set(i, col[0] * k, col[1] * k, col[2] * k); c.height[i] = e < 1.2 ? 0.9 : 0.4 + s * 0.6; c.hot[i] = HOT.grille;
   });
 }
 
-// Window: frame, dark glass with sky reflection, sill below.
+// Window: frame, dark glass that mirrors the sky and the roofs across the street, sill below.
 export function windowFeature(c, { x0, y0, x1, y1, frame = [0.86, 0.86, 0.84], bars = 1, noise }) {
-  const fw = 5;
-  c.rect(x0 - 2, y0, x1 + 2, y1 + 5, (i, xc, yc) => {
-    if (yc > y1) { if (xc >= x0 - 2 && xc <= x1 + 2) { const k = yc < y1 + 1 ? 1.1 : 0.85; c.set(i, 0.62 * k, 0.62 * k, 0.6 * k); c.height[i] = 1.1; c.hot[i] = HOT.window; } return; }
+  const fw = 5, midX = (x0 + x1) / 2, w = x1 - x0, h = y1 - y0, px = 1 / c.ppc, ph = x0 * 0.37, sill = pxEnd(c, y1 + 5) - y1;
+  // skyline across the street: roofs of different heights, a chimney or two, a tree
+  const roof = (u) => { const k = Math.floor(u / 23 + ph), t = u / 23 + ph - k, n = (q) => (noise ? noise(q * 7.3, ph) : 0.5); const base = 0.42 + n(k) * 0.26, gable = n(k + 50) > 0.45 ? Math.abs(t - 0.5) * 0.16 : 0, chim = t > 0.62 && t < 0.72 && n(k + 90) > 0.5 ? -0.06 : 0; return base + gable + chim + (n(k + 20) > 0.66 && noise ? (noise(u * 0.12, ph + 3) - 0.62) * 0.3 + (noise(u * 0.7, ph + 5) - 0.5) * 0.035 : 0); };
+  c.rect(x0 - 2, y0, x1 + 2, y1 + 9, (i, xc, yc) => {
+    if (yc > y1) {
+      const s = yc - y1;
+      if (xc < x0 - 2 || xc > x1 + 2) return;
+      if (s <= sill) { // sill: folded sheet with a lit nose and a drip edge
+        const end = Math.min(xc - x0 + 2, x1 + 2 - xc), k = (s < 0.9 ? 1.14 : s < 3.6 ? 0.98 - s * 0.03 : 0.66) * (end < 0.6 ? 0.86 : 1) * (1 + (noise ? noise(xc * 0.12, s * 0.4) - 0.5 : 0) * 0.08);
+        c.set(i, 0.62 * k, 0.62 * k, 0.6 * k); c.height[i] = 1.1; c.hot[i] = HOT.window;
+      } else c.mul(i, 0.7 + 0.3 * smooth(5, 9, s)); // its shadow
+      return;
+    }
     if (xc < x0 || xc > x1) return;
-    const e = Math.min(xc - x0, x1 - xc, yc - y0, y1 - yc);
-    const midX = (x0 + x1) / 2;
-    const isBar = bars && Math.abs(xc - midX) < fw / 2;
+    const e = Math.min(xc - x0, x1 - xc, yc - y0, y1 - yc), isBar = bars && Math.abs(xc - midX) < fw / 2;
     if (e < fw || isBar) {
-      const k = e < 1 ? 1.12 : 1;
+      const q = isBar && e >= fw ? fw / 2 - Math.abs(xc - midX) : Math.min(e, fw - e), inner = isBar && e >= fw ? xc > midX : fw - e < e;
+      const side = xc - x0 < fw || xc > midX && isBar ? 1 : 0, k = (e < 1 ? 1.1 : 1) * (q < 0.7 ? (inner ? 0.8 + side * 0.1 : 1.08) : 1) * (1 + (noise ? noise(xc * 0.9, yc * 0.12) - 0.5 : 0) * 0.05);
       c.set(i, frame[0] * k, frame[1] * k, frame[2] * k); c.height[i] = 1.0;
     } else {
-      const v = (yc - y0) / (y1 - y0), h = (xc - x0) / (x1 - x0);
-      const refl = clamp(0.5 - Math.abs((h - v * 0.6) - 0.25) * 2.4) * 0.22;
-      const n = noise ? (noise(xc * 0.2, yc * 0.2) - 0.5) * 0.05 : 0;
-      const shade = e < fw + 3 ? 0.7 : 1;
-      c.set(i, (0.1 + refl + n) * shade, (0.13 + refl + n) * shade, (0.16 + refl * 1.1 + n) * shade); c.height[i] = 0.25;
+      const pane = bars && xc > midX ? 1 : 0, L = pane ? midX + fw / 2 : x0 + fw, dT = yc - y0 - fw, dL = xc - L, gl = Math.min(e - fw, bars ? Math.abs(xc - midX) - fw / 2 : 99);
+      // the two sashes never hang quite alike, so the mirrored street jumps a little between them
+      const rip = noise ? (noise(xc * 0.09 + pane * 9, yc * 0.13) - 0.5) * 0.035 : 0, v = (yc - y0) / h + pane * 0.03 + rip, u = xc + pane * 6 + rip * 60;
+      const sky = clamp((roof(u) - v) / (px * 1.6 / h + 0.004) + 0.5), haze = noise ? (noise(xc * 0.02 + 4, yc * 0.035) - 0.5) * 0.06 : 0;
+      const up = 0.2 + 0.15 * v + haze + pane * 0.015, dn = 0.085 + v * 0.03 + haze * 0.5 + (noise && (u / 4.4) % 1 > 0.45 && (yc / 6.4) % 1 > 0.42 ? (noise(Math.floor(u / 4.4) * 3.1, Math.floor(yc / 6.4) * 2.7) - 0.35) * 0.045 : 0);
+      const band = Math.exp(-((((xc - x0) / w - v * 0.55 - 0.18 - pane * 0.1) / 0.09) ** 2)) * 0.035;
+      // the frame shades the glass on the lit side, dust gathers in the lower corners
+      const sh = 1 - 0.45 * Math.max(smooth(4.5, 0, dT), smooth(3.5, 0, dL)), dust = (smooth(9, 0, y1 - fw - yc) * 0.05 + smooth(1.2, 0, gl) * 0.03) * (noise ? 0.6 + noise(xc * 0.4, yc * 0.4) * 0.8 : 1);
+      const g = dn + (up - dn) * sky + band;
+      c.set(i, (g * 0.9 + 0.006) * sh + dust, (g * 1.0 + 0.01) * sh + dust, (g * 1.12 + 0.016) * sh + dust * 0.9); c.height[i] = 0.25;
     }
     c.hot[i] = HOT.window;
   });
