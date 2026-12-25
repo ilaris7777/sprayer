@@ -2,7 +2,7 @@
 // Each chain: seven missions in order (1–7, the seventh ends the story and sets the flag) and one extra (x) that nothing waits for.
 // The small choice of a chain is a 'valinta' whose pick the last mission reads with { picked: … }.
 import { registerMissions } from '../missions.js';
-import { registerChain } from '../world.js';
+import { registerChain, registerNpc } from '../world.js';
 
 const S = { optional: true, lane: 'sivu' };
 const G = { hanskat: 1 };
@@ -193,5 +193,93 @@ registerMissions([
       items: [{ label: 'Kuva Napin huonoimmasta seinästä' }, { can: 'c106', n: 2 }],
       note: { id: 'sk-nappi', title: 'Huonoin seinä ikinä', text: 'Kuva, jonka Nappi antoi mulle. Takana lukee: tästä lähdettiin.', npc: 'nappi' } },
     penalty: { money: 22, rep: 8 },
+  },
+]);
+
+// ---------- Buffaamaton tagi (Ratavarsi, chapters 2–5) ----------
+// A palm-sized "HH" in the tunnel that every Monday crew goes around. Two hands made it, permit number one says only the two together may
+// remove it, and they have never come. Who they are is NOT told here (the secret final does it): the coffee ring, the drawn "fishbone",
+// the shared bun, Raami who does not walk into the tunnel and the steps "from the hill" are the only clues. Keep it that way.
+registerNpc({ id: 'telamaki', name: 'Eino Telamäki', role: 'Eläkkeellä oleva maanantaimaalari', color: '#a9b0b6', bio: 'Maalasi tunnelin harmaaksi yhdeksäntoista vuotta. Sanoo, että harmaa on vaikein väri, koska sen pitää loppua johonkin.' });
+registerChain({
+  id: 'tagi', name: 'Buffaamaton tagi', district: 'ratavarsi', npc: 'mirja', color: '#7fd1ff', order: 20,
+  text: 'Joka maanantai tunneli maalataan harmaaksi. Yhtä pientä tagia lukuun ottamatta.',
+  blurb: 'Joka maanantai tunneli maalataan harmaaksi. Yhtä pientä tagia lukuun ottamatta.',
+  missions: ['sk-tagi-1', 'sk-tagi-2', 'sk-tagi-3', 'sk-tagi-4', 'sk-tagi-5', 'sk-tagi-6', 'sk-tagi-7'],
+});
+registerMissions([
+  {
+    id: 'sk-tagi-1', chapter: 2, type: 'tarina', chain: 'tagi', ...S, title: 'Kämmenen kokoinen', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
+    brief: 'Maanantaiaamu tunnelissa. Seinää telataan puhtaaksi neljäkymmentä metriä, ja yksi kohta jää maalaamatta. Sama kohta kuin viime maanantaina. Ja sitä edellisenä.',
+    params: {
+      goal: 'Kysy Mirjalta, miksi yksi tagi jää aina seinään',
+      scene: [
+        ['', 'Kello on seitsemän. Viikon seinät katoaa telan alle yksi kerrallaan, vasemmalta oikealle.'],
+        ['', 'Sitten tela pysähtyy. Betonissa on tagi, kämmenen kokoinen ja melkein ruskea. Tela kiertää sen siististi ja jatkaa matkaa.'],
+        ['mirja', 'Niin. Se jää. Se on jäänyt joka maanantai niin kauan kuin mä oon ollut täällä töissä.'],
+        ['mirja', 'Työohjeessa lukee: kierrä. Ei sitä, miksi. Se ohje on tehty kirjoituskoneella.'],
+        ['', 'Kirjaimia on kaksi. H ja H. Tai sitten se on pätkä aitaa.'],
+        ['mirja', 'Sä rullasit täällä kerran oman seinäsi itse. Sä kiersit tuon silloinkin. Huomasitko?', { picked: { 'c2-v1': 'buffaa' } }],
+        ['mirja', 'Kaupunki tekee seinärekisteriä. Jokaiselle jäljelle tarvitaan omistaja. Mulla on yksi tyhjä rivi, ja se on tuo.'],
+        ['mirja', 'Sä käyt täällä muutenkin. Kysele vähän. Mä panin määräpäiväksi ensi kevään.'],
+      ],
+      after: 'Mirjan rekisterissä on yksi tyhjä rivi. Nyt se on sun.',
+    },
+    requires: { missions: ['c2-02'] },
+    reward: { money: 0, rep: 8, note: { id: 'sk-tagi-1', title: 'Tyhjä rivi', text: 'Tunnelissa on kämmenen kokoinen tagi, jonka jokainen maanantai kiertää. HH. Kukaan ei tiedä, miksi.', npc: 'mirja' } },
+  },
+  {
+    id: 'sk-tagi-2', chapter: 2, type: 'luonnos', chain: 'tagi', ...S, title: 'Käsiala', giver: 'utu', district: 'ratavarsi', spot: 'rata-tunneli',
+    brief: 'Utu katsoo pientä tagia neljä minuuttia sanomatta mitään. Sitten hän antaa sulle kynän ja pyytää kirjoittamaan oman nimesi kymmenen kertaa.',
+    intro: [['utu', 'Kirjoita sun nimi. Kymmenen kertaa. Sitten mä sanon jotain.'], ['utu', 'Käsi tekee aina yhden asian samalla tavalla. Etsi se.']],
+    win: [
+      ['utu', 'Sun nimi kaatuu samaan suuntaan. Kymmenen kertaa kymmenestä. Kaikilla se menee niin.'],
+      ['utu', 'Tunnelissa ensimmäinen H kaatuu eteen. Toinen kaatuu taakse.'],
+      ['', 'Utu sulkee vihkon ja lähtee. Vasta kotimatkalla sä tajuat, mitä se sanoi. Niitä oli kaksi.'],
+    ],
+    lose: [['utu', 'Liian nopeasti. Sä mietit vielä, miltä se näyttää.'], ['utu', 'Kymmenen lisää.']],
+    requires: { missions: ['sk-tagi-1', 'c2-04'], tools: ['blackbook'] },
+    params: { pages: 2, task: 'tagi10', style: 'tagi', minScore: 5 },
+    reward: { money: 20, rep: 12, rel: { utu: 1 } },
+  },
+  {
+    id: 'sk-tagi-3', chapter: 3, type: 'tilaus', chain: 'tagi', ...S, title: 'Sekalaista', giver: 'leena', client: 'leena', district: 'ratavarsi', spot: 'rata-museo',
+    brief: 'Rautatiemuseon arkistossa on laatikko, jonka kyljessä lukee TUNNELI, SEKALAISTA. Leena Hiekkala avaa sen, kun museon arkistovaunu saa nimen kylkeensä. Hänestä vaihtokauppa on reilu.',
+    intro: [
+      ['leena', 'HH? Rautatiellä se voisi olla höyryhuolto. Mutta tunnelissa ei ole koskaan huollettu höyryä. Siellä on huollettu korkeintaan polkupyöriä.'],
+      ['leena', 'Laatikossa lukee sekalaista. Se on arkistossa ruma sana. Minä en ole avannut sitä.'],
+      ['leena', 'Arkistovaunusta puuttuu kyltti. Sanon tämän vain tiedoksi.'],
+    ],
+    win: [
+      ['', 'Laatikossa on avain, johon ei löydy lukkoa, valokuva ja kuitti: kaksi kahvia ja yksi pulla.'],
+      ['', 'Kuvassa tunneli on uusi ja tyhjä. Ihmisiä ei näy. Seinällä on kaksi varjoa, ja toisella on kädessä purkki.'],
+      ['leena', 'Kaksi kahvia, yksi pulla. Joku on jakanut sen. Kirjaan sen ylös.'],
+    ],
+    lose: [['leena', 'Vuonna viisikymmentäkaksi tällainen kyltti olisi palautettu maalarille postissa. Minä palautan sen vain suullisesti.']],
+    requires: { missions: ['sk-tagi-2', 'c3-02'] },
+    skills: { kirjain: 1, outline: 1 },
+    params: { wall: 'wagon', seed: 8203, minScore: 5.8, criteria: { muoto: 5.8, pinta: 5.0 }, theme: 'Sana ARKISTO museovaunun kylkeen vanhan rautatiekyltin henkeen: suorat kirjaimet ja ohut reunaviiva.', client: { name: 'Rautatiemuseo', wants: ['Sana ARKISTO', 'Viininpunainen ja kerma', 'Kirjaimet suorassa kuin kiskot'] } },
+    constraints: { timeMin: 18, requireColors: ['c112', 'g6'], maxColors: 4 },
+    estimateCans: [3, 4], consumes: G,
+    reward: { money: 70, rep: 26, rel: { leena: 1 }, note: { id: 'sk-tagi-3', title: 'Tunneli, sekalaista', text: 'Avain ilman lukkoa. Kuitti: kaksi kahvia, yksi pulla. Kuva, jossa on kaksi varjoa ja yksi purkki.', npc: 'leena' } },
+    penalty: { money: 17, rep: 8 },
+  },
+  {
+    id: 'sk-tagi-4', chapter: 3, type: 'mentori', chain: 'tagi', ...S, title: 'Mies joka kiersi', giver: 'telamaki', district: 'ratavarsi', spot: 'rata-tunneli',
+    brief: 'Kannas tuntee miehen, joka tietää. Eino Telamäki maalasi tunnelin harmaaksi yhdeksäntoista vuotta ja kiersi saman tagin lähes tuhat kertaa. Tagista hän ei puhu, mutta reunoista puhuu.',
+    intro: [
+      ['kannas', 'Eino istuu tuolla penkillä. Kun siltä kysyy tagista, se ei kuule. Kysy reunoista.'],
+      ['telamaki', 'Sanotaan, että harmaa on helppo väri. Niin sanoo se, jonka ei ole tarvinnut lopettaa sitä mihinkään.'],
+      ['telamaki', 'Nykyään siihen vedetään välillä valkoista. Mä en ota siihen kantaa. Mä en nuku, mutta mä en ota kantaa.'],
+    ],
+    win: [
+      ['telamaki', 'Noin. Nyt siinä on reuna, eikä siinä ole yhtään viivaa.'],
+      ['telamaki', 'Ensimmäisenä maanantaina mulle annettiin tela ja sanottiin: kierrä se. Paperi on kaapissa, jos joku kysyy.'],
+      ['telamaki', 'Kukaan ei kysynyt yhdeksääntoista vuoteen. Sä oot ensimmäinen.'],
+    ],
+    lose: [['telamaki', 'Ei se mitään. Mulla meni kaksi vuotta, ennen kuin reuna lakkasi tärisemästä.']],
+    requires: { missions: ['sk-tagi-3', 'c3-08'] },
+    params: { lesson: 'p2-cutback', lesson2: 't-cutback', minScore: 65, note: 'Reunan voi tehdä myös taustalla: vie taustaväri kiinni kirjaimeen, niin viiva terävöityy.', skill: { outline: 2 } },
+    reward: { money: 0, rep: 15, rel: { telamaki: 1 } },
   },
 ]);
