@@ -14,6 +14,7 @@ const D = await import('../js/secrets/detect.js');
 const { layoutWord } = await import('../js/lessons/font.js');
 const { COLOR_BY_ID } = await import('../js/data/palette.js');
 const { hexToRgb } = await import('../js/shared/color.js');
+const { cracks } = await import('../js/secrets/paikat-apu.js');
 const cond = await import('../js/career/cond.js');
 
 // ---------- made-up walls: a 0.5 cm grid like sampleGrid() gives, painted with round lines ----------
@@ -99,7 +100,13 @@ test('kellari: the crack of the school wall, followed to the floor', () => {
   const paja = mission('arvo-1'); let c = begin();
   for (const x of [near, high, fill]) play(c, { m: paja, wallId: 'blocks', G, ...x }); play(c, { m: mission('c1-05'), wallId: 'buff', G, ...down }); assert.ok(!has(c, 'ss-kellari'));
   play(c, { m: paja, wallId: 'blocks', G, ok: false, ...down }); assert.ok(has(c, 'ss-kellari'), 'a lost job counts too');
-  for (const seed of [9001, 9103, 2104, 47413, 8107]) { const g = SURFACE_BY_ID.blocks.generate(400, 200, 1, seed); assert.ok(g.hot.some((h) => h === 6), `school wall ${seed} has something to follow`); }
+  // a drill hole has the same id on the grid and is not a crack
+  const H = wall(400, 200); for (let v = 0; v < H.gh; v++) for (let u = 0; u < H.gw; u++) if (Math.hypot(u - 300, v - 260) < 8) H.hot[v * H.gw + u] = 6;
+  c = begin(); play(c, { m: paja, wallId: 'blocks', G: H, ...down }); assert.ok(!has(c, 'ss-kellari'), 'a drill hole');
+  for (const id of ['arvo-1', 'op-1-11', 'oq-4-13', 'lo-5']) { // the school walls that do have one, on the grid the game reads
+    const g = SURFACE_BY_ID.blocks.generate(1600, 800, 4, mission(id).params.seed), grid = { gw: 800, gh: 400, cm: 0.5, hot: new Uint8Array(320000) }; for (let k = 0; k < 320000; k++) grid.hot[k] = g.hot[(Math.floor(k / 800) * 2 + 1) * 1600 + (k % 800) * 2 + 1];
+    assert.ok(cracks(grid).some(Boolean), `${id} has a crack to follow`);
+  }
 });
 test('majakka: three touches at night, never by day', () => {
   let c = begin(); c.d.chapter = 3; tap('majakka', 6); assert.ok(!has(c, 'ss-majakka')); cond.setClock(() => new Date(2026, 2, 10, 23, 0)); assert.equal(tap('majakka', 2), true); assert.ok(!has(c, 'ss-majakka')); tap('majakka', 1); assert.ok(has(c, 'ss-majakka'));

@@ -17,10 +17,27 @@ export const person = (id, s) => registerSecret({ id, kind: 'hahmo', tier: 2, on
 
 // ---------- what the wall shows ----------
 const boxOf = (pts) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { x0, y0, x1, y1 }; };
+// the cells of the real cracks: the walls mark their drill holes with the same id, but a hole is not long
+export function cracks(G, long = 12) {
+  const seen = new Uint8Array(G.gw * G.gh), keep = new Uint8Array(G.gw * G.gh), gap = Math.round(3 / G.cm);
+  for (let s = 0; s < seen.length; s++) {
+    if (G.hot[s] !== 6 || seen[s]) continue;
+    const part = [s]; seen[s] = 1; let u0 = G.gw, u1 = 0, v0 = G.gh, v1 = 0;
+    for (let k = 0; k < part.length; k++) {
+      const u = part[k] % G.gw, v = (part[k] - u) / G.gw; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+      for (let dv = -gap; dv <= gap; dv++) for (let du = -gap; du <= gap; du++) { // a thin crack has gaps on the coarse grid
+        const a = u + du, b = v + dv, q = b * G.gw + a; if (a < 0 || b < 0 || a >= G.gw || b >= G.gh || seen[q] || G.hot[q] !== 6) continue;
+        seen[q] = 1; part.push(q);
+      }
+    }
+    if (Math.max(u1 - u0, v1 - v0) * G.cm >= long) for (const q of part) keep[q] = 1;
+  }
+  return keep;
+}
 // a line that touches a crack of the wall and goes on down to the floor; a wide sweep of fill is not one
 export function crackToFloor(M, { near = 6, floor = 10, wide = 45 } = {}) {
-  const G = M?.grid; if (!G?.hot) return false;
-  const cracked = (x, y) => { const r = Math.round(near / G.cm), cx = Math.round(x / G.cm), cy = Math.round(y / G.cm); for (let v = Math.max(0, cy - r); v <= Math.min(G.gh - 1, cy + r); v++) for (let u = Math.max(0, cx - r); u <= Math.min(G.gw - 1, cx + r); u++) if (G.hot[v * G.gw + u] === 6) return true; return false; };
+  const G = M?.grid; if (!G?.hot) return false; let C = null;
+  const cracked = (x, y) => { C ||= cracks(G); const r = Math.round(near / G.cm), cx = Math.round(x / G.cm), cy = Math.round(y / G.cm); for (let v = Math.max(0, cy - r); v <= Math.min(G.gh - 1, cy + r); v++) for (let u = Math.max(0, cx - r); u <= Math.min(G.gw - 1, cx + r); u++) if (C[v * G.gw + u]) return true; return false; };
   for (const s of M.strokes || []) {
     if (!s.color || (s.pts?.length || 0) < 2) continue;
     const b = boxOf(s.pts); if (b.y1 < M.wall.h - floor || b.y1 - b.y0 < 12 || b.x1 - b.x0 > wide) continue;
