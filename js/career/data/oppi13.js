@@ -7,9 +7,14 @@
 //   ch 3  Koputa ensin (pelti) · Vornan mittanauha (3D ja valo) · Kahvi laiturin päässä (sommittelu) · Sumu tulee kuudelta (häivytys) · Vaihtokauppa (kirjaimet)
 // lesson2 = the new drill or lesson of another pack, used when it exists; lesson = the old one with the same idea.
 import { registerMissions } from '../missions.js';
+import { registerNpc, NPCS } from '../world.js';
+
+// Sumu sits in the jury (judging/bank.js) and paints (rivals/writers.js). In the harbour he also has a face.
+if (!NPCS.sumu) registerNpc({ id: 'sumu', name: 'Sumu', role: 'Tuomari ja writer', color: '#b9c6cf', writer: 'sumu', bio: 'Tuomariston tarkin silmä. Ilmestyy satamaan samaan aikaan kuin sumu, eikä kukaan ole varma, kumpi tulee ensin.' });
 
 const G = { hanskat: 1 };
 const FREE = { money: 0, rep: 0 }; // mentors and drills cost nothing when they are left unfinished
+const lostTo = (id) => (career) => (career.ms(id).fails || 0) > 0; // a line for those who lost that battle at least once
 const oppi = (chapter, list) => registerMissions(list.map((m) => ({ chapter, lane: 'oppi', optional: true, ...m })));
 
 // ---------- chapter 1: Toy (Haarala) ----------
@@ -425,5 +430,226 @@ oppi(2, [
     constraints: { timeMin: 12, maxColors: 2 },
     estimateCans: [1, 2], consumes: G,
     reward: { money: 24, rep: 13, rel: { utu: 2 }, skill: { viiva: 3 }, items: [{ cap: 'superskinny', n: 2, label: 'Kiisun hävitty veto: 2 × Super Skinny' }] }, penalty: { money: 6, rep: 4 },
+  },
+]);
+
+// ---------- chapter 3: Nouseva (Satamalaituri) ----------
+oppi(3, [
+  // Koputa ensin: corrugated steel. Opens after the first jam, next to Yövuoro's test container (c3-03)
+  {
+    id: 'op-3-1', type: 'mentori', title: 'Koputa ensin', giver: 'kajo', district: 'satama', spot: 'satama-kontti',
+    brief: 'Kello on yksitoista illalla, ja Kajo seisoo konttirivissä termarin kanssa. Hän väittää, että pelti kertoo itse, miten sitä maalataan.',
+    intro: [
+      ['kajo', 'Koputa ensin. Harja soi, pohja ei. Harja on lähempänä sua ja pohja kauempana, ja maali kuulee sen eron.'],
+      ['', 'Koputat kontin kylkeen kolmesti. Sisältä koputetaan takaisin.'],
+      ['kajo', '...Tuota se ei ole ennen tehnyt.'],
+    ],
+    win: [['', 'Kontin ovi aukeaa. Jonna tulee ulos lista kädessä ja kysyy, kuka häiritsee, kun hän laskee purkkeja.'], ['kajo', 'Hyvä. Mä ehdin jo miettiä, olenko mä maalannut liikaa öitä.']],
+    lose: [['kajo', 'Sä maalasit harjat ja unohdit pohjat. Edestä se on valmis. Kävele kaksi askelta sivuun.']],
+    requires: { missions: ['c3-01'] },
+    params: { lesson: 't-pysty', lesson2: 'p3-pelti', minScore: 64, note: 'Uurteessa on kaksi etäisyyttä. Vedä lyhyesti uran suuntaan ja käy pohjat vielä vinosta.', skill: { pinta: 1 } },
+    reward: { money: 0, rep: 10 }, penalty: FREE,
+  },
+  {
+    id: 'op-3-2', type: 'tilaus', title: 'Taukokontti', giver: 'kajo', client: 'kajo', district: 'satama', spot: 'satama-kontti',
+    brief: 'Sataman yövuorolla on taukokontti, jota kukaan ei löydä pimeässä. Viime viikolla yksi ahtaaja söi eväänsä tullikontissa.',
+    intro: [
+      ['kajo', 'Neljäkymmentä samanlaista konttia ja yksi, jossa on kahvinkeitin.'],
+      ['kajo', 'Kirjoita TAUKO niin, että sen lukee myös vinosta. Töistä tullaan aina sivulta, ei kukaan kävele suoraan kohti.'],
+      ['kajo', 'Se on nyt myös sun kahvinkeitin. Yövuorolla on omat kupit.', { crew: 'yovuoro' }],
+    ],
+    win: [
+      ['kajo', 'Nyt kaikki löytää sen. Kolmelta yöllä siellä oli yksitoista ihmistä ja vartija, jonka piti olla portilla.'],
+      ['kajo', 'Mun tuoli oli varattu. Hyvä työ.'],
+    ],
+    lose: [['kajo', 'Edestä se on TAUKO, sivulta se on raitoja. Kaksi meni taas tullikonttiin.']],
+    requires: { missions: ['op-3-1', 'c3-03'] },
+    skills: { pinta: 1, taytto: 2 },
+    params: { wall: 'container', seed: 2301, minScore: 5.6, criteria: { pinta: 4.8 }, prove: ['letters'], theme: 'Sana TAUKO kontin kylkeen. Harjat ja pohjat yhtä täyteen, luettava myös vinosta.', client: { name: 'Sataman yövuoro', wants: ['Näkyy pimeässä', 'Luettava sivulta päin', 'Ei valumia pellissä'] } },
+    constraints: { timeMin: 15, minColors: 2, maxColors: 4 },
+    estimateCans: [2, 4], consumes: G,
+    reward: { money: 45, rep: 17, rel: { kajo: 1 }, skill: { pinta: 2 }, items: [{ can: 'g7', line: 'gloss', n: 1 }] }, penalty: { money: 11, rep: 5 },
+  },
+
+  // Kahvi laiturin päässä: composition with Jonna, seen from the end of the pier
+  {
+    id: 'op-3-3', type: 'mentori', title: 'Kahvi laiturin päässä', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Jonna on järjestänyt kolmesataa seinää eikä maalaa itse. Siksi hän tietää, mistä seinää oikeasti katsotaan: laiturin päästä.',
+    intro: [
+      ['jonna', 'Ensin isot muodot, sitten kahvi. Sitten pienet muodot, sitten kahvi.'],
+      ['jonna', 'Kahvi on laiturin päässä. Kolmekymmentäkahdeksan askelta. Ei, sitä ei voi siirtää.'],
+      ['jonna', 'Kiisu kertoi, että sä osaat perunan. Tänään tehdään jotain muuta.', { done: 'op-2-2' }],
+    ],
+    win: [
+      ['', 'Neljännellä kupilla sä huomaat sen. Laiturin päästä näkee koko seinän kerralla, ja senkin, mitä siinä on liikaa.'],
+      ['jonna', 'Kymmenen vuotta mä olen pitänyt termaria siellä. Sä olet toinen, joka tajusi miksi. Ensimmäinen maalaa nykyään vesitornia.'],
+    ],
+    lose: [['jonna', 'Kaikki on yhtä kovaa, eikä silmä tiedä, mistä aloittaa. Juo kuppi ja katso uudestaan.']],
+    requires: { missions: ['c3-01'] },
+    params: { lesson: 'p3-pilvet', lesson2: 'p1-seina', minScore: 62, note: 'Iso muoto ensin, pieni vasta sitten. Kävele välillä niin kauas, että näet koko seinän kerralla.', skill: { sommittelu: 1 } },
+    reward: { money: 0, rep: 10, items: [{ tool: 'pahvi', n: 1 }] }, penalty: FREE,
+  },
+  {
+    id: 'op-3-4', type: 'jury', title: 'Kauas ja lähelle', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
+    brief: 'Jonna haluaa konttiriviin työn, jonka tunnistaa laiturin päästä ja josta löytyy vielä jotain lähempää. Raati istuu siellä, missä kahvikin.',
+    intro: [
+      ['jonna', 'Kaksi asiaa listalla. Kauas: sun nimi. Lähelle: yksi pieni kahvikuppi, jonka joku löytää. Muuta ei tarvita.'],
+      ['ruusu', 'Mä laskin ne askeleet. Niitä on kolmekymmentäyhdeksän.'],
+      ['jonna', 'Sulla on lyhyet jalat.'],
+    ],
+    win: [
+      ['', 'Ihmiset kävelee laiturin päähän, katsoo, nyökkää ja tulee takaisin etsimään kahvikuppia.'],
+      ['jonna', 'Kolme tuntia ne on kävellyt edestakaisin. Kahvi loppui kahdesti. Paras seinä, mikä mulla on ollut.'],
+    ],
+    lose: [['jonna', 'Tästä se on hieno. Laiturin päästä se on märkä pyyhe.'], ['raami', 'Yksi iso asia. Loput saa kuiskata.']],
+    requires: { missions: ['op-3-3', 'c3-08'] },
+    skills: { sommittelu: 1, d3: 1 },
+    params: { wall: 'container', seed: 2302, minScore: 5.8, criteria: { sommittelu: 5.4 }, prove: ['letters'], theme: 'Oma nimesi niin isosti, että sen lukee laiturin päästä. Jonnekin piiloon yksi pieni kahvikuppi.' },
+    constraints: { timeMin: 17, minColors: 3, maxColors: 5 },
+    estimateCans: [3, 4], consumes: G,
+    reward: { money: 42, rep: 18, rel: { jonna: 1 }, skill: { sommittelu: 2 } }, penalty: { money: 10, rep: 5 },
+  },
+
+  // Vornan mittanauha: 3D, one light and a man who measures. The first opens after his battle, before the shadow exam (c3-07)
+  {
+    id: 'op-3-5', type: 'mentori', title: 'Neljä senttiä', giver: 'vorna', district: 'satama', spot: 'satama-halli',
+    brief: 'Vorna kutsui sut varastohallille kello seitsemän. Hänellä on mittanauha, vesivaaka ja vihko. Purkkia hänellä ei ole.',
+    intro: [
+      ['vorna', 'Neljä senttiä. Joka kirjain, samaan suuntaan. Mä mittaan.'],
+      ['vorna', 'Päätä valo. Yksi valo. Jos sulla on kaksi valoa, sulla on kaksi ongelmaa.'],
+      ['vorna', 'Sä hävisit mulle ensin. Hyvä. Silloin mä tiedän, että sä tulet takaisin.', lostTo('c3-04')],
+      ['raami', 'Se mittasi kerran mun kahvin. Kolme milliä vajaa.', { not: lostTo('c3-04') }],
+    ],
+    win: [['vorna', 'Neljä. Neljä. Neljä. Kolme ja yhdeksän. Kelpaa.'], ['', 'Vorna kirjoittaa luvut vihkoon. Vihkossa ei ole mitään muuta kuin lukuja.']],
+    lose: [['vorna', 'Tämä varjo menee oikealle. Tuo menee kotiin.']],
+    requires: { missions: ['c3-04'] },
+    params: { lesson: 'p3-3d-palikka', lesson2: 't-3d', minScore: 65, note: 'Päätä valon suunta ennen ensimmäistä vetoa. Sen jälkeen kaikki kyljet menee samaan suuntaan ja yhtä pitkälle.', skill: { d3: 1 } },
+    reward: { money: 0, rep: 11 }, penalty: FREE,
+  },
+  {
+    id: 'op-3-6', type: 'apurina', title: 'Paikalla', giver: 'vorna', district: 'satama', spot: 'satama-halli',
+    brief: 'Vorna maalaa varastohallin päädyn joka kesä yksin. Tänä kesänä hänellä on apuri, mutta sitä sanaa hän ei suostu käyttämään.',
+    intro: [
+      ['vorna', 'Mä teen viivat, sä teet värit ja kyljet. Mä en sano sua apuriksi. Sanotaan, että sä olet paikalla.'],
+      ['vorna', 'Etupinta vaalea, kylki tumma. Jos ne on samaa sävyä, kirjain on litteä kuin veroilmoitus.'],
+    ],
+    win: [
+      ['vorna', 'Mä mittasin sun kyljen kolmesti. Kahdesti sain saman luvun.'],
+      ['vorna', 'Kolmannella kerralla vika oli mun kädessä. Tätä ei tarvitse kertoa kenellekään.'],
+    ],
+    lose: [['vorna', 'Kylki vuoti etupinnalle. Kaksi milliä. Mä en nuku tänä yönä.']],
+    requires: { missions: ['op-3-5', 'c3-07'] },
+    params: { lesson: 'p3-block-color', with: 'vorna', player: [1, 3, 5], minScore: 66, note: 'Kylki on aina etupintaa tummempi. Silloin silmä uskoo, että kirjain on tehty jostain painavasta.', skill: { d3: 2 } },
+    reward: { money: 8, rep: 13, items: [{ can: 'c119', n: 1 }] }, penalty: FREE,
+  },
+  {
+    id: 'op-3-7', type: 'jury', title: 'Neljä minuuttia', giver: 'vorna', district: 'satama', spot: 'satama-halli',
+    brief: 'Vorna antaa sulle kaksi metriä omaa seinäänsä meren puolelta. Valo tulee hänen mukaansa vasemmalta ylhäältä. Aurinko on oikealla.',
+    intro: [
+      ['vorna', 'Sun nimi, 3D ja yksi valo. Vasemmalta ylhäältä. Sieltä se tulee aina.'],
+      ['tilda', 'Vorna, aurinko on tuolla oikealla.'],
+      ['vorna', 'Aurinko on väärässä.'],
+      ['vorna', 'Mirja kertoi tunnelin lampusta. Sä päätit valon itse. Siksi sä olet tässä.', { done: 'op-2-7' }],
+    ],
+    win: [
+      ['', 'Kello kuusi aurinko kiertää hallin nurkalle. Neljän minuutin ajan oikeat varjot ja sun varjot kaatuu samaan suuntaan.'],
+      ['vorna', 'Neljä minuuttia.'],
+      ['', 'Vorna laittaa mittanauhan taskuun. Kukaan ei ole ennen nähnyt hänen tekevän niin kesken päivän.'],
+    ],
+    lose: [['vorna', 'Yksi nimi, kaksi aurinkoa. Valitse.'], ['raami', 'Tee apuviivat kulmista ensin. Kaikki samaan suuntaan, vasta sitten väriä.']],
+    requires: { missions: ['op-3-6'] },
+    skills: { d3: 2, outline: 2 },
+    params: { wall: 'render', seed: 2303, minScore: 5.8, prove: ['d3', 'outline'], theme: 'Oma nimesi 3D:llä. Valo vasemmalta ylhäältä, kyljet alas oikealle ja kaikki yhtä syvät.' },
+    constraints: { timeMin: 18, minColors: 3, maxColors: 5 },
+    estimateCans: [3, 4], consumes: G,
+    reward: { money: 48, rep: 21, rel: { vorna: 2 }, skill: { d3: 3 }, items: [{ can: 'g2', n: 1 }] }, penalty: { money: 12, rep: 6 },
+  },
+
+  // Sumu tulee kuudelta: fades in the harbour fog, long before the fade exam (c4-04)
+  {
+    id: 'op-3-8', type: 'mentori', title: 'Sumu tulee kuudelta', giver: 'sumu', district: 'satama', spot: 'satama-kontti',
+    brief: 'Jonna sanoi, että Sumu tulee kuudelta. Se on joko tuomariston harmaatakkinen writer tai sääennuste. Jonnan mukaan yleensä molemmat.',
+    intro: [
+      ['', 'Kuudelta nosturin yläpää katoaa. Minuuttia myöhemmin sun vieressä seisoo joku harmaassa takissa.'],
+      ['sumu', 'Katso nosturia. Missä kohdassa se loppuu? Et osaa sanoa. Se on hyvä häivytys.'],
+      ['sumu', 'Nuorisotalolla sun reunoissa oli itsevarmuutta. Värit ei vielä puhuneet keskenään.'],
+    ],
+    win: [['sumu', 'Mä etsin rajaa. En löytänyt.'], ['', 'Kun sumu hälvenee, vieressä ei ole enää ketään. Maassa on yksi soft cap.']],
+    lose: [['sumu', 'Löysin rajan. Se on tuossa. Ja tuossa se on uudestaan.']],
+    requires: { missions: ['c3-03'] },
+    params: { lesson: 'p1-hayvytys', lesson2: 't-hayvytys', minScore: 64, note: 'Hyvä häivytys on kuin nosturi sumussa: kukaan ei osaa sanoa, missä se loppuu. Kaukaa, kevyesti ja liikkeessä.', skill: { fade: 1 } },
+    reward: { money: 0, rep: 11, items: [{ cap: 'soft', n: 1 }] }, penalty: FREE,
+  },
+  {
+    id: 'op-3-9', type: 'apurina', title: 'Neljäkymmentä minuuttia', giver: 'sumu', district: 'satama', spot: 'satama-halli',
+    brief: 'Sumulla on seinä varastohallissa ja sääennuste taskussa. Hän luonnostelee ja vetää reunan. Sä teet kaiken, mikä jää niiden väliin.',
+    intro: [
+      ['sumu', 'Vaalea ensin. Tumma antaa sille anteeksi, toisin päin ei käy.'],
+      ['sumu', 'Meillä on neljäkymmentä minuuttia. Sitten tulee aurinko, ja mä lähden.'],
+      ['sumu', 'Vorna kehui sun varjoja. Neljä senttiä, se sanoi. Mun mielestä ne voisi olla pehmeämmät.', { done: 'op-3-7' }],
+    ],
+    win: [['sumu', 'Tuota kohtaa mä en olisi tehnyt itse paremmin. Sanon sen vain, koska täällä ei näe kukaan mitään.']],
+    lose: [['sumu', 'Raita. Astu kauemmas, vaikka se tuntuu väärältä. Etenkin silloin.']],
+    requires: { missions: ['op-3-8'] },
+    params: { lesson: 'p3-fade', with: 'sumu', player: [1, 2, 3], minScore: 66, note: 'Vaalea ylös, tumma alhaalta vastaan. Sumuta raja silloin, kun alempi väri on vielä märkä.', skill: { fade: 2 } },
+    reward: { money: 8, rep: 13, items: [{ can: 'c130', n: 1 }] }, penalty: FREE,
+  },
+  {
+    id: 'op-3-10', type: 'battle', title: 'Tuomari maalaa', giver: 'sumu', district: 'satama', spot: 'satama-halli',
+    brief: 'Sumu haluaa nähdä sun häivytyksen, kun kello käy. Ainoa ongelma on, että hän istuu itse tuomaristossa. Voittoa ei tarvita, 5,7 pistettä riittää.',
+    intro: [
+      ['sumu', 'Puolikas seinää kummallekin. Ensin mä maalaan, sitten mä arvostelen.'],
+      ['jonna', 'Voiko tuomari maalata?'],
+      ['sumu', 'Voiko kuuluttaja laulaa?'],
+      ['raami', 'Häivytys ensin, reuna viimeisenä. Kiire näkyy aina rajassa.'],
+    ],
+    win: [
+      ['sumu', 'Mä annoin sulle enemmän pisteitä kuin itselleni. Ne kysyi, onko se sallittua.'],
+      ['jonna', 'Mä luin säännöt läpi. Missään ei lue, ettei tuomari saa olla reilu.'],
+    ],
+    lose: [['sumu', 'Kello näkyi sun värirajassa. Jokainen sekunti.']],
+    requires: { missions: ['op-3-9', 'c3-08'] },
+    skills: { fade: 2, outline: 2 },
+    params: { rival: 'sumu', limitMin: 12, mustWin: false, minScore: 5.7, wall: 'render', seed: 2304, prove: ['fade'] },
+    estimateCans: [2, 4], consumes: G,
+    reward: { money: 40, rep: 22, lossRep: 5, rel: { sumu: 2 }, skill: { fade: 3 }, items: [{ can: 'c133', n: 1, label: '1 × Petrooli vaalea, sumun väri' }] }, penalty: { money: 10, rep: 6 },
+  },
+
+  // Vaihtokauppa: the rest of the alphabet, and somebody else's name painted your way
+  {
+    id: 'op-3-11', type: 'mentori', title: 'Loput kirjaimet', giver: 'raami', district: 'satama', spot: 'satama-kellohalli',
+    brief: 'Sun käsi osaa oman nimen kirjaimet vaikka unissaan. Muita se on tuskin nähnyt. Raami on varannut iltapäivän koko aakkostolle.',
+    intro: [
+      ['kiisu', 'Mulla on idea! Sä maalaat mun nimen ja mä maalaan sun! Kumpikin omalla tyylillä, eikä kurkita!'],
+      ['raami', 'Toisen nimi on lainatavaraa. Se palautetaan paremmassa kunnossa kuin se saatiin.'],
+      ['raami', 'Ja sitä varten tarvitaan kirjaimia, joita sun nimessä ei ole.'],
+    ],
+    win: [['raami', 'Aasta Zetaan, ja kaikki nojaa samaan suuntaan. Nyt sä voit lainata kenen nimen tahansa.'], ['kiisu', 'Lainaa mun! Lainaa mun!']],
+    lose: [['raami', 'G näyttää kuutoselta, eikä kuutonen ole kirjain. Käy rivit uudestaan.']],
+    requires: { missions: ['c3-09'] },
+    params: { lesson: 'p2-aakkoset', minScore: 65, note: 'Opettele myös ne kirjaimet, joita sun nimessä ei ole. Tyyli näkyy vasta vieraassa sanassa.', skill: { kirjain: 2 } },
+    reward: { money: 0, rep: 11 }, penalty: FREE,
+  },
+  {
+    id: 'op-3-12', type: 'jury', title: 'Vaihtokauppa', giver: 'kiisu', district: 'satama', spot: 'satama-kontti',
+    brief: 'Kaksi konttia vierekkäin. Sä maalaat Kiisun nimen blokkikirjaimilla, Kiisu maalaa sun nimen niin kuin Kiisu maalaa. Kumpikaan ei saa kurkkia.',
+    intro: [
+      ['kiisu', 'Mä kirjoitan sen KISU! Neljä kirjainta, ja S on niistä hankalin! Onnea!'],
+      ['kiisu', 'Blokkeina! Mä haluan kerrankin näyttää painavalta!'],
+      ['raami', 'Sillä nimellä on omistaja. Muista se joka vedossa.'],
+    ],
+    win: [
+      ['', 'Aamulla kaikki onnittelee Kiisua hienosta kontista. Siinä lukee KISU. Sua onnitellaan siitä toisesta.'],
+      ['kiisu', 'Mä en ole ikinä saanut noin paljon kehuja, enkä mä edes tehnyt sitä! Mitä mä nyt sanon äidille?'],
+      ['raami', 'Nimi seinässä ei aina kerro, kuka sen teki. Pidä se mielessä.', { not: { picked: { 'c3-05': 'kylla' } } }],
+      ['kiisu', 'Vähän niin kuin se KSV:n kontti jamissa! ...Mitä? Enhän mä mitään sanonut!', { picked: { 'c3-05': 'kylla' } }],
+    ],
+    lose: [['kiisu', 'Mun S on nyt vitonen! Mä olen KI5U! Se kuulostaa vitamiinilta!'], ['raami', 'Rungot pystyyn ja välit samaksi. S on kaksi kaarta, ei kolme kulmaa.']],
+    requires: { missions: ['op-3-11'] },
+    skills: { kirjain: 2, outline: 2, d3: 1 },
+    params: { wall: 'container', seed: 2305, minScore: 5.9, criteria: { muoto: 5.4 }, prove: ['letters', 'outline'], theme: 'Sana KISU blokkikirjaimilla omalla tyylilläsi: suorat rungot, tasaiset välit, kunnon outline.' },
+    constraints: { timeMin: 18, minColors: 3, maxColors: 5 },
+    estimateCans: [3, 4], consumes: G,
+    reward: { money: 46, rep: 21, rel: { kiisu: 2 }, skill: { kirjain: 3 }, items: [{ can: 'c114', n: 1, label: '1 × Pinkki perus, Kiisun väri' }], note: { id: 'op-laina', title: 'Lainattu nimi', text: 'Toisen nimi on lainatavaraa. Se palautetaan paremmassa kunnossa kuin se saatiin.', npc: 'raami' } }, penalty: { money: 11, rep: 6 },
   },
 ]);
