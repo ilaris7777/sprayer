@@ -13,6 +13,7 @@ import { onCareer, getCareer } from './state.js';
 import { registerMissions, MISSION_TYPES, missionStatus, MISSIONS, MISSION_BY_ID } from './missions.js';
 import { chapterByN } from './world.js';
 import { RANKS, fmtMoney, fmtMl } from './economy.js';
+import { sureMoney, CAN_ML } from './economy.js'; // talous
 import { unlock } from '../progress/achievements.js';
 import { gallery, newWorkId } from '../data/gallery.js';
 import { el } from './ui.js';
@@ -34,6 +35,7 @@ export function categoryOf(delta, reason = '') {
   if (r.startsWith('osallistumismaksu')) return 'Osallistumismaksut';
   if (r.includes('purkkia')) return 'Purkit';
   if (r.endsWith(' cap')) return 'Capit';
+  if (r.startsWith('vuokra')) return 'Vuokrat'; if (r.startsWith('paja')) return 'Oma paja'; // talous
   return 'Välineet';
 }
 export const INCOME_CATS = ['Palkkiot', 'Bonukset', 'Palautukset', 'Muut'];
@@ -73,7 +75,7 @@ export const MIN_ML = 200;
 const cheapestCan = (career) => career.priceCans('g0', 'matte', 1);
 // can the player start a paying gig right now?
 export function startable(career, m) {
-  if (m.id === APU.id || !MISSION_TYPES[m.type] || !(m.reward?.money > 0)) return false; // only gigs that pay count
+  if (m.id === APU.id || !MISSION_TYPES[m.type] || !(sureMoney(m, career.ms(m.id)) > 0)) return false; // only gigs that pay count (talous: a replayed exam pays nothing)
   const s = missionStatus(m, career), h = MISSION_TYPES[m.type];
   if (!['open', 'done'].includes(s.st)) return false;
   if (m.fee && !career.canAfford(m.fee)) return false;
@@ -81,10 +83,21 @@ export function startable(career, m) {
   try { if (h.canStart?.(m, career, globalThis.__app || {})) return false; } catch { return false; } // unsure counts as not startable: the gig shows
   return true;
 }
-export function isBroke(career) {
-  if (career.money >= cheapestCan(career)) return false;
-  if (career.totalMl() < MIN_ML) return true;
-  return !MISSIONS.some((m) => m.id !== APU.id && startable(career, m)); // never asks APU itself (its visibility comes from here)
+// what starting a paying gig would cost now: its fee and the cans that are missing from a careful piece (talous)
+export function startCost(career, m) {
+  const h = MISSION_TYPES[m.type];
+  if (m.id === APU.id || !h || !(sureMoney(m, career.ms(m.id)) > 0) || !['open', 'done'].includes(missionStatus(m, career).st)) return Infinity; // never asks APU itself (its visibility comes from here)
+  try { if (h.canStart?.(m, career, globalThis.__app || {})) return Infinity; } catch { return Infinity; }
+  if (!h.usesBelt || m.noPaint) return m.fee || 0;
+  const miss = (m.constraints?.requireColors || []).filter((id) => !career.mlOf(id)); // the client's colours come first, the rest is any can
+  const need = Math.max(MIN_ML, (m.estimateCans?.[0] || 1) * CAN_ML * 0.75), have = career.totalMl() + miss.length * CAN_ML;
+  return (m.fee || 0) + miss.reduce((a, id) => a + career.priceCans(id, 'matte', 1), 0) + Math.ceil(Math.max(0, need - have) / CAN_ML) * cheapestCan(career);
+}
+export const BROKE_MAX = 30; // with this much money there is always something to paint
+export function isBroke(career) { // no open gig that pays can be started with this money: one can is not enough when each of them needs three
+  if (career.money >= BROKE_MAX) return false;
+  if (career.money < cheapestCan(career) && career.totalMl() < MIN_ML) return true;
+  return !MISSIONS.some((m) => startCost(career, m) <= career.money + 1e-6);
 }
 const APU_SCENES = {
   1: [['raami', 'Purkit loppu ja lompakko tyhjä? Tuttu juttu. Pajakoulun seinät pitää pohjamaalata ennen tenttejä.'], ['', 'Telaat kaksi seinää valkoiseksi. Raami maksaa käteisellä ja kaataa kahvia.']],

@@ -7,6 +7,7 @@ import { RANKS, fmtMoney, fmtMl, fmtTime } from './economy.js';
 import { chapterByN, DISTRICT_BY_ID, CREWS, SPONSORS } from './world.js';
 import { MISSION_BY_ID } from './missions.js';
 import { gallery } from '../data/gallery.js';
+import { toHundred } from './lanes.js';
 
 const TABS = [['yhteenveto', 'Yhteenveto'], ['kirjanpito', 'Kirjanpito'], ['arvot', 'Arvot'], ['seina', 'Oma seinä']];
 const day = (t) => new Date(t).toLocaleDateString('fi-FI', { day: 'numeric', month: 'numeric' });
@@ -17,16 +18,17 @@ export function openStats(career, tab = 'yhteenveto', { app } = {}) {
   let cur = tab;
   const head = el('div', 'urad-stats-h'), tabs = el('div', 'ura-tabs'), body = el('div', 'urad-stats-b');
   head.append(el('h2', '', `${career.tag}: ura`), el('span', 'ura-wallet', fmtMoney(career.money)), tabs);
-  const close = el('button', 'btn accent', 'Valmis'); close.onclick = () => d.close();
+  const close = el('button', 'btn accent', 'Takaisin'); close.onclick = () => d.close();
   const foot = el('div', 'row end'); foot.append(close);
   d.append(head, body, foot);
   const draw = () => {
-    tabs.replaceChildren(...TABS.map(([id, name]) => { const b = el('button', `ura-tab${id === cur ? ' on' : ''}`, name); b.dataset.tab = id; b.onclick = () => { cur = id; draw(); }; return b; }));
+    tabs.replaceChildren(...TABS.map(([id, name]) => { const b = el('button', `ura-tab${id === cur ? ' on' : ''}`, name); b.type = 'button'; b.dataset.tab = id; b.onclick = () => { cur = id; draw(); tabs.querySelector('.on').focus(); }; return b; }));
     body.replaceChildren(); body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
     ({ yhteenveto: summary, kirjanpito: books, arvot: ranks, seina: wall })[cur](body, career, app);
   };
+  tabs.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); cur = TABS[(TABS.findIndex(([id]) => id === cur) + k + TABS.length) % TABS.length][0]; draw(); tabs.querySelector('.on').focus(); });
   d.addEventListener('close', () => d.remove(), { once: true });
-  draw(); d.showModal();
+  draw(); d.showModal(); tabs.querySelector('.on').focus({ preventScroll: true });
   return d;
 }
 
@@ -143,6 +145,9 @@ function ranks(b, c) {
   b.append(list);
 }
 
+// other systems add a part under "Oma seinä": onWallView(fn(body, career, app)) (used by clock.js: the works that Monday washed away)
+const WALL_HOOKS = [];
+export const onWallView = (fn) => { WALL_HOOKS.push(fn); };
 function wall(b, c, app) {
   const x = dx(c);
   b.append(el('p', 'muted', 'Uran parhaat seinät. Jokainen hyväksytty maalauskeikka pääsee tänne, jos se on kahdentoista parhaan joukossa. Täydet kuvat löytyvät galleriasta.'));
@@ -151,19 +156,20 @@ function wall(b, c, app) {
   x.wall.forEach((p, i) => {
     const f = el('figure', 'urad-piece'); f.style.setProperty('--r', `${((i * 37) % 7) - 3}deg`); f.style.animationDelay = `${i * 50}ms`;
     const img = el('img'); img.src = p.thumb; img.alt = p.title; img.loading = 'lazy';
-    const cap = el('figcaption'); cap.append(el('b', '', p.title), el('small', '', `${num(p.score, 1)} · ${DISTRICT_BY_ID[p.district]?.name || ''} · ${day(p.t)}`));
+    const cap = el('figcaption'); cap.append(el('b', '', p.title), el('small', '', `${toHundred(p.score)}/100 · ${DISTRICT_BY_ID[p.district]?.name || ''} · ${day(p.t)}`));
     f.append(el('i', 'urad-pin'), img, cap);
     if (i === 0) f.classList.add('best');
     if (p.workId && gallery.available) { f.classList.add('link'); f.title = 'Avaa iso kuva'; f.onclick = () => bigView(p); }
     w.append(f);
   });
   b.append(w);
+  for (const f of WALL_HOOKS) { try { f(b, c, app); } catch (e) { console.error('oma seinä', e); } }
 }
 async function bigView(p) {
   let url = p.thumb;
   try { const wk = await gallery.get(p.workId); if (wk?.png) url = URL.createObjectURL(wk.png); else if (wk?.thumb) url = wk.thumb; } catch { /* thumb */ }
   const d = dialog('wide urad-big'); const img = el('img'); img.src = url; img.alt = p.title;
-  const ok = el('button', 'btn accent', 'Sulje'); ok.onclick = () => d.close();
-  const row = el('div', 'row end'); row.append(el('span', 'muted', `${p.title} · ${num(p.score, 1)}`), ok);
+  const ok = el('button', 'btn accent', 'Takaisin'); ok.onclick = () => d.close();
+  const row = el('div', 'row end'); row.append(el('span', 'muted', `${p.title} · ${toHundred(p.score)}/100`), ok);
   d.append(img, row); d.addEventListener('close', () => { if (url.startsWith('blob:')) URL.revokeObjectURL(url); d.remove(); }, { once: true }); d.showModal();
 }

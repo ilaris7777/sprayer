@@ -1,6 +1,7 @@
 // Career mission type 'jam': the jam mode (js/compete/jam.js) with the mission's
 // wall, writers, time, theme and seed, painted with the hardcore belt.
 // params: { wall, writers: [writer ids, 2–4], limitMin, theme, seed, place, minScore, winBonus: { money, rep } }
+// params.slot: 'vasen' | 'oikea' puts the player on an edge of the wall (default: the middle)
 // Passes when the place is params.place or better, or the jury gives at least params.minScore.
 import { registerMissionType } from '../missions.js';
 import { WRITER_BY_ID } from '../../rivals/writers.js';
@@ -50,7 +51,7 @@ registerMissionType('jam', {
       ctx.done({ score: r.score, ok, verdict: r.verdict, lines, bonusMoney: ok && win ? p.winBonus?.money || 0 : 0, bonusRep: ok && win ? p.winBonus?.rep || 0 : 0, extra: r });
     };
     ctx.ui.hideHub?.();
-    const ok = await app.jamUI.start({ ext: { onEnd }, wall: p.wall || 'buff', lineup: writers, n: writers.length, limit: p.limitMin || 10, theme: p.theme || '', seed: p.seed });
+    const ok = await app.jamUI.start({ ext: { onEnd }, wall: p.wall || 'buff', lineup: writers, n: writers.length, limit: p.limitMin || 10, theme: p.theme || '', seed: p.seed, slotPlace: p.slot });
     if (!ok || !app.jam) return ctx.cancel('Jam ei käynnistynyt');
     ctx.mountBelt();
   },
