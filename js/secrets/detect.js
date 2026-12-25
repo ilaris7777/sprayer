@@ -4,8 +4,10 @@
 //
 //   app.lastMeasure            the last wall that was judged, in the career and outside it. Set before the secrets see the event
 //                              ({ juryVerdict }, { battleDone } on 'app', and 'result' of the same job):
-//                              { kind: 'jury' | 'battle' | 'jam' …, t, verdict, strokes, rect, wall: { w, h }, grid (0.5 cm samples), img, st, surface }
+//                              { kind: 'jury' | 'battle' | 'jam' …, t, verdict, strokes, rect, wall: { w, h, id }, mission (career mission id or null),
+//                                grid (0.5 cm samples), img, st, surface }
 //                              rect = the player's own part of a shared wall in cm, or null. grid, img and st are measured on first use.
+//   jobWall(app, out)          app.lastMeasure when it is the wall of the job that just gave this result ('result' event), else null
 //   M below                    app.lastMeasure, a grid from judging/metrics.js sampleGrid(), or a result of measure() (colours only)
 //   strokes below              app.lastMeasure.strokes or app.slog.active: { kind, cap, color, pts: [[x cm, y cm, t s, dist]] }
 //
@@ -432,12 +434,13 @@ export const isDate = (from, to = from) => { const k = dayKey().slice(5); return
 // ---------- the last wall and the running job ----------
 const job = { run: null, first: null, rect: null, done: false };
 export const firstStrokeAt = () => job.first; // seconds the job had run when the first stroke began (null = nothing painted yet)
+export const jobWall = (app, out) => { const M = app?.lastMeasure; return job.done && M && (!out || M.mission === out.m.id) ? M : null; };
 const myPart = (app) => (app.jam?.me ? { ...app.jam.me } : app.battle ? { x: 0, y: 0, w: 200, h: 200 } : null);
-export function lastWall(app, { kind = 'jury', verdict = null, rect = null } = {}) {
+export function lastWall(app, { kind = 'jury', verdict = null, rect = null, mission = null } = {}) {
   const eng = app.eng, strokes = (app.slog?.active || []).filter((s) => s.pts?.length); let grid = null, M = null;
   const all = () => (M ||= measure(eng, strokes, { surfaceParams: eng.wall?.params }));
   return {
-    kind, t: Date.now(), verdict, strokes, rect, wall: { w: eng.W / eng.ppc, h: eng.H / eng.ppc },
+    kind, t: Date.now(), verdict, strokes, rect, mission, wall: { w: eng.W / eng.ppc, h: eng.H / eng.ppc, id: app.settings?.wall || '' },
     get grid() { return (grid ||= sampleGrid(eng)); }, get img() { return all().img; }, get st() { return all().st; }, get surface() { return all().surface; },
   };
 }
@@ -448,8 +451,8 @@ export function init(app, hub) {
       const run = running();
       if (w.career === 'start' || (run && run !== job.run)) Object.assign(job, { run, first: null, rect: null, done: false });
       if (w.stroke && run) { if (job.first == null) job.first = run.elapsed; job.rect = myPart(app); }
-      if ((w.juryVerdict || (w.battleDone && !w.battleDone.quit)) && app.eng) { app.lastMeasure = lastWall(app, w.battleDone ? { kind: 'battle', verdict: w.battleDone, rect: { x: 0, y: 0, w: 200, h: 200 } } : { verdict: w.juryVerdict }); job.done = true; }
-    } else if (ev === 'result' && !job.done && app.eng && job.first != null && (w.res?.verdict || w.res?.extra)) { app.lastMeasure = lastWall(app, { kind: w.m.type, verdict: w.res.verdict || w.res.extra, rect: job.rect }); job.done = true; } // jams judge without an app event
+      if ((w.juryVerdict || (w.battleDone && !w.battleDone.quit)) && app.eng) { app.lastMeasure = lastWall(app, { mission: run?.m.id || null, ...(w.battleDone ? { kind: 'battle', verdict: w.battleDone, rect: { x: 0, y: 0, w: 200, h: 200 } } : { verdict: w.juryVerdict }) }); if (run) job.done = true; }
+    } else if (ev === 'result' && !job.done && app.eng && job.first != null && (w.res?.verdict || w.res?.extra)) { app.lastMeasure = lastWall(app, { kind: w.m.type, verdict: w.res.verdict || w.res.extra, rect: job.rect, mission: w.m.id }); job.done = true; } // jams judge without an app event
   });
   initStories(app, hub);
 }
