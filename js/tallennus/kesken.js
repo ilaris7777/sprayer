@@ -4,6 +4,8 @@ import { SURFACE_BY_ID } from '../surfaces/index.js';
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const when = (t) => { const d = new Date(t), hm = `klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === new Date().toDateString() ? `tänään ${hm}` : `${d.getDate()}.${d.getMonth() + 1}. ${hm}`; };
 
+const SHOWN = 4; // the newest ones; the rest behind a button
+
 export function wallCards(app, actions, wall, grid) {
   const cur = wall.current, now = app.stats?.strokes && cur ? wall.list.find((w) => w.id === cur) : null;
   const cards = [now, ...wall.others()].filter(Boolean).map((w) => {
@@ -21,5 +23,10 @@ export function wallCards(app, actions, wall, grid) {
     }
     card.append(pv, meta); return card;
   });
-  grid.prepend(...cards);
+  const more = cards.slice(SHOWN);
+  if (more.length) {
+    const b = el('button', 'btn ghost', `Näytä vanhemmat keskeneräiset (${more.length})`); b.style.gridColumn = '1 / -1'; b.style.justifySelf = 'start';
+    b.onclick = () => { b.replaceWith(...more); more[0].querySelector('.pv').focus(); };
+    grid.prepend(...cards.slice(0, SHOWN), b);
+  } else grid.prepend(...cards);
 }

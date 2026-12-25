@@ -32,9 +32,9 @@ test('an ordinary save goes to localStorage as before and old saves still load',
 test('a full localStorage: caches go first, then the value moves to IndexedDB and the next start has it', async () => {
   wipe();
   let r = await reload(); r.hear();
-  ls.setItem('sprayer6500:lthumb:3:x:', 'x'.repeat(3000)); ls.limit = ls.used + 20;
+  ls.setItem('sprayer6500:lthumb:3:x:', JSON.stringify({ v: 1, data: 'x'.repeat(3000) })); ls.limit = ls.used + 20;
   assert.equal(r.S.save('career', 1, all(career('KIVI', { money: 77 }))), true, 'the picture cache made room');
-  assert.equal(ls.getItem('sprayer6500:lthumb:3:x:'), null); assert.deepEqual(r.heard, []);
+  assert.equal(ls.getItem('sprayer6500:lthumb:3:x:'), null); assert.deepEqual(r.heard, []); await settle(); assert.equal(idb.value('thumbs', 'lthumb:3:x:').length, 3000, 'the picture moved');
 
   ls.limit = ls.used + 5; // now nothing of our own is left to clear
   const big = all(career('KIVI', { money: 500, notes: Array(50).fill('muisto') }));

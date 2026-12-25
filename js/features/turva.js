@@ -36,7 +36,7 @@ export default {
       cards: (grid) => wallCards(app, actions, wall, grid),
       get waiting() { return !mode() && (wall.resumed || wall.others().length > 0); }, // an unfinished wall to go on with
       // the words of "Vaihda seinä?" when the wall is not really lost
-      get keeps() { return wall.works && wall.current && !mode() ? 'Nykyinen maalaus jää keskeneräisiin, ja voit jatkaa sitä kohdasta Maalaa. Neljä viimeisintä säilyy, joten tallenna tärkeä työ galleriaan.' : null; },
+      get keeps() { return wall.works && wall.current && !mode() ? 'Nykyinen maalaus jää keskeneräisiin, ja voit jatkaa sitä kohdasta Maalaa. Valmis työ kannattaa silti tallentaa galleriaan.' : null; },
     };
     setTimeout(() => moveThumbs().catch((e) => console.warn('pikkukuvat', e)), 4000);
     // the menu was up before the walls were read

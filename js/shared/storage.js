@@ -42,10 +42,12 @@ export function onTrouble(fn) { listeners.add(fn); for (const e of early.splice(
 function tell(e) { if (!listeners.size) early.push(e); for (const fn of listeners) { try { fn(e); } catch (x) { console.error(x); } } }
 export const heldKeys = () => [...held.keys()];
 
-// lesson thumbnails of older versions: drawn again when they are needed
+// lesson thumbnails of older versions: they move to the picture store at once (js/tallennus/pikkukuvat.js does it calmly)
 function dropCaches() {
   try {
     const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(CACHES)) old.push(k); }
+    const pics = old.map((k) => { try { return [k.slice(PREFIX.length), JSON.parse(localStorage.getItem(k)).data]; } catch { return null; } }).filter((p) => p && typeof p[1] === 'string');
+    if (pics.length && hasIdb()) tx(['thumbs'], 'readwrite', (s) => { for (const [k, url] of pics) s('thumbs').put(url, k); }).catch(() => {}); // the game can draw them again if this fails
     for (const k of old) localStorage.removeItem(k);
     return old.length > 0;
   } catch { return false; }

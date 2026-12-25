@@ -10,7 +10,6 @@ import { QUALITY, saveSettings } from '../shared/settings.js';
 const AFTER = 2500;   // quiet time before a save
 const LATEST = 20000; // a long session is saved at least this often, between the strokes' frames
 const SLICE = 3;      // ms of reading at a time
-export const KEEP = 4; // unfinished walls that stay
 const ALL = ['walls', 'tiles', 'strokes'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -84,9 +83,8 @@ export function createWallSave(app, view, actions) {
   function saved(me, snap, hash) {
     if (snap.m.meta.rev !== me.rev) { since ||= performance.now(); return; } // a newer save is on its way
     me.hash = hash; me.log = snap.log; me.doubt.clear(); me.stored = works = true;
-    const { stickers, mstates, dripXs, ...row } = snap.m.meta; list = [row, ...list.filter((w) => w.id !== me.id)]; tidy(); subs.forEach((f) => f());
+    const { stickers, mstates, dripXs, ...row } = snap.m.meta; list = [row, ...list.filter((w) => w.id !== me.id)]; subs.forEach((f) => f());
   }
-  function tidy() { for (const w of list.splice(KEEP)) ask({ op: 'remove', id: w.id }).catch(() => {}); }
   function failed(e) {
     works = false; console.warn('keskeneräinen seinä', e);
     if (!trouble) { trouble = true; app.toast('Selaimessa ei ole tilaa keskeneräiselle seinälle. Tallenna työ galleriaan tai PNG:nä, niin se säilyy.', 7000); }
@@ -180,7 +178,7 @@ export function createWallSave(app, view, actions) {
     } catch (e) { console.warn('keskeneräinen seinä', e); } finally { app.settings.quality = keep; }
     free(); app.toast('Seinää ei saatu auki'); return false;
   }
-  // the player throws an unfinished wall away
+  // the player throws an unfinished wall away. The game itself only drops a wall that was undone back to bare; when the room runs out, the player is told.
   async function remove(id) { list = list.filter((w) => w.id !== id); if (c?.id === id) { c = null; since = 0; release?.(); release = null; } await ask({ op: 'remove', id }); subs.forEach((f) => f()); }
 
   return {
