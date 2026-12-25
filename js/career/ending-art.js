@@ -22,16 +22,25 @@ function styled(word, box, style, { shift = 0, seed = 1, skill = 0.97 } = {}) {
   const p = planFor({ id: 'loppu', tag: word, styles: [style], skill, shift }, { half: { x: box.x - 8, y: box.y - 10, w: box.w + 16, h: box.h + 20 }, limitS: 1e6, seed, word });
   return { strokes: p.strokes, cans: p.cans };
 }
+// the letter I is only a line: it needs air on both sides or it drowns in its neighbours
+function airy(L, h) {
+  let dx = 0;
+  L.letters.forEach((l, i) => {
+    if (i && (l.ch === 'I' || L.letters[i - 1].ch === 'I')) dx += h * 0.13;
+    if (dx) { l.strokes = l.strokes.map((q) => q.map(([x, y]) => [x + dx, y])); l.x0 += dx; l.x1 += dx; }
+  });
+  return { ...L, strokes: L.letters.flatMap((l) => l.strokes), w: L.w + dx };
+}
 // solid letters of our own: shadow, fill that fades into a second colour, outline, shines. Ä and Ö keep their dots.
 export function letterPlan(word, box, { fill = 'c102', fade = null, line = 'g0', shade = null, shine = 'g7', weight = 0.27, slant = 0, gap = 1, sx = 1, drop = 0.075, edge = 0.03, haze = null, shines = 1 } = {}) {
   const chars = [...word.toUpperCase()], plain = chars.map((c) => ({ Ö: 'O', Ä: 'A', Å: 'A' }[c] || c)).join('');
   const dotsAt = chars.map((c) => c === 'Ö' || c === 'Ä'), top = dotsAt.some(Boolean) ? 0.2 : 0;
   // height so that the word fits the box, room for the dots above
-  const trial = layoutWord(plain, { h: 10, gap, slant: Math.abs(slant), sx }), pad = weight;
+  const trial = airy(layoutWord(plain, { h: 10, gap, slant: Math.abs(slant), sx }), 10), pad = weight;
   const h = Math.min((box.h) / (1 + top + pad), box.w / (trial.w / 10 + pad)), T = h * weight;
-  const L0 = layoutWord(plain, { h, gap, slant, sx });
+  const L0 = airy(layoutWord(plain, { h, gap, slant, sx }), h);
   const xs = L0.strokes.flat().map((p) => p[0]), minX = Math.min(...xs), maxX = Math.max(...xs);
-  const L = layoutWord(plain, { h, gap, slant, sx, x: box.x + (box.w - (maxX - minX)) / 2 - minX, y: box.y + T / 2 + top * h + (box.h - h * (1 + top + pad)) / 2 });
+  const L = airy(layoutWord(plain, { h, gap, slant, sx, x: box.x + (box.w - (maxX - minX)) / 2 - minX, y: box.y + T / 2 + top * h + (box.h - h * (1 + top + pad)) / 2 }), h);
   const parts = L.letters.map((l, i) => {
     const s = Sh.stroke(l.strokes, T, 'square', 'miter'); if (!dotsAt[i]) return s;
     const mx = (l.x0 + l.x1) / 2 + 10 * slant * h / 10, y = Math.min(...l.strokes.flat().map((p) => p[1])) - T / 2 - h * 0.13;
@@ -51,8 +60,11 @@ export function letterPlan(word, box, { fill = 'c102', fade = null, line = 'g0',
     const y0 = box.y + box.h * 0.52, low = rasterize(Sh.minus(S, Sh.rect(reg.x, reg.y, reg.w, y0 - reg.y)), reg, ppc);
     for (const p of hatch(low, step)) strokes.push(st(3, p, 'superfat', 14 + Math.max(0, 14 - (p[0][1] - y0) * 0.6), 62));
   }
-  const O = rasterize(Sh.grow(S, h * edge / 2), reg, ppc);
-  for (const p of contours(O)) strokes.push(st(1, p, h > 60 ? 'nyfat' : 'pocket', h > 60 ? 8 : 6, 42));
+  // every letter gets its own line, the letter before lies on top of the next one
+  parts.forEach((part, i) => {
+    const O = rasterize(Sh.grow(i ? Sh.minus(part, Sh.grow(parts[i - 1], h * edge * 0.8)) : part, h * edge / 2), reg, ppc);
+    for (const p of contours(O)) strokes.push(st(1, p, h > 60 ? 'nyfat' : 'pocket', h > 60 ? 8 : 6, 42));
+  });
   if (shine && shines) for (const l of L.letters) {
     const a = l.strokes[0][0], b = l.strokes[0][1] || a, len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.min(1, h * 0.16 / len), o = -T * 0.24;
     strokes.push(st(4, [[a[0] + o, a[1] + o], [a[0] + o + (b[0] - a[0]) * u, a[1] + o + (b[1] - a[1]) * u]], 'skinny', 5, 30));
@@ -89,14 +101,14 @@ export const ART = {
       [letterPlan('TUISKU', at(0, 1), { fill: 'c113', fade: 'c118', line: 'g0', shade: 'g7', weight: 0.26, gap: 1.3, slant: 0.1 }), letterPlan('PÖLY', at(2, 0), { fill: 'c138', fade: 'c142', line: 'c140', shade: 'g0', weight: 0.3, gap: 1.4, slant: -0.05 })],
     ] };
   },
-  // a mural with the name of the city: sky, sun, sea, letters
+  // a mural with the name of the city: sky, sea, letters, and a sun with somebody's window in the middle of it
   muraali: () => {
-    const all = { x: -4, y: -4, w: 408, h: 208 }, sun = Sh.circle(322, 74, 46), wave = (y, a) => Sh.poly([...Array.from({ length: 28 }, (_, i) => [i * 15 - 2, y + Math.sin(i * 0.9 + a) * 5]), [408, 206], [-4, 206]]);
+    const all = { x: -4, y: -4, w: 408, h: 208 }, sun = Sh.circle(292, 58, 48), wave = (y, a) => Sh.poly([...Array.from({ length: 28 }, (_, i) => [i * 15 - 2, y + Math.sin(i * 0.9 + a) * 5]), [408, 206], [-4, 206]]);
     const area = (shape, color, step, dist) => ({ strokes: hatch(rasterize(shape, all, 1), step).map((p) => st(0, p, 'superfat', dist, 120)), cans: [can(color)] });
-    return { wall: 'render', seed: 31, w: 400, hands: [[
+    return { wall: 'render', seed: 21, w: 400, hands: [[
       area(Sh.rect(-4, -4, 408, 208), 'c125', 5.5, 26), area(sun, 'c102', 4, 16), area(wave(136, 0), 'c126', 5, 18), area(wave(164, 2), 'c128', 5, 18),
-      letterPlan('KIVI', { x: 34, y: 18, w: 220, h: 72 }, { fill: 'g7', line: 'c128', shade: 'c128', weight: 0.25, gap: 3.2, shines: 0 }),
-      letterPlan('SATAMA', { x: 30, y: 96, w: 340, h: 80 }, { fill: 'g7', fade: 'c102', line: 'c128', shade: 'c128', weight: 0.25, gap: 1.7, shines: 0 }),
+      letterPlan('KIVI', { x: 26, y: 16, w: 210, h: 74 }, { fill: 'g7', line: 'c128', shade: 'c128', weight: 0.26, gap: 2.4, shines: 0 }),
+      letterPlan('SATAMA', { x: 26, y: 98, w: 346, h: 82 }, { fill: 'g7', fade: 'c102', line: 'c128', shade: 'c128', weight: 0.26, gap: 2.1, shines: 0 }),
       tag('K', { x: 364, y: 183, w: 9, h: 7 }, 'g7', { cap: 'skinny', slant: 0.1 }),
     ]] };
   },
@@ -113,7 +125,7 @@ export const ART = {
   // everybody who paints on Mondays
   tunneli: (c) => ({ wall: 'underpass', seed: 9, w: 400, hands: [
     [letterPlan('UTU', { x: 26, y: 24, w: 96, h: 56 }, { fill: 'g5', fade: 'g7', line: 'g0', weight: 0.34, gap: 1.3 }), letterPlan(wordOf(c, 5), { x: 116, y: 48, w: 172, h: 100 }, { fill: 'c102', fade: 'c110', line: 'g0', shade: 'g0', haze: 'g7', weight: 0.28, gap: 1.5, slant: 0.05 })],
-    [letterPlan('KISU', { x: 24, y: 96, w: 104, h: 62 }, { fill: 'c114', fade: 'c113', line: 'g0', shade: 'c118', weight: 0.36, gap: 1.4 }), tag('NAPI', { x: 150, y: 158, w: 66, h: 24 }, 'c106', { cap: 'pocket' }), tag('ROST', { x: 236, y: 160, w: 66, h: 22 }, 'g0')],
+    [letterPlan('KISU', { x: 22, y: 96, w: 106, h: 62 }, { fill: 'c114', fade: 'c113', line: 'g0', shade: 'c118', weight: 0.27, gap: 1.8 }), tag('NAPI', { x: 150, y: 158, w: 66, h: 24 }, 'c106', { cap: 'pocket' }), tag('ROST', { x: 236, y: 160, w: 66, h: 22 }, 'g0')],
     [letterPlan('HALA', { x: 282, y: 26, w: 96, h: 58 }, { ...COLD, weight: 0.3, gap: 1.6 }), letterPlan('MYRS', { x: 278, y: 100, w: 100, h: 56 }, { fill: 'c118', fade: 'c122', line: 'g7', shade: 'g0', weight: 0.25, gap: 1.6, slant: 0.14 }), tag('UTU', { x: 146, y: 20, w: 60, h: 22 }, 'g0')],
   ] }),
   kaksi: (c) => ({ wall: 'tower', seed: 33, w: 400, hands: [
