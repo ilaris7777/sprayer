@@ -13,5 +13,6 @@ import opastus from './opastus.js';
 import viimeistely from './viimeistely.js';
 import writerit from './writerit.js';
 import seinat from './seinat.js';
+import turva from './turva.js';
 
-export const FEATURES = [jam, turnaus, paivan, ura, blackbook, aikakuvaus, glcomp, saavutukset, opastus, viimeistely, writerit, seinat];
+export const FEATURES = [jam, turnaus, paivan, ura, blackbook, aikakuvaus, glcomp, saavutukset, opastus, viimeistely, writerit, seinat, turva];

@@ -12,6 +12,7 @@ import { noteCareer, startsSession, brokenCareer, restoreCareer } from '../talle
 
 const PREFIX = 'sprayer6500:', MARK = `${PREFIX}varalla`, CAREER = 'career', CACHES = `${PREFIX}lthumb:`;
 const held = new Map(); // key → the newest text, while localStorage does not take it
+const fresh = new Set(); // keys saved since this start: nothing older may replace them
 
 const read = (key) => { try { return localStorage.getItem(PREFIX + key); } catch { return null; } };
 const write = (key, text) => { try { localStorage.setItem(PREFIX + key, text); return true; } catch { return false; } };
@@ -28,6 +29,7 @@ export function load(key, version, fallback, migrate = {}) {
 export function save(key, version, data) {
   let text; try { text = JSON.stringify({ v: version, data }); } catch { return false; }
   const before = key === CAREER && startsSession() ? held.get(key) ?? read(key) : null;
+  fresh.add(key);
   let ok = write(key, text) || (dropCaches() && write(key, text));
   if (ok) { if (held.has(key)) release(key); } else ok = hold(key, text);
   if (key === CAREER) noteCareer(version, data, before);
@@ -65,7 +67,7 @@ function hold(key, text) {
 function release(key) { held.delete(key); writeMark(heldKeys()); del('kv', `ls:${key}`).catch(() => {}); }
 
 // ---------- start ----------
-// names: the marked keys; null = the mark could not even be written, so everything in the safe place counts
+// names: the marked keys; null = there is no mark (first start, or it could not be written), so everything in the safe place counts
 async function bringBack(names) {
   const got = await tx(['kv'], 'readonly', (s) => {
     const out = new Map(), rq = s('kv').openCursor(IDBKeyRange.bound('ls:', 'ls:\uffff'));
@@ -73,26 +75,26 @@ async function bringBack(names) {
     return out;
   });
   for (const [key, text] of got) {
-    if (typeof text !== 'string' || (names && !names.includes(key))) continue;
+    if (typeof text !== 'string' || (names && !names.includes(key)) || fresh.has(key)) continue;
     held.set(key, text);
     if (write(key, text)) release(key); // there is room again
   }
+  if (!names) writeMark(heldKeys());
 }
 async function mendCareer() {
   const text = held.get(CAREER) ?? read(CAREER); if (!brokenCareer(text)) return;
-  await put('kv', 'rikki:career', { t: Date.now(), text }); // the broken text is kept too, for a repair by hand
-  const r = await restoreCareer(text); if (!r) return tell({ kind: 'rikki' });
+  await put('kv', 'rikki:career', { t: Date.now(), text }).catch(() => {}); // the broken text is kept too, for a repair by hand
+  const r = await restoreCareer(text); if (fresh.has(CAREER)) return; // the game went on without waiting: its own save counts
+  if (!r) return tell({ kind: 'rikki' });
   const fixed = JSON.stringify({ v: r.v, data: r.data });
   if (write(CAREER, fixed)) { if (held.has(CAREER)) release(CAREER); } else hold(CAREER, fixed);
   tell({ kind: 'palautettu', restored: r.restored });
 }
 // Almost every start skips this. The others wait for IndexedDB, because the first load() comes right after.
-const inPage = typeof WorkerGlobalScope === 'undefined'; // workers have no localStorage and need none of this
-const mark = inPage ? readMark() : [], roomy = !!mark || writeMark([]);
-if (inPage && hasIdb()) {
-  const jobs = [];
-  if (mark?.length || !roomy) jobs.push(() => bringBack(mark?.length ? mark : null));
-  if (brokenCareer(read(CAREER)) || jobs.length) jobs.push(mendCareer);
+if (typeof WorkerGlobalScope === 'undefined' && hasIdb()) { // workers have no localStorage and need none of this
+  const mark = readMark(), jobs = [];
+  if (!mark || mark.length) jobs.push(() => bringBack(mark));
+  if (jobs.length || brokenCareer(read(CAREER))) jobs.push(mendCareer);
   if (jobs.length) {
     const run = (async () => { for (const j of jobs) { try { await j(); } catch (e) { console.warn('tallennus', e); } } })();
     await Promise.race([run, new Promise((r) => { setTimeout(r, 6000).unref?.(); })]);

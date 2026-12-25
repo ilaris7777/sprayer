@@ -49,15 +49,15 @@ const actions = {
     const d = new Date(), p = (n) => String(n).padStart(2, '0');
     await actions.saveBlob(blob, `sprayer6500-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.png`);
   },
-  async saveBlob(blob, filename) {
+  async saveBlob(blob, filename, done = 'Kuva tallennettu') {
     if (downloads) {
-      try { await downloads.save({ filename, data: blob }); app.toast('Kuva tallennettu'); } catch { app.toast('Tallennus peruttiin'); }
+      try { await downloads.save({ filename, data: blob }); app.toast(done); } catch { app.toast('Tallennus peruttiin'); }
       return;
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    app.toast(`Kuva tallennettu: ${filename}`);
+    app.toast(`${done}: ${filename}`);
   },
   saveWork: () => menu.openSave(),
   showMenu: () => menu.showMenu(),
