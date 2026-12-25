@@ -30,7 +30,7 @@ async function scenes() { while (await vis('.ura-scene[open]')) { await page.loc
 await scenes();
 for (const id of list.split(',').filter(Boolean)) {
   const e0 = errors.length;
-  const type = await page.evaluate((id) => { const u = window.__app.ura, m = u.missions.MISSION_BY_ID[id]; if (!m) return null; const r = [m.route].flat()[0]; if (r) u.debug.route(r); m.requires = {}; for (const k of ['show', 'route', 'trial', 'cooldown']) delete m[k]; u.career.d.missions[id] = undefined; delete u.career.d.missions[id]; u.career.d.picks[id] = undefined; if (!window.__app.ura.hub.visible) window.__app.ura.open(); return m.type; }, id);
+  const type = await page.evaluate((id) => { const u = window.__app.ura, m = u.missions.MISSION_BY_ID[id]; if (!m) return null; const r = [m.route].flat()[0]; if (r) u.debug.route(r); m.requires = {}; for (const k of ['show', 'route', 'trial', 'cooldown', 'rivalOf']) delete m[k]; u.career.d.missions[id] = undefined; delete u.career.d.missions[id]; u.career.d.picks[id] = undefined; if (!window.__app.ura.hub.visible) window.__app.ura.open(); return m.type; }, id);
   if (!type) { say(false, id, 'no such mission'); continue; }
   await page.waitForTimeout(250); await scenes();
   await page.evaluate((id) => { window.__app.ura.hub.openMission(id); }, id);
