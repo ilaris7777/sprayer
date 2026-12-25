@@ -90,9 +90,10 @@ function grainTile() {
   return c;
 }
 
-// Draws the composited wall, mask handles, previews and the spray HUD on two canvases:
+// Draws the composited wall, mask handles, previews and the spray HUD on three canvases:
 //  - #view, the wall layer: wall, shadow, feature pictures on the wall (extDraw) and lesson guides
-//  - #viewTop, the top layer: reticle, mask handles, snap marks, peels, battle and jam marks, virtual hands
+//  - #viewTop, the top layer: mask handles, snap marks, peels, battle and jam marks, virtual hands (hidden while empty)
+//  - #viewAim, a small one that follows the cursor: the spray reticle and its gauge, so aiming never costs a full screen
 // A layer is drawn only when something on it changed. Paint, the zoom, the lesson, the cursor and the tools are noticed
 // by themselves; anything else that changes the picture calls view.invalidate(). As a safety net the wall is
 // drawn at least once a second and the top layer twice.
@@ -102,6 +103,9 @@ export class View {
     this.top = document.createElement('canvas'); this.top.id = 'viewTop'; this.top.setAttribute('aria-hidden', 'true');
     this.top.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
     canvas.after(this.top); this.octx = this.top.getContext('2d');
+    this.aim = document.createElement('canvas'); this.aim.id = 'viewAim'; this.aim.setAttribute('aria-hidden', 'true');
+    this.aim.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;visibility:hidden';
+    this.top.after(this.aim); this.actx = this.aim.getContext('2d'); this.aimOn = false; this.topInk = true; this.aimX = this.aimY = -1;
     this.mini = mini; this.mctx = mini.getContext('2d');
     this._comp = null; this.cctx = null; this.img = null;
     this.cssW = 1; this.cssH = 1; this.k = 1;
@@ -156,6 +160,7 @@ export class View {
     this.k = k;
     const w = Math.round(this.cssW * k), h = Math.round(this.cssH * k);
     for (const c of [this.cv, this.top]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } // setting the size also wipes the canvas
+    this.aimX = this.aimY = -1;
     this.invalidate();
   }
   fitScale() { const { W, H } = this.app.eng; return Math.min((this.cssW - 40) / W, (this.cssH - 40) / H); }
@@ -381,14 +386,35 @@ export class View {
     if (r > l) { ctx.drawImage(sh, C, 0, 1, EDGE, l, y0 - EDGE, r - l, EDGE); ctx.drawImage(sh, C, S - EDGE, 1, EDGE, l, y1, r - l, EDGE); }
     if (b > t) { ctx.drawImage(sh, 0, C, EDGE, 1, x0 - EDGE, t, EDGE, b - t); ctx.drawImage(sh, S - EDGE, C, EDGE, 1, x1, t, EDGE, b - t); }
   }
-  // the top layer: everything that follows the hand or moves by itself
+  // the top layer: everything that moves by itself or belongs to a tool; the spray reticle has its own small canvas
   drawTop(now) {
-    const app = this.app, ctx = this.octx, v = app.view, k = this.k;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.top.width, this.top.height); ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (app.lesson?.view) this.drawLessonHand(ctx, v, app.eng.ppc * v.s);
-    this.drawBattle(ctx);
-    this.drawMaskUI(ctx, now);
-    this.drawPeels(ctx, now);
+    const app = this.app, ctx = this.octx, v = app.view, k = this.k, t = app.tool;
+    const used = !(t === 'spray' || t === 'hand' || t === 'pick') || !!(app.demo || app.battle || app.jam || app.drag || app.peels.length) || this.drawBattle !== this.battle0;
+    if (used || this.topInk) { // once more after the last mark, to wipe it
+      if (used !== this.topInk) this.top.style.visibility = used ? '' : 'hidden';
+      this.topInk = used;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.top.width, this.top.height); ctx.setTransform(k, 0, 0, k, 0, 0);
+      if (app.lesson?.view) this.drawLessonHand(ctx, v, app.eng.ppc * v.s);
+      this.drawBattle(ctx);
+      this.drawMaskUI(ctx, now);
+      this.drawPeels(ctx, now);
+      if (t !== 'spray') this.drawHud(ctx, now);
+    }
+    this.drawAim(now);
+  }
+  drawAim(now) {
+    const app = this.app, c = app.cursor, k = this.k, on = c.inside && app.tool === 'spray', el = this.aim, ctx = this.actx;
+    if (on !== this.aimOn) { this.aimOn = on; el.style.visibility = on ? '' : 'hidden'; }
+    if (!on) return;
+    // room for everything drawHud draws around the cursor: the mist (3.2 R), the band after a change (3.5 R), gauge, its text and the warning
+    const R = capWidth(app.cap, app.dist) / 2 * app.eng.ppc * app.view.s, B = Math.max(80, R * 3.5 + 24), right = Math.max(B, Math.max(R, 8) + 190);
+    const W = this.cv.width, H = this.cv.height, w = Math.min(W, Math.ceil((B + right) * k / 64) * 64), h = Math.min(H, Math.ceil(B * 2 * k / 64) * 64);
+    if (el.width < w || el.height < h || el.width > w + 256 || el.height > h + 256 || this.aimK !== k) {
+      el.width = w; el.height = h; this.aimK = k; el.style.width = w / k + 'px'; el.style.height = h / k + 'px'; // also wipes it
+    } else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, el.width, el.height); }
+    const X = Math.max(0, Math.min(W - el.width, Math.floor((c.sx - B) * k))), Y = Math.max(0, Math.min(H - el.height, Math.floor((c.sy - B) * k)));
+    if (X !== this.aimX || Y !== this.aimY) { this.aimX = X; this.aimY = Y; el.style.transform = `translate(${X / k}px,${Y / k}px)`; }
+    ctx.setTransform(k, 0, 0, k, -X, -Y);
     this.drawHud(ctx, now);
   }
 
@@ -649,7 +675,7 @@ export class View {
     if (g < 700) {
       ctx.globalAlpha = 0.35 * (1 - g / 700);
       ctx.fillStyle = app.colorOf(app.can).hex;
-      if (app.cap.shape === 'flat') { ctx.translate(x, y); ctx.rotate(app.angle); ctx.fillRect(-R * 3, -R * app.cap.aspect, R * 6, R * 2 * app.cap.aspect); ctx.setTransform(this.k, 0, 0, this.k, 0, 0); }
+      if (app.cap.shape === 'flat') { ctx.translate(x, y); ctx.rotate(app.angle); ctx.fillRect(-R * 3, -R * app.cap.aspect, R * 6, R * 2 * app.cap.aspect); ctx.rotate(-app.angle); ctx.translate(-x, -y); }
       else ctx.fillRect(x - R * 3.5, y - R, R * 7, R * 2);
       ctx.globalAlpha = 1;
     }

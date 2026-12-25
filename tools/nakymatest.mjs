@@ -13,12 +13,12 @@ const ev = (f, a) => p.evaluate(f, a), wait = (ms) => p.waitForTimeout(ms);
 const fresh = async (name, ms = 350) => {
   await wait(ms);
   const r = await ev(() => {
-    const V = window.__app.viewer, get = () => [V.ctx, V.octx].map((c) => c.getImageData(0, 0, V.cv.width, V.cv.height).data), A = get(), st = { ...V.stats };
-    V.invalidate(); V.lastT = 0; V.draw(performance.now()); const B = get(), d = [0, 0]; let blank = true;
-    for (let l = 0; l < 2; l++) for (let i = 0; i < A[l].length; i += 4) { const a = A[l][i + 3], q = B[l][i + 3]; if (q) blank = false; if (Math.abs(a - q) > 10 || (a > 10 && (Math.abs(A[l][i] - B[l][i]) > 10 || Math.abs(A[l][i + 1] - B[l][i + 1]) > 10 || Math.abs(A[l][i + 2] - B[l][i + 2]) > 10))) d[l]++; }
+    const V = window.__app.viewer, get = () => [V.ctx, V.octx, V.actx].map((c) => c.getImageData(0, 0, c.canvas.width, c.canvas.height).data), place = () => [V.aim.style.visibility, V.aim.style.transform, V.aim.width, V.aim.height, V.top.style.visibility].join(), A = get(), pa = place(), st = { ...V.stats };
+    V.invalidate(); V.lastT = 0; V.draw(performance.now()); const B = get(), d = [0, 0, place() === pa ? 0 : 9999]; let blank = true;
+    for (let l = 0; l < 3; l++) if (l === 2 && (A[l].length !== B[l].length || V.aim.style.visibility === 'hidden')) continue; else for (let i = 0; i < A[l].length; i += 4) { const a = A[l][i + 3], q = B[l][i + 3]; if (q) blank = false; if (Math.abs(a - q) > 10 || (a > 10 && (Math.abs(A[l][i] - B[l][i]) > 10 || Math.abs(A[l][i + 1] - B[l][i + 1]) > 10 || Math.abs(A[l][i + 2] - B[l][i + 2]) > 10))) d[l]++; }
     return { d, blank, drew: V.stats.wall > st.wall };
   });
-  ok(r.d[0] < 6 && r.d[1] < 6 && !r.blank && r.drew, name, r.d[0] + r.d[1] ? `wall ${r.d[0]} px, top ${r.d[1]} px old` : '');
+  ok(r.d[0] < 6 && r.d[1] < 6 && r.d[2] < 6 && !r.blank && r.drew, name, r.d[0] + r.d[1] + r.d[2] ? `wall ${r.d[0]} px, top ${r.d[1]} px, reticle ${r.d[2]} px old` : '');
 };
 const quiet = async (name, ms = 1500, top = 0) => { await wait(900); const a = await ev(() => ({ ...window.__app.viewer.stats })); await wait(ms); const c = await ev(() => ({ ...window.__app.viewer.stats })); ok(c.wall === a.wall && c.part === a.part && c.over - a.over <= top, name, JSON.stringify({ wall: c.wall - a.wall, part: c.part - a.part, top: c.over - a.over })); };
 await p.goto(`http://127.0.0.1:${port}/index.html?studio`);
@@ -30,6 +30,21 @@ const drag = async (x0, y0, x1, y1, steps = 12) => { await at(x0, y0); await p.m
 
 await at(0, 0); await fresh('reticle after the cursor moved');
 await quiet('an idle studio draws nothing');
+{ // nothing of the reticle is cut by its small canvas: the same drawing on a full-size canvas has the same pixels
+  const cut = await ev(async () => {
+    const a = window.__app, V = a.viewer, bad = [], c = document.createElement('canvas'), keep = { s: a.view.s, d: a.dist, sx: a.cursor.sx, sy: a.cursor.sy };
+    for (const cap of ['skinny', 'superfat', 'astrofat', 'calli']) for (const z of [0.5, 4, 8]) for (const dist of [4, 22, 58]) for (const tilt of [0, 55]) for (const [ux, uy] of [[0.5, 0.5], [0.02, 0.03], [0.98, 0.97]]) {
+      a.can.capId = cap; a.view.s = z; a.dist = a.distTarget = dist; a.tiltDeg = tilt; a.tiltDir = 2; a.distLocked = true; a.can.clogged = true; a.cursor.sx = V.cssW * ux; a.cursor.sy = V.cssH * uy; const now = performance.now(); a.ghostT = now - 100;
+      V.drawAim(now); c.width = V.cv.width; c.height = V.cv.height; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(V.k, 0, 0, V.k, 0, 0); V.drawHud(g, now);
+      const A = V.actx.getImageData(0, 0, V.aim.width, V.aim.height).data; g.setTransform(1, 0, 0, 1, 0, 0);
+      let sa = 0, sb = 0; const B = g.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < A.length; i += 4) sa += A[i]; for (let i = 3; i < B.length; i += 4) sb += B[i];
+      if (Math.abs(sa - sb) > sb * 0.002 + 400) bad.push(`${cap} ${z}x ${dist} cm ${tilt}° ${Math.round(sa / sb * 1000) / 10} %`);
+    }
+    a.can.clogged = false; a.distLocked = false; a.tiltDeg = 0; a.view.s = keep.s; a.dist = a.distTarget = keep.d; a.cursor.sx = keep.sx; a.cursor.sy = keep.sy; V.invalidate();
+    return bad;
+  });
+  ok(!cut.length, 'the reticle fits its small canvas at every cap, zoom, distance and tilt', cut.slice(0, 4).join(' | '));
+}
 await at(120, 40); await fresh('reticle follows');
 await key('e'); await fresh('next cap', 900);
 await p.mouse.wheel(0, 400); await fresh('distance by wheel', 1200);
