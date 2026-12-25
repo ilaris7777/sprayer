@@ -112,7 +112,7 @@ const CHECKS = {
     let ok = 0, n = 0;
     for (const g of ck.guide.map((p) => [p])) {
       const mA = ck.byColor ? 0 : 45, a = measureLines(C, ctx.L, g, ck.color, 1.5, 4, 0.05, 0.3, mA), b = measureLines(C, ctx.L, g, ck.color, 1.5, 4, 0.7, 0.95, mA);
-      n++; if (a.n && b.n && (ck.reverse ? b.mean > a.mean * 1.45 : a.mean > b.mean * 1.45)) ok++;
+      n++; if (a.n && b.n && (ck.reverse ? b.med > a.med * 1.45 : a.med > b.med * 1.45)) ok++; // the median: a crossing stroke does not count as width
     }
     const hint = ck.reverse ? ' – aloita läheltä ja nopeasti, vie purkki kauas (S) ja hidasta' : ' – aloita kaukaa ja tuo purkki lähelle samalla kun kiihdytät';
     return { s: ok / Math.max(1, n), msg: `${ck.reverse ? 'Käänteinen flare' : 'Flare'} onnistui ${ok}/${n} vedossa${ok < n ? hint : ''}` };
@@ -323,7 +323,7 @@ export function measureLines(C, L, guide, color, target, search, from = 0, to = 
   if (!n) return { n: 0, gaps: 1 };
   const mean = ws.reduce((a, b) => a + b) / n;
   const sd = Math.sqrt(ws.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
-  return { n, mean, cv: sd / mean, gaps: gaps / total, off: offs.reduce((a, b) => a + b) / n };
+  return { n, mean, med: ws.slice().sort((a, b) => a - b)[n >> 1], cv: sd / mean, gaps: gaps / total, off: offs.reduce((a, b) => a + b) / n };
 }
 
 // ctx: { L, zones (rasters by key), drips, strokes, sprayS, shakeAtFirst, masks, targets }

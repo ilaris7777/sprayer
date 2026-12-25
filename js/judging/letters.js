@@ -26,7 +26,7 @@ function hull(p) { // convex hull of points sorted by y, then x
   return [...half(p), ...half([...p].reverse())];
 }
 // notches and holes of one part: the places inside its convex hull that it leaves empty and that a disc of radius r fits in
-function marksOf(lab, w, c, top, dents) {
+function marksOf(lab, w, c, top, dents, clear) {
   const W = c.x1 - c.x0 + 3, H = c.y1 - c.y0 + 3, P = new Uint8Array(W * H), edge = [];
   for (let y = c.y0; y <= c.y1; y++) { let a = -1, b = -1; for (let x = c.x0; x <= c.x1; x++) if (lab[y * w + x] === c.id) { P[(y - c.y0 + 1) * W + x - c.x0 + 1] = 1; if (a < 0) a = x; b = x; } if (a >= 0) { edge.push([a - c.x0 + 1, y - c.y0 + 1]); if (b > a) edge.push([b - c.x0 + 1, y - c.y0 + 1]); } }
   const hu = hull(edge.sort((p, q) => p[0] - q[0] || p[1] - q[1])), E = new Uint8Array(W * H); let hn = 0;
@@ -47,6 +47,7 @@ function marksOf(lab, w, c, top, dents) {
   const bw = c.x1 - c.x0 + 1, bh = c.y1 - c.y0 + 1, round = bw <= bh * 1.35 && hn < bw * bh * 0.93, pq = open(Math.max(1, Math.round((c.y1 - c.y0 + 1) * 0.022))), q = pq.list.filter((k) => {
     const kw = k.x1 - k.x0 + 1, kh = k.y1 - k.y0 + 1;
     if (k.n < Math.max(4, bh * bh * 0.012, top * top * 0.005) || kw > kh * 5) return false; // too small for a letter, or a slit that the hatching left
+    if (clear && (Math.min(kw, kh) < bh * 0.15 || k.n < bh * bh * 0.03)) return false; // inside a box only a clear notch or hole counts
     if ((k.x1 - k.x0) * (k.y1 - k.y0) < hn * 0.55) return true;
     let enclosed = true; for (let y = k.y0; y <= k.y1 && enclosed; y++) for (let x = k.x0; x <= k.x1; x++) if (pq.lab[y * W + x] === k.id) { enclosed = !out[y * W + x]; break; }
     return !enclosed || round;
@@ -55,14 +56,24 @@ function marksOf(lab, w, c, top, dents) {
   const dips = dents ? open(Math.max(1, Math.round(bh * 0.014))).list.filter((k) => k.n >= Math.max(5, bh * bh * 0.0035, top * top * 0.002) && k.y1 - k.y0 + 1 >= bh * 0.035).length : 0;
   return { hn, dips, marks: q.map((k) => (k.x0 + k.x1) / 2 + c.x0 - 1) };
 }
-function look(m, w, h, top, dents) {
+function look(m, w, h, top, dents, clear) {
   const { lab, list } = parts(m, w, h), big = list.filter((c) => c.y1 - c.y0 + 1 >= Math.max(MIN_H, top * 0.22)).sort((a, b) => b.n - a.n).slice(0, 24);
-  let xs = [], area = 0, hn = 0, dips = 0;
-  for (const c of big) { const k = marksOf(lab, w, c, top, dents); xs.push(...k.marks); dips += k.dips; area += c.n; hn += k.hn; }
-  if (!big.length) return { marks: 0, dips: 0, span: 0, conv: 1 };
+  let xs = [], area = 0, hn = 0, dips = 0, bb = 0;
+  for (const c of big) { const k = marksOf(lab, w, c, top, dents, clear); xs.push(...k.marks); dips += k.dips; area += c.n; hn += k.hn; bb += (c.x1 - c.x0 + 1) * (c.y1 - c.y0 + 1); }
+  if (!big.length) return { marks: 0, dips: 0, span: 0, conv: 1, square: 0 };
   const x0 = Math.min(...big.map((c) => c.x0)), x1 = Math.max(...big.map((c) => c.x1));
   xs = xs.sort((a, b) => a - b);
-  return { marks: xs.length, span: xs.length ? (xs[xs.length - 1] - xs[0]) / Math.max(1, x1 - x0) : 0, dips, conv: area / (hn || 1) };
+  return { marks: xs.length, span: xs.length ? (xs[xs.length - 1] - xs[0]) / Math.max(1, x1 - x0) : 0, dips, conv: area / (hn || 1), square: hn / (bb || 1) }; // square: how much of their boxes the shapes fill
+}
+const EDGE = 5; // cm: a frame line and the wobble of the hand that drew it
+function shrink(m, w, h, r) { // the cells that are more than r cells from the edge of the shape
+  let a = m;
+  for (const [step, len, lines] of [[1, w, h], [w, h, w]]) {
+    const o = new Uint8Array(m.length);
+    for (let l = 0; l < lines; l++) { const s = step === 1 ? l * w : l; let run = 0; for (let i = 0; i < len; i++) { run = a[s + i * step] ? run + 1 : 0; if (run > 2 * r) o[s + (i - r) * step] = 1; } }
+    a = o;
+  }
+  return a;
 }
 const fillHoles = (m, w, h) => { const o = new Uint8Array(m.length).fill(1), st = []; const add = (k) => { if (!m[k] && o[k]) { o[k] = 0; st.push(k); } }; for (let x = 0; x < w; x++) { add(x); add((h - 1) * w + x); } for (let y = 0; y < h; y++) { add(y * w); add(y * w + w - 1); } while (st.length) { const k = st.pop(), x = k % w; if (x) add(k - 1); if (x < w - 1) add(k + 1); if (k >= w) add(k - w); if (k < w * (h - 1)) add(k + w); } return o; };
 
@@ -93,7 +104,9 @@ export function letterMetrics(G, P, groups, strokes, L = labelGrid(G, P, groups)
   const near = new Uint8Array(n); // a dotted line from an unshaken can still draws the letter
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (any[y * w + x]) for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) near[j * w + i] = 1;
   see.push(look(near, w, h, Math.max(0, ...parts(near, w, h).list.map((c) => c.y1 - c.y0 + 1))));
-  groups.forEach((g, j) => { const m = new Uint8Array(n); let c = 0; for (let k = 0; k < n; k++) if (L.L[k] === j + 1) { m[k] = 1; c++; } if (c > 40) see.push(look(m, w, h, top)); });
+  // Nothing but boxes from afar: the letters must be inside them. A frame runs along the edge, and its corners alone would pass for an L or a V.
+  const F = see[1], boxes = !F.marks && !F.dips && F.conv > 0.92 && F.square > 0.85, inside = boxes ? shrink(full, w, h, EDGE) : null;
+  groups.forEach((g, j) => { const m = new Uint8Array(n); let c = 0; for (let k = 0; k < n; k++) if (L.L[k] === j + 1 && (!inside || inside[k])) { m[k] = 1; c++; } if (c > 40) see.push(look(m, w, h, top, false, boxes)); });
   const worth = (o) => (o.conv > 0.9 ? 0.4 : 1) * Math.min(o.marks, 4) * (0.5 + Math.min(0.5, o.span)); // a nearly full shape has only dents
   const best = see.reduce((a, b) => (worth(b) > worth(a) ? b : a)), R = rows(strokes);
   let a = 0, f = 0; for (let k = 0; k < n; k++) { a += any[k]; f += full[k]; } // hollow: how many times bigger the work is with its insides

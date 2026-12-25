@@ -28,7 +28,7 @@ export const CRITERIA = [
   { id: 'pinta', name: 'Pinnan käyttö' },
 ];
 
-export const isLineWork = (m) => m.solid < 0.15 || m.fillOfBox < 0.2; // tags, hollows, line drawings
+export const isLineWork = (m) => m.solid < 0.15 || m.fillOfBox < 0.2 || (m.solid < 0.24 && m.outline < 0.08); // tags (a fat one too, when nothing outlines it), hollows, line drawings
 // earlier works: plain signatures or { sig, id } with the mission where it was painted
 const nearestOf = (m, ctx) => { let d = 1, id; for (const p of ctx.previous || []) { const v = sigDistance(m.sig, p?.sig || p); if (v < d) { d = v; id = p?.id; } } return { d, id }; };
 // How much work there is, 0–1, whatever the work shows. Lines: how far they run without gaps and how big they are.

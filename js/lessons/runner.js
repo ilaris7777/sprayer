@@ -14,7 +14,7 @@ import { $ } from '../ui/panels.js';
 
 // Lessons mode: lesson list overlay, step-by-step lesson card on the stage,
 // model playback, guides and grading.
-const THUMB_V = 3;
+const THUMB_V = 4; // 4: the finer paint of version 35
 const yieldUI = () => new Promise((r) => setTimeout(r, 0));
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const starEl = (n, max = 3) => { const s = el('span', 'stars'); for (let k = 0; k < max; k++) s.append(el('i', k < n ? 'on' : '', '★')); return s; };

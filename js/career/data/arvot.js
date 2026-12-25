@@ -20,7 +20,7 @@ registerCond('fails', (v, c) => Object.entries(v).every(([id, n]) => (c.ms(id).f
 // people of the rank gigs (all fictional)
 [
   { id: 'sirkka', name: 'Sirkka', role: 'Lainaaja', color: '#ff9f6e', writer: 'sirkka', bio: 'Ei nosta purkkia seinästä koko tagin aikana. Lainaa toisten kirjaimia, kunnes löytää omansa.' },
-  { id: 'elvi', name: 'Elvi Korpi', role: 'Naapuri', color: '#c8b7e6', bio: 'Asuu nuorisotalon yläkerrassa. Tuntee kaikki pihan kissat nimeltä ja ihmisistä noin puolet.' },
+  { id: 'helvi', name: 'Helvi Korpi', role: 'Naapuri', color: '#c8b7e6', bio: 'Asuu nuorisotalon yläkerrassa. Tuntee kaikki pihan kissat nimeltä ja ihmisistä noin puolet.' },
   { id: 'irja', name: 'Irja Palo', role: 'Kioskin pitäjä', color: '#ffc06b', bio: 'Myy kahvia tunnelin suulla. Sanoo huomenta kaikille, jotka ovat hereillä.' },
   { id: 'poro', name: 'Poro', role: 'Kilpailija', color: '#b98a5e', writer: 'poro', bio: 'Vetää saman tagin kolmesti peräkkäin. Puhuu samalla tavalla.' },
   { id: 'hiisi', name: 'Hiisi', role: 'Haastaja', color: '#6f8f5a', writer: 'hiisi', bio: 'Rikkoo kirjaimet siivuiksi ja kasaa ne väärin päin. Ehjä seinä on siitä surullinen näky.' },
@@ -219,19 +219,19 @@ registerMissions([
     reward: { money: 18, rep: 8, rel: { tero: 1 } }, penalty: { money: 5, rep: 3 },
   },
   {
-    id: 'ar-0-3', chapter: 1, lane: 'arvo', optional: true, type: 'tilaus', title: 'Kadonnut Mirri', giver: 'elvi', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Elvin kissa on ollut poissa kolme päivää. Paperinen ilmoitus ei kestänyt sadetta, joten Raami antoi pajan seinästä palan isommalle.',
+    id: 'ar-0-3', chapter: 1, lane: 'arvo', optional: true, type: 'tilaus', title: 'Kadonnut Mirri', giver: 'helvi', district: 'haarala', spot: 'haarala-paja',
+    brief: 'Helvin kissa on ollut poissa kolme päivää. Paperinen ilmoitus ei kestänyt sadetta, joten Raami antoi pajan seinästä palan isommalle.',
     intro: [
-      ['elvi', 'Musta, valkoinen tassu. Tottelee nimeä Mirri. No, ei tottele, mutta kääntyy.'],
+      ['helvi', 'Musta, valkoinen tassu. Tottelee nimeä Mirri. No, ei tottele, mutta kääntyy.'],
       ['raami', 'Viisi kirjainta ja kaksi ärrää vierekkäin. Tee niistä sisarukset. Ei kaksosia.'],
-      ['elvi', 'Kuka sinä muuten olet? Et ole täältä.'],
+      ['helvi', 'Kuka sinä muuten olet? Et ole täältä.'],
     ],
     win: [
-      ['elvi', 'Voi. Tuon näkee Mirrikin.'],
+      ['helvi', 'Voi. Tuon näkee Mirrikin.'],
       ['', 'Kun pakkaat purkkeja, repun pohjalla nukkuu musta kissa. Se on ollut siellä ainakin tunnin.'],
-      ['elvi', 'Hän taisi etsiä sinua.'],
+      ['helvi', 'Hän taisi etsiä sinua.'],
     ],
-    lose: [['elvi', 'Siinä lukee Mirkku. Mirkku on minun siskoni, ja hän on kotona.']],
+    lose: [['helvi', 'Siinä lukee Mirkku. Mirkku on minun siskoni, ja hän on kotona.']],
     requires: { missions: ['c1-07'], when: { step: [0, 2] } }, skills: { viiva: 1, taytto: 1 },
     params: { wall: 'blocks', seed: 9103, minScore: 4.4, criteria: { muoto: 4 }, theme: 'Sana MIRRI. Kaksi ärrää samassa rytmissä.' },
     constraints: { timeMin: 13, minColors: 2 }, estimateCans: [1, 2],

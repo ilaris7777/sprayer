@@ -44,7 +44,7 @@ export function drawShape(g, s, grow = 0) {
       return;
     }
     case 'poly':
-      path(g, s.pts, true); g.fill();
+      path(g, s.pts, true); if (grow >= 0) g.fill();
       if (grow > 0) { g.lineWidth = grow * 2; g.lineJoin = 'round'; g.stroke(); }
       else if (grow < 0) { const t = temp(g); path(t, s.pts, true); t.fill(); t.globalCompositeOperation = 'destination-out'; t.lineWidth = -grow * 2; t.lineJoin = 'round'; t.stroke(); blit(g, t); }
       return;

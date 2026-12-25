@@ -124,7 +124,7 @@ hidden('ss-kissa', [
       ['', 'Ravistat purkkia. Pyörähyllyn alta kuuluu kolahdus, sitten askelia. Neljä, hyvin kevyitä.'],
       ['', 'Musta kissa, yksi valkoinen tassu. Valkoinen ei ole karvaa. Se on mattavalkoista, ja se on kuivunut.'],
       ['tero', 'Se on istunut tuossa tiskillä kolme päivää ja katsonut ovea. Mä luulin, että se odottaa kumia.'],
-      ['elvi', 'Ai, Valuma. Se karkaa meiltä aina, kun joku avaa purkin. Se ei ole kadonnut. Se on töissä.'],
+      ['helvi', 'Ai, Valuma. Se karkaa meiltä aina, kun joku avaa purkin. Se ei ole kadonnut. Se on töissä.'],
       ['valuma', '...'],
       ['tero', 'Mitä se sanoi?'],
     ], after: 'Kissa tuli mukaan kulmaan asti. Sitten se muisti, että sillä on muutakin.' },

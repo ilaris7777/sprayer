@@ -43,6 +43,7 @@ export function createTracker(app) {
   BY_ID.joka_lajin.goal = STYLE_GROUPS.length;
   BY_ID.koko_kortteli.goal = WRITERS.length;
   BY_ID.joka_pinnalle.goal = SURFACES.length;
+  BY_ID.joka_pinnalle.val = (S) => SURFACES.filter((w) => S.surfaces?.[w.id]).length; // hidden walls do not count
 
   const S = stats();
   let D = { stars: 0, three: 0, styleDone: 0, styleGroups: 0, wild: 0, levelDone: {}, battles: 0, winRank: [0, 0, 0, 0, 0], draws: 0, bestStreak: 0, beaten: 0, battleBest: 0 };
