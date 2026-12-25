@@ -1,10 +1,10 @@
 // Real mouse: spray a small throw-up-ish shape, ask the jury, undo checks the log, save to gallery.
 import { chromium } from 'playwright';
-const out = process.argv[2] || '/tmp/shots';
+const out = process.argv[3] || '/tmp/shots'; // node juryui.mjs [port] [outdir]
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-await page.goto('http://127.0.0.1:8765/index.html?studio');
+await page.goto(`http://127.0.0.1:${/^\d+$/.test(process.argv[2] || '') ? process.argv[2] : 8765}/index.html?studio`);
 await page.waitForFunction(() => window.__app && window.__app.eng);
 const box = await (await page.$('#view')).boundingBox();
 const drag = async (pts, ms = 14) => {
