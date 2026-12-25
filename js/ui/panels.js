@@ -84,7 +84,7 @@ export function buildUI(app, view, actions) {
     if (w === 'stickers' || w === 'tool') renderStickers(app, actions);
     if (w === 'history' || w === 'masks') renderHistory(app);
     if (w && w.toast) showToast(app, w.toast, w.ms || 2200);
-    if (w && typeof w === 'object' && 'loading' in w) $('#loading').hidden = !w.loading;
+    if (w && typeof w === 'object' && 'loading' in w && !w.more) $('#loading').hidden = !w.loading;
     if (w && typeof w === 'object' && w.wall && app.wall) { $('#wallSel').value = app.settings.wall; const nm = $('#wallSel').selectedOptions[0]?.textContent, lb = app.wall.label || ''; $('#wallLabel').textContent = lb === nm ? '' : lb; $('#wallLabel').title = `Siemen ${app.wall.seed}`; $('#wallSel').title = lb; fitTopBar(); }
   });
   renderBelt(app); renderCaps(app); renderCanInfo(app); markPalette(app); renderTool(app); renderStencils(app, actions); renderMasks(app); renderSnap(app); renderStickers(app, actions);

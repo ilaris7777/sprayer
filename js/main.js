@@ -2,6 +2,7 @@ import { App } from './app.js';
 import { View } from './render/view.js';
 import { startLoop } from './shared/loop.js';
 import { createMenuBg } from './ui/menubg.js';
+import { createWallLook } from './ui/wall-look.js';
 import { createAudio } from './audio/audio.js';
 import { buildUI, confirmDlg, refreshLevels, openSettings, openHelp, $ } from './ui/panels.js';
 import { createMenu } from './ui/menu.js';
@@ -38,7 +39,7 @@ const actions = {
       const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
       if (!ok) { $('#wallSel').value = app.settings.wall; return false; }
     }
-    await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0));
+    if (!await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0))) return false; // another wall was chosen meanwhile
     view.setupWall(); app.emit('history'); app.emit('masks');
     return true;
   },
@@ -107,6 +108,7 @@ app.battleUI = battle;
 buildUI(app, view, actions);
 bindInput(app, view, actions);
 app.actions = actions;
+createWallLook(app);
 for (const f of FEATURES) { try { f.init(app, view, actions); } catch (e) { console.error('feature', f.id, e); } }
 view.resize();
 new ResizeObserver(() => { view.resize(); if (app.eng) view.clampPan(); }).observe($('#stage'));
@@ -130,7 +132,7 @@ loop = startLoop({
 
 (async () => {
   if (!new URLSearchParams(location.search).has('studio')) menu.showMenu();
-  await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7);
+  if (!await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7)) return; // a mode already brought its own wall
   view.setupWall();
   app.emit('history'); app.emit('zoom');
 })();

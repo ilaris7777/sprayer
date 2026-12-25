@@ -8,7 +8,8 @@ import { wetBegin, wetSeg } from './paint/wet.js';
 import { loadLibrary, slap, hitSticker, peelSticker } from './tools/stickers.js';
 import { pasteOnWall } from './tools/paste.js';
 import { PALETTE, COLOR_BY_ID, paintTypeFor } from './data/palette.js';
-import { SURFACE_BY_ID, bakeWall } from './surfaces/index.js';
+import { SURFACE_BY_ID } from './surfaces/index.js';
+import { wallFor, isKept } from './surfaces/baker.js';
 import { compositeRegion, setFine } from './render/compositor.js';
 import { syncDrying } from './render/drying.js';
 import { rasterizeMasks, newMaskId, maskOutline, hitMask, forgetStencilRasters } from './tools/masks.js';
@@ -24,6 +25,14 @@ const DEFAULT_BELT = [
   ['c102', 'matte', 'universal'], ['c126', 'matte', 'nyfat'], ['c137', 'matte', 'soft'], ['c114', 'matte', 'universal'],
   ['n2', 'neon', 'universal'], ['c106', 'gloss', 'astrofat'],
 ];
+
+// is there any mask on the wall (about a millisecond, four pixels at a time)
+function maskUsed(a) {
+  const n = a.length >> 2, w = new Uint32Array(a.buffer, a.byteOffset, n);
+  for (let i = 0; i < n; i++) if (w[i]) return true;
+  for (let i = n * 4; i < a.length; i++) if (a[i]) return true;
+  return false;
+}
 
 // Central game state and simulation for the spray studio.
 export class App {
@@ -126,23 +135,25 @@ export class App {
   setSetting(k, v) { this.settings[k] = v; saveSettings(this.settings); this.emit('settings'); }
 
   // ---- wall ----
+  // true: this wall is up. false: another wall was asked for meanwhile and that one is up now.
   async loadWall(id = this.settings.wall, seed = this.settings.wallSeed ?? 7) {
     if (!SURFACE_BY_ID[id]) id = 'buff';
     this.emptyThumb = null;
     this.resetStats();
     const ppc = QUALITY[this.settings.quality].ppc;
     const W = WALL_CM.w * ppc, H = WALL_CM.h * ppc;
-    this.emit({ loading: true });
-    const wall = await new Promise((resolve) => {
-      let done = false;
-      const fallback = () => { if (!done) { done = true; resolve(bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed)); } };
-      try {
-        const wk = new Worker(new URL('./surfaces/worker.js', import.meta.url), { type: 'module' });
-        wk.onmessage = (e) => { if (!done) { done = true; wk.terminate(); resolve(e.data.wall); } };
-        wk.onerror = () => { wk.terminate(); fallback(); };
-        wk.postMessage({ id, W, H, ppc, seed, req: 1 });
-      } catch { setTimeout(fallback, 0); }
-    });
+    const job = this.wallJob = {}; // the newest request wins: an older wall that is still being built is dropped
+    job.done = new Promise((r) => { job.end = r; });
+    const spec = { id, W, H, ppc, seed };
+    this.emit({ loading: true, spec: isKept(spec) ? null : spec }); // spec: this wall has to be built first (js/ui/wall-look.js)
+    let wall = null;
+    try { wall = await wallFor(spec); } catch (e) { job.end(); this.emit({ loading: false }); throw e; }
+    if (!wall || this.wallJob !== job) {
+      this.emit({ loading: false, more: true }); // the newer wall is still on its way
+      job.end();
+      for (let j = null; j !== this.wallJob;) { j = this.wallJob; await j.done; }
+      return false;
+    }
     this.wall = wall;
     this.eng = new PaintEngine(wall, { seed: 99, tuning: this.tuning });
     this.history = new TileHistory(W, H, [{ arr: this.eng.rgba, bpp: 4 }, { arr: this.eng.fin, bpp: 1 }, { arr: this.eng.ov, bpp: 4 }, { arr: this.eng.th, bpp: 1 }]);
@@ -151,6 +162,7 @@ export class App {
     this.settings.wall = id; this.settings.wallSeed = seed; saveSettings(this.settings);
     this.emit({ loading: false, wall: true });
     this.fullRedraw = true;
+    job.end(); return true;
   }
 
   // ---- state for undo ----
@@ -189,13 +201,15 @@ export class App {
     while (hs.undoStack.length > k && guard--) this.undo();
     while (hs.undoStack.length < k && hs.redoStack.length && guard--) this.redo();
   }
+  // only the tiles a step swapped are drawn again, with the few pixels the light looks past their edge
+  redrawRects(rects) { const eng = this.eng, m = eng.relM || 8; for (const r of rects) eng.markDirty(r.x - m, r.y - m, r.x + r.w - 1 + m, r.y + r.h - 1 + m); }
   undo() {
     if (!this.history) return;
     if (this.battle) return this.toast('Battlessa ei voi kumota – kuten oikealla seinällä');
     const r = this.history.undo(() => this.getState());
     if (!r) return this.toast('Ei kumottavaa');
     this.eng.drips.length = 0; if (this?.eng?.channels) this.eng.channels.length = 0;
-    this.setState(r.state); this.fullRedraw = true; this.emit('history');
+    this.setState(r.state); this.redrawRects(r.rects); this.emit('history');
   }
   redo() {
     if (!this.history) return;
@@ -203,7 +217,7 @@ export class App {
     const r = this.history.redo(() => this.getState());
     if (!r) return this.toast('Ei tehtävää uudelleen');
     this.eng.drips.length = 0; if (this?.eng?.channels) this.eng.channels.length = 0;
-    this.setState(r.state); this.fullRedraw = true; this.emit('history');
+    this.setState(r.state); this.redrawRects(r.rects); this.emit('history');
   }
 
   // ---- cans & caps ----
@@ -342,7 +356,7 @@ export class App {
 
   // ---- simulation tick (fixed dt) ----
   tick(dt, t) {
-    const eng = this.eng; if (!eng) return;
+    const eng = this.eng; if (!eng || this.hold) return; // hold: the wall is being prepared in slices (lessons/runner.js)
     eng.now += dt;
     if (eng.drying) eng.drying.step(this.gpu && this.gpu.on ? 400 : 24); // [kiilto] fresh paint dries: marks a few tiles dirty, nothing when all is dry
     if (this.battle) this.battle.tick(dt);
@@ -458,7 +472,8 @@ export class App {
     if (!this.eng) return;
     if (full) this.maskRaster = null;
     const visible = this.masks.filter((m) => !this.hidden.has(m.id));
-    const prev = this.maskRaster && this.maskRaster.eng === this.eng ? this.maskRaster : null;
+    let prev = this.maskRaster && this.maskRaster.eng === this.eng ? this.maskRaster : null;
+    if (!prev && !maskUsed(this.eng.mask)) prev = { eng: this.eng, boxes: new Map() }; // nothing to wipe: the first undo need not redraw the whole wall
     const { boxes, region } = rasterizeMasks(this.eng, visible, this.stencils, prev);
     this.maskBoxes = boxes; this.maskRaster = { eng: this.eng, boxes };
     if (!region) this.fullRedraw = true;

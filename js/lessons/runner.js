@@ -1,10 +1,9 @@
 import { ALL, BY_ID, LESSONS, STYLES, LEVELS, STYLE_GROUPS, styleWord } from './catalog.js';
 import { rasterize, contours } from './shapes.js';
 import { StrokePlayer, paintNow } from './painter.js';
-import { grade, classify, measureLines, starsFor } from './grade.js';
-import { PaintEngine } from '../paint/engine.js';
-import { SURFACE_BY_ID, bakeWall } from '../surfaces/index.js';
-import { compositeRegion } from '../render/compositor.js';
+import { planLesson, planSoftly, breather, paintSoftly, phaseStrokes, widthChecks } from './model.js';
+import { modelImages, modelWidths } from './models.js';
+import { grade, starsFor } from './grade.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 import { CAP_BY_ID } from '../data/caps.js';
 import { WET_BY_ID } from '../data/wettools.js';
@@ -14,7 +13,6 @@ import { $ } from '../ui/panels.js';
 
 // Lessons mode: lesson list overlay, step-by-step lesson card on the stage,
 // model playback, guides and grading.
-const PLAN_PPC = 3;
 const THUMB_V = 3;
 const yieldUI = () => new Promise((r) => setTimeout(r, 0));
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -29,6 +27,7 @@ export function createLearn(app, view, actions) {
   const plans = new Map();   // key -> { B, Z, D }
   const thumbs = new Map();  // key -> dataURL
   let cur = null;            // active lesson state
+  let starting = 0;          // the latest call of start()
 
   const wordFor = (les) => (les.track === 'style' ? styleWord(app.settings.writer) : '');
   const keyOf = (les) => `${les.id}:${wordFor(les)}`;
@@ -37,41 +36,16 @@ export function createLearn(app, view, actions) {
   function plan(les) {
     const key = keyOf(les);
     if (plans.has(key)) return plans.get(key);
-    const B = les.build({ word: wordFor(les) });
-    const Z = {};
-    for (const [k, sh] of Object.entries(B.shapes)) Z[k] = rasterize(sh, B.region, PLAN_PPC);
-    const D = {};
-    for (const [k, v] of Object.entries(B.data || {})) D[k] = typeof v === 'function' ? v(Z) : v;
-    const p = { B, Z, D, key };
-    plans.set(key, p);
-    return p;
+    return keepPlan(les, key, planLesson(les, wordFor(les)));
   }
-  const phaseStrokes = (p, k) => p.B.phases[k].model(p.Z, p.D);
+  function keepPlan(les, key, P) { const p = plans.get(key) || { ...P, key, id: les.id, word: wordFor(les) }; plans.set(key, p); return p; }
+  // the same without holding up the page
+  async function planSoft(les) { const key = keyOf(les); return plans.get(key) || keepPlan(les, key, await planSoftly(les, wordFor(les))); }
 
-  // headless model render: images after each phase (and calibration engines)
-  function regionEngine(B, ppc) {
-    const W = Math.round(B.region.w * ppc), H = Math.round(B.region.h * ppc);
-    const wall = bakeWall(SURFACE_BY_ID[B.wall || 'buff'], W, H, ppc, (B.seed ?? 7) + 101);
-    return new PaintEngine(wall, { seed: 5 });
-  }
-  function snap(eng) {
-    const c = document.createElement('canvas'); c.width = eng.W; c.height = eng.H;
-    const g = c.getContext('2d'), img = g.createImageData(eng.W, eng.H);
-    compositeRegion(eng, img.data, 0, 0, eng.W, eng.H, { masks: false });
-    g.putImageData(img, 0, 0);
-    return c;
-  }
+  // headless model render: images after each phase, painted in a worker (models.js)
   async function renderModel(p, ppc = 2) {
     if (p.images) return p.images;
-    const { B } = p, eng = regionEngine(B, ppc), off = { offX: -B.region.x, offY: -B.region.y, dt: 1 / 120 };
-    if (B.prep) paintNow(eng, B.prep(p.Z, p.D), B.cans, { ...off, settle: 200 });
-    const images = [];
-    for (let k = 0; k < B.phases.length; k++) {
-      await yieldUI();
-      paintNow(eng, phaseStrokes(p, k), B.cans, { ...off, settle: 300 });
-      eng.now += 30;
-      images.push(snap(eng));
-    }
+    const images = await modelImages(p.id, p.word, () => p, ppc);
     p.images = images;
     return images;
   }
@@ -81,39 +55,22 @@ export function createLearn(app, view, actions) {
     const lk = `lthumb:${THUMB_V}:${key}`;
     let url = load(lk, 1, null);
     if (!url) {
-      const p = plan(les);
-      const imgs = await renderModel(p, 1.5);
+      const imgs = await modelImages(les.id, wordFor(les), () => plan(les), 1.5); // low-res; lessons render their own
       const c = imgs[imgs.length - 1], t = document.createElement('canvas');
       t.width = 360; t.height = Math.round(360 * c.height / c.width);
       t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
       url = t.toDataURL('image/jpeg', 0.72);
       save(lk, 1, url);
-      p.images = null; // thumbnails are low-res; lessons render their own
     }
     thumbs.set(key, url);
     return url;
   }
   // width targets: the model's own line widths at the player's resolution
   async function calibrate(p, k) {
-    const ph = p.B.phases[k];
-    const cks = ph.checks.filter((c) => c.type === 'width' && c.cal);
-    if (!cks.length) return {};
+    if (!widthChecks(p, k).length) return {};
     p.cal = p.cal || {};
     const ck0 = `${k}:${app.eng.ppc}`;
-    if (p.cal[ck0]) return p.cal[ck0];
-    await yieldUI();
-    const eng = regionEngine(p.B, app.eng.ppc);
-    paintNow(eng, phaseStrokes(p, k), p.B.cans, { offX: -p.B.region.x, offY: -p.B.region.y });
-    const Lr = { region: { x: 0, y: 0, w: p.B.region.w, h: p.B.region.h }, cans: p.B.cans };
-    const C = classify(eng, Lr);
-    const out = {};
-    for (const ck of cks) {
-      const guide = ck.guide.map((poly) => poly.map(([x, y]) => [x - p.B.region.x, y - p.B.region.y]));
-      const r = measureLines(C, Lr, guide, ck.color, 1.5);
-      out[ck.id] = r.n ? r.mean : 1;
-    }
-    p.cal[ck0] = out;
-    return out;
+    return p.cal[ck0] || (p.cal[ck0] = await modelWidths(p.id, p.word, () => p, k, app.eng.ppc));
   }
 
   // ---------- list overlay ----------
@@ -192,11 +149,20 @@ export function createLearn(app, view, actions) {
   const card = $('#lessonCard');
   async function start(id, keepWall = false, opts = {}) { // opts.helper: see "a helper paints some phases"
     const les = BY_ID[id]; if (!les) return;
-    const p = plan(les);
+    const mine = ++starting, done = app.busy ? app.busy('Valmistellaan tehtävää…') : () => {};
+    try { if (await setUp(les, keepWall, opts, mine) !== true) return; } finally { done(); }
+    await enterPhase(0);
+    renderImages();
+  }
+  // the wall, the cans and the grading zones; true when the lesson is ready to begin
+  async function setUp(les, keepWall, opts, mine) {
+    const p = await planSoft(les);
+    if (mine !== starting) return false;
     const { B } = p;
     hide();
     if (!keepWall || !cur) {
       const ok = await actions.changeWall(B.wall || 'buff', false, false, B.seed ?? 7, true);
+      if (mine !== starting) return false; // another lesson was chosen meanwhile
       if (!ok) return show();
     } else {
       app.jumpHistory(0);
@@ -207,22 +173,24 @@ export function createLearn(app, view, actions) {
     for (const st of B.stencils || []) app.stencils.set(st.id, st);
     if (B.stencils) app.emit('stencils');
     // grading rasters at the engine's resolution
-    const ppc = app.eng.ppc, G = {};
-    for (const [k, sh] of Object.entries(B.shapes)) G[k] = rasterize(sh, B.region, ppc);
+    const ppc = app.eng.ppc, G = {}, rest = breather();
+    for (const [k, sh] of Object.entries(B.shapes)) { G[k] = rasterize(sh, B.region, ppc); await rest(); }
+    if (mine !== starting) return false;
     if (B.prep && !keepWall) {
       app.toast('Valmistellaan seinää…', 1500);
       await yieldUI();
       const h = app.eng.history; app.eng.history = null;
-      paintNow(app.eng, B.prep(p.Z, p.D), B.cans, { settle: 400 });
+      app.hold = true; // the game's own clock stands still while the wall is prepared
+      try { await paintSoftly(app.eng, B.prep(p.Z, p.D), B.cans, { settle: 400 }); } finally { app.hold = false; }
+      if (mine !== starting) return false;
       app.eng.history = h; app.eng.now += 60;
     }
-    app.resetHistory(); app.fullRedraw = true;
+    app.resetHistory();
     cur = { les, p, G, phase: 0, scores: [], guides: true, ghost: false, helper: opts.helper || null };
     app.lesson = cur;
     actions.setTool('spray');
     view.fitRect(B.region);
-    await enterPhase(0);
-    renderImages();
+    return true;
   }
   async function renderImages() {
     const c = cur; if (!c) return;
@@ -246,7 +214,9 @@ export function createLearn(app, view, actions) {
     if (ph.dial != null) app.setSetting('capDial', ph.dial);
     buildGuides(); renderCard();
     if (c.helper?.phases.has(k)) return playHelper(); // someone else paints this phase
-    c.targets = await calibrate(c.p, k);
+    c.targets = null; // measured in a worker: grading waits for it (evaluate)
+    const measured = c.measuring = calibrate(c.p, k).catch(() => ({})), T = await measured;
+    if (c.measuring === measured) { c.targets = T; c.measuring = null; }
     // show the model first, at real speed, then hand over to the player
     if (cur === c && c.phase === k && !c.auto && autoDemoOn() && !c.demoed?.[k]) { (c.demoed ||= {})[k] = true; playDemo(true); }
   }
@@ -363,7 +333,7 @@ export function createLearn(app, view, actions) {
     app.demoSpeed = (P) => { const ff = c.ffNow || P.T > REAL; app.demoFF = ff; return ff ? 6 : (c.rate || 1); };
     renderCard();
   }
-  function stopDemo() { if (app.demo) { app.demo = null; app.demoFF = false; if (cur) cur.demoDone = true; } }
+  function stopDemo() { if (app.demo) { if (app.demo.maskBox) app.maskRaster = null; /* its tape is still in the mask buffer: the next rebuild wipes it */ app.demo = null; app.demoFF = false; if (cur) cur.demoDone = true; } }
   function clearDemo() {
     const c = cur; if (!c) return;
     const top = app.history.undoStack[app.history.undoStack.length - 1];
@@ -422,6 +392,7 @@ export function createLearn(app, view, actions) {
     const c = cur; if (!c || app.demo || c.helping) return;
     if (c.demoDone) return app.toast('Pyyhi malli ensin – arvioidaan vain omaa työtäsi');
     if (app.spraying) return;
+    if (c.measuring) { const done = app.busy?.('Arvioidaan…'); c.measuring.then(() => { done?.(); if (cur === c && !c.measuring) evaluate(); }); return; }
     const res = compute();
     c.last = res;
     showResult(res);
