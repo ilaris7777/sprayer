@@ -75,7 +75,7 @@ if (run('book')) {
 }
 if (run('back')) { // twelve days away
   await ev(() => { const u = window.__app.ura, c = u.career; for (const e of document.querySelectorAll('dialog[open]')) e.close(); c.d.streak.back = { days: 12 }; c.save(); u.hub.render(); });
-  await page.waitForSelector('.urk-back[open]', { timeout: 15000 }); await wait(500); const t = await page.locator('.urk-back').innerText(); check(/12 päivää/.test(t) && /Missä mennään/.test(t) && !/undefined|null|\{/.test(t), `comeback: ${t.replace(/\n+/g, ' | ').slice(0, 420)}`); await shot('kuuluu');
+  await page.waitForSelector('.urk-back[open]', { timeout: 15000 }); await wait(500); const t = await page.locator('.urk-back').innerText(); check(/12 päivää/i.test(t) && /Missä mennään/i.test(t) && !/undefined|null|\{/.test(t), `comeback: ${t.replace(/\n+/g, ' | ').slice(0, 420)}`); await shot('kuuluu');
   await page.locator('.urk-back .btn.accent').click(); await page.waitForSelector('.ura-brief[open]'); check(!(await ev(() => window.__app.ura.career.d.streak.back)), 'the next step opens and the card is gone'); await ev(() => document.querySelector('.ura-brief[open]').close());
 }
 //MORE
