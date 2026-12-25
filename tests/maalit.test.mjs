@@ -136,3 +136,86 @@ test('small measures', () => {
   assert.equal(MT.plannedDrips(hold(7)), 7); assert.equal(MT.plannedDrips(many(4)), 0); assert.equal(MT.totalDrips([...hold(3), { ...many(1)[0], d0: 3 }], 5), 5);
   assert.deepEqual(MT.familyOrder([...many(1, { color: 'c110' }), ...many(1, { color: 'g0' }), at(10, 10, { color: 'c106' }), ...many(1, { color: 'c102' })]), ['Punainen', 'Oranssi', 'Keltainen']);
 });
+
+// ---------- judges ----------
+const R = await import('../js/secrets/maalit-raati.js'), W = await import('../js/secrets/maalit-maailma.js');
+const verdict = (total = 6, scores = null) => ({ total, judges: ['kaari', 'sumu', 'neon', 'ruutu', 'kipina'].map((id, k) => ({ id, name: id, score: scores?.[k] ?? total - 0.6 + k * 0.3 })) });
+const seat = (w, over = {}) => ({ kind: 'jury', mission: 'c1-05', wall: { w: 400, h: 200, id: 'buff' }, rect: null, grid: w?.G || wall(20, 10), strokes: w?.strokes || many(4), ...over });
+const circle = (r = 26, wob = 0) => [stroke(ring(r, wob))];
+const holds = (n) => Array.from({ length: n }, (_, k) => ({ kind: 'spray', color: 'g0', cap: 'nyfat', drips: 1, d0: k, pts: [[50 + k * 10, 50, k, 5], [50.4 + k * 10, 50, k + 0.6, 5]] }));
+test('the judges notice names, a circle, planned drips, one opinion and midnight; the points stay', () => {
+  const see = (M, v = verdict(), o = {}) => R.reactionsFor(M, v, { hour: 14, ...o });
+  assert.deepEqual(see(seat()), {}); assert.equal(see(seat(word('RAAMI'))).raami, 1);
+  for (const [id, w] of Object.entries(R.NAMES)) assert.equal(see(seat(word(w.replace('Ä', 'A')))).nimi, id, w);
+  assert.deepEqual(see(seat(word('NEON')), verdict(), { m: { title: 'Neon yössä', params: {} } }), {}, 'the job asked for the word'); assert.deepEqual(see(seat(word('SUMU')), verdict(), { career: { tag: 'SUMU' } }), {}, 'the own tag');
+  assert.equal(see(seat({ strokes: circle() })).ympyra, 1); assert.ok(!see(seat({ strokes: circle(17) })).ympyra, 'too small'); assert.ok(!see(seat({ strokes: circle(26, 0.12) })).ympyra);
+  assert.equal(see(seat({ strokes: holds(12) })).valumat, 1); assert.ok(!see(seat({ strokes: holds(11) })).valumat);
+  assert.equal(see(seat(), verdict(7, [7, 7.1, 7, 7.2, 7])).samaa, 1); assert.ok(!see(seat(), verdict(4, [4, 4, 4, 4, 4])).samaa); assert.ok(!see(seat(), verdict(7)).samaa);
+  assert.equal(see(seat(), verdict(8.2), { hour: 0.4 }).varjo, 'Kyllä.'); assert.equal(see(seat(), verdict(4), { hour: 0.99 }).varjo, 'Huomenna.'); assert.ok(!see(seat(), verdict(8), { hour: 23.9 }).varjo); assert.deepEqual(see(seat(word('RAAMI')), { refused: true }), {});
+});
+// the wall goes to the jury inside a job, as in the game: detect.js measures it when the verdict comes
+function jury(c, w, v = verdict(), { m = mission('c1-05'), ok = true, at = null, free = false, finish = true } = {}) {
+  if (at) cond.setClock(at); hub.runner.active = free ? null : { m, elapsed: 3 }; if (!free) app.emit({ career: 'start', id: m.id });
+  const ST2 = w?.strokes || many(4); app.slog.active = ST2; app.emit({ stroke: {} }); const wm = w?.G; const orig = app.eng;
+  app.eng = { ...orig, dripCount: 0 }; let M = null; const spy = app.list; // the grid is made up, so it is put in place of the measured one before anyone reads it
+  Object.defineProperty(app, 'lastMeasure', { configurable: true, get: () => M, set: (x) => { M = x; Object.defineProperty(M, 'grid', { value: wm || wall(20, 10) }); } });
+  app.emit({ juryVerdict: v }); app.eng = orig; Object.defineProperty(app, 'lastMeasure', { configurable: true, writable: true, value: M }); assert.equal(app.list, spy);
+  hub.runner.active = null; if (!free && finish) c.emit('result', { m, res: { score: v.total, ok, verdict: v }, ok, fails: [], use: { ml: 10 }, money: 0, rep: 0, items: [], unlocked: [], fx: [], time: 90 });
+}
+test('a reaction in a job is a find, in the free studio it is not', () => {
+  META.resetMetaForTests(); let c = begin(); const v = verdict(6.4), before = JSON.stringify(v);
+  jury(c, word('RAAMI'), v, { free: true }); assert.ok(!has(c, 'raami-raadissa')); jury(c, word('RAAMI'), verdict(6.4)); assert.ok(has(c, 'raami-raadissa')); assert.equal(JSON.stringify(v), before);
+  jury(c, word('KAARI')); assert.ok(has(c, 'tuomarin-nimi')); assert.match(REG.textOf(REG.SECRET_BY_ID['tuomarin-nimi'], c), /nimen KAARI/);
+  jury(c, { strokes: circle() }); assert.ok(has(c, 'taysympyra')); jury(c, { strokes: holds(13) }); assert.ok(has(c, 'valumaseina')); jury(c, null, verdict(7, [7, 7, 7, 7, 7])); assert.ok(has(c, 'samaa-mielta'));
+  assert.ok(!has(c, 'varjo')); jury(c, null, verdict(7.1), { at: () => new Date(2026, 2, 11, 0, 20) }); assert.ok(has(c, 'varjo')); assert.match(REG.textOf(REG.SECRET_BY_ID.varjo, c), /yhden sanan: Melkein\.$/);
+  c = begin(); for (let k = 0; k < 4; k++) jury(c, null, verdict(7.5)); jury(c, { strokes: [...many(3), ...holds(2)] }, verdict(8)); for (let k = 0; k < 4; k++) jury(c, null, verdict(7.5)); assert.ok(!has(c, 'kuiva-kasi')); jury(c, null, verdict(7)); assert.ok(has(c, 'kuiva-kasi'));
+});
+test('the panel: extra lines on the right card and guests beside, once', () => { // a very small DOM
+  class N { constructor(t, cls = '', text = '') { this.t = t; this.className = cls; this.textContent = text; this.children = []; this.style = { setProperty() {} }; } append(...n) { this.children.push(...n); } insertBefore(n) { this.children.push(n); } after(n) { this.next = n; this.up.children.push(n); } setAttribute() {}
+    get all() { return this.children.flatMap((c) => [c, ...(c.all || [])]); } querySelector(s) { const k = s.split(',').map((x) => x.trim().slice(1)); return this.all.find((c) => k.some((x) => (c.className || '').split(' ').includes(x))) || null; } }
+  const old = document.createElement; document.createElement = (t) => new N(t);
+  try {
+    const body = new N('div'), cards = new N('div', 'jcards'); cards.up = body; for (let k = 0; k < 5; k++) cards.append(new N('div', 'jcard')); body.append(new N('div', 'jtotal'), cards); const v = verdict();
+    R.dress(body, v, { nimi: 'ruutu', ympyra: 1, vieras: 1, varjo: 'Vielä.' }); const texts = (n) => n.all.map((x) => x.textContent).join(' ');
+    assert.match(texts(cards.children[3]), /Mittasin/); assert.match(texts(cards.children[1]), /ympyrä/); assert.match(texts(cards.next), /Otin tuolin.*Vielä/); const n = body.all.length; R.dress(body, v, { varjo: 'Vielä.' }); assert.equal(body.all.length, n);
+  } finally { document.createElement = old; }
+});
+
+// ---------- the world ----------
+test('words, colours and days', () => {
+  META.resetMetaForTests(); let c = begin(); play(c, { ...word('KAIKU'), wallId: 'brick' }); play(c, { ...word('KAIVO'), wallId: 'underpass' }); assert.ok(!has(c, 'kaiku')); play(c, { ...word('KAIKU'), wallId: 'underpass' }); assert.ok(has(c, 'kaiku'));
+  const bow = ['c110', 'c106', 'c102', 'c138', 'c126', 'c118'].map((color) => many(1, { color })[0]);
+  play(c, { strokes: [bow[1], bow[0], ...bow.slice(2)] }); play(c, { strokes: bow.slice(0, 5) }); assert.ok(!has(c, 'sateenkaari')); play(c, { strokes: [...bow.slice(0, 3), many(1)[0], ...bow.slice(3)] }); assert.ok(has(c, 'sateenkaari')); assert.ok(W.bowOrder(bow.slice().reverse()));
+  const on = (id, d) => { const k = begin('TESTI', d); k.d.created = new Date(2020, 0, 9).getTime(); play(k, { strokes: many(3) }); return has(k, id); }, D2 = (...a) => () => new Date(...a);
+  assert.ok(on('juhannusyo', D2(2026, 5, 19, 23)) && on('juhannusyo', D2(2026, 5, 20, 3)) && !on('juhannusyo', D2(2026, 5, 20, 23)) && !on('juhannusyo', D2(2026, 5, 19, 18)) && on('juhannusyo', D2(2027, 5, 25, 22)));
+  assert.ok(on('ensilumi', D2(2026, 11, 3, 12)) && !on('ensilumi', D2(2026, 11, 8, 12)) && on('uusivuosi', D2(2026, 11, 31, 18)) && on('uusivuosi', D2(2027, 0, 1, 12)) && !on('uusivuosi', D2(2026, 11, 31, 9)) && !on('uusivuosi', D2(2027, 0, 2, 0, 5)));
+  assert.ok(on('merkkipaiva', D2(2026, 2, 9, 12)) && !on('merkkipaiva', D2(2026, 2, 10, 12)));
+  const k = { d: { created: new Date(2026, 0, 31, 12).getTime() } }; assert.equal(W.careerMonths(k, new Date(2026, 0, 31, 20)), 0); assert.equal(W.careerMonths(k, new Date(2026, 1, 28)), 1, 'a short month'); assert.equal(W.careerMonths(k, new Date(2027, 0, 31)), 12);
+});
+test('the coffee stain and the ball', () => {
+  META.resetMetaForTests(); const c = begin(); const open = () => c.emit('muistikirja', { n: W.stainGrows(c) });
+  open(); open(); assert.equal(c.d.sx.tahra.n, 0); for (let k = 0; k < 11; k++) { play(c, {}); open(); open(); } assert.equal(c.d.sx.tahra.n, 11); assert.ok(!has(c, 'kahvitahra')); play(c, {}); open(); assert.ok(has(c, 'kahvitahra'));
+  c.emit('kuula', {}); assert.ok(has(c, 'kuula'));
+});
+test('what one career leaves to the next', async () => {
+  META.resetMetaForTests(); let t = 0; const next = (tag) => { t++; const c = begin(tag, () => new Date(2026, 2, 10, 14, t)); c.d.created = 1000 * t; return c; };
+  const { optionsOf, pickOption } = await import('../js/career/types/valinta.js'), offer = MISSION_BY_ID['c3-05'];
+  let c = next('EKA'); play(c, { m: mission('c1-06') }); play(c, { chapterTo: 3 }); assert.deepEqual(ids(c).filter((id) => ['kingin-purkki', 'kirje-itselle', 'neljas-vastaus'].includes(id)), []); assert.equal(optionsOf(offer, c).length, 3);
+  c.d.belts = { piece: { keys: ['c110|matte', 'c126|matte', 'g0|matte'] } }; c.setRoute('valo'); pickOption(c, offer, 'kylla'); META.metaEnding('valo', c); META.getMeta().kings.at(-1).t = 1500; c.emit('ending', { id: 'valo' });
+  c = next('TOKA'); assert.equal(optionsOf(offer, c).length, 4); play(c, { m: mission('c1-06') }); assert.ok(has(c, 'kingin-purkki')); assert.equal(c.cansOf('ss-kingi-valo', 'kingi').length, 1); assert.match(REG.textOf(REG.SECRET_BY_ID['kingin-purkki'], c), /kirjoitettu EKA/);
+  play(c, {}); assert.ok(!has(c, 'kirje-itselle')); c.d.chapter = 3; play(c, {}); assert.ok(has(c, 'kirje-itselle')); const note = c.d.notes.find((n) => n.id === 'sx-kirje').text; assert.match(note, /nimi oli EKA\. .*oli punaista\./);
+  pickOption(c, offer, 'sx-muistan'); assert.ok(has(c, 'neljas-vastaus')); assert.equal(c.d.picks['c3-05'], 'ei', 'the story goes on as after a no'); assert.equal(c.rel('halla') >= 1, true);
+});
+test('the finds are plain, short and strange', () => {
+  const mine = REG.SECRETS.filter((s) => !/^(st-|raamiTag_|ss-)/.test(s.id)); assert.equal(mine.length, 25);
+  for (const s of mine) {
+    for (const k of ['name', 'line', 'text', 'riddle', 'kind', 'rumour']) assert.ok(s[k], `${s.id}.${k}`); assert.ok(NPCS[s.rumour[0]], s.id);
+    assert.ok(s.line.length <= 48 && s.text.length <= 180 && s.riddle.length <= 78 && s.rumour[1].length <= 180, `${s.id} ${s.line.length} ${s.text.length} ${s.riddle.length} ${s.rumour[1].length}`);
+    for (const x of [s.name, s.line, s.text, s.riddle, s.rumour[1]]) assert.ok(!/[—–→←]| - /.test(x), x);
+  }
+  assert.equal(new Set(REG.SECRETS.map((s) => s.name)).size, REG.SECRETS.length);
+});
+test('an ordinary game finds nothing by itself', () => {
+  META.resetMetaForTests(); const c = begin(); for (let k = 0; k < 12; k++) play(c, { m: mission(['c1-05', 'c1-08', 'c1-12'][k % 3]), strokes: [...many(4), ...many(3, { color: k % 2 ? 'c126' : 'c102' })] });
+  assert.deepEqual(ids(c).filter((id) => !id.startsWith('st-')), []);
+});

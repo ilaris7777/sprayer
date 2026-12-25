@@ -3,6 +3,8 @@
 //   maalit-varit.js      the paints and caps as data (palette.js and caps.js can always resolve them)
 //   maalit-tunnista.js   small measures of the stroke log
 //   maalit-tyokalut.js   where a found paint or cap is offered: shop, belt, cap shelf, free studio
+//   maalit-raati.js      the judges
+//   maalit-maailma.js    words, days, small sights and what one career leaves to the next
 //   maalit.js (this)     the finds that give a paint or a cap
 // record() keeps small counters in career.d.sx: tyhjat { n, last: [colour ids of the emptied cans, newest last] }, harmaat (grey works in a row),
 // tagit [wall ids where the own tag was written with the calligraphy cap]. No luck anywhere: the same act always gives the same answer.
@@ -13,6 +15,8 @@ import { COLOR_BY_ID } from '../data/palette.js';
 import { onCareer } from '../career/state.js';
 import { sakkaOf, namelessOf } from './maalit-varit.js';
 import { initTools, knowPaints } from './maalit-tyokalut.js';
+import { initJudges } from './maalit-raati.js';
+import { initWorld } from './maalit-maailma.js';
 
 let app = null;
 const hand = new Map(); // inventory can id -> colour id, the cans that were sprayed in the running job
@@ -100,6 +104,8 @@ export function init(a, hub) {
     if (!career.d.secrets.pohjasakka || !career.d.sx?.tyhjat?.last.length) return;
     const it = mixCan(career); career.addCan(it.can, it.line, 1); career.addNote({ id: `sakka-${n}`, title: 'Takahuoneesta', text: `Tiskillä odotti taas purkki, jota kukaan ei ollut tilannut. Tällä kertaa se on ${COLOR_BY_ID[it.can].name.toLowerCase()}.` });
   }));
+  initJudges(a, hub);
   initTools(a, hub);
+  initWorld(a, hub, wallOf);
 }
 export { find, knowPaints };

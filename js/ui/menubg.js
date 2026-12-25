@@ -5,7 +5,8 @@ import { PaintEngine } from '../paint/engine.js';
 import { SURFACE_BY_ID, bakeWall } from '../surfaces/index.js';
 import { compositeRegion } from '../render/compositor.js';
 import { StrokePlayer } from '../lessons/painter.js';
-import { fitWord } from '../lessons/font.js';
+import { fitWord, cleanWord } from '../lessons/font.js';
+import { lastKing } from '../career/meta.js'; // [maalit] the last king is still on the wall
 import { Sh, rasterize, hatch, contours } from '../lessons/shapes.js';
 
 const PPC = 3, WCM = 400, HCM = 200;
@@ -53,8 +54,8 @@ export function createMenuBg(app) {
       try {
         const kind = rnd(), big = kind > 0.55, w = big ? 140 + rnd() * 70 : 90 + rnd() * 60, h = w * (big ? 0.5 : 0.42);
         const half = spot(w, h);
-        const word = WORDS[Math.floor(rnd() * WORDS.length)];
-        const plan = kind < 0.4 ? tagPlan(word, half) : kind < 0.55 ? fatPlan(word, half) : throwPlan(word, half);
+        const word = WORDS[Math.floor(rnd() * WORDS.length)], king = n === 2 ? cleanWord(lastKing(), 8) : ''; // [maalit] once a wall
+        const plan = king.length > 1 ? crowned(tagPlan(king, half), half) : kind < 0.4 ? tagPlan(word, half) : kind < 0.55 ? fatPlan(word, half) : throwPlan(word, half);
         placed.push(half); n++;
         player = new StrokePlayer(eng, plan.strokes, plan.cans, { wobble: 0.04, seed: n + 3, gap: 0.12 });
       } catch (e) { console.warn('menu bg', e); player = null; wait = 1; }
@@ -72,6 +73,9 @@ export function createMenuBg(app) {
     strokes.push(st(0, [[x0, y + 2], [x1, y - 3]], { cap: 'nyfat', dist: [8, 30], speed: [30, 90] }));
     if (rnd() < 0.5) { const q = L.strokes[0][0]; strokes.push(st(0, [q, [q[0] + 0.15, q[1]]], { cap: 'nyfat', dist: 5, speed: 0.6 })); }
     return { cans: [{ colorId: col, capId: cap, line: 'matte', shake: 1 }], strokes };
+  }
+  function crowned(p, r) { // [maalit] three points over the first letter
+    const w = Math.min(26, r.w * 0.16), x = r.x + r.w * 0.2, y = r.y - 2, h = w * 0.62; p.strokes.push(st(0, [[x, y], [x - w * 0.08, y - h], [x + w * 0.27, y - h * 0.42], [x + w * 0.5, y - h * 1.12], [x + w * 0.73, y - h * 0.42], [x + w * 1.08, y - h], [x + w, y]], { cap: p.cans[0].capId, dist: 9, speed: 40 })); return p;
   }
   // fat cap tag: wide, slow enough to run
   function fatPlan(word, r) {
