@@ -9,7 +9,8 @@ import { loadLibrary, slap, hitSticker, peelSticker } from './tools/stickers.js'
 import { pasteOnWall } from './tools/paste.js';
 import { PALETTE, COLOR_BY_ID, paintTypeFor } from './data/palette.js';
 import { SURFACE_BY_ID, bakeWall } from './surfaces/index.js';
-import { compositeRegion } from './render/compositor.js';
+import { compositeRegion, setFine } from './render/compositor.js';
+import { syncDrying } from './render/drying.js';
 import { rasterizeMasks, newMaskId, maskOutline, hitMask, forgetStencilRasters } from './tools/masks.js';
 import { presetStencils, encodeLayer, decodeLayer } from './tools/stencil-grid.js';
 import { mulberry32 } from './shared/random.js';
@@ -27,7 +28,7 @@ const DEFAULT_BELT = [
 // Central game state and simulation for the spray studio.
 export class App {
   constructor() {
-    this.settings = loadSettings();
+    this.settings = loadSettings(); setFine(this.settings.fine);
     this.tool = 'spray';
     this.dist = 18; this.distTarget = 18; this.distLocked = false; this.distVel = 0;
     this.angle = 0;
@@ -343,6 +344,7 @@ export class App {
   tick(dt, t) {
     const eng = this.eng; if (!eng) return;
     eng.now += dt;
+    if (eng.drying) eng.drying.step(this.gpu && this.gpu.on ? 400 : 24); // [kiilto] fresh paint dries: marks a few tiles dirty, nothing when all is dry
     if (this.battle) this.battle.tick(dt);
     if (this.demo) {
       const sp = typeof this.demoSpeed === 'function' ? this.demoSpeed(this.demo) : (this.demoSpeed || 1);
@@ -520,8 +522,11 @@ export class App {
   }
 
   // ---- composite ----
+  // areas where fresh paint is still drying (paint px); empty when nothing on the wall changes by itself
+  dryingRects() { const d = this.eng && this.eng.drying; return d ? d.rects() : []; }
   compositeDirty(ctx, img) {
     const eng = this.eng;
+    syncDrying(eng, this.fullRedraw); // [kiilto] wetness of the areas about to be drawn
     if (this.gpu && this.gpu.on) { const r = this.gpu.compositeDirty(this); if (r !== null) return r; } // [glcomp] WebGL2 compositor (features/glcomp.js); null = it failed, CPU path redraws
     if (this.fullRedraw) {
       this.fullRedraw = false; eng.resetDirty();
