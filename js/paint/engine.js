@@ -7,7 +7,7 @@ export const TUNING = {
   dotR: 1.0,         // speckle size multiplier
   dotAlpha: 0.2,     // opacity of one speckle
   overspray: 0.06,   // share of speckles flying far out
-  grit: 0.4,         // share of speckles that stay whole grains when sprayed from 25 cm
+  grit: 0.4,         // share of speckles that stay whole grains instead of melting into the coat
   dripThr: 5.0,      // fresh wet layers before paint runs
   runTau: 0.3,       // share of drying time paint stays runny
   dripSpeed: 1.0,
@@ -412,7 +412,7 @@ export class PaintEngine {
       if (near) this.touch(C.x0 - 1, C.y0 - 1, C.x1 + 1, C.y1 + 1);
       for (let k = near; k < C.n; k++) { const x = C.X[k], y = C.Y[k]; if (!near || x < C.x0 || x > C.x1 || y < C.y0 || y > C.y1) this.touch(x - 1, y - 1, x + 1, y + 1); }
       this.lee = this.pat.lee;
-      const grit = Math.min(0.85, T.grit * clamp01((dist - 9) / 16) + dry * 0.8), un = Math.max(0, 0.6 - shake);
+      const grit = Math.min(0.85, T.grit + dry * 0.8), un = Math.max(0, 0.6 - shake);
       if (un > 0) {
         // unshaken paint: pigment and binder come out in turns, so the colour drifts along the stroke and lumps land here and there
         this.blot = (this.blot || 0) * 0.965 + (rng() - 0.5) * 0.3;
