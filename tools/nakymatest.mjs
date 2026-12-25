@@ -95,7 +95,24 @@ await ev(() => { window.__app.lesson.guides = false; }); await fresh('guides off
 await ev(() => { window.__app.lesson.ghost = !window.__app.lesson.ghost; }); await fresh('model picture switched', 900);
 await quiet('an idle lesson draws nothing', 1500, 0);
 await p.keyboard.down('Control'); await at(50, 20); await p.mouse.wheel(0, -700); await p.keyboard.up('Control'); await fresh('guides after a zoom', 900); await drag(0, 0, 160, 30, 20); await fresh('stroke over the guides', 900);
+// the lesson's virtual hand: it moves by itself on every frame, and is gone when the model ends
+const live = async (name, ms = 1200) => { const a = await ev(() => ({ ...window.__app.viewer.stats, t: performance.now() })); await wait(ms); const c = await ev(() => ({ ...window.__app.viewer.stats, t: performance.now() })); ok(c.over - a.over > (c.t - a.t) / 1000 * 8 && c.part + c.wall > a.part + a.wall, name, JSON.stringify({ top: c.over - a.over, part: c.part - a.part, wall: c.wall - a.wall })); };
+await key('Control+0'); await key('m'); await wait(400);
+if (await ev(() => !window.__app.demo)) await ev(() => document.querySelector('#lessonCard [data-act=demo], #lessonCard .demo')?.click());
+if (await ev(() => !!window.__app.demo)) { await live('the model paints'); await ev(() => { window.__app.demo.done = true; window.__app.demo = null; window.__app.emit('demoEnd'); }); await fresh('model over, hand gone', 900); } else console.log('skip model hand');
 await ev(() => window.__app.learn.quit(false)); await fresh('lesson left', 1200);
+// a sketch as a faint picture on the wall
+await ev(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.lineWidth = 14; g.strokeRect(20, 20, 360, 160); const ink = await new Promise((r) => c.toBlob(r)); await window.__app.blackbook.ref.use({ id: 'nt', title: 'Testi', ink, thumb: null }); });
+await fresh('sketch on the wall'); await ev(() => { const e = document.querySelector('#bbRefAlpha'); e.value = 90; e.dispatchEvent(new Event('input', { bubbles: true })); }); await fresh('sketch stronger');
+await ev(() => document.querySelector('#bbRefOn').click()); await fresh('sketch off'); await ev(() => document.querySelector('#bbRefOn').click()); await fresh('sketch on'); await ev(() => window.__app.blackbook.ref.remove()); await fresh('sketch removed');
+// viewpoint preview reads the wall picture; battle and jam draw their marks on the top layer
+await ev(() => window.__app.viewpoint.open()); await fresh('viewpoint open'); await ev(() => window.__app.viewpoint.close());
+await ev(() => { const a = window.__app, U = a.battleUI; U._setRival('nappi'); U._setLimit(10); U.start(); }); await wait(500); if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click();
+await p.waitForFunction(() => window.__app.battle, null, { timeout: 120000 }); await wait(5000); await live('battle: centre line and rival hand', 2000); await p.screenshot({ path: `${out}/battle.png` });
+await ev(() => { document.querySelector('#btQuit').click(); }); await wait(500); if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click(); await wait(600); await ev(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); await fresh('battle over, marks gone', 1500);
+await ev(() => { const J = window.__app.jamUI; J.cfg.n = 2; J.cfg.lineup = ['halla', 'utu']; J.start({ limit: 10 }); }); await wait(500); if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click();
+await p.waitForFunction(() => window.__app.jam, null, { timeout: 120000 }); await wait(6000); await live('jam: slots, names and hands', 2000); await p.screenshot({ path: `${out}/jam.png` });
+await ev(() => { window.__app.jamUI.quit(true); }); await wait(500); if (await p.locator('#dlgConfirm[open]').count()) await p.locator('#dlgConfirm .accent').first().click(); await wait(800); await ev(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); await fresh('jam over', 1500);
 // quality: a new wall in another size
 await ev(async () => { const a = window.__app; a.setSetting('quality', 'matala'); await a.loadWall(a.settings.wall, 5); a.viewer.setupWall(); }); await fresh('lower quality', 1500);
 await p.screenshot({ path: `${out}/lopuksi.png` });
