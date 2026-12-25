@@ -17,11 +17,12 @@ registerMissions([
         ['', 'Pajakoulun ovessa on sata kerrosta tarroja. On myöhä, mutta valot palaa. Raami on taas unohtanut mennä kotiin.', { hour: [22, 4] }],
         ['raami', 'Tervetuloa. Mä olen Raami. Täällä opitaan maalaamaan niin, ettei kenenkään tarvitse pestä seiniä jälkeenpäin.'],
         ['raami', 'Sä näytät tutulta. No, kaikki toyt näyttää.', { meta: { endings: 1 } }],
+        ['raami', 'Sä kävit täällä jo kerran ja lähdit kesken kahvin. Se on muuten vielä tuossa.', { meta: { runs: 2 }, not: { meta: { endings: 1 } } }],
         ['', 'Hyllyllä on kaksi kuppia. Raami ottaa toisen itselleen ja kaataa sinulle kahvin pahvimukiin.'],
         ['raami', 'Kolme sääntöä. Yksi: maalataan vain luvallisille seinille. Kaksi: purkit on sun omia. Kun purkki on tyhjä, se on tyhjä.'],
         ['raami', 'Kolme: toisen työn päälle ei mennä. Ei edes ruman.'],
         ['raami', 'Tässä aloituspaketti. Viisi purkkia, pari skinny-capia ja yksi fat cap. Loput ostat itse. Kaupassa näet, kauanko purkki riittää. Opettele lukemaan se.'],
-        ['raami', 'Ja yksi tarra. Nimi siihen ja tarra oveen. Kaikki on aloittaneet siitä, myös ne, jotka ei enää käy täällä.'],
+        ['raami', 'Ja yksi tarra. Nimi siihen ja tarra oveen. Kaikki on aloittanut siitä. Nekin, jotka ei enää käy täällä.'],
         ['', 'Ovessa on nyt sata ja yksi kerrosta tarroja. Päällimmäisessä lukee {tag}. Kahvi on hirveää.'],
       ],
       after: 'Raami merkitsi nimesi Pajakoulun listaan.',
@@ -127,6 +128,7 @@ registerMissions([
         ['raami', 'Teippirullia on kolmekymmentä, alkupäitä nolla. Etsi sä. Sun kynnet on nuoremmat.', { weekday: [4, 5] }],
         ['raami', 'Viikonloppuna ei pitäisi siivota. Ei myöskään maalata valkoisissa housuissa, mutta tässä me ollaan.', { weekday: [6, 0] }],
         ['raami', 'Kello on noin paljon ja sä lakaiset. Sulla on joko luonnetta tai huono peitto.', { hour: [22, 4] }],
+        ['raami', 'Rahat taas loppu? Hyvä. Tyhjä lompakko lakaisee nurkatkin.', { not: { any: [{ money: 12 }, { hour: [22, 4] }] } }],
         ['raami', 'Tässä palkka. Kahvia on. Ei se ole parantunut.'],
       ],
       after: 'Siivousvuoro tehty.',
@@ -243,6 +245,7 @@ registerMissions([
     brief: 'Ensimmäinen tilaustyö. Tero haluaa pyöräpajan oveen nimikyltin pajan väreissä: sininen ja valkoinen. Hän maksaa, kun tulos kelpaa.',
     intro: [
       ['tero', 'Mun ovi on ollut harmaa kymmenen vuotta. Sinistä ja valkoista, isot kirjaimet. Kadun toiselle puolelle pitää näkyä.'],
+      ['tero', 'Torilla on se vanha iso muraali. Kukaan ei enää muista, kuka sen teki. Mä haluan, että tästä ovesta muistetaan.', { meta: { ending: 'muraali' } }],
       ['tero', 'Nappi on nyt mulla renkaissa. Se sanoo, ettei se mökötä. Se sanoo sen aika kovaa.', { done: 'c1-09' }],
       ['tero', 'Nappi kävi kertomassa, että se voitti sut. Kolmelle asiakkaalle ja yhdelle koiralle.', { fails: { 'c1-09': 1 }, notDone: 'c1-09' }],
       ['raami', 'Tilaajan värit on pakolliset. Ilman niitä ei makseta.'],
@@ -250,7 +253,7 @@ registerMissions([
     win: [
       ['tero', 'Kas tuota. Asiakkaat kysyy jo, kuka tämän teki.'],
       ['tero', 'Yksi jarrutti tohon niin kovaa, että osti saman tien uudet jarrupalat.', { last: { min: 6.5 } }],
-      ['', 'Pajan takaa kuuluu kovaa: "Ihan hyvä!" Sitten jokin putoaa lattialle.', { done: 'c1-09', last: { fresh: true } }],
+      ['', 'Pajan perältä kuuluu kovaa: "Ihan hyvä!" Sitten jokin putoaa lattialle.', { done: 'c1-09', last: { fresh: true } }],
     ],
     lose: [
       ['tero', 'Ei ihan sitä mitä hain. Tule korjaamaan, kun ehdit.', { last: ['close', 'miss'] }],

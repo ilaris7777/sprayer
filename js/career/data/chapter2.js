@@ -53,7 +53,8 @@ registerMissions([
     brief: 'Pyörätunneli buffataan joka maanantai. Kulttuuritoimi jakaa ruudut, ja sinä sait ensimmäisen. Tunnelissa on huono ilmanvaihto, joten hengityssuojain on pakollinen.',
     intro: [
       ['mirja', 'Tunneli on kaupungin virallinen seinä. Saat ruudun viikoksi. Maanantaina telat tulee ja kaikki on taas valkoista.'],
-      ['mirja', 'Sannin suosituskirjeessä oli kolme lausetta ja makkaran kuva. Mä menin lauseiden mukaan.', { not: { fails: { 'c2-02': 1 } } }],
+      ['mirja', 'Sannin suosituskirjeessä oli kolme lausetta ja makkaran kuva. Mä menin lauseiden mukaan.', { not: { any: [{ fails: { 'c2-02': 1 } }, { score: { 'c1-10': 7 } }] } }],
+      ['mirja', 'Mä ajan joka aamu Haaralassa yhden sinisen oven ohi. Eilen mä pysähdyin katsomaan, kenen nimi siinä on.', { score: { 'c1-10': 7 }, not: { fails: { 'c2-02': 1 } } }],
       ['raami', 'Suojain naamalle. Tunnelissa maalisumu jää ilmaan, ja sun keuhkot on ainoat mitä sulla on.'],
       ['', 'Tunnelin toisessa päässä joku nojaa seinään ja katsoo. Pitkä takki, kylmänsininen pipo.'],
     ],
@@ -77,16 +78,17 @@ registerMissions([
   },
   {
     id: 'c2-v1', chapter: 2, type: 'valinta', title: 'Maanantain valinta', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
-    brief: 'Maanantaina tunneli telataan taas valkoiseksi. Sun viikon seinä on siinä vielä yhden yön.',
+    brief: 'Maanantaina tunneli telataan taas valkoiseksi. Sinun seinäsi on siinä vielä yhden yön.',
     params: {
       goal: 'Päätä, mitä teet ensimmäiselle tunneliseinällesi',
       ask: 'Mitä teet seinälle ennen maanantaita?',
       scene: [
         ['', 'Sunnuntai-ilta. Tunnelissa haisee kostea betoni ja vähän sinun maalisi.'],
+        ['', 'Suulla on pieni messinkilaatta. Nimi on kulunut pois, mutta alta erottaa: piti tämän auki.', { meta: { ending: 'tunneli' } }],
         ['mirja', 'Huomenna tulee tela. Se ei ole henkilökohtaista, se on maanantai.'],
         ['', 'Nurkassa on yksi pieni vanha tagi. Valkoinen maali kiertää sen joka puolelta, kerros kerroksen päällä.'],
         ['mirja', 'Tuota ei buffata. Mä kysyin kerran miksi. Ohjeessa lukee: älä kysy.'],
-        ['mirja', 'Mutta sun. Mä voin ottaa siitä kuvan kaupungin esitteeseen. Tai sitten et halua mitään jälkeä.'],
+        ['mirja', 'Sun seinä sen sijaan. Mä voin ottaa siitä kuvan kaupungin esitteeseen. Tai sitten sä et halua mitään jälkeä.'],
       ],
       options: [
         { id: 'kuva', name: 'Anna Mirjan kuvata se', short: 'KUVA', color: '#9be564', body: ['Seinä katoaa, mutta kuva jää kaupungille.'],
@@ -218,7 +220,12 @@ registerMissions([
   {
     id: 'c2-07', chapter: 2, type: 'exam', title: 'Tentti: kaksivärinen throw-up', giver: 'raami', district: 'ratavarsi', spot: 'rata-tunneli',
     brief: 'Kaksi väriä fillissä ja terävä raja keskellä. Halla tekee näitä silmät kiinni, sinä teet ne silmät auki.',
-    intro: [['raami', 'Kaksivärinen fill on se, mistä tunnelissa erottaa toyn ja writerin.'], ['raami', 'Raja tehdään yhdellä varmalla vedolla. Ei sahata.']],
+    intro: [
+      ['raami', 'Utu hävisi sulle kerralla. Se ei ole puhunut siitä mitään. No, ei se muutenkaan.', { firstTry: 'c2-04' }],
+      ['raami', 'Utu sanoi, että sä tulit sen eteen yhä uudestaan. Se käytti siihen kokonaisen lauseen.', { fails: { 'c2-04': 2 } }],
+      ['raami', 'Kaksivärinen fill on se, mistä tunnelissa erottaa toyn ja writerin.'],
+      ['raami', 'Raja tehdään yhdellä varmalla vedolla. Ei sahata.'],
+    ],
     win: [['raami', 'Terävä raja. Halla näki tuon, usko pois.']],
     lose: [
       ['raami', 'Raja on sumea. Lähemmäs seinää rajavedossa.', { last: ['close', 'miss'] }],
@@ -289,7 +296,8 @@ registerMissions([
     intro: [
       ['mirja', 'Tämä on tunnelin juhla. Kaksi parasta saa pitää seinänsä kuukauden. Muut buffataan maanantaina.'],
       ['kiisu', 'Yksi perui! Mä istuin puhelimen vieressä neljä päivää. Moi!', { not: { fails: { 'c2-10': 1 } } }],
-      ['halla', 'Mä en maalaa tänään. Mä katson.'],
+      ['halla', 'Mä en maalaa tänään. Mä katson.', { relBelow: { halla: 1 } }],
+      ['halla', 'Mä en maalaa tänään. Mä katson. Lähinnä sua.', { rel: { halla: 1 } }],
       ['raami', 'Pysy omassa ruudussa. Jamissa naapurin puolelle meneminen on pahempaa kuin huono kirjain.'],
     ],
     win: [
@@ -355,6 +363,7 @@ registerMissions([
     intro: [
       ['leena', 'Tällä kertaa ei värejä minulta. Maalaa mitä haluat. Kunhan se näyttää hyvältä lyhdyn valossa.'],
       ['leena', 'Sun ensimmäisen kyljen eteen on tuotu penkki. Ihmiset istuu siinä ja odottaa lähtöä.', { score: { 'c2-06': 6.5 } }],
+      ['rosti', 'Mä en ole ikinä käynyt museossa. Täällä saa koskea junaan! Ai ei saa.', { done: 'c1-12' }],
       ['leena', 'Ja sä tulit tähän aikaan illasta. Mä en ole ennen nähnyt writeria, joka on ajoissa.', { hour: [18, 24], not: { score: { 'c2-06': 6.5 } } }],
       ['raami', 'Vapaa kylki on vaikeampi kuin brief. Kukaan ei kerro, milloin olet valmis.'],
     ],
@@ -378,7 +387,8 @@ registerMissions([
     id: 'c2-14', chapter: 2, type: 'battle', title: 'Halla', giver: 'halla', district: 'ratavarsi', spot: 'rata-tunneli',
     brief: 'Halla haastaa. Ei voittaakseen, vaan nähdäkseen, kestätkö. Kymmenen minuuttia tunnelissa. Riittää, että pisteesi ovat vähintään 5,5.',
     intro: [
-      ['halla', 'Mä en odota, että sä voitat. Mä haluan nähdä, mitä sä teet kun mä olen vieressä.', { not: { fails: { 'c2-14': 1 } } }],
+      ['halla', 'Mä en odota, että sä voitat. Mä haluan nähdä, mitä sä teet kun mä olen vieressä.', { not: { any: [{ fails: { 'c2-14': 1 } }, { meta: { endings: 1 } }] } }],
+      ['halla', 'Mä en odota, että sä voitat. Vaikka mulla on tunne, että mä olen seissyt tässä ennenkin ja ollut väärässä.', { meta: { endings: 1 }, not: { fails: { 'c2-14': 1 } } }],
       ['halla', 'Uudestaan. Tällä kertaa katso omaasi.', { fails: { 'c2-14': 1 } }],
       ['halla', 'Sä käyt maanantaisin telaamassa. Kukaan ei pyytänyt. Mä huomasin.', { count: { telaus: 2 } }],
       ['halla', 'Puolikas tunnelia kummallekin. Kymmenen minuuttia.'],

@@ -36,6 +36,7 @@ registerMissions([
     intro: [
       ['jonna', 'Tervetuloa satamaan. Täällä maalataan kontteihin, ja kontit lähtee joskus merelle. Sun nimi voi päätyä toiselle puolelle merta.'],
       ['jonna', 'Kolmen parhaan joukkoon ja saat ensi kuussa uuden ruudun.'],
+      ['jonna', 'Tuossa päädyssä on yksi vanha crewin merkki. Kukaan ei muista keiden. Kukaan ei myöskään maalaa sen yli.', { meta: { ending: 'crew' } }],
       ['kajo', 'Katsotaan, mitä Ratavarresta tuli.', { not: { picked: { 'c2-v1': ['kuva', 'buffaa', 'kiisu'] } } }],
       ['kajo', 'Ratavarresta tuli siis se, joka telasi oman seinänsä itse. Sellaisesta puhutaan öisin.', { picked: { 'c2-v1': 'buffaa' } }],
       ['kajo', 'Ratavarresta tuli siis se, jonka kuva on esitteessä. Hyvä kuva. Sä tarvitset unta.', { picked: { 'c2-v1': 'kuva' } }],
@@ -80,6 +81,7 @@ registerMissions([
       ['kajo', 'Me ei kutsuta ketään jamin perusteella. Jamissa kaikki on hyviä viisi minuuttia.'],
       ['kajo', 'Tässä on kylki ja koko ilta. Näytä, mitä teet kun kukaan ei kiirehdi.'],
       ['kajo', 'Ja kello on jo noin paljon, ja sä olet hereillä. Tästä voi tulla jotain.', { hour: [22, 5] }],
+      ['kajo', 'Me käytiin katsomassa sun tunneliseinää. Yöllä, taskulampuilla. Se kesti senkin.', { score: { 'c2-finale': 6.8 }, not: { hour: [22, 5] } }],
       ['raami', 'Aallotettu pelti varjostaa. Käytä sitä, älä taistele sitä vastaan.'],
     ],
     win: [
@@ -194,7 +196,11 @@ registerMissions([
   {
     id: 'c3-07', chapter: 3, type: 'exam', title: 'Tentti: 3D-pudotus', giver: 'raami', district: 'satama', spot: 'satama-halli',
     brief: 'Kontin kyljessä kirjaimet tarvitsee syvyyttä, muuten ne hukkuu aaltopeltiin. Pudotusvarjo yhteen suuntaan, tasainen ja terävä.',
-    intro: [['raami', 'Valo tulee aina samasta suunnasta. Päätä se ennen ensimmäistä vetoa.']],
+    intro: [
+      ['raami', 'Vorna mittasi sun varastohallin kirjaimet jälkikäteen. Se ei kertonut tulosta. Vornalta se on taputus.', { firstTry: 'c3-04' }],
+      ['raami', 'Vorna voitti sut, ja sä menit takaisin. Siitä puhutaan täällä enemmän kuin siitä, että sä lopulta voitit.', { done: 'c3-04', fails: { 'c3-04': 1 } }],
+      ['raami', 'Valo tulee aina samasta suunnasta. Päätä se ennen ensimmäistä vetoa.'],
+    ],
     win: [['raami', 'Kirjaimet nousee seinästä. Nyt kontti näyttää sun nimen myös sivusta.']],
     lose: [
       ['raami', 'Varjot menee eri suuntiin. Yksi valo, yksi suunta.', { last: ['close', 'miss'] }],
@@ -240,6 +246,7 @@ registerMissions([
       ['kiisu', 'Sä sanoit Hallalle ei! Mä sanoin sille kerran ehkä, ja se katsoi mua kaksi vuotta!', { picked: { 'c3-05': 'ei' } }],
       ['kiisu', 'KSV:n uudessa kontissa on yksi kaari, jonka mä tunnen. Mä en kerro kenellekään! Mutta mä tunnen sen!', { picked: { 'c3-05': 'kylla' } }],
       ['kiisu', 'Sä ja Halla samassa kontissa! Mä otin siitä neljäkymmentä kuvaa! Se ei hymyile yhdessäkään!', { picked: { 'c3-05': 'vierekkain' } }],
+      ['kiisu', 'Häviäjä tarjoaa kaakaot! Mulla on kaksi euroa, joten mun on ihan pakko voittaa!', { rel: { kiisu: 1 } }],
       ['raami', 'Kaapin pelti on liukas ja valuu helposti. Pidä vedot kevyinä.'],
     ],
     win: [
@@ -309,6 +316,7 @@ registerMissions([
     variants: [
       { when: { not: { count: { kanto: 1 } } }, scene: [
         ['', 'Kannat pressuja konttien väliin ja vedät jatkojohdon nosturin juurelta. Meri haisee suolalta ja dieseliltä.'],
+        ['', 'Yksi lampuista on vanha festivaalilamppu. Sen jalassa on teippi ja teipissä nimi, josta näkyy enää viimeinen kirjain.', { any: [{ meta: { ending: 'valo' } }, { meta: { ending: 'kultainen' } }] }],
         ['jonna', 'Jamin tärkein ihminen on se, joka muistaa jatkojohdon. Tänään se olit sinä.'],
         ['', 'Ruusu Betonikukista kulkee ohi ja laskee ääneen pressujen määrää. Hän nyökkää sinulle.'],
         ['jonna', 'Tässä palkka. Ja kahvi. Kahvi on ilmainen.'],
@@ -325,7 +333,11 @@ registerMissions([
   {
     id: 'c3-12', chapter: 3, type: 'exam', title: 'Tentti: cutback', giver: 'raami', district: 'satama', spot: 'satama-halli',
     brief: 'Kun fill menee yli, cutback siivoaa. Pohjaväri leikkaa kirjaimen terävämmäksi kuin outline koskaan. Satama Cupissa ei ole aikaa uudelle yritykselle.',
-    intro: [['raami', 'Cutback on writerin pyyhekumi. Mutta se on myös tyyli.'], ['raami', 'Satama Cupin tuomarit katsoo reunoja. Tee reunoista veitsenteräviä.']],
+    intro: [
+      ['raami', 'Toin kahvia termarissa. Kukaan ei ole vielä ehtinyt kieltäytyä ajoissa.', { rel: { raami: 5 } }],
+      ['raami', 'Cutback on writerin pyyhekumi. Mutta se on myös tyyli.'],
+      ['raami', 'Satama Cupin tuomarit katsoo reunoja. Tee reunoista veitsenteräviä.'],
+    ],
     win: [['raami', 'Terävä. Nyt Cupissa sun reunat on parempia kuin puolella kentästä.']],
     lose: [
       ['raami', 'Cutback osui kirjaimeen. Kauempaa ja kevyesti.', { last: ['close', 'miss'] }],
@@ -349,7 +361,8 @@ registerMissions([
     win: [
       ['jonna', 'Finaalissa! Sun nimi on Cupin taululla, ja taulu on ruuvattu seinään.', { not: { last: { won: true } } }],
       ['jonna', 'Sä voitit koko Cupin! Taulu on ruuvattu seinään, ja mä vaihdoin sun kohdalle pidemmän ruuvin.', { last: { won: true } }],
-      ['tahka', 'Hyvä viiva. Kuka sua opettaa?', { last: { fresh: true } }],
+      ['tahka', 'Hyvä viiva. Kuka sua opettaa?', { last: { fresh: true }, not: { meta: { endings: 1 } } }],
+      ['tahka', 'Hyvä viiva. Mä luulen, että olen nähnyt sen ennenkin. Kuka sua opettaa?', { last: { fresh: true }, meta: { endings: 1 } }],
       ['', 'Vastaat. Tähkä katsoo hallin ovelle, jossa Raami äsken seisoi. Siinä ei ole enää ketään.', { last: { fresh: true } }],
       ['halla', 'Finaali. Hyvä. Nyt sä olet niiden listalla, joita mä katson.'],
     ],
@@ -433,7 +446,8 @@ registerMissions([
     intro: [
       ['jonna', 'Pääkontti. Tämä on se, jonka takia ihmiset tulee satamaan. Mä en ole koskaan antanut sitä kenellekään näin nopeasti.', { not: { fails: { 'c3-finale': 1 } } }],
       ['jonna', 'Pääkontti, uudestaan. Kukaan ei kysynyt, miksi sä saat sen toisen kerran. Mulla oli vastaus valmiina.', { fails: { 'c3-finale': 1 } }],
-      ['halla', 'Mä olen viereisessä ruudussa. Tietysti.', { not: { picked: { 'c3-05': 'vierekkain' } } }],
+      ['halla', 'Mä olen viereisessä ruudussa. Tietysti.', { relBelow: { halla: 3 }, not: { picked: { 'c3-05': 'vierekkain' } } }],
+      ['halla', 'Mä olen viereisessä ruudussa. Tietysti. Jos sun cap tukkeutuu, sano. Siitä ei tarvitse kertoa kenellekään.', { rel: { halla: 3 }, not: { picked: { 'c3-05': 'vierekkain' } } }],
       ['halla', 'Mä olen viereisessä ruudussa. Vasemmalla. Tietysti.', { picked: { 'c3-05': 'vierekkain' } }],
       ['kajo', 'Me ollaan laiturilla. Hereillä. Päivällä. Ymmärrätkö sä, mitä tämä meille maksaa?', { crew: 'yovuoro' }],
       ['tilda', 'Mä sekoitin koko porukalle samanväriset mehut. Ne on sun lempiväriä. Sä huomaat, kun maistat.', { crew: 'savykartta' }],
