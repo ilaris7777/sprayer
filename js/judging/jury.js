@@ -168,8 +168,17 @@ function criteria(M, ctx) {
 }
 
 // Style battle: how much of the ready letters got paint (0–1), and how much paint is far outside them. t = { m, w, h, x, y, ppc }: a 0/1 raster of the
-// letters, x and y = its corner in cm in the judged picture, ppc = cells per cm.
-export function templateFit(M, t) {
+// letters, x and y = its corner in cm in the judged picture, ppc = cells per cm. The { cv, rect } of buildTemplate (compete/daily.js) will do too.
+const RASTER = new WeakMap();
+function rasterOf(t) {
+  if (!t?.cv || t.m) return t;
+  let r = RASTER.get(t); if (r) return r;
+  const { width: w, height: h } = t.cv, d = t.cv.getContext('2d').getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 8 ? 1 : 0;
+  RASTER.set(t, r = { m, w, h, x: t.rect.x, y: t.rect.y, ppc: w / t.rect.w }); return r;
+}
+export function templateFit(M, tpl) {
+  const t = rasterOf(tpl);
   const m = M.img; if (!t?.m || !t.w || !m.paint) return null;
   const { P, gw, gh, cm } = m.paint, st = Math.max(1, Math.round(t.ppc / 2)); let n = 0, hit = 0;
   for (let y = st >> 1; y < t.h; y += st) for (let x = st >> 1; x < t.w; x += st) { if (!t.m[y * t.w + x]) continue; const gx = Math.floor(((t.x || 0) + x / t.ppc) / cm), gy = Math.floor(((t.y || 0) + y / t.ppc) / cm); if (gx < 0 || gy < 0 || gx >= gw || gy >= gh) continue; n++; if (P[gy * gw + gx]) hit++; }

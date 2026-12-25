@@ -85,18 +85,31 @@ function rows(strokes) {
 }
 // G, P, groups: the grid, the painted cells and the colours of metrics.js. -> { marks, span, tall, one, rows }: the best view of the work
 // (the outline of it all, the same with its holes filled, or one colour), and how the lines are laid out.
-export function letterMetrics(G, P, groups, strokes) {
-  const L = labelGrid(G, P, groups), { w, h } = L, n = w * h, any = new Uint8Array(n);
+export function letterMetrics(G, P, groups, strokes, L = labelGrid(G, P, groups)) {
+  const { w, h } = L, n = w * h, any = new Uint8Array(n);
   for (let k = 0; k < n; k++) any[k] = L.any[k] ? 1 : 0;
-  const all = parts(any, w, h).list, top = Math.max(0, ...all.map((c) => c.y1 - c.y0 + 1));
-  const see = [look(any, w, h, top), look(fillHoles(any, w, h), w, h, top, true)];
+  const full = fillHoles(any, w, h), all = parts(any, w, h).list, top = Math.max(0, ...all.map((c) => c.y1 - c.y0 + 1));
+  const see = [look(any, w, h, top), look(full, w, h, top, true)];
   const near = new Uint8Array(n); // a dotted line from an unshaken can still draws the letter
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (any[y * w + x]) for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) near[j * w + i] = 1;
   see.push(look(near, w, h, Math.max(0, ...parts(near, w, h).list.map((c) => c.y1 - c.y0 + 1))));
   groups.forEach((g, j) => { const m = new Uint8Array(n); let c = 0; for (let k = 0; k < n; k++) if (L.L[k] === j + 1) { m[k] = 1; c++; } if (c > 40) see.push(look(m, w, h, top)); });
   const worth = (o) => (o.conv > 0.9 ? 0.4 : 1) * Math.min(o.marks, 4) * (0.5 + Math.min(0.5, o.span)); // a nearly full shape has only dents
   const best = see.reduce((a, b) => (worth(b) > worth(a) ? b : a)), R = rows(strokes);
-  return { marks: best.marks, dips: see[1].dips, span: +best.span.toFixed(2), conv: +best.conv.toFixed(2), tall: +R.tall.toFixed(2), one: +R.one.toFixed(2), rows: R.rows };
+  let a = 0, f = 0; for (let k = 0; k < n; k++) { a += any[k]; f += full[k]; } // hollow: how many times bigger the work is with its insides
+  return { marks: best.marks, dips: see[1].dips, hollow: +(f / (a || 1)).toFixed(2), span: +best.span.toFixed(2), conv: +best.conv.toFixed(2), tall: +R.tall.toFixed(2), one: +R.one.toFixed(2), rows: R.rows };
+}
+// 3D and drop shadows: a colour that has another colour of the letters beside it in one direction much more often than in the opposite one.
+// An outline or a background has it on every side. -> { v: 0–1, dir: degrees where the side falls }
+export function sideBand(L, groups, reach = 13) {
+  const { w, h } = L, k = groups.length, D = [[1, 0], [1, 1], [0, 1], [-1, 1]], n = new Float64Array(k + 1), hit = D.map(() => [new Float64Array((k + 1) ** 2), new Float64Array((k + 1) ** 2)]), seen = new Int32Array(k + 1); let id = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const j = L.L[y * w + x]; if (!j) continue; n[j]++;
+    D.forEach(([dx, dy], di) => { for (const s of [0, 1]) { id++; const q = s ? -1 : 1; for (let t = 1; t <= reach; t++) { const X = x + dx * q * t, Y = y + dy * q * t; if (X < 0 || Y < 0 || X >= w || Y >= h) break; const f = L.L[Y * w + X]; if (f && f !== j && seen[f] !== id) { seen[f] = id; hit[di][s][j * (k + 1) + f]++; } } } });
+  }
+  let best = { v: 0, dir: 0 };
+  for (let j = 1; j <= k; j++) for (let f = 1; f <= k; f++) if (j !== f && n[j] > 20 && n[f] > 20) D.forEach(([dx, dy], di) => { const a = hit[di][0][j * (k + 1) + f] / n[j], b = hit[di][1][j * (k + 1) + f] / n[j], v = Math.abs(a - b); if (v > best.v) { const q = a > b ? -1 : 1; best = { v, dir: Math.round(Math.atan2(dy * q, dx * q) * 180 / Math.PI) }; } });
+  return best;
 }
 // 0 = no letters, 1 = clearly letters. word: what the work should say (only its length counts), lines: a tag or other line work
 export function letterEvidence(L, word, lines) {

@@ -1,7 +1,7 @@
 import { CAP_BY_ID } from '../data/caps.js';
 import { COLOR_BY_ID } from '../data/palette.js';
-import { seenStrokes } from './seen.js';
-import { letterMetrics } from './letters.js';
+import { seenStrokes, labelGrid } from './seen.js';
+import { letterMetrics, sideBand } from './letters.js';
 
 // Measurements of a finished wall for the jury: the paint itself (sampled
 // every 0.5 cm), the wall's hotspot features and the player's stroke log.
@@ -434,6 +434,8 @@ export function measure(eng, strokes, { surfaceParams, ox } = {}) {
   if (ox == null) { const w = keep.G.gw * keep.G.cm, xs = strokes.filter((r) => r.pts.length).map((r) => r.pts[0][0]).sort((a, b) => a - b); ox = xs.length && xs[xs.length >> 1] > w ? w : 0; }
   Object.defineProperty(img, 'paint', { value: { P: keep.P, gw: keep.G.gw, gh: keep.G.gh, cm: keep.G.cm }, enumerable: false }); // for the template of a style battle
   img.fadeWide = wideFade(keep.G, keep.P);
-  img.letters = letterMetrics(keep.G, keep.P, img.colors, strokes);
+  const labels = labelGrid(keep.G, keep.P, img.colors);
+  img.letters = letterMetrics(keep.G, keep.P, img.colors, strokes, labels);
+  img.side = sideBand(labels, img.colors);
   return { img, st, surface, seen: seenStrokes(keep.G, keep.P, strokes, { ox }) };
 }
