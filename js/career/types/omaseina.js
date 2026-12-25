@@ -8,7 +8,7 @@ export const WALL_ID = 'oma-seina';
 let next = { own: true, wall: 'buff', onBack: null }, opening = false, left = null; // left: how the last practice wall was left, so that a new one does not ask about it
 
 registerMissionType('omaseina', {
-  label: 'Oma harjoitusseinä', icon: 'H', usesBelt: true, days: 0,
+  label: 'Paja', icon: 'H', usesBelt: true, days: 0,
   hud: { submit: 'Takaisin pajaan', timer: false },
   describe: () => ['Maalaa rauhassa. Ei tuomaristoa, ei kelloa.'],
   canStart: (m, career, app) => (app.battle || app.jam ? 'Lopeta käynnissä oleva battle tai jam ensin' : null),
