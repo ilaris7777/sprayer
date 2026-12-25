@@ -55,6 +55,7 @@ test('budget: the model hand logs no flow, so the cap and the paint give it', ()
   log.begin({ kind: 'spray', cap: 'nyfat', color: 'g0', fin: 0 }); log.point(0, 0, 0, 15); log.point(50, 0, 2, 15); log.end();
   assert.ok(Math.abs(sprayedMl(log.active) - 2 * 0.8 * 3.2 * 2) < 1e-6);
   assert.equal(sprayedMl(undefined), 0);
+  assert.equal(row([], { type: 'budget', ml: 40 }).s, 0); // an untouched wall does not pass
 });
 
 test('layers with even: equal steps pass, one big jump and a flat row do not', () => {

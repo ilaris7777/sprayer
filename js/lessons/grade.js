@@ -244,7 +244,9 @@ const CHECKS = {
   // and rollers and brushes are not spray paint. hint replaces the advice given when the budget breaks.
   budget(C, ck, Z, ctx) {
     const only = ck.color == null ? null : [ck.color].flat().map((k) => ctx.L.cans[k]?.colorId);
-    const used = sprayedMl(ctx.log, only), over = used - ck.ml, s = over <= 0 ? 1 : clamp01(1 - over / (ck.ml * (ck.tol ?? 0.25)));
+    const used = sprayedMl(ctx.log, only);
+    if (used <= 0) return { s: 0, name: 'Maalibudjetti', msg: 'Maalia ei ole vielä käytetty' }; // a bare wall is no thrift
+    const over = used - ck.ml, s = over <= 0 ? 1 : clamp01(1 - over / (ck.ml * (ck.tol ?? 0.25)));
     const ml = (v) => (ck.ml < 10 ? fmt(v) : String(over > 0 ? Math.ceil(v) : Math.round(v)));
     return { s, name: 'Maalibudjetti', msg: `Käytit ${ml(used)} ml, tavoite ${ml(ck.ml)} ml${over <= 0 ? '' : `: ${ck.hint || 'pidä vauhti yllä ja limitä vähemmän'}`}` };
   },

@@ -142,14 +142,14 @@ function dirDrill() {
       tips: ['Käännä koko käsivarsi suuntaan ja pidä ranne lukossa: kulma pysyy samana jokaisessa vedossa.', 'Ylös osoittavat vedot lähtevät polvista. Jousta alas ennen vetoa ja nouse sen mukana.'],
       show: { lines: [{ polys: edges.flat(), can: 0 }], labels: [{ x: cx - 13, y: cy + 4, text: 'valo' }] },
       model: () => edges.flat().map((p) => st(0, p, { cap: 'nyfat', dist: 6, speed: 24 })),
-      checks: [...repRows(spots.map((q, i) => ({ name: q.name, ps: edges[i] }))), { type: 'clean', allow: 'all', base: 'lines', color: 0, tol: 0.4 }, { type: 'drips', max: 2 }],
+      checks: [...repRows(spots.map((q, i) => ({ name: q.name, ps: edges[i].map(([a, b]) => [[lerp(a[0], b[0], 0.22), lerp(a[1], b[1], 0.22)], b]) })), { search: 1.8 }), { type: 'clean', allow: 'all', base: 'lines', color: 0, tol: 0.4 }, { type: 'drips', max: 2 }],
     }, {
       title: 'Varjot umpeen × 4', goal: 'Täytä jokainen varjo mustalla särmien väliin. Oranssi pinta jää puhtaaksi, ja neljä samaa palikkaa nousee seinästä neljään suuntaan.',
       steps: ['Sama purkki, noin 14 cm', 'Vedot kirjaimen reunan suuntaisesti: ensin reunan viereen, sitten ulommas', 'Lopeta jokainen veto särmään'],
       tips: ['Siirry itse seuraavan T:n eteen. Vinosta kurkottaessa suihku kallistuu ja reuna sumenee.', 'Jos eksyt suunnasta, katso aurinkoon: varjo osoittaa aina siitä pois.', AGAIN],
       show: { zones: d3.map((_, i) => [`d${i}`, 0]) },
       model: (Z) => spots.flatMap((q, i) => shade(q, Z[`d${i}`]).map((p) => st(0, p, { cap: 'nyfat', dist: 14, speed: 28, pause: 0.12 }))),
-      checks: [...spots.map((q, i) => ({ type: 'cover', zone: `d${i}`, color: 0, need: 0.9, name: q.name, label: 'Varjo', w: 1 })), { type: 'cover', zone: 'faceCore', color: 1, need: 0.92, name: 'Pinnat puhtaina', label: 'Pinnat', w: 1 }, { type: 'clean', allow: 'all', base: 'shade', color: 0, tol: 0.25 }, { type: 'drips', max: 2 }],
+      checks: [...spots.map((q, i) => ({ type: 'cover', zone: `d${i}`, color: 0, need: 0.9, name: q.name, label: 'Varjo', w: 2 })), { type: 'cover', zone: 'faceCore', color: 1, need: 0.92, name: 'Pinnat puhtaina', label: 'Pinnat', w: 1 }, { type: 'clean', allow: 'all', base: 'shade', color: 0, tol: 0.25 }, { type: 'drips', max: 2 }],
     }],
   };
 }
@@ -164,29 +164,29 @@ function cutDrill() {
   const cloud = Sh.union(Sh.stroke([[[region.x + 56, cy + 3], [region.x + region.w - 56, cy + 3]]], 104), ...[[60, -14, 46], [118, -20, 44], [180, -16, 46], [240, -21, 44], [292, -9, 44], [90, 20, 44], [160, 24, 42], [240, 22, 44]].map(([dx, dy, r]) => Sh.circle(region.x + dx, cy + dy, r)));
   const ring = (s, a, b) => Sh.minus(Sh.grow(s, b), Sh.grow(s, a));
   // the hasty hand: the line wanders in and out, and closes where it began
-  const sloppy = (p, i) => { const len = p.reduce((a, q, k) => (k ? a + Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1]) : 0), 0), f = 2 * PI / len, n = Math.round(len / 33), m = Math.round(len / 13); return offset(p, (s) => 0.7 * Math.sin(s * f * n + i * 2) + 0.35 * Math.sin(s * f * m + i), true); };
-  const line = ring(S, -0.5, 0.5), trim = (Zr, c) => contours(Zr).map((p) => st(c, p, { cap: 'nyfat', dist: 8, speed: 25, pause: 0.3 }));
+  const sloppy = (p, i) => { const len = p.reduce((a, q, k) => (k ? a + Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1]) : 0), 0), f = 2 * PI / len, n = Math.round(len / 33), m = Math.round(len / 13); return offset(p, (s) => 0.72 * Math.sin(s * f * n + i * 2) + 0.33 * Math.sin(s * f * m + i), true); };
+  const line = ring(S, -0.5, 0.5), trim = (Zr, c) => contours(Zr).map((p) => st(c, p, { cap: 'nyfat', dist: 9, speed: 25, pause: 0.3 }));
   const nm = (i) => (i === 4 ? 'Toinen E' : L.letters[i].ch);
   const line$ = { type: 'cover', zone: 'line', color: 0, need: 0.88, name: 'Outline ehjänä', label: 'Musta viiva', w: 2 };
   return {
     region, wall: 'buff', seed: 41, cans: [can(BLACK, 'nyfat'), can('c101', 'nyfat'), can('c114', 'nyfat')],
-    shapes: { cloud: Sh.minus(cloud, Sh.grow(S, -2)), S, line, inC: Sh.grow(S, -w - 1.15), outC: Sh.grow(S, w + 1.15), inOk: Sh.grow(S, -0.3), outOk: Sh.minus(Sh.rect(region.x, region.y, region.w, region.h), Sh.grow(S, 0.3)), ...Object.fromEntries(G.flatMap((s, i) => [[`i${i}`, ring(s, -2.7, -1.4)], [`o${i}`, Sh.minus(ring(s, 1.4, 2.7), Sh.grow(S, 1.4))]])) },
+    shapes: { cloud: Sh.minus(cloud, Sh.grow(S, -2)), S, line, inC: Sh.grow(S, -w - 1.25), outC: Sh.grow(S, w + 1.25), inOk: Sh.grow(S, -0.3), outOk: Sh.minus(Sh.rect(region.x, region.y, region.w, region.h), Sh.grow(S, 0.3)), ...Object.fromEntries(G.flatMap((s, i) => [[`i${i}`, ring(s, -2.7, -1.4)], [`o${i}`, Sh.minus(ring(s, 1.4, 2.7), Sh.grow(S, 1.4))]])) },
     prep: (Z) => [...fillS(Z.cloud, 2, { cap: 'astrofat', dist: 18, speed: 60, step: 3.2 }), ...fillS(Z.S, 1, { cap: 'superfat', dist: 13, speed: 40, step: 1.9 }),
-      ...contours(Z.S).map((p, i) => st(0, sloppy(p, i), { cap: 'nyfat', dist: 19, speed: 20 }))],
+      ...contours(Z.S).map((p, i) => st(0, sloppy(p, i), { cap: 'nyfat', dist: 24, speed: 16 }))],
     phases: [{
       title: 'Sisäreuna fillin värillä × 5', goal: 'Outline on vedetty hätäisesti ja se elää. Leikkaa sen sisäreuna suoraksi fillin värillä, kirjain kerrallaan.',
-      steps: ['Vaalea keltainen NY Fat (purkki 2), noin 8 cm seinästä', 'Vedä mustan sisäreunaa pitkin, niin että viivasta jää noin kaksi senttiä', 'Pysähdy kulmaan, käännä asento ja jatka uudella vedolla'],
+      steps: ['Vaalea keltainen NY Fat (purkki 2), noin 9 cm seinästä', 'Vedä mustan sisäreunaa pitkin, niin että viivasta jää noin kaksi senttiä', 'Pysähdy kulmaan, käännä asento ja jatka uudella vedolla'],
       tips: ['Tue purkkikättä toisella kädellä ranteesta: reuna rauhoittuu heti.', 'Katso jäljelle jäävää mustaa viivaa, älä keltaista suihkua. Sinä muotoilet viivaa, et täytä.', 'Vedä pitkä sivu yhdellä liikkeellä. Monta lyhyttä korjausta näkyy aaltona.'],
       show: { zones: [['i0', 1], ['i1', 1], ['i2', 1], ['i3', 1], ['i4', 1]] },
       model: (Z) => trim(Z.inC, 1),
-      checks: [...G.map((_, i) => ({ type: 'cover', zone: `i${i}`, color: 1, need: 0.9, name: `${nm(i)} sisältä`, label: 'Reuna', w: 1 })), line$, { type: 'clean', allow: 'inOk', base: 'line', color: 1, tol: 0.4 }, { type: 'drips', max: 2 }],
+      checks: [...G.map((_, i) => ({ type: 'cover', zone: `i${i}`, color: 1, need: 0.9, name: `${nm(i)} sisältä`, label: 'Reuna', w: 3 })), line$, { type: 'clean', allow: 'inOk', base: 'line', color: 1, tol: 0.4 }, { type: 'drips', max: 2 }],
     }, {
       title: 'Ulkoreuna taustan värillä × 5', goal: 'Sama toiselta puolelta: vie taustan pinkki kiinni viivaan. Kun molemmat reunat ovat suorat, outline on tasapaksu ja terävä.',
-      steps: ['Pinkki NY Fat (purkki 3), noin 8 cm', 'Kierrä kirjain ulkopuolelta, sama kahden sentin viiva jää jäljelle', 'Muista myös kapeat välit e-kirjainten sakaroiden välissä'],
+      steps: ['Pinkki NY Fat (purkki 3), noin 9 cm', 'Kierrä kirjain ulkopuolelta, sama kahden sentin viiva jää jäljelle', 'Muista myös kapeat välit e-kirjainten sakaroiden välissä'],
       tips: ['Ulkokulmaan tullaan suoraan ja lähdetään suoraan. Pyöristys syntyy, kun ranne kääntyy liian aikaisin.', 'Astu taakse joka kirjaimen jälkeen. Kahden metrin päästä näet heti, mikä kohta vielä elää.', AGAIN],
       show: { zones: [['o0', 2], ['o1', 2], ['o2', 2], ['o3', 2], ['o4', 2]] },
       model: (Z) => trim(Z.outC, 2),
-      checks: [...G.map((_, i) => ({ type: 'cover', zone: `o${i}`, color: 2, need: 0.9, name: `${nm(i)} ulkoa`, label: 'Reuna', w: 1 })), line$, { type: 'clean', allow: 'outOk', base: 'line', color: 2, tol: 0.8 }, { type: 'drips', max: 2 }],
+      checks: [...G.map((_, i) => ({ type: 'cover', zone: `o${i}`, color: 2, need: 0.9, name: `${nm(i)} ulkoa`, label: 'Reuna', w: 3 })), line$, { type: 'clean', allow: 'outOk', base: 'line', color: 2, tol: 0.8 }, { type: 'drips', max: 2 }],
     }],
   };
 }
@@ -287,14 +287,14 @@ function coatDrill() {
       tips: ['Jos pinta kiiltää märkänä, kerros on liian paksu. Oikea ensimmäinen kerros näyttää keskeneräiseltä.', 'Käännä vauhti ympäri kuvan ulkopuolella ja päästä suutin siksi hetkeksi irti: reunoihin ei keräänny maalia.'],
       show: { zones: [['a0', 0], ['a1', 0], ['a2', 0]] },
       model: () => coat(false),
-      checks: [...X.map((_, i) => ({ type: 'cover', zone: `a${i}`, color: 0, need: 0.52, name: `${names[i]} mehujää`, label: 'Pohja', w: 1 })), { type: 'budget', ml: 190, tol: 0.4, color: 0, hint: 'vedä nopeammin, tästä kerroksesta saa nähdä läpi', w: 2 }, { type: 'clean', allow: 'allow', base: 'all', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }],
+      checks: [...X.map((_, i) => ({ type: 'cover', zone: `a${i}`, color: 0, need: 0.52, name: `${names[i]} mehujää`, label: 'Pohja', w: 3 })), { type: 'budget', ml: 190, tol: 0.4, color: 0, hint: 'vedä nopeammin, tästä kerroksesta saa nähdä läpi', w: 2 }, { type: 'clean', allow: 'allow', base: 'all', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }],
     }, {
       title: 'Toinen kerros × 3', goal: 'Sama ohut kerros ristiin eli pystyvedoin. Kaksi ohutta peittää kokonaan, eikä mikään valu.',
       steps: ['Odota hetki, että pohja himmenee', 'Pystyvedot samalla vauhdilla ja etäisyydellä', 'Tarkista lopuksi reunat: ne jäävät ohuimmiksi'],
       tips: ['Jousta polvista pystyvetojen mukana, niin etäisyys pysyy samana ylhäällä ja alhaalla.', 'Ristiin vedetty kerros täyttää juuri ne raot, jotka ensimmäinen jätti.', 'Koko työhön menee vajaa purkillinen. Jos maali loppui kesken, kerrokset olivat paksuja.', AGAIN],
       show: { zones: [['a0', 0], ['a1', 0], ['a2', 0]] },
       model: () => coat(true),
-      checks: [...X.map((_, i) => ({ type: 'cover', zone: `a${i}`, color: 0, need: 0.92, name: `${names[i]} mehujää`, label: 'Peitto', w: 1 })), { type: 'budget', ml: 190, tol: 0.4, color: 0, hint: 'kaksi ohutta riittää, älä jää täyttämään', w: 2 }, { type: 'clean', allow: 'allow', base: 'all', color: 0, tol: 0.2 }, { type: 'drips', max: 1, w: 2 }],
+      checks: [...X.map((_, i) => ({ type: 'cover', zone: `a${i}`, color: 0, need: 0.92, name: `${names[i]} mehujää`, label: 'Peitto', w: 3 })), { type: 'budget', ml: 190, tol: 0.4, color: 0, hint: 'kaksi ohutta riittää, älä jää täyttämään', w: 2 }, { type: 'clean', allow: 'allow', base: 'all', color: 0, tol: 0.2 }, { type: 'drips', max: 1, w: 2 }],
     }],
   };
 }
@@ -420,7 +420,7 @@ function stopDrill() {
   const phase = (k, o) => ({
     ...o, show: { lines: [{ polys: L[k], can: 0 }] },
     model: () => L[k].map((p) => st(0, p, { cap: 'nyfat', dist: 16, speed: 25, pause: 0.45 })),
-    checks: [...repRows(L[k].map((p, i) => ({ name: `Puola ${i + 1}`, p }))), { type: 'dots', points: L[k].flatMap((p) => p.map(([x, y], j) => [x + (p[1 - j][0] > x ? 0.6 : -0.6), y])), color: 0, r: 0.9, name: 'Alku ja loppu', label: 'Merkit', w: 1 }, { type: 'clean', allow: k ? 'ok1' : 'band0', base: `band${k}`, color: 0, tol: 0.2, name: 'Ei yli merkin', w: 1 }, { type: 'cover', zone: 'railC', color: 1, need: 0.9, name: 'Johteet puhtaina', label: 'Johteet' }, { type: 'drips', max: 1, w: 2 }],
+    checks: [...repRows(L[k].map((p, i) => ({ name: `Puola ${i + 1}`, p }))), { type: 'dots', points: L[k].flatMap((p) => p.map(([x, y], j) => [x + (p[1 - j][0] > x ? 0.6 : -0.6), y])), color: 0, r: 0.9, name: 'Alku ja loppu', label: 'Merkit', w: 1 }, { type: 'clean', allow: k ? 'ok1' : 'band0', base: `band${k}`, color: 0, tol: 0.2, name: 'Ei yli merkin', w: 1 }, { type: 'cover', zone: 'railC', color: 1, need: 0.9, name: 'Johteet puhtaina', label: 'Johteet' }, { type: 'drips', max: 1 }],
   });
   return {
     region, wall: 'buff', seed: 126, cans: [can('c102', 'nyfat'), can('c147', 'superfat'), can(BLACK, 'nyfat')],
