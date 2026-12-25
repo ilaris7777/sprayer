@@ -9,7 +9,7 @@ export function wallCards(app, actions, wall, grid) {
   const cards = [now, ...wall.others()].filter(Boolean).map((w) => {
     const name = w.label || SURFACE_BY_ID[w.wall]?.name || 'Seinä', here = w.id === cur;
     const card = el('div', 'spcard kesken'), pv = el('button', 'pv'), cv = el('canvas'), info = el('div'), meta = el('div', 'meta');
-    cv.width = 280; cv.height = 140; pv.setAttribute('aria-label', `Jatka maalausta: ${name}`); pv.append(cv, el('span', 'go', 'Jatka maalausta'));
+    cv.width = 280; cv.height = 140; pv.setAttribute('aria-label', `Jatka maalausta: ${name}`); const go = el('span', 'go', 'Jatka maalausta'); go.style.opacity = 1; pv.append(cv, go);
     if (w.thumb) createImageBitmap(w.thumb).then((b) => cv.getContext('2d').drawImage(b, 0, 0, 280, 140)).catch(() => {});
     info.append(el('b', '', name), el('small', '', `Kesken, ${when(w.saved)}`)); meta.append(info);
     const open = () => document.getElementById('spContinue').click();

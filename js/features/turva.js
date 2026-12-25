@@ -20,6 +20,7 @@ function words(e) {
 export default {
   id: 'turva',
   init(app, view, actions) {
+    const fonts = document.getElementById('fontCss'); if (fonts && fonts.media !== 'all') fonts.media = 'all'; // see index.html
     const mode = () => !!(app.lesson || app.battle || app.jam || app.ura.runner.active);
     const told = new Set(), started = performance.now();
     onTrouble((e) => {

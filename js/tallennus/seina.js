@@ -156,7 +156,7 @@ export function createWallSave(app, view, actions) {
     const st = meta.stats; app.stats = { ...st, colors: new Set(st.colors), caps: new Set(st.caps), started: Date.now() - Math.max(0, meta.saved - st.started) };
     eng.now = meta.now; eng.dripCount = meta.drips; eng.dripXs = meta.dripXs;
     app.masks = JSON.parse(meta.masks).filter((m) => !m.sid || app.stencils.has(m.sid)); app.hidden = new Set(meta.hidden); app.locked = new Set(meta.locked); app.stickers = meta.stickers;
-    app.rebuildMasks(); app.fullRedraw = true; app.emit('history');
+    app.emit({ resumed: true }); app.rebuildMasks(); app.fullRedraw = true; app.emit('history');
     since = last = 0; mute = true; setTimeout(() => { mute = false; }, 0); return true;
   }
   // at start: the wall that was left unfinished is painted back before the player gets to it

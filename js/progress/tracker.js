@@ -156,6 +156,11 @@ export function createTracker(app) {
       touch(); evaluate(D);
     }
     if (w.gallerySaved) { S.saves++; touch(); evaluate(D); }
+    if (w.resumed) { // [turva] an unfinished wall came back: its strokes, paint and runs were counted when they were made
+      const a = app.stats; last = { started: a.started, ml: a.ml, sprayS: a.sprayS, strokes: a.strokes, cans: a.cans };
+      wallKey = a.started; wallCounted = a.strokes >= 10; for (const r of app.slog.list) seen.add(r);
+      eng = app.eng; dripsSeen = eng.dripCount; dripXsSeen = eng.dripXs.length;
+    }
   });
 
   // first run: catch up silently on what was already done before Saavutukset existed
