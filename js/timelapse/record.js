@@ -1,6 +1,7 @@
 // Timelapse data: a snapshot of the stroke log for the replay, and a compact,
 // gzip-packed copy that is stored with gallery works.
-import { SURFACE_BY_ID, bakeWall } from '../surfaces/index.js';
+import { SURFACE_BY_ID } from '../surfaces/index.js';
+import { wallAside } from '../surfaces/baker.js';
 import { encodeLayer, decodeLayer } from '../tools/stencil-grid.js';
 import { WALL_CM } from '../shared/settings.js';
 
@@ -85,14 +86,5 @@ export async function unpack(blob) {
 export function bakeWallFor(tl) {
   const id = SURFACE_BY_ID[tl.wall] ? tl.wall : 'buff';
   const ppc = tl.ppc || (tl.W ? tl.W / WALL_CM.w : 6), W = tl.W || WALL_CM.w * ppc, H = tl.H || WALL_CM.h * ppc, seed = tl.seed ?? 7;
-  return new Promise((resolve) => {
-    let done = false;
-    const fallback = () => { if (!done) { done = true; resolve(bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed)); } };
-    try {
-      const wk = new Worker(new URL('../surfaces/worker.js', import.meta.url), { type: 'module' });
-      wk.onmessage = (e) => { if (!done) { done = true; wk.terminate(); resolve(e.data.wall); } };
-      wk.onerror = () => { wk.terminate(); fallback(); };
-      wk.postMessage({ id, W, H, ppc, seed, req: 1 });
-    } catch { setTimeout(fallback, 0); }
-  });
+  return wallAside({ id, W, H, ppc, seed });
 }

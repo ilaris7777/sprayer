@@ -23,12 +23,15 @@ const CORES = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency
 const STRIPS = CORES <= 2 ? 1 : Math.min(4, CORES - 1); // one core stays with the game
 const MAX = STRIPS + 1; // one more for the quick look
 const REST = 20000; // ms
+const START = 10000; // ms: a worker says hi as soon as its code is loaded; without it the page bakes by itself
 let crew = [], queue = [], reqN = 0, restT = 0, dead = typeof Worker === 'undefined';
 
 function hire() {
-  const m = { wk: new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }), job: null, ok: false };
+  const m = { wk: new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'seina' }), job: null, ok: false };
+  m.slow = setTimeout(() => { dead = true; fire(m, new Error('seinätyöläinen ei vastaa')); }, START);
   m.wk.onmessage = ({ data }) => {
-    m.ok = true; const job = m.job; m.job = null;
+    m.ok = true; clearTimeout(m.slow); if (data.hi) return;
+    const job = m.job; m.job = null;
     if (job) { if (data.error) job.reject(new Error(data.error)); else job.resolve(data.wall); }
     pump();
   };
@@ -36,7 +39,7 @@ function hire() {
   m.wk.onerror = (e) => { e.preventDefault?.(); if (!m.ok) dead = true; fire(m, new Error('seinätyöläinen ei käynnisty')); };
   crew.push(m); return m;
 }
-function fire(m, why) { m.wk.terminate(); crew = crew.filter((x) => x !== m); const job = m.job; m.job = null; if (job) job.reject(why); if (dead) { for (const j of queue.splice(0)) j.reject(why); } else pump(); }
+function fire(m, why) { clearTimeout(m.slow); m.wk.terminate(); crew = crew.filter((x) => x !== m); const job = m.job; m.job = null; if (job) job.reject(why); if (dead) { for (const j of queue.splice(0)) j.reject(why); } else pump(); }
 function pump() {
   clearTimeout(restT);
   while (queue.length) {
@@ -44,7 +47,7 @@ function pump() {
     if (!m) return;
     m.job = queue.shift(); m.wk.postMessage(m.job.msg);
   }
-  if (crew.length && crew.every((x) => !x.job)) restT = setTimeout(() => { for (const m of crew.splice(0)) m.wk.terminate(); }, REST);
+  if (crew.length && crew.every((x) => !x.job)) restT = setTimeout(() => { for (const m of crew.splice(0)) { clearTimeout(m.slow); m.wk.terminate(); } }, REST);
 }
 // one job for one worker; tag: jobs of the same wall can be called off together
 function send(msg, { tag = null, first = false } = {}) {
@@ -74,32 +77,38 @@ export function joinStrip(wall, part, W, H, y0) {
   return wall;
 }
 
-let running = null; // the wall being baked now: { key, promise, stop }
+// Bake the wall in strips; when the workers fail, on the page itself (one long pause, but the game goes on).
+async function bakeSpec({ id, W, H, ppc, seed }, tag, wanted = () => true) {
+  let wall = null;
+  const cuts = stripCuts(H, W * H < 5e5 ? 1 : STRIPS, padRows(ppc));
+  try { await Promise.all(cuts.map(([y0, y1]) => send({ id, W, H, ppc, seed, y0, y1 }, { tag }).then((p) => { wall = cuts.length === 1 ? p : joinStrip(wall, p, W, H, y0); }))); return wall; }
+  catch { if (!wanted()) return null; }
+  callOff(tag); await new Promise((r) => setTimeout(r, 0));
+  return bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed);
+}
 
-// The wall { id, W, H, ppc, seed }: from the shelf, or baked. Only the newest request is worth finishing:
+let running = null; // the studio wall being baked now: { key, promise, stop }
+
+// The studio wall { id, W, H, ppc, seed }: from the shelf, or baked. Only the newest request is worth finishing:
 // an older one that is still baking stops and gives null.
-export function wallFor({ id, W, H, ppc, seed }) {
-  const key = wallKey(id, W, H, seed), old = kept.get(key);
+export function wallFor(spec) {
+  const key = wallKey(spec.id, spec.W, spec.H, spec.seed), old = kept.get(key);
   if (running && running.key === key) return running.promise;
   if (running) running.stop();
   if (old) { keep(key, old); return Promise.resolve(old); }
-  const job = running = { key };
-  job.promise = new Promise((resolve) => {
-    job.stop = () => { callOff(key); if (running === job) running = null; resolve(null); };
-    (async () => {
-      let wall = null;
-      const cuts = stripCuts(H, W * H < 5e5 ? 1 : STRIPS, padRows(ppc));
-      try { await Promise.all(cuts.map(([y0, y1]) => send({ id, W, H, ppc, seed, y0, y1 }, { tag: key }).then((p) => { wall = cuts.length === 1 ? p : joinStrip(wall, p, W, H, y0); }))); }
-      catch (e) {
-        if (running !== job) return;
-        callOff(key); await new Promise((r) => setTimeout(r, 0));
-        wall = bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed);
-      }
-      if (running !== job) return;
-      running = null; keep(key, wall); resolve(wall);
-    })();
+  const job = running = { key }, wanted = () => running === job;
+  job.promise = new Promise((resolve, reject) => {
+    job.stop = () => { callOff(job); if (wanted()) running = null; resolve(null); };
+    bakeSpec(spec, job, wanted).then((wall) => { if (!wanted()) return; running = null; keep(key, wall); resolve(wall); }, (e) => { if (wanted()) running = null; reject(e); });
   });
   return job.promise;
+}
+
+// Any other wall (menu background, lesson models, timelapse): from the shelf if it happens to be there, otherwise baked
+// beside the studio's own work and not kept.
+export function wallAside(spec) {
+  const old = kept.get(wallKey(spec.id, spec.W, spec.H, spec.seed));
+  return old ? Promise.resolve(old) : bakeSpec(spec, {});
 }
 
 // A small wall ahead of everything else, for a first look; null when there are no workers.

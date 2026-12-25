@@ -9,3 +9,4 @@ self.onmessage = (e) => {
     self.postMessage({ req, wall }, Object.values(wall).filter((v) => ArrayBuffer.isView(v)).map((v) => v.buffer));
   } catch (err) { self.postMessage({ req, error: String(err && err.message || err) }); }
 };
+if (self.name === 'seina') self.postMessage({ hi: 1 }); // baker.js waits for this

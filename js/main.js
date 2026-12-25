@@ -38,7 +38,7 @@ const actions = {
       const ok = await confirmDlg(force ? 'Uusi seinä?' : 'Vaihda seinä?', 'Nykyinen maalaus häviää. Tallenna se ensin galleriaan tai PNG:nä, jos haluat säilyttää sen.', force ? 'Uusi seinä' : 'Vaihda');
       if (!ok) { $('#wallSel').value = app.settings.wall; return false; }
     }
-    await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0));
+    if (!await app.loadWall(id, seed ?? ((Math.random() * 2 ** 31) >>> 0))) return false; // another wall was chosen meanwhile
     view.setupWall(); app.emit('history'); app.emit('masks');
     return true;
   },
@@ -130,7 +130,7 @@ loop = startLoop({
 
 (async () => {
   if (!new URLSearchParams(location.search).has('studio')) menu.showMenu();
-  await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7);
+  if (!await app.loadWall(app.settings.wall, app.settings.wallSeed ?? 7)) return; // a mode already brought its own wall
   view.setupWall();
   app.emit('history'); app.emit('zoom');
 })();

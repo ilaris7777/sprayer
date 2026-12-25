@@ -8,7 +8,8 @@ import { wetBegin, wetSeg } from './paint/wet.js';
 import { loadLibrary, slap, hitSticker, peelSticker } from './tools/stickers.js';
 import { pasteOnWall } from './tools/paste.js';
 import { PALETTE, COLOR_BY_ID, paintTypeFor } from './data/palette.js';
-import { SURFACE_BY_ID, bakeWall } from './surfaces/index.js';
+import { SURFACE_BY_ID } from './surfaces/index.js';
+import { wallFor } from './surfaces/baker.js';
 import { compositeRegion, setFine } from './render/compositor.js';
 import { syncDrying } from './render/drying.js';
 import { rasterizeMasks, newMaskId, maskOutline, hitMask, forgetStencilRasters } from './tools/masks.js';
@@ -126,23 +127,24 @@ export class App {
   setSetting(k, v) { this.settings[k] = v; saveSettings(this.settings); this.emit('settings'); }
 
   // ---- wall ----
+  // true: this wall is up. false: another wall was asked for meanwhile and that one is up now.
   async loadWall(id = this.settings.wall, seed = this.settings.wallSeed ?? 7) {
     if (!SURFACE_BY_ID[id]) id = 'buff';
     this.emptyThumb = null;
     this.resetStats();
     const ppc = QUALITY[this.settings.quality].ppc;
     const W = WALL_CM.w * ppc, H = WALL_CM.h * ppc;
+    const job = this.wallJob = {}; // the newest request wins: an older wall that is still being built is dropped
+    job.done = new Promise((r) => { job.end = r; });
     this.emit({ loading: true });
-    const wall = await new Promise((resolve) => {
-      let done = false;
-      const fallback = () => { if (!done) { done = true; resolve(bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed)); } };
-      try {
-        const wk = new Worker(new URL('./surfaces/worker.js', import.meta.url), { type: 'module' });
-        wk.onmessage = (e) => { if (!done) { done = true; wk.terminate(); resolve(e.data.wall); } };
-        wk.onerror = () => { wk.terminate(); fallback(); };
-        wk.postMessage({ id, W, H, ppc, seed, req: 1 });
-      } catch { setTimeout(fallback, 0); }
-    });
+    let wall = null;
+    try { wall = await wallFor({ id, W, H, ppc, seed }); } catch (e) { job.end(); this.emit({ loading: false }); throw e; }
+    if (!wall || this.wallJob !== job) {
+      this.emit({ loading: false, more: true }); // the newer wall is still on its way
+      job.end();
+      for (let j = null; j !== this.wallJob;) { j = this.wallJob; await j.done; }
+      return false;
+    }
     this.wall = wall;
     this.eng = new PaintEngine(wall, { seed: 99, tuning: this.tuning });
     this.history = new TileHistory(W, H, [{ arr: this.eng.rgba, bpp: 4 }, { arr: this.eng.fin, bpp: 1 }, { arr: this.eng.ov, bpp: 4 }, { arr: this.eng.th, bpp: 1 }]);
@@ -151,6 +153,7 @@ export class App {
     this.settings.wall = id; this.settings.wallSeed = seed; saveSettings(this.settings);
     this.emit({ loading: false, wall: true });
     this.fullRedraw = true;
+    job.end(); return true;
   }
 
   // ---- state for undo ----
