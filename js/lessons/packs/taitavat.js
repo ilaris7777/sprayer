@@ -520,41 +520,98 @@ function osat() {
 // ---------- level 4: from the sketch to the wall ----------
 function luonnoksesta() {
   const { box, can, st, Sh, fillS, rollRect, tool } = K;
-  const region = box(272, 156), u = 25, gx = region.x + 98, gy = region.y + 14, k = 0.27, py = region.y + 42, px = region.x + 18;
+  const region = box(272, 156), u = 25, gx = region.x + 98, gy = region.y + 14, k = 0.36, py = region.y + 46, px = region.x + 20;
   const big = ([x, y]) => [gx + x * u, gy + y * u], small = ([x, y]) => [px + 3 + x * u * k, py + 3 + y * u * k], mirror = (p) => p.map(([x, y]) => [6 - x, y]);
   // the fox in grid squares: x 0..6, y 0..5
   const half = [[3, 1.5], [2.15, 1.3], [0.95, 0.2], [0.75, 2], [0.3, 3.05], [1.55, 3.95], [3, 4.8]], face = [...half, ...mirror(half).reverse().slice(1)];
-  const cheek = [[0.3, 3.05], [1.7, 2.95], [2.55, 3.75], [3, 4.8], [1.55, 3.95]], ear = [[1.2, 0.95], [1.05, 1.75], [1.85, 1.5]], eye = [[1.75, 2.5], [2.45, 2.75]], nose = [[2.65, 4.2], [3.35, 4.2], [3, 4.7]];
+  const cheek = [[0.3, 3.05], [1.7, 2.95], [2.55, 3.75], [3, 4.8], [1.55, 3.95]], ear = [[1.2, 0.95], [1.05, 1.75], [1.85, 1.5]], eye = [[1.7, 2.42], [2.05, 2.7], [2.5, 2.74]], nose = [[2.65, 4.2], [3.35, 4.2], [3, 4.7]];
   const both = (p) => [p, mirror(p)], close = (p) => [...p, p[0]], lines = [close(face), ...both([cheek[0], cheek[1], cheek[2], cheek[3]]), ...both(close(ear)), ...both(eye), close(nose)];
   const grid = (f) => [...Array.from({ length: 7 }, (_, i) => [f([i, 0]), f([i, 5])]), ...Array.from({ length: 6 }, (_, i) => [f([0, i]), f([6, i])])], G = grid(big), marks = face.slice(0, -1).map(big);
   const P2 = (p) => Sh.poly(p.map(big)), F = P2(face), C = Sh.union(...both(cheek).map(P2)), E = Sh.union(...both(ear).map(P2)), Nn = P2(nose), orange = Sh.minus(F, Sh.union(C, E)), sketch = lines.map((p) => p.map(big)), ow = 3.2;
-  const shine = both([[1.02, 0.75], [0.95, 1.9], [0.62, 2.75]]).map((p) => p.map(big)), panel = { x: region.x + 6, y: region.y + 5, w: region.w - 12, h: region.h - 10 };
+  const shine = [[[1.04, 0.72], [0.95, 1.95], [0.66, 2.68]], [[4.0, 1.42], [4.42, 1.07], [4.82, 0.66]]].map((p) => curve(p.map(big))), paper = Sh.rect(px - 3, py - 3, 6 * u * k + 12, 5 * u * k + 12), panel = { x: region.x + 6, y: region.y + 5, w: region.w - 12, h: region.h - 10 };
   return {
     region, wall: 'buff', seed: 26, cans: [can('g6', 'skinny'), can('c102', 'universal'), can('c106', 'superfat'), can('g7', 'superfat'), can('c112', 'nyfat'), can('g0', 'nyfat'), tool('c136', 'r25'), tool('g7', 'r18')],
-    shapes: { grid: Sh.stroke(G, 5), marks: Sh.union(...marks.map(([x, y]) => Sh.circle(x, y, 4))), line: Sh.stroke(sketch, 1.6), gLine: Sh.stroke(sketch, 7), face: F, orange, cheek: C, ear: E, orangeCore: Sh.minus(P2(face), Sh.union(Sh.grow(C, 2.5), Sh.grow(E, 2.5), Sh.stroke([close(face).map(big)], 5))), gFace: Sh.grow(F, 3.5), nose: Nn,
-      ink: Sh.stroke(sketch.filter((_, i) => i !== 5 && i !== 6), ow), eyes: Sh.stroke([sketch[5], sketch[6]], 5), gInk: Sh.union(Sh.stroke(sketch, ow + 6), Nn), shine: Sh.stroke(shine, 2) },
+    shapes: { grid: Sh.stroke(G, 5), gGrid: Sh.union(Sh.stroke(G, 5), paper), gMarks: Sh.union(...marks.map(([x, y]) => Sh.circle(x, y, 5)), paper), line: Sh.stroke(sketch, 1.6), gLine: Sh.union(paper, Sh.stroke(sketch, 7), Sh.union(...marks.map(([x, y]) => Sh.circle(x, y, 4)))), face: F, orange, cheek: C, ear: E, orangeCore: Sh.minus(P2(face), Sh.union(Sh.grow(C, 2.5), Sh.grow(E, 2.5), Sh.stroke([close(face).map(big)], 5))), gFace: Sh.union(Sh.grow(F, 3.5), paper), nose: Nn,
+      ink: Sh.stroke(sketch.filter((_, i) => i !== 5 && i !== 6), ow), eyes: Sh.stroke([sketch[5], sketch[6]], 3.4), gInk: Sh.union(Sh.stroke(sketch, ow + 6), Nn, paper), shine: Sh.stroke(shine, 2) },
     prep: (Z) => [...rollRect(panel, 6, 25, { every: 1 }), ...rollRect({ x: px, y: py, w: 6 * u * k + 6, h: 5 * u * k + 6 }, 7, 18, { every: 1 }), ...fillS({ ...Z.orange, x: px + 3 + (Z.orange.x - gx) * k, y: py + 3 + (Z.orange.y - gy) * k, ppc: Z.orange.ppc / k }, 2, { cap: 'skinny', dist: 9, speed: 34, step: 0.9 }),
       ...grid(small).map((p) => st(4, p, { cap: 'superskinny', dist: 2.5, speed: 60, pause: 0.02 })), ...lines.map((p) => st(5, p.map(small), { cap: 'superskinny', dist: 4, speed: 22, pause: 0.02 }))],
     data: { marks },
     phases: [
-      { title: 'Ruudukko seinään', goal: 'x', steps: [], tips: [], show: { lines: [{ polys: G, can: 0 }] },
+      { title: 'Ruudukko seinään', goal: 'Paperilla on pieni kettu ja sen päällä ruudukko, kuusi ruutua leveä ja viisi korkea. Vedä seinään samanlainen, vain neljä kertaa isompi.',
+        steps: ['Vaalea skinny, noin 7 cm seinästä', 'Ensin seitsemän pystyviivaa, sitten kuusi vaakaviivaa', 'Tarkista, että ruudut ovat neliöitä: muuten kettu venyy'],
+        tips: ['Oikealla seinällä viivat saa suoriksi liituun kastetulla narulla: pingota, nykäise ja irti.', 'Ruudun koko päättää työn koon. Laske se seinästä, älä paperista.'],
+        show: { lines: [{ polys: G, can: 0 }] },
         model: () => G.map((p, i) => st(0, i % 2 ? p.slice().reverse() : p, { cap: 'skinny', dist: 7, speed: 34 })),
-        checks: [{ type: 'width', id: 'g', guide: apart(G, 3), color: 0, cal: true, cvOk: 0.2, w: 4, label: 'Ruudukko' }, { type: 'clean', allow: 'grid', base: 'grid', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }] },
-      { title: 'Kulmat ruutu kerrallaan', goal: 'x', steps: [], tips: [], show: { dots: 'marks' },
-        model: (Z, D) => D.marks.map(([x, y]) => st(1, [[x - 0.5, y], [x + 0.5, y]], { cap: 'universal', dist: 13, speed: 5 })),
-        checks: [{ type: 'dots', points: 'marks', color: 1, r: 1.8, w: 4, label: 'Kulmat' }, { type: 'clean', allow: 'marks', base: 'marks', color: 1, tol: 0.4 }, { type: 'drips', max: 1 }] },
-      { title: 'Viiva pisteestä pisteeseen', goal: 'x', steps: [], tips: [], show: { lines: [{ polys: sketch, can: 1 }] },
-        model: () => sketch.map((p) => st(1, p, { cap: 'universal', dist: 12, speed: 30 })),
+        checks: [{ type: 'width', id: 'g', guide: apart(G, 3), color: 0, cal: true, cvOk: 0.2, w: 4, label: 'Ruudukko' }, { type: 'clean', allow: 'gGrid', base: 'grid', color: 0, tol: 0.2 }, { type: 'drips', max: 1 }] },
+      { title: 'Kulmat ruutu kerrallaan', goal: 'Katso paperista, missä ruudussa kulma on ja missä kohdassa ruutua. Merkitse sama kohta seinään pisteellä. Kaksitoista pistettä riittää koko pään ääriviivaan.',
+        steps: ['Keltainen universal, noin 12 cm seinästä', 'Laske ruudut reunasta: korvan kärki on ensimmäisen ja toisen ruudun rajalla', 'Lyhyt napautus, ei pitkää painallusta'],
+        tips: ['Älä ajattele kettua, ajattele yhtä ruutua. Silloin silmä ei korjaa mittoja omin päin.', 'Jos piste tuntuu olevan väärässä, laske uudelleen. Tunne on isossa koossa huono mittari.'],
+        show: { dots: 'marks' },
+        model: (Z, D) => D.marks.map(([x, y]) => st(1, [[x - 1, y], [x + 1, y]], { cap: 'universal', dist: 13, speed: 19 })),
+        checks: [{ type: 'dots', points: 'marks', color: 1, r: 1.8, w: 4, label: 'Kulmat' }, { type: 'clean', allow: 'gMarks', base: 'line', color: 1, tol: 0.3 }, { type: 'drips', max: 1 }] },
+      { title: 'Viiva pisteestä pisteeseen', goal: 'Yhdistä pisteet ja lisää posket, korvat, silmät ja kuono. Ruudukko näyttää, missä kohdassa viiva leikkaa ruudun reunan.',
+        steps: ['Sama keltainen, pitkät ja kevyet vedot', 'Pään ääriviiva ensin, kasvot vasta sitten', 'Joka rivin jälkeen kymmenen askelta taakse'],
+        tips: ['Katso viivaa vetäessäsi seuraavaa pistettä, älä suutinta.', 'Läheltä iso kuva näyttää aina väärältä. Totuus on kymmenen askeleen päässä.'],
+        show: { lines: [{ polys: sketch, can: 1 }] },
+        model: () => sketch.map((p) => st(1, p, { cap: 'universal', dist: 14, speed: 24 })),
         checks: [{ type: 'cover', zone: 'line', color: 1, need: 0.6, w: 4, label: 'Luonnosviiva' }, { type: 'clean', allow: 'gLine', base: 'line', color: 1, tol: 0.4 }, { type: 'drips', max: 1 }] },
-      { title: 'Väri omaan ruutuunsa', goal: 'x', steps: [], tips: [], show: { zones: [['orange', 2], ['cheek', 3], ['ear', 4]] },
+      { title: 'Väri omaan ruutuunsa', goal: 'Oranssi pää, valkoiset posket ja tummat korvat. Väri peittää ruudukon ketun kohdalta, ja muu saa jäädä näkyviin.',
+        steps: ['Oranssi Super Fat isoille pinnoille, reunat ensin lähempää', 'Posket valkoisella NY Fatilla', 'Korvien sisäpuoli tummanpunaisella, noin 8 cm seinästä'],
+        tips: ['Iso pinta täyttyy nopeammin, kun teet sen ruutu kerrallaan etkä koko päätä yhtenä kenttänä.', 'Vertaa välillä paperiin: isossa koossa on helppo unohtaa, mikä jäi valkoiseksi.'],
+        show: { zones: [['orange', 2], ['cheek', 3], ['ear', 4]] },
         model: (Z) => [...neat(Z.orange, 2, { cap: 'superfat', dist: 14, speed: 34, step: 2.6, line: { dist: 6 } }), ...neat(Z.cheek, 3, { cap: 'nyfat', dist: 11, speed: 26, line: { dist: 6 } }), ...neat(Z.ear, 4, { dist: 8, speed: 28, line: { dist: 5 } })],
-        checks: [{ type: 'cover', zone: 'orange', color: 2, need: 0.88, w: 3, label: 'Oranssi' }, { type: 'cover', zone: 'cheek', color: 3, need: 0.85, w: 2, label: 'Valkoiset posket' }, { type: 'cover', zone: 'ear', color: 4, need: 0.8, label: 'Korvat' }, { type: 'clean', allow: 'gFace', base: 'face', color: [2, 3, 4], tol: 0.15 }, { type: 'drips', max: 2 }] },
-      { title: 'Outline ja katse', goal: 'x', steps: [], tips: [], show: { zones: [['ink', 5], ['eyes', 5], ['nose', 5]], lines: [{ polys: shine, can: 3 }] },
-        model: (Z) => [...sketch.map((p, i) => st(5, p, { cap: 'nyfat', dist: i === 5 || i === 6 ? 24 : 14, speed: i === 5 || i === 6 ? 14 : 22 })), ...fillS(Z.nose, 5, { cap: 'nyfat', dist: 7, speed: 26, step: 1.7 }), ...shine.map((p) => st(3, curve(p), { cap: 'nyfat', dist: 5, speed: 26 }))],
+        checks: [{ type: 'cover', zone: 'orange', color: 2, need: 0.88, w: 3, label: 'Oranssi' }, { type: 'cover', zone: 'cheek', color: [0, 3], need: 0.85, w: 2, label: 'Valkoiset posket' }, { type: 'cover', zone: 'ear', color: 4, need: 0.8, label: 'Korvat' }, { type: 'clean', allow: 'gFace', base: 'face', color: [2, 4], tol: 0.15 }, { type: 'drips', max: 2 }] },
+      { title: 'Outline ja katse', goal: 'Musta outline luonnosviivan päälle, sitten kuono ja silmät. Lopuksi kaksi valkoista valoa vasemmalta tulevaan valoon.',
+        steps: ['Musta NY Fat, noin 16 cm seinästä, rauhallinen vauhti', 'Silmät kahdella kaarella: tästä kettu saa ilmeensä', 'Valkoinen läheltä: yksi valo otsan reunaan ja yksi oikeaan korvaan'],
+        tips: ['Viivan paksuus kasvaa kuvan mukana. Ohut outline isossa kuvassa näyttää lyijykynältä.', 'Jätä ruudukko taustalle, jos se on suora. Se kertoo, että osaat tämän.'],
+        show: { zones: [['ink', 5], ['eyes', 5], ['nose', 5]], lines: [{ polys: shine, can: 3 }] },
+        model: (Z) => [...sketch.map((p, i) => st(5, p, { cap: 'nyfat', dist: i === 5 || i === 6 ? 22 : 16, speed: i === 5 || i === 6 ? 11 : 15 })), ...fillS(Z.nose, 5, { cap: 'nyfat', dist: 7, speed: 26, step: 1.7 }), ...shine.map((p) => st(3, p, { cap: 'nyfat', dist: 5, speed: 26 }))],
         checks: [{ type: 'cover', zone: 'ink', color: 5, need: 0.82, w: 3, label: 'Outline' }, { type: 'cover', zone: 'eyes', color: 5, need: 0.75, w: 2, label: 'Silmät' }, { type: 'cover', zone: 'orangeCore', color: 2, need: 0.8, label: 'Oranssi ehjänä' }, { type: 'clean', allow: 'gInk', base: 'ink', color: 5, tol: 0.2 }, { type: 'drips', max: 2 }] },
     ],
   };
 }
+
+// ---------- level 4: a throw-up against the clock ----------
+function kello() {
+  const { box, can, st, Sh, letterZones, fillS, traceS } = K;
+  const region = box(300, 138), set = letters('NYT', { x: region.x + 10, y: region.y + 8, w: 208, h: region.h - 18 }, { t: 0.36, ow: 0.05, gap: -0.015, shadow: [0.08, 0.09] }), { h } = set;
+  // the clock beside the word: face, bells, feet and hands
+  const cx = region.x + 254, cy = region.y + 72, r = 27, face = Sh.circle(cx, cy, r), bells = Sh.union(Sh.circle(cx - 17, cy - 29, 9), Sh.circle(cx + 17, cy - 29, 9)), feet = [[[cx - 15, cy + 25], [cx - 21, cy + 36]], [[cx + 15, cy + 25], [cx + 21, cy + 36]]], hands = [[[cx, cy], [cx, cy - 18]], [[cx, cy], [cx + 11, cy + 8]]];
+  const rim = K.circlePts(cx, cy, r + 1.6), clock = Sh.union(Sh.grow(face, 4), Sh.grow(bells, 3), Sh.stroke(feet, 7)), z = letterZones(set);
+  const ring = Sh.union(Sh.stroke([rim], 3.4), Sh.stroke(feet, 4.4), Sh.stroke(hands, 2.6)), limit = (max, w = 2) => ({ type: 'speed', max, w });
+  return {
+    region, wall: 'buff', seed: 45, cans: [can('c113', 'skinny'), can('c114', 'superfat'), can('g0', 'superfat'), can('g7', 'nyfat'), can('c102', 'superfat')],
+    shapes: { ...z, face, bells, clock, ring, gAll: Sh.union(Sh.grow(Sh.union(set.outer, set.shadow), 2.5), Sh.grow(clock, 4)), gFast: Sh.grow(set.outer, 4), gClock: Sh.grow(clock, 3.5), glint: Sh.minus(Sh.rim(set.fill, 8), Sh.rim(set.fill, 4)) },
+    phases: [
+      { title: '0–1 min: luonnos', goal: 'Kello käy. Ensimmäinen minuutti kuuluu luonnokselle: kolme kirjainta ja herätyskellon ympyrä yhteen putkeen, ilman korjauksia.',
+        steps: ['Vaaleanpunainen skinny, noin 11 cm seinästä, reipas vauhti', 'Kirjain kerrallaan ulkoreunaa pitkin', 'Päätä nyt, mihin varjo putoaa ja mikä jää pois, jos aika loppuu'],
+        tips: ['Laita purkit riviin siinä järjestyksessä, jossa käytät niitä. Etsimiseen kuluu enemmän aikaa kuin maalaamiseen.', 'Luonnosta ei korjata. Fill peittää sen, mikä meni vinoon.'],
+        show: { zones: [['sketch', 0]] }, model: (Z) => [...traceS(Z.fill, 0, { cap: 'skinny', dist: 11, speed: 42 }), st(0, K.circlePts(cx, cy, r), { cap: 'skinny', dist: 11, speed: 42 })],
+        checks: [limit(35), { type: 'cover', zone: 'sketch', color: [0, 1], need: 0.22, w: 3, label: 'Luonnosviiva' }, { type: 'clean', allow: 'gAll', base: 'fill', tol: 0.12 }, { type: 'drips', max: 1 }] },
+      { title: '1–4 min: fill', goal: 'Eniten aikaa vievä vaihe heti alkuun, kun kädet ovat tuoreet. Pinkki kirjaimiin, keltainen kelloon. Korkeintaan 110 sekuntia suihkua, loput ajasta liikut.',
+        steps: ['Pinkki Super Fat, noin 18 cm seinästä', 'Pitkät vaakavedot suoraan kirjaimesta toiseen', 'Vaihda keltaiseen vasta, kun kaikki pinkki on valmis'],
+        tips: ['Jokainen purkin vaihto vie viisi sekuntia. Tee yksi väri kerralla loppuun.', 'Reunat saavat jäädä rosoisiksi. Outline tulee kahden minuutin päästä ja siistii ne.'],
+        show: { zones: [['fill', 1], ['face', 4]] }, model: (Z) => [...fillS(Z.fill, 1, { step: 3.3, dist: 18, speed: 50, pause: 0.16 }), ...fillS(Z.face, 4, { step: 3, dist: 14, speed: 46, pause: 0.16 })],
+        checks: [limit(110, 3), { type: 'cover', zone: 'fill', color: [0, 1], need: 0.88, w: 3, label: 'Fill' }, { type: 'cover', zone: 'face', color: 4, need: 0.85, label: 'Kellotaulu' }, { type: 'clean', allow: 'gAll', base: 'fill', tol: 0.15 }, { type: 'drips', max: 2 }] },
+      { title: '4–6 min: outline', goal: 'Outline tekee throw-upista luettavan, joten sille varataan kaksi minuuttia. Leveä cap kulkee nopeasti ja peittää fillin rosot.',
+        steps: ['Musta Super Fat, noin 12 cm seinästä', 'Aloita vasemmalta ja kulje yhteen suuntaan, älä hypi', 'Hengitä: kiire kuuluu jalkoihin, ei käteen'],
+        tips: ['Hidas on tasaista ja tasainen on nopeaa. Tärissyt viiva pitäisi vetää uudelleen, ja siihen ei ole aikaa.', 'Jos olet jäljessä aikataulusta, jätä sisäaukkojen viivat ohuiksi, älä pois.'],
+        show: { zones: [['outline', 2]] }, model: (Z) => traceS(Z.olc, 2, { cap: 'superfat', dist: 12, speed: 27 }),
+        checks: [limit(60, 3), { type: 'cover', zone: 'outline', color: 2, need: 0.85, w: 3, label: 'Outline' }, { type: 'cover', zone: 'fillCore', color: [0, 1], need: 0.85, label: 'Fill näkyy yhä' }, { type: 'clean', allow: 'gFast', base: 'outline', color: 2, tol: 0.25 }, { type: 'drips', max: 2 }] },
+      { title: '6–7 min: varjo ja kello', goal: 'Sama musta purkki kädessä, joten tee kaikki muukin musta nyt: varjo kirjaimiin ja kellolle reunat, soittokuvut, jalat ja viisarit.',
+        steps: ['Varjo oikealle alas, yksi leveä pyyhkäisy joka reunaan', 'Kellon ympyrä yhdellä vedolla, sitten kaksi pyöreää kupua', 'Viisarit viimeiseksi, läheltä'],
+        tips: ['Varjo samalla värillä kuin outline säästää kokonaisen purkin vaihdon.', 'Tässä kohdassa voi jo lopettaa, jos aika loppui. Hyvä järjestys tarkoittaa, että työ on valmis joka vaiheen jälkeen.'],
+        show: { zones: [['shadow', 2], ['ring', 2], ['bells', 2]] }, model: (Z) => [...K.contours(inset(Z.shadow, 1.7)).map((p) => st(2, p, { cap: 'superfat', dist: 13, speed: 40 })), st(2, rim, { cap: 'nyfat', dist: 16, speed: 26 }), ...[-17, 17].flatMap((d) => [K.circlePts(cx + d, cy - 29, 6.6), K.circlePts(cx + d, cy - 29, 3)]).map((p) => st(2, p, { cap: 'superfat', dist: 13, speed: 36 })), ...feet.map((p) => st(2, p, { cap: 'nyfat', dist: 22, speed: 22 })), ...hands.map((p) => st(2, p, { cap: 'nyfat', dist: 9, speed: 24 }))],
+        checks: [limit(50), { type: 'cover', zone: 'shadow', color: 2, need: 0.75, w: 3, label: 'Varjo' }, { type: 'cover', zone: 'ring', color: 2, need: 0.75, w: 2, label: 'Kellon viivat' }, { type: 'cover', zone: 'bells', color: 2, need: 0.75, label: 'Kellon soittokuvut' }, { type: 'clean', allow: 'gAll', base: 'shadow', color: 2, tol: 0.3 }, { type: 'drips', max: 2 }] },
+      { title: '7–8 min: valot', goal: 'Viimeinen minuutti. Lyhyet valkoiset valot kirjainten vasempiin hartioihin ja yksi kellon lasiin. Sitten purkki maahan.',
+        steps: ['Valkoinen NY Fat läheltä, noin 9 cm', 'Yksi veto valoa kohti, kaikki samalta puolelta', 'Kun viimeinen valo on seinässä, astu taakse äläkä koske enää'],
+        tips: ['Valot jätetään viimeiseksi, koska ne voi jättää pois. Luonnosta ei voi.', 'Ota aika ylös ja tee sama huomenna. Kolmannella kerralla sinulle jää minuutti yli.'],
+        show: { zones: [['glint', 3]] }, model: (Z) => [...facing(Z.fill, 5.5, -2.35, { cos: 0.7, min: 7 }).map((p) => st(3, p.slice(0, 34), { cap: 'nyfat', dist: 9, speed: 26 })), st(3, ellArc(cx, cy, r - 7, -2.8, -1.9), { cap: 'nyfat', dist: 7, speed: 26 })],
+        checks: [limit(20), { type: 'cover', zone: 'glint', color: 3, need: 0.14, w: 3, label: 'Valot' }, { type: 'clean', allow: 'gAll', base: 'glint', color: 3, tol: 0.2 }, { type: 'drips', max: 1 }] },
+    ],
+  };
+}
+const ellArc = (cx, cy, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
 
 export default {
   lessons: [
@@ -569,6 +626,7 @@ export default {
     { id: 'p4-kaari', track: 'path', level: 4, title: 'Kaareva pinta', short: 'Vesitornin kylki kääntyy pois: pystyviivat pysyvät pystyssä ja kirjaimet kapenevat reunaa kohti.', build: kaari },
     { id: 'p4-osat', track: 'path', level: 4, title: 'Seinän osat mukaan', short: 'Putkesta palmun runko, halkeamasta salama ja kaapista kuvan ainoa kohta, johon ei kosketa.', build: osat },
     { id: 'p4-luonnoksesta', track: 'path', level: 4, title: 'Luonnoksesta seinälle', short: 'Sama ruudukko paperissa ja seinässä: pieni kettu kasvaa isoksi ruutu kerrallaan.', build: luonnoksesta },
+    { id: 'p4-kello', track: 'path', level: 4, title: 'Kahdeksan minuutin throw-up', short: 'Järjestys ratkaisee: luonnos, fill, outline, varjo ja valot kelloa vastaan.', build: kello },
   ],
   styles: [], styleAfter: {}, styleGroups: [],
   // own block at the end of each level's basics, so the list shows one heading per level
