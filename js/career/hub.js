@@ -232,6 +232,7 @@ export function createHub(app, view, actions) {
     box.append(row);
     if (getCareer()) { const back = el('button', 'btn ghost', 'Takaisin karttaan'); back.onclick = () => { slots.hidden = true; }; box.append(back); }
     else { const back = el('button', 'btn ghost', 'Päävalikko'); back.onclick = () => { hide(); actions.showMenu(); }; box.append(back); }
+    root.dispatchEvent(new CustomEvent('slots', { detail: { box, row } })); // the offer of a new round comes from uusikierros.js
     slots.append(box);
   }
 
