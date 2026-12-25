@@ -14,8 +14,16 @@ import { registerCond } from '../cond.js';
 // two battles later he paints the brewery's frame with you. Halla bids for the
 // same brewery wall and loses it to you, and remembers.
 
-// The road the player is on. Before the crossroads (c4-00) the first missions read where the hand leans.
-const tie = (r) => ({ any: [{ route: r }, { route: false, lean: r, ...(r === 'crew' ? { crew: true } : {}) }] });
+// The road the player is on. Before the crossroads (c4-00) the first missions read where the hand leans; when several
+// leans are level (muraali and valo nearly always are) the tag settles it, so that every road gets its turn.
+const ROADS = ['crew', 'muraali', 'valo', 'puhdas'];
+const road = (c) => {
+  if (c.d.route) return c.d.route;
+  const lean = (r) => (r === 'crew' && !c.d.crew ? 0 : c.d.lean?.[r] || 0), top = Math.max(...ROADS.map(lean)), level = ROADS.filter((r) => lean(r) === top);
+  return top ? level[[...c.tag].reduce((n, ch) => n + ch.charCodeAt(0), 0) % level.length] : null;
+};
+registerCond('suunta', (v, c) => road(c) === v);
+const tie = (r) => ({ suunta: r });
 // Lost work is remembered (chapters 4-7): { fails: { 'c4-06': 1 } } = failed at least once before.
 registerCond('fails', (v, c) => Object.entries(v).every(([id, n]) => (c.ms(id).fails || 0) >= n));
 
@@ -216,7 +224,7 @@ registerMissions([
   {
     id: 'c4-09', chapter: 4, type: 'exam', title: 'Tentti: piece', giver: 'raami', district: 'tehdas', spot: 'tehdas-studio',
     brief: 'Koko piece alusta loppuun: luonnos, fill, fade, outline ja highlightit. Raami katsoo kellosta, kauanko sulla menee.',
-    intro: [['raami', 'Piece on kaikki mitä sä osaat yhdellä seinällä. Jos joku osa on heikko, se näkyy.'], ['myrsky', 'Mä tulin vaan katsomaan. Älä välitä musta.'], ['nappi', 'Mäkin tulin katsomaan! Mä en häiritse! Mä seison vaan tässä ja olen ihan hiljaa!', { flag: 'nappiPalasi' }]],
+    intro: [['raami', 'Piece on kaikki mitä sä osaat yhdellä seinällä. Jos joku osa on heikko, se näkyy.'], ['myrsky', 'Mä tulin vaan katsomaan. Älä välitä musta.']],
     win: [
       ['raami', 'Kokonainen piece. Tuosta tilaajat maksaa.'], ['myrsky', 'Outline oli rohkea. Ei paha.'],
       ['raami', 'Porukka haluaa nyt oppia saman. Näytä niille. Älä pidä luentoa, mä kokeilin sitä kerran.', tie('crew')],
@@ -300,16 +308,17 @@ registerMissions([
     id: 'c4-13', chapter: 4, type: 'tilaus', title: 'Kulttuuripolun aita', giver: 'mirja', client: 'mirja', district: 'tehdas', spot: 'tehdas-ratapiha',
     brief: 'Kaupungin kulttuuripolku kulkee pistoraiteen aidan ohi. Mirja Saarela tilaa aitaan kaupungin väreissä työn, joka ohjaa kävelijät kutomolle. Pohja telalla, se on budjetissa.',
     intro: [
-      ['mirja', 'Muistatko sen kuvan, jonka mä otin sun tunneliseinästä? Se on nyt esitteen kannessa. Lautakunta sanoi heti joo.', { picked: { 'c2-v1': 'kuva' } }],
+      ['mirja', 'Se kuva sun tunneliseinästä on esitteen sivulla kaksitoista. Lautakunta avasi esitteen juuri siitä ja sanoi heti joo.', { picked: { 'c2-v1': 'kuva' } }],
       ['mirja', 'Sä buffasit silloin oman tunneliseinäsi itse. Siksi mä uskallan antaa sulle kolme elementtiä kerralla.', { picked: { 'c2-v1': 'buffaa' } }],
       ['mirja', 'Sun ensimmäisestä tunneliseinästä ei ole kuvaa. On vain Kiisun kertomus. Se kesti neljäkymmentä minuuttia.', { picked: { 'c2-v1': 'kiisu' } }],
       ['mirja', 'Kulttuuritoimi maksaa hyvin, mutta me luetaan tilaukset tarkasti. Sininen, valkoinen ja keltainen. Ne on Kivisataman värit.'],
       ['mirja', 'Aita on pitkä ja betoni karkeaa. Pohja telalla, kirjaimet purkilla. Me halutaan nähdä, että raha on käytetty viisaasti.'],
+      ['nappi', 'Mulla on nyt kolmetoista avainta! Yksikään ei käy tähän aitaan! Mä kokeilin!', { flag: 'nappiPalasi' }],
       ['raami', 'Ensimmäinen kaupungin tilaus. Tästä se lähtee.'],
     ],
     win: [
       ['mirja', 'Kävelijät kääntyy aidan kohdalla kohti kutomoa. Juuri niin kuin piti. Mä soitan sulle ensi syksynä.', { not: { route: 'muraali' } }],
-      ['mirja', 'Kävelijät kääntyy aidan kohdalla kohti kutomoa. Mä panin siitä kuvan sun kansioon. Kohta se pysyy pystyssä itse.', { route: 'muraali' }],
+      ['mirja', 'Kävelijät kääntyy aidan kohdalla kohti kutomoa. Mä panin siitä kuvan kansioon. Kohta se kansio pysyy pystyssä itse.', { route: 'muraali' }],
       ['mirja', 'Aita on muuten seinäkalenterissa vapaana loppuvuoden. Mä vain mainitsen sen. Nopeasti.', { route: 'crew' }],
       ['mirja', 'Aaro soitti ja pyysi aitaa lainaksi festivaalille. Se on pultattu maahan, mä sanoin. Hän kysyi, montako pulttia.', { route: 'valo' }],
       ['mirja', 'Ja siitä tunnelista. Mä en saa puhua siitä vielä. Siksi mä sanon tämän näin hitaasti.', { route: 'puhdas' }],
@@ -331,7 +340,7 @@ registerMissions([
     intro: [
       ['myrsky', 'Kulttuuripolun aita, ok. Mutta tämä pää on meidän. Tänne ei maalata tilauksesta.'],
       ['myrsky', 'Tee jotain, mitä kukaan ei pyytänyt. Kirjaimet liikkeessä.'],
-      ['myrsky', 'Yksi nimi, ei kuutta. Sade kastelee porukan, salama valitsee yhden.', tie('crew')],
+      ['myrsky', 'Yksi nimi, ei viittä. Sade kastelee porukan, salama valitsee yhden.', tie('crew')],
       ['myrsky', 'Ei kansiota, ei luonnosta kolmena kappaleena. Vain tuuli ja sä.', tie('muraali')],
       ['myrsky', 'Lavaa ei ole. Yleisönä on kolme lokkia ja mä. Lokit on ankarampia.', tie('valo')],
       ['myrsky', 'Tunnelissa vetää, täällä tuulee. Sä ja Halla ymmärrätte eron.', tie('puhdas')],
@@ -436,7 +445,7 @@ registerMissions([
       ['tuisku', 'Vasen reuna on kuiva. Mä tiedän, koska mä nojasin siihen liian aikaisin.', { route: 'crew' }],
       ['sanni', 'Yksi oppilas kysyi, kenen tämä on. Mä sanoin, että Ossin. Se sanoi: eiku kuka tän piirsi.', { route: 'muraali' }],
       ['aaro', 'Mä seisoin portilla auringonlaskussa ja unohdin, miksi mä tulin. Sitten mä muistin. Torikatu!', { route: 'valo' }],
-      ['halla', 'Kymmenen vuotta. Mun pisin on kestänyt kahdeksan päivää. Siinä oli juhannus välissä.', { route: 'puhdas' }],
+      ['halla', 'Kymmenen vuotta. Tunnelissa mun pisin kesti kahdeksan päivää. Siinä oli juhannus välissä.', { route: 'puhdas' }],
       ['raami', 'Tehdaskortteli on nähty. Seuraavaksi Torikatu. Siellä sua katsoo koko kaupunki.'],
     ],
     lose: [['ossi', 'Ei vielä. Seinä odottaa, ja niin mäkin.'], ['raami', 'Iso seinä armahtaa vähemmän. Suunnittele, hengitä, laske.']],
