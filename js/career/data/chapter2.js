@@ -108,7 +108,11 @@ registerMissions([
   {
     id: 'c2-03', chapter: 2, type: 'exam', title: 'Tentti: kuplakirjaimet', giver: 'raami', district: 'ratavarsi', spot: 'rata-tunneli',
     brief: 'Ratavarressa throw-upit menee kuplina. Pyöreät, pulleat ja päällekkäin. Raami vetää tentin tunnelin suulla.',
-    intro: [['raami', 'Kupla on rytmiä. Jokainen kirjain nojaa seuraavaan, mutta kukaan ei kaadu.']],
+    intro: [
+      ['raami', 'Haaralassa nää meni heti ekalla. Täällä on kaiku. Virhe kuuluu kahdesti.', { firstTry: 'c1-11' }],
+      ['raami', 'Haaralassa sä teit aluksi perunoita. Ei se haittaa. Nyt tehdään ilmapalloja.', { fails: { 'c1-11': 1 } }],
+      ['raami', 'Kupla on rytmiä. Jokainen kirjain nojaa seuraavaan, mutta kukaan ei kaadu.'],
+    ],
     win: [['raami', 'Pulleat ja painavat. Tuolla tavalla nää on täällä aina tehty.']],
     lose: [
       ['raami', 'Liian kulmikasta. Ajattele ilmapalloja, ei tiiliä.', { last: ['close', 'miss'] }],
@@ -422,8 +426,8 @@ registerMissions([
       ['raami', 'Blokit, kaksi väriä fillissä, kunnon outline. Laske purkit ja pidä suojain päässä loppuun asti.'],
     ],
     win: [
-      ['halla', 'Sä puhut nyt seinän kieltä. Satamassa nähdään.'],
-      ['halla', 'Maanantaina mä tuon kaksi telaa.', { picked: { 'c2-v1': 'buffaa' }, last: { fresh: true } }],
+      ['halla', 'Sä puhut nyt seinän kieltä. Satamassa nähdään.', { not: { picked: { 'c2-v1': 'buffaa' }, last: { fresh: true } } }],
+      ['halla', 'Sä puhut nyt seinän kieltä. Maanantaina mä tuon kaksi telaa, ja sitten satamassa nähdään.', { picked: { 'c2-v1': 'buffaa' }, last: { fresh: true } }],
       ['raami', 'Maanantaina se buffataan, mutta kaikki jotka näki sen, muistaa. Ja Satama Jamista soitettiin jo.'],
       ['', 'Seuraavana maanantaina telat kulkevat koko seinän. Sitten ne kiertävät yhden pienen vanhan tagin, niin kuin aina.', { last: { fresh: true } }],
     ],
@@ -447,7 +451,10 @@ registerMissions([
   {
     id: 'c2-x1', chapter: 2, type: 'exam', title: 'Tyylikoulu: yhdellä vedolla', giver: 'utu', district: 'ratavarsi', spot: 'rata-kaappi', optional: true,
     brief: 'Utu näyttää jotain, mitä hän ei näytä kenellekään: koko tagi ja throw-up yhdellä vedolla. Purkki ei nouse kertaakaan.',
-    intro: [['utu', 'Yksi veto. Jos nostat, aloitat alusta.']],
+    intro: [
+      ['utu', 'Yksi veto. Jos nostat, aloitat alusta.'],
+      ['', 'Utu piirtää mallin ilmaan yhdellä sormella. Siihen menee neljä sekuntia, ja sen jälkeen ilma näyttää valmiilta.'],
+    ],
     win: [['utu', 'Hyvä.'], ['', 'Se on Utulta pitkä puhe.']],
     lose: [
       ['utu', 'Nostit.', { last: ['close', 'miss'] }],
@@ -461,7 +468,10 @@ registerMissions([
   {
     id: 'c2-x2', chapter: 2, type: 'exam', title: 'Tyylikoulu: sadekirjaimet', giver: 'raami', district: 'ratavarsi', spot: 'rata-tunneli', optional: true,
     brief: 'Tunnelin katosta tippuu vettä aina. Raami opettaa tekemään valumista tyylin: palkit fat capilla ja hallitut valumat alas.',
-    intro: [['raami', 'Valuma on virhe vain silloin, kun et päättänyt sitä itse.']],
+    intro: [
+      ['raami', 'Valuma on virhe vain silloin, kun et päättänyt sitä itse.'],
+      ['raami', 'Toi katto on harjoitellut valumista kolmekymmentä vuotta. Katso ensin sitä.'],
+    ],
     win: [['raami', 'Sade, joka ei kastele. Tuo on tunnelin oma tyyli.']],
     lose: [
       ['raami', 'Valumat karkasi. Pidä purkki paikallaan ja laske kolmeen.', { last: ['close', 'miss'] }],

@@ -72,7 +72,10 @@ registerMissions([
   {
     id: 'c1-04', chapter: 1, type: 'exam', title: 'Tentti: tasainen täyttö', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
     brief: 'Fill peittää tasaisesti, ilman raitoja ja valumia. Tämä säästää eniten maalia.',
-    intro: [['raami', 'Kaksi ohutta kerrosta on aina parempi kuin yksi paksu. Ja halvempi.']],
+    intro: [
+      ['raami', 'Kaksi ohutta kerrosta on aina parempi kuin yksi paksu. Ja halvempi.'],
+      ['raami', 'Ensimmäinen kerros näyttää aina epäonnistuneelta. Se kuuluu sen työnkuvaan.'],
+    ],
     win: [
       ['raami', 'Tasainen. Kun fill on tasainen, purkki riittää pidempään.'],
       ['raami', 'Sanni kysyi, kenelle se antaa nuorisotalon seinän. Mä sanoin sun nimen ennen kuin ehdin ajatella.', { last: { fresh: true } }],
@@ -129,6 +132,7 @@ registerMissions([
         ['raami', 'Viikonloppuna ei pitäisi siivota. Ei myöskään maalata valkoisissa housuissa, mutta tässä me ollaan.', { weekday: [6, 0] }],
         ['raami', 'Kello on noin paljon ja sä lakaiset. Sulla on joko luonnetta tai huono peitto.', { hour: [22, 4] }],
         ['raami', 'Rahat taas loppu? Hyvä. Tyhjä lompakko lakaisee nurkatkin.', { not: { any: [{ money: 12 }, { hour: [22, 4] }] } }],
+        ['', 'Kaksi kuppia höyryää pöydällä. Kolmas on hyllyllä, korva seinään päin.', { money: 12, not: { hour: [22, 4] } }],
         ['raami', 'Tässä palkka. Kahvia on. Ei se ole parantunut.'],
       ],
       after: 'Siivousvuoro tehty.',
@@ -137,6 +141,7 @@ registerMissions([
       { when: { not: { count: { siivous: 1 } } }, scene: [
         ['', 'Lakaiset tarranpalat, pesette Raamin kanssa capit liuotteessa ja kannatte tyhjät purkit kierrätykseen.'],
         ['raami', 'Tyhjä purkki on metallia. Se menee kierrätykseen, ei pensaaseen.'],
+        ['', 'Pajan edessä kasvaa pensas. Yksi sen oksista on hopeinen.'],
         ['raami', 'Tässä palkka. Älä osta koko summalla neonia.'],
       ] },
       { when: { not: { count: { siivous: 2 } } }, scene: [
@@ -164,7 +169,8 @@ registerMissions([
         ['raami', 'Kiitos. Siis lattiasta.'],
       ] },
       { when: { not: { count: { siivous: 6 } } }, scene: [
-        ['', 'Hyllyllä on kolme kuppia. Uudessa on teipinpala, ja teipissä lukee {tag}.'],
+        ['', 'Hyllyllä on kolme kuppia. Viimeksi niitä oli kaksi.'],
+        ['', 'Uudessa on teipinpala, ja teipissä lukee {tag}.'],
         ['raami', 'Pahvimukit loppui.'],
         ['', 'Pahvimukeja on kaapissa kaksi pakettia. Et sano siitä mitään.'],
       ] },
@@ -270,7 +276,10 @@ registerMissions([
   {
     id: 'c1-11', chapter: 1, type: 'exam', title: 'Tentti: throw-up', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
     brief: 'Throw-up vaihe vaiheelta: nopeat kuplakirjaimet, fill ja outline.',
-    intro: [['raami', 'Throw-up on nopeuden ja varmuuden laji. Ei viilailua.']],
+    intro: [
+      ['raami', 'Throw-up on nopeuden ja varmuuden laji. Ei viilailua.'],
+      ['raami', 'Mä tunsin yhden, joka teki tän minuutissa. Mä sain sinä aikana suojaimen päähän.'],
+    ],
     win: [
       ['raami', 'Nopea ja puhdas. Nyt sulla on työkalut seinäpäivään.'],
       ['raami', 'Ja heti ekalla. Mä olin jo keittänyt kahvit sitä toista kertaa varten. Juodaan ne nyt.', { last: { first: true } }],
@@ -324,8 +333,8 @@ registerMissions([
       ['', 'Takarivissä seisoi joku kultaisessa pipossa. Se lähti ennen kuin tuomaristo ehti puhua.', { not: { fails: { 'c1-13': 1 } }, last: { fresh: true } }],
       ['', 'Se kultainen pipo oli taas takarivissä. Nyt se jäi katsomaan loppuun asti, melkein.', { fails: { 'c1-13': 1 }, last: { fresh: true } }],
       ['raami', 'Tuo oli se hetki. Ratavarressa on seiniä, joille sä olet nyt valmis.'],
-      ['sanni', 'Sun nimi on nyt Haaralan seinällä. Kirjaimellisesti.'],
-      ['', 'Nuorisotalon ikkunassa on yhä se lappu. Joku on vetänyt kysymysmerkin yli.', { last: { fresh: true } }],
+      ['sanni', 'Sun nimi on nyt Haaralan seinällä, kirjaimellisesti. Ja ikkunan lapusta joku on vetänyt kysymysmerkin yli.', { last: { fresh: true } }],
+      ['sanni', 'Sun nimi on nyt Haaralan seinällä. Kirjaimellisesti.', { last: { fresh: false } }],
     ],
     lose: [
       ['', 'Takarivissä joku kultaisessa pipossa taputtaa kerran ja lähtee.', { last: { first: true, how: ['close', 'miss', 'far', 'rule'] } }],

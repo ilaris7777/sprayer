@@ -199,6 +199,7 @@ registerMissions([
     intro: [
       ['raami', 'Vorna mittasi sun varastohallin kirjaimet jälkikäteen. Se ei kertonut tulosta. Vornalta se on taputus.', { firstTry: 'c3-04' }],
       ['raami', 'Vorna voitti sut, ja sä menit takaisin. Siitä puhutaan täällä enemmän kuin siitä, että sä lopulta voitit.', { done: 'c3-04', fails: { 'c3-04': 1 } }],
+      ['raami', 'Katso kontteja aamulla. Jokaisella on varjo, ja kaikki varjot on samaa mieltä.', { notDone: 'c3-04' }],
       ['raami', 'Valo tulee aina samasta suunnasta. Päätä se ennen ensimmäistä vetoa.'],
     ],
     win: [['raami', 'Kirjaimet nousee seinästä. Nyt kontti näyttää sun nimen myös sivusta.']],
@@ -309,6 +310,7 @@ registerMissions([
         ['tilda', 'Mä lajittelin pressut värin mukaan. Älä sano Jonnalle, se piti niitä kaikkia vihreinä.', { crew: 'savykartta' }],
         ['ruusu', 'Kaksikymmentäkaksi askelta autolta kontille. Kahdeksantoista, jos ei kierrä lokkia.', { crew: 'betonikukat' }],
         ['', 'Kiisu kantaa yhtä termaria kahdella kädellä ja kertoo koko matkan, miten painava se on.', { crew: false }],
+        ['jonna', 'Sä toit jatkojohdon ennen kuin mä ehdin pyytää. Mä vedin sen kohdan yli kaksi kertaa.'],
         ['jonna', 'Tässä palkka. Ja kahvi. Kahvi on ilmainen.'],
       ],
       after: 'Jamipaikka on valmis.',
@@ -364,7 +366,7 @@ registerMissions([
       ['tahka', 'Hyvä viiva. Kuka sua opettaa?', { last: { fresh: true }, not: { meta: { endings: 1 } } }],
       ['tahka', 'Hyvä viiva. Mä luulen, että olen nähnyt sen ennenkin. Kuka sua opettaa?', { last: { fresh: true }, meta: { endings: 1 } }],
       ['', 'Vastaat. Tähkä katsoo hallin ovelle, jossa Raami äsken seisoi. Siinä ei ole enää ketään.', { last: { fresh: true } }],
-      ['halla', 'Finaali. Hyvä. Nyt sä olet niiden listalla, joita mä katson.'],
+      ['halla', 'Taas finaali. Hyvä. Sä olet sillä listalla, jota mä katson. Se on lyhyt lista.', { last: { fresh: false } }],
     ],
     lose: [
       ['jonna', 'Cup on julma. Ensi vuonna, tai uusinnassa.', { last: ['miss', 'far'] }],
@@ -458,10 +460,10 @@ registerMissions([
       ['jonna', 'Kahden parhaan joukossa pääkontissa! Tehdaskorttelin studioilta soitettiin jo. Ne haluaa puhua sun kanssa tilaustöistä.', { not: { last: { place: 1 } } }],
       ['jonna', 'Sä voitit pääkontin! Tehdaskorttelin studioilta soitettiin jo. Ne haluaa puhua tilaustöistä. Mä sanoin, että jonoon.', { last: { place: 1 } }],
       ['halla', 'Mä en katsonut tulostaulua. Valehtelen. Katsoin kolme kertaa.'],
-      ['kajo', 'Tänään kukaan ei mene nukkumaan. Me ei muutenkaan mentäisi, mutta nyt on syy.', { crew: 'yovuoro', last: { fresh: true } }],
-      ['tilda', 'Mä keitin juhlakeiton. Se on sun kontin värinen. Se maistuu kamalalta ja mä olen niin ylpeä.', { crew: 'savykartta', last: { fresh: true } }],
-      ['ruusu', 'Satakaksi ihmistä, kaksi kättä jokaisella. Mä laskin taputukset loppuun asti.', { crew: 'betonikukat', last: { fresh: true } }],
-      ['', 'Laiturin päässä joku laittaa kultaisen pipon taskuunsa ja lähtee kävelemään kohti vesitornia.', { last: { fresh: true } }],
+      ['kajo', 'Tänään kukaan ei mene nukkumaan. Joku mies laittoi äsken kultaisen pipon taskuun ja lähti vesitornille päin. Me huomataan sellaiset.', { crew: 'yovuoro', last: { fresh: true } }],
+      ['tilda', 'Mä keitin juhlakeiton sun kontin väreissä. Se maistuu kamalalta. Yksi mies kultaisessa pipossa otti silti kaksi lautasta ja lähti vesitornille päin.', { crew: 'savykartta', last: { fresh: true } }],
+      ['ruusu', 'Satakaksi ihmistä taputti. Siis satayksi. Yksi laittoi kultaisen pipon taskuun ja lähti vesitornille päin.', { crew: 'betonikukat', last: { fresh: true } }],
+      ['', 'Laiturin päässä joku laittaa kultaisen pipon taskuunsa ja lähtee kävelemään kohti vesitornia.', { crew: false, last: { fresh: true } }],
     ],
     lose: [
       ['jonna', 'Ei tällä kertaa. Mutta jamit jatkuu, ja pääkontti odottaa.', { last: ['miss', 'far', 'rule'] }],
@@ -496,7 +498,8 @@ registerMissions([
     brief: 'Vorna myöntää, että sinusta voi tulla jotain. Hän näyttää oman tekniikkansa: nimi isoon kuutioon, kirjain per lohko.',
     intro: [
       ['vorna', 'Mä näytän tämän kerran. Jos et opi, mä en näytä toista kertaa.', { not: { fails: { 'c3-x2': 1 } } }],
-      ['vorna', 'Mä näytän tämän toisen kerran. Se eilinen oli kielikuva.', { fails: { 'c3-x2': 1 } }],
+      ['vorna', 'Mä näytän tämän toisen kerran. Se, mitä mä sanoin, oli kielikuva.', { fails: { 'c3-x2': 1 } }],
+      ['', 'Vorna ottaa taskustaan viivaimen. Viivaimella on oma kotelo.'],
     ],
     win: [['vorna', 'Suora. Melkein yhtä suora kuin mun.']],
     lose: [

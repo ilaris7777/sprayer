@@ -47,6 +47,26 @@ test('chapters 1-3 have one or two fitting lines for every way to fail', () => {
     const k = linesOf(m.lose, c).length; assert.ok(k >= 1 && k <= 2, `${m.id} ${how} (${weak}, ${n}. try): ${k} lines`);
   }
 });
+test('a player sees 2-4 intro, 1-3 win, 1-2 lose and 4-9 scene lines at once, whatever the career', () => {
+  let seed = 13; const R = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, pick = (a) => a[Math.floor(R() * a.length)];
+  const ms = MISSIONS.filter((x) => /^c[123]-/.test(x.id)), bad = new Set(), need = (id, set) => { for (const q of M(id).requires?.missions || []) if (!set.has(q)) { set.add(q); need(q, set); } return set; };
+  const count = (m, what, lines, c, lo, hi) => { const k = linesOf(lines, c).length; if (k < lo || k > hi) bad.add(`${m.id} ${what}: ${k} lines`); };
+  for (const m of ms) for (let i = 0; i < 40; i++) {
+    const c = fresh(), done = need(m.id, new Set(ms.filter((x) => x.chapter < m.chapter && !x.optional && !x.repeat).map((x) => x.id)));
+    for (const x of ms) if (x.chapter <= m.chapter && x.id !== m.id && R() < 0.4) { done.add(x.id); need(x.id, done); }
+    done.delete(m.id); for (const id of done) c.d.missions[id] = { st: 'done', tries: 2, best: 4 + R() * 5, done: 1, fails: R() < 0.35 ? 1 : 0 };
+    if (done.has('c2-v1')) c.d.picks['c2-v1'] = pick(['kuva', 'buffaa', 'kiisu']); if (done.has('c3-05')) c.d.picks['c3-05'] = pick(['ei', 'kylla', 'vierekkain']); if (done.has('c3-06')) c.d.crew = pick(['yovuoro', 'savykartta', 'betonikukat']);
+    if (R() < 0.4) c.d.flags.hallaVoitettu = true; if (R() < 0.3) c.d.flags.tagiRatkesi = true; for (const k of ['halla', 'raami', 'kiisu', 'sanni']) c.d.rel[k] = Math.floor(R() * 9) - 3;
+    Object.assign(c.d, { chapter: m.chapter, money: Math.floor(R() * 40), counters: { siivous: Math.floor(R() * 8), telaus: Math.floor(R() * 5), kanto: Math.floor(R() * 4) } });
+    const at = new Date(2026, 9, 4 + Math.floor(R() * 7), Math.floor(R() * 24), 10), replay = R() < 0.25, fails = R() < 0.4 ? 1 : 0; setClock(() => at); c.setMs(m.id, { tries: fails + (replay ? 1 : 0), fails, done: replay ? 1 : 0 });
+    const r = resolve(m, c), p = m.params || {};
+    if (['tarina', 'keikka', 'valinta'].includes(m.type)) { count(m, 'scene', r.params.scene, c, 4, 9); continue; }
+    count(m, 'intro', r.intro, c, 2, 4); c.setMs(m.id, { tries: c.ms(m.id).tries + 1, done: replay ? 2 : 1 });
+    const place = Math.floor(R() * (p.place || 1)), won = R() < 0.5, res = { ok: true, score: 5.5 + R() * 4, extra: { place, res: won ? 'win' : 'lose', champion: won, reached: won ? 3 : 2 }, verdict: { criteria: [{ id: pick(['muoto', 'flow', 'tekniikka', 'vari', 'omap']), score: 4 }, { id: 'pinta', score: 6 }] } };
+    c.emit('result', out(m.id, res, { ok: true, replay, use: { ml: 600 + R() * 2200 }, time: R() * (m.constraints?.timeMin || 10) * 60 })); count(m, 'win', r.win, c, 1, 3);
+  }
+  setClock(null); assert.deepEqual([...bad], []);
+});
 test('a choice is heard again', () => {
   const said = (pick, id, key = 'intro') => { const c = fresh(); Object.assign(c.d.picks, pick); return text(linesOf(resolve(M(id), c)[key], c)) + resolve(M(id), c).brief; };
   for (const id of ['c2-04', 'c2-06', 'c2-08', 'c3-01']) assert.equal(new Set(['kuva', 'buffaa', 'kiisu'].map((o) => said({ 'c2-v1': o }, id))).size, 3, id);
