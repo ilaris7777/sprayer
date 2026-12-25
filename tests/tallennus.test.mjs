@@ -180,3 +180,11 @@ test('one save of a wall: changed tiles in, bare ones out, undone strokes gone',
   assert.equal((await get('walls', 's1')).rev, 2); assert.equal(await get('tiles', ['s1', 0]), undefined); assert.equal((await get('tiles', ['s1', 5])).z, true);
   assert.deepEqual(await Promise.all([0, 1, 2].map((k) => get('strokes', ['s1', k]))), ['veto 0', 'uusi', undefined]); assert.equal(await get('strokes', ['s2', 0]), 'muu');
 });
+
+test('lesson pictures move out of localStorage, and stay there if the move fails', async () => {
+  wipe(); const P = await import('../js/tallennus/pikkukuvat.js'), pic = 'data:image/jpeg;base64,AAAA', k = P.thumbKey(3, 'p1-x:KIVI');
+  ls.setItem(`sprayer6500:${k}`, JSON.stringify({ v: 1, data: pic })); ls.setItem('sprayer6500:settings', '{"v":1,"data":{}}');
+  assert.equal(await P.getThumb(k), pic, 'found before the move'); idb.full = true; await assert.rejects(P.moveThumbs()); assert.ok(ls.getItem(`sprayer6500:${k}`));
+  idb.full = false; assert.equal(await P.moveThumbs(), 1); assert.equal(ls.getItem(`sprayer6500:${k}`), null); assert.equal(await P.getThumb(k), pic); assert.ok(ls.getItem('sprayer6500:settings'));
+  await P.putThumb(P.thumbKey(3, 'uusi:'), pic); assert.equal(idb.value('thumbs', 'lthumb:3:uusi:'), pic); assert.equal(await P.moveThumbs(), 0);
+});

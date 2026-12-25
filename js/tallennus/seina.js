@@ -40,8 +40,9 @@ export function createWallSave(app, view, actions) {
     const n = app.slog.n, was = modeN.get(app.eng);
     return was != null ? n > was : n > 0 || app.masks.length > 0;
   }
+  let mute = false; // the wall that just came back is announced, but nothing on it changed
   function note() {
-    if (!app.eng) return;
+    if (!app.eng || mute) return;
     if (mode()) { modeN.set(app.eng, app.slog.n); return; }
     if (c?.eng !== app.eng) { if (!mine()) return; own(app.eng, null); }
     last = performance.now(); since ||= last;
@@ -156,7 +157,7 @@ export function createWallSave(app, view, actions) {
     eng.now = meta.now; eng.dripCount = meta.drips; eng.dripXs = meta.dripXs;
     app.masks = JSON.parse(meta.masks).filter((m) => !m.sid || app.stencils.has(m.sid)); app.hidden = new Set(meta.hidden); app.locked = new Set(meta.locked); app.stickers = meta.stickers;
     app.rebuildMasks(); app.fullRedraw = true; app.emit('history');
-    since = last = 0; return true;
+    since = last = 0; mute = true; setTimeout(() => { mute = false; }, 0); return true;
   }
   // at start: the wall that was left unfinished is painted back before the player gets to it
   async function resume() {

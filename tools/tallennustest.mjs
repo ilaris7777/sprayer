@@ -20,6 +20,7 @@ const dir = mkdtempSync(`${tmpdir()}/tallennus-`);
 let ctx = await chromium.launchPersistentContext(dir, opts), page = ctx.pages()[0];
 const print = (p) => p.evaluate(async () => { const { look, tileCount } = await import('./js/tallennus/laatat.js'), e = window.__app.eng; const h = []; for (let k = 0; k < tileCount(e); k++) h.push(look(e, k)); return { n: h.filter(Boolean).length, h: h.join(), strokes: window.__app.stats.strokes, log: window.__app.slog.n, masks: window.__app.masks.length, wall: window.__app.settings.wall, seed: window.__app.settings.wallSeed, belt: window.__app.cans.map((c) => c.colorId + Math.round(c.fill)).join() }; });
 const stroke = async (p, x0, y0, x1, y1) => { const b = await p.locator('#view').boundingBox(); await p.mouse.move(b.x + b.width * x0, b.y + b.height * y0); await p.mouse.down(); await p.mouse.move(b.x + b.width * x1, b.y + b.height * y1, { steps: 25 }); await p.mouse.up(); };
+const back = (p) => p.waitForFunction(() => window.__app.stats.strokes > 0 && document.getElementById('loading').hidden, null, { timeout: 60000 }).catch(() => {}); // the saved wall is up again
 const kept = (p) => p.waitForFunction(() => { const w = window.__app.turva.wall; return w.current && !w.unsaved && w.list.some((x) => x.id === w.current); }, null, { timeout: 60000 });
 
 // ---- the unfinished wall ----
@@ -36,12 +37,12 @@ await page.waitForTimeout(900); let b = await print(page); await page.screenshot
 check(b.h === a.h && b.strokes === a.strokes && b.log === a.log && b.masks === a.masks && b.belt === a.belt, `reload: the same wall (${b.n} tiles, ${b.log} strokes, ${b.masks} masks, belt ${b.belt === a.belt ? 'same' : 'changed'})`);
 // a stroke right before the tab closes
 await stroke(page, 0.6, 0.2, 0.8, 0.35); await page.waitForTimeout(300); const cut = await print(page);
-await page.close({ runBeforeUnload: false }); page = await ctx.newPage(); await up(page); await page.waitForTimeout(1200); b = await print(page);
+await page.close({ runBeforeUnload: false }); page = await ctx.newPage(); await up(page); await back(page); await page.waitForTimeout(400); b = await print(page);
 check(b.strokes === cut.strokes && b.n >= cut.n, `closed 0.3 s after a stroke: ${b.strokes}/${cut.strokes} strokes, ${b.n}/${cut.n} tiles`);
 // the browser is killed in the middle
 await stroke(page, 0.15, 0.2, 0.3, 0.6); await kept(page); await page.waitForTimeout(3500); await kept(page); const k0 = await print(page);
 try { execSync(`pkill -9 -f 'user-data-dir=${dir}'`); } catch { /* pkill saw its own shell go */ } await new Promise((r) => setTimeout(r, 1500));
-ctx = await chromium.launchPersistentContext(dir, opts); page = ctx.pages()[0]; await up(page, ''); await page.waitForTimeout(1200); b = await print(page);
+ctx = await chromium.launchPersistentContext(dir, opts); page = ctx.pages()[0]; await up(page, ''); await back(page); await page.waitForTimeout(400); b = await print(page);
 check(b.h === k0.h, `after a crash the wall is the same (${b.n}/${k0.n} tiles)`);
 check((await page.textContent('#menu [data-go=free] small')).startsWith('Jatka maalausta'), 'the menu says Jatka maalausta');
 await page.evaluate(() => window.__app.menu.openSpots()); await page.waitForTimeout(1200); await page.screenshot({ path: `${out}/spotit.png` });

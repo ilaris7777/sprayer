@@ -10,6 +10,7 @@ import { CAP_BY_ID } from '../data/caps.js';
 import { WET_BY_ID } from '../data/wettools.js';
 const capName = (id) => (CAP_BY_ID[id] || WET_BY_ID[id] || { name: id }).name;
 import { load, save } from '../shared/storage.js';
+import { thumbKey, getThumb, putThumb } from '../tallennus/pikkukuvat.js';
 import { $ } from '../ui/panels.js';
 
 // Lessons mode: lesson list overlay, step-by-step lesson card on the stage,
@@ -78,8 +79,8 @@ export function createLearn(app, view, actions) {
   async function thumbFor(les) {
     const key = keyOf(les);
     if (thumbs.has(key)) return thumbs.get(key);
-    const lk = `lthumb:${THUMB_V}:${key}`;
-    let url = load(lk, 1, null);
+    const lk = thumbKey(THUMB_V, key);
+    let url = await getThumb(lk); // [turva] IndexedDB, js/tallennus/pikkukuvat.js
     if (!url) {
       const p = plan(les);
       const imgs = await renderModel(p, 1.5);
@@ -87,7 +88,7 @@ export function createLearn(app, view, actions) {
       t.width = 360; t.height = Math.round(360 * c.height / c.width);
       t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
       url = t.toDataURL('image/jpeg', 0.72);
-      save(lk, 1, url);
+      putThumb(lk, url);
       p.images = null; // thumbnails are low-res; lessons render their own
     }
     thumbs.set(key, url);

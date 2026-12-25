@@ -6,6 +6,7 @@ import { initCareerFiles } from '../tallennus/uranapit.js';
 import { loadAll } from '../career/state.js';
 import { createWallSave } from '../tallennus/seina.js';
 import { wallCards } from '../tallennus/kesken.js';
+import { moveThumbs } from '../tallennus/pikkukuvat.js';
 
 const at = (t) => { const d = new Date(t); return `${d.getDate()}.${d.getMonth() + 1}. klo ${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`; };
 function words(e) {
@@ -36,6 +37,7 @@ export default {
       // the words of "Vaihda seinä?" when the wall is not really lost
       get keeps() { return wall.works && wall.current && !mode() ? 'Nykyinen maalaus jää keskeneräisiin, ja voit jatkaa sitä kohdasta Maalaa. Neljä viimeisintä säilyy, joten tallenna tärkeä työ galleriaan.' : null; },
     };
+    setTimeout(() => moveThumbs().catch((e) => console.warn('pikkukuvat', e)), 4000);
     // the menu was up before the walls were read
     wall.ready.then(() => { const t = document.querySelector('#menu [data-go=free] small'); if (t && wall.list.length && !mode()) t.textContent = 'Jatka maalausta, seinä odottaa'; });
   },
