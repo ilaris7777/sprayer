@@ -30,8 +30,10 @@ export function lineEl([npc, text]) {
   else row.append(el('p', 'ura-nar', text));
   return row;
 }
+import { replayOffer } from './economy.js'; // talous
 export function rewardChips(m, career) {
   const box = el('div', 'ura-chips'), rw = m.reward || {}, replay = career && career.isDone(m.id) && !m.repeat && !m.daily;
+  if (replay) { for (const [kind, t] of replayOffer(m, career.ms(m.id))) box.append(chip(kind, t)); if (m.finale) box.append(chip('finale', 'Luvun finaali')); return box; } // talous: a replay pays for getting better
   const k = replay ? REPLAY : 1;
   if (rw.money) box.append(chip('money', `${Math.round(rw.money * k)}–${Math.round(rw.money * 1.4 * k)} €`));
   if (rw.rep) box.append(chip('rep', `+${Math.round(rw.rep * k)} mainetta`));
