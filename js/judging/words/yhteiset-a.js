@@ -15,7 +15,7 @@ export const SHARED_A = {
   edges: { name: 'Reunat', about: 'reunoista', lesson: 't-cutback p2-cutback p1-etaisyys',
     tip: [['Reunat ovat pehmeitä. Vie purkki noin kymmenen sentin päähän ja leikkaa fillin värillä ylimääräinen sumu pois reunan ulkopuolelta tai outlinen sisältä.', 'outlined'], ['Muodon reuna jäi pehmeäksi. Kapea cap ja kymmenen sentin etäisyys tekevät siitä terävän.', '!outlined']],
     good: ['Reunat ovat teräviä.', 'Muoto erottuu selvästi.', 'Reuna on siisti lähempääkin.', 'Kirjaimen raja on selvä.'],
-    bad: [['Reunat leviävät sumuksi.', 'Vedä päälle outline kapealla capilla, niin muoto terävöityy.', 'hard !outlined !tag'], ['Reuna on pehmeä joka puolelta.', 'Mene reunoissa lähemmäs, noin kymmeneen senttiin.', 'hard'],
+    bad: [['Reunat leviävät sumuksi.', 'Vedä päälle outline kapealla capilla, niin muoto terävöityy.', 'hard !outlined !tag !outlinesaid'], ['Reuna on pehmeä joka puolelta.', 'Mene reunoissa lähemmäs, noin kymmeneen senttiin.', 'hard'],
       ['Outlinen reuna leviää.', 'Leikkaa se puhtaaksi fillin värillä sisäpuolelta.', 'outlined'], ['Pari reunaa jäi pehmeäksi.', 'Siisti ne lopuksi kapealla capilla.', 'mild'], ['Kulmissa reuna löystyy.', 'Hidasta kulmaan tullessa ja vie purkki lähemmäs.', 'mild']] },
   smooth: { name: 'Viivan varmuus', about: 'viivasta', lesson: 't-skaari p1-kaaret',
     tip: [['Viiva tärisee. Liikuta koko kättä olkapäästä, älä ranteesta, ja katso sinne, mihin viiva päättyy, älä suuttimeen.']],
