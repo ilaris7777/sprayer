@@ -124,7 +124,7 @@ export function replayOffer(m, ms = {}) {
   if (STORY.includes(m.type)) return [['replay', 'Uusinta']];
   const school = SCHOOL.includes(m.type);
   if (!school && rw.money) out.push(['money', `${Math.round(rw.money * k)}–${Math.round(rw.money * 1.4 * k)} €`]);
-  if (rw.rep) out.push(['rep', ms.best ? `Maine: ylitä ${f1(ms.best)}` : 'Maine ennätyksestä']);
+  if (rw.rep) out.push(['rep', 'Mainetta uudesta ennätyksestä']);
   out.push(['replay', school ? 'Uusinta ilman rahaa' : `Uusinta ${Math.round(k * 100)} %`]);
   return out;
 }
@@ -138,7 +138,7 @@ export function sureMoney(m, ms = {}) {
 // Missions made before the routes update paid 7 to 26 times their paint. This one table sets them right: the money of every
 // old mission (chapter1-7.js and daily.js) is multiplied by its chapter's number, once, in memory, when talous.js loads.
 // The data files keep their own numbers. New missions follow docs/ura2-sopimus.md section 8 and are never touched.
-export const PAY_CURVE = { 1: 0.6, 2: 0.5, 3: 0.42, 4: 0.34, 5: 0.32, 6: 0.32, 7: 0.4 };
+export const PAY_CURVE = { 1: 0.65, 2: 0.52, 3: 0.44, 4: 0.34, 5: 0.34, 6: 0.32, 7: 0.36 };
 export const PAY_ONLY = { 'c4-08': 0, 'c5-09': 0, 'c5-finale': 0.26, 'c6-11': 0.26 }; // a deal pays with its perk; one finale and one battle were far over the rest
 export const DAILY_PAY = { base: 0.8, step: 0.12 }; // dailies: 80 % of the listed price, and 12 % more for every chapter the player has gone past them
 export const isOldPay = (m) => /^(c\d-(?!v)|d-)/.test(m.id) && m.id !== 'd-apu';
@@ -164,14 +164,20 @@ export function applyPayCurve(list, chapterNow = () => 1) {
   return n;
 }
 
-// Lifts and scaffolds of big walls: params.rent = { name: 'Telineet', money: 30 }. Paid after the job from every try, never more
-// than the wallet holds, and nothing once the player has an own set (the hall of the studio). Old walls get theirs from here.
+// Lifts and scaffolds of big walls: params.rent = { name: 'Telineet', money: 30 }, or false for none. Paid from the pay after the
+// first try, never more than the wallet holds. They stay up until the job is passed, so a new try costs nothing more, and with
+// the hall of the studio the player has an own set. Old walls get theirs from this table, new big ones (ladders needed) by chapter.
 export const RENTS = {
   'c4-finale': { name: 'Telineet', money: 20 }, 'c5-03': { name: 'Telineet', money: 25 }, 'c5-12': { name: 'Telineet', money: 25 }, 'c5-14': { name: 'Telineet', money: 25 },
   'c5-finale': { name: 'Saksinostin', money: 35 }, 'c6-finale': { name: 'Korinostin', money: 45 }, 'c7-08': { name: 'Telineet', money: 25 },
 };
-export function applyRents(list) { for (const m of list) if (RENTS[m.id] && m.params && !m.params.rent) m.params.rent = RENTS[m.id]; }
-
+export function applyRents(list) {
+  for (const m of list) {
+    if (Object.getOwnPropertyDescriptor(m, 'params')?.get || m.params?.rent != null) continue;
+    const big = !isOldPay(m) && m.chapter >= 5 && (m.reward?.money || 0) >= 120 && (m.requires?.tools || []).includes('tikkaat'), rent = RENTS[m.id] || (big ? { name: 'Telineet', money: m.chapter > 5 ? 35 : 25 } : null);
+    if (rent) (m.params ||= {}).rent = rent;
+  }
+}
 // Unfinished or aborted: penalty is given in the mission, default 25 % of the reward money and 30 % of its rep. On top of the money
 // comes the clean-up of the wall, which grows with it (WALL_FEE). A mission with a zero penalty stays free, and so does an empty wall.
 export const WALL_FEE = { kaappi: 2, buff: 3, shutter: 3, wood: 4, blocks: 4, brick: 7, container: 7, wagon: 8, underpass: 9, ratapiha: 9, yotiili: 10, render: 12, tower: 30 };

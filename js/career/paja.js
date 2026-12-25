@@ -9,13 +9,13 @@ import { Career } from './state.js';
 import { met } from './cond.js';
 
 export const TIERS = [null,
-  { n: 1, name: 'Varastokoppi', price: 120, chapter: 2, blurb: 'Kaksi neliötä, hylly ja lamppu.',
+  { n: 1, name: 'Varastokoppi', price: 150, chapter: 2, blurb: 'Kaksi neliötä, hylly ja lamppu.',
     gives: ['Vajaat purkit pysyvät lämpiminä ja lähtevät hyllystä valmiiksi ravistettuina', 'Laatikkotilaus: 12 purkkia samaa sävyä, 18 % halvemmalla'] },
-  { n: 2, name: 'Paja', price: 340, chapter: 3, blurb: 'Vanha pyykkitupa ja sen pitkä seinä.',
+  { n: 2, name: 'Paja', price: 450, chapter: 3, blurb: 'Vanha pyykkitupa ja sen pitkä seinä.',
     gives: ['Oma harjoitusseinä, omilla tai koulun purkeilla', 'Paras työsi esillä ja kahvipurkki, johon vieraat jättävät kolikoita'] },
-  { n: 3, name: 'Studio', price: 780, chapter: 4, blurb: 'Laboratorio, jossa mitattiin veden väriä.',
+  { n: 3, name: 'Studio', price: 1200, chapter: 4, blurb: 'Laboratorio, jossa mitattiin veden väriä.',
     gives: ['Sekoituspöytä: kahdesta emulsiosta kolmas sävy', 'Täyttökone: tyhjästä purkista uusi matta'] },
-  { n: 4, name: 'Halli', price: 1700, chapter: 5, blurb: 'Pumppusali, jossa ääni kiertää kolme kertaa.',
+  { n: 4, name: 'Halli', price: 2900, chapter: 5, blurb: 'Pumppusali, jossa ääni kiertää kolme kertaa.',
     gives: ['Omat telineet: isojen seinien vuokrat jäävät pois', 'Näyttelyseinä, enemmän vieraita ja omat avajaiset'] },
 ];
 export const studio = (career) => { const s = (career.d.studio ||= {}); s.tier ||= 0; s.at ||= {}; return s; };
