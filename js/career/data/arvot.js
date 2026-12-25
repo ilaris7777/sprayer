@@ -689,6 +689,9 @@ registerMissions([
     win: [
       ['sirkka', 'Toi oli hyvä! Ei niin hyvä kuin mun. Mut hyvä!'],
       ['raami', 'Tuota hetkeä varten mä pidän koulua. Oppilas sanoo noin, eikä edes huomaa sanoneensa mitään.'],
+      ['sirkka', 'Ja se kerta, kun sä nousit siitä tuolista. Mä hävisin kolikolle ja olin iloinen. Outoa.', { flag: { tuomari: 'jaavi' } }],
+      ['sirkka', 'Ja se voitto silloin. Mä tiesin, että sä tunsit mut. Mä olen maalannut sen viivan loppuun joka viikko sen jälkeen.', { flag: { tuomari: 'viiva' } }],
+      ['sirkka', 'Ja silloin sä annoit voiton jollekin muulle. Oikein teit. Mun viiva oli kesken.', { any: [{ flag: { tuomari: 'kirja' } }, { flag: { tuomari: 'valuma' } }] }],
     ],
     lose: [['sirkka', 'Sä nostit sen taas. Ei se mitään. Mullakin meni kaksi vuotta.'], ['raami', 'Kerrankin joku muu kuin minä sanoo sen.']],
     requires: { missions: ['ar-2-2'], when: { step: [5, 1] } }, skills: { viiva: 3 },
@@ -775,7 +778,7 @@ registerMissions([
           set: { flags: { seinanPerija: 'jono' }, rel: { mirja: 1, raami: 1 } }, line: 'Seinäkartassa lukee nyt: seuraava.',
           after: [['mirja', 'Mä kirjoitan tähän, että seuraava. Mun esimies tulee kysymään, onko se etunimi.'], ['raami', 'Tuo on ainoa nimi, joka ei vanhene.']] },
         { id: 'pida', name: 'Sun', short: 'SUN', color: '#f5c518', body: ['Sä teit sen eteen töitä vuosia. Siinä ei ole mitään hävettävää.'],
-          set: { flags: { seinanPerija: 'minä' }, rel: { tahka: 1 } }, line: 'Seinäkarttaan jäi sun nimi.',
+          set: { flags: { seinanPerija: 'itse' }, rel: { tahka: 1 } }, line: 'Seinäkarttaan jäi sun nimi.',
           after: [['tahka', 'Mäkin pidin sen. Kerron sulle joskus, miltä se tuntui kahdeksantena vuonna.'], ['mirja', 'Selvä. Kysyn uudestaan ensi tiistaina. Se on mun työ.']] },
       ],
     },
@@ -787,6 +790,9 @@ registerMissions([
     intro: [
       ['sanni', 'Sun edessä on yksitoista. Haluatko, että mä vähän...'],
       ['', 'Et halua. Otat lapun.'],
+      ['', 'Mäen parhaassa ruudussa paistaa aurinko. Siinä lukee SIRK, yhdellä vedolla.', { flag: { seinanPerija: 'sirkka' } }],
+      ['', 'Mäen parhaassa ruudussa paistaa aurinko. Nappi selittää jollekin, että se on nyt sen.', { flag: { seinanPerija: 'nappi' } }],
+      ['', 'Mäen parhaaseen ruutuun on toinen jono. Se on pidempi kuin tämä.', { flag: { seinanPerija: 'jono' } }],
       ['', 'Edessä seisoo kahdeksanvuotias, jolla on oma purkki ja isän hanskat. Se katsoo sua ja siirtyy lähemmäs seinää, varmuuden vuoksi.'],
     ],
     win: [['', 'Kahdeksanvuotias katsoo sun kaappia pitkään. Ihan hyvä, se sanoo. Mun on isompi.'], ['sanni', 'Se ei tiennyt, kuka sä oot. Musta sun ilme oli paras, mitä mä oon nähnyt koko vuonna.']],
