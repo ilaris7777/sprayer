@@ -1,9 +1,7 @@
-// The fast wall bake gives the same wall as the plain one it replaced (kept below as the reference), and a wall baked in
-// strips by several workers is the same wall as one baked whole. Bigger walls: BAKE_PPC=6 node --test tests/leivonta.test.mjs
+// The fast wall bake gives the same wall as the plain one it replaced (kept below as the reference). Bigger walls: BAKE_PPC=6 node --test tests/leivonta.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SURFACES, bakeWall, bakeRows, padRows } from '../js/surfaces/index.js';
-import { stripCuts, joinStrip } from '../js/surfaces/baker.js';
+import { SURFACE_BY_ID, bakeWall } from '../js/surfaces/index.js';
 import { makeNoise } from '../js/shared/noise.js';
 
 function plainBlur(src, W, H, r) {
@@ -59,11 +57,7 @@ const worst = (a, b) => { assert.equal(a.length, b.length); let m = 0; for (let 
 const FIELDS = ['height', 'shade', 'spec', 'lit', 'grain', 'hot', 'glow'];
 const ppc = +process.env.BAKE_PPC || 2, W = Math.round(180 * ppc), H = Math.round(110 * ppc);
 
-for (const S of SURFACES) test(`seinä ${S.id}: sama kuva kuin ennen, kokonaan ja kaistoina`, () => {
+for (const S of Object.values(SURFACE_BY_ID)) test(`seinä ${S.id}: sama kuva kuin ennen`, () => {
   const seed = 1234, ref = plainLight(S, W, H, ppc, seed), wall = bakeWall(S, W, H, ppc, seed);
   for (const f of FIELDS) if (ref[f] || wall[f]) assert.ok(worst(ref[f], wall[f]) <= (f === 'lit' ? 1 : 1e-5), `${S.id} ${f}: ${worst(ref[f], wall[f])}`);
-  const pad = padRows(ppc); let joined = null;
-  for (const [a, b] of stripCuts(H, 3, pad)) joined = joinStrip(joined, bakeRows(S, W, H, ppc, seed, a, b), W, H, a);
-  assert.equal(joined.H, H);
-  for (const f of FIELDS) if (wall[f]) assert.equal(worst(wall[f], joined[f]), 0, `${S.id} ${f} kaistoina`);
 });

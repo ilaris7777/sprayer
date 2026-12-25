@@ -1,7 +1,8 @@
-import { SURFACE_BY_ID, bakeWall, padRows } from './index.js';
+import { SURFACE_BY_ID, bakeWall } from './index.js';
 
-// Walls for the studio, baked off the main thread: the wall is cut into strips and a few workers make them side by
-// side. The last walls are kept, so trying a lesson again, a rematch or the way back to an old wall is instant.
+// Walls for the studio, baked off the main thread. The last walls are kept, so trying a lesson again, a rematch or the
+// way back to an old wall is instant. (Cutting a wall into strips for several workers was tried: rust and water run far
+// down the wall, so strips either differ from the whole wall or save next to nothing.)
 
 // ---- the walls worth keeping: a finished wall is never written to, paint lives in the engine ----
 const KEEP = 3;
@@ -20,9 +21,7 @@ export const isKept = (s) => kept.has(wallKey(s.id, s.W, s.H, s.seed));
 export const keptWalls = () => [...kept].map(([key, w]) => ({ key, mb: Math.round(sizeOf(w) / 1e6) }));
 
 // ---- the crew: workers stay around for a while after the last job ----
-const CORES = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
-const STRIPS = CORES <= 2 ? 1 : Math.min(4, CORES - 1); // one core stays with the game
-const MAX = STRIPS + 1; // one more for the quick look
+const MAX = 2; // one for the wall, one for the quick look or a lesson's wall
 const REST = 20000; // ms
 const START = 10000; // ms: a worker says hi as soon as its code is loaded; without it the page bakes by itself
 let crew = [], queue = [], reqN = 0, restT = 0, dead = typeof Worker === 'undefined';
@@ -64,27 +63,10 @@ function callOff(tag) {
   for (const m of crew.filter((x) => x.job && x.job.tag === tag)) { m.job = null; fire(m); }
 }
 
-// Strip borders. Every strip bakes `pad` extra rows at each cut, so the strips in the middle get fewer rows of their own.
-export function stripCuts(H, n, pad) {
-  const each = (H + pad * (2 * n - 2)) / n, out = [];
-  for (let k = 0, y = 0; k < n; k++) { const y1 = k === n - 1 ? H : Math.min(H, Math.round(y + each - pad * (k ? 2 : 1))); out.push([y, y1]); y = y1; }
-  return out.filter(([a, b]) => b > a);
-}
-// copy one strip into its place in the whole wall; the first strip also makes the empty wall
-export function joinStrip(wall, part, W, H, y0) {
-  const px = W * part.H;
-  if (!wall) { wall = { ...part, H }; for (const [k, v] of Object.entries(part)) if (ArrayBuffer.isView(v)) wall[k] = new v.constructor(v.length / px * W * H); }
-  for (const [k, v] of Object.entries(part)) if (ArrayBuffer.isView(v)) wall[k].set(v, v.length / px * W * y0);
-  return wall;
-}
-
-// Bake the wall in strips; when the workers fail, on the page itself (one long pause, but the game goes on).
+// Bake in a worker; when that fails, on the page itself (one long pause, but the game goes on).
 async function bakeSpec({ id, W, H, ppc, seed }, tag, wanted = () => true) {
-  let wall = null;
-  const cuts = stripCuts(H, W * H < 5e5 ? 1 : STRIPS, padRows(ppc));
-  try { await Promise.all(cuts.map(([y0, y1]) => send({ id, W, H, ppc, seed, y0, y1 }, { tag }).then((p) => { wall = cuts.length === 1 ? p : joinStrip(wall, p, W, H, y0); }))); return wall; }
-  catch { if (!wanted()) return null; }
-  callOff(tag); await new Promise((r) => setTimeout(r, 0));
+  try { return await send({ id, W, H, ppc, seed }, { tag }); } catch { if (!wanted()) return null; }
+  await new Promise((r) => setTimeout(r, 0));
   return bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed);
 }
 

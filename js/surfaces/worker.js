@@ -1,11 +1,11 @@
-import { SURFACE_BY_ID, bakeRows } from './index.js';
+import { SURFACE_BY_ID, bakeWall } from './index.js';
 
-// Bakes one wall, or rows y0..y1 of it when several workers share a wall (js/surfaces/baker.js).
-// in: { id, W, H, ppc, seed, req, y0?, y1? }   out: { req, wall } or { req, error }. The arrays move, they are not copied.
+// Bakes one wall for js/surfaces/baker.js.
+// in: { id, W, H, ppc, seed, req }   out: { req, wall } or { req, error }. The arrays move, they are not copied.
 self.onmessage = (e) => {
-  const { id, W, H, ppc, seed, req, y0 = 0, y1 = H } = e.data;
+  const { id, W, H, ppc, seed, req } = e.data;
   try {
-    const wall = bakeRows(SURFACE_BY_ID[id], W, H, ppc, seed, y0, y1);
+    const wall = bakeWall(SURFACE_BY_ID[id], W, H, ppc, seed);
     self.postMessage({ req, wall }, Object.values(wall).filter((v) => ArrayBuffer.isView(v)).map((v) => v.buffer));
   } catch (err) { self.postMessage({ req, error: String(err && err.message || err) }); }
 };

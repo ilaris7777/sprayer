@@ -12,10 +12,6 @@ export const range = (rng, a, b) => a + rng() * (b - a);
 export const HOT = { pipe: 1, window: 2, grille: 3, door: 4, box: 5, crack: 6, sign: 7, edge: 8, bolt: 9 };
 export const HOT_NAME = { 1: 'putki', 2: 'ikkuna', 3: 'ritilä', 4: 'ovi tai lukko', 5: 'kaappi', 6: 'halkeama', 7: 'kyltti tai merkintä', 8: 'kulma tai reuna', 9: 'pultti tai niitti' };
 
-// [baker] The rows a bake fills. Several workers make one wall in strips (bakeRows in index.js sets this), so pixel
-// loops over the whole wall run from ROWS.y0 to ROWS.y1 instead of 0 to H. Random draws stay outside the pixel loops.
-export const ROWS = { y0: 0, y1: Infinity };
-
 export function makeCanvas(W, H, ppc) {
   const albedo = new Float32Array(W * H * 3);
   const height = new Float32Array(W * H);
@@ -23,15 +19,15 @@ export function makeCanvas(W, H, ppc) {
   // visit every pixel inside a cm rectangle
   const rect = (x0, y0, x1, y1, fn) => {
     const px0 = Math.max(0, Math.floor(x0 * ppc)), px1 = Math.min(W - 1, Math.ceil(x1 * ppc));
-    const py0 = Math.max(ROWS.y0, Math.floor(y0 * ppc)), py1 = Math.min(H - 1, ROWS.y1 - 1, Math.ceil(y1 * ppc));
+    const py0 = Math.max(0, Math.floor(y0 * ppc)), py1 = Math.min(H - 1, Math.ceil(y1 * ppc));
     for (let y = py0; y <= py1; y++) { const yc = (y + 0.5) / ppc; for (let x = px0; x <= px1; x++) fn(y * W + x, (x + 0.5) / ppc, yc); }
   };
-  const all = (fn) => { for (let y = ROWS.y0, yE = Math.min(H, ROWS.y1); y < yE; y++) { const yc = (y + 0.5) / ppc; for (let x = 0; x < W; x++) fn(y * W + x, (x + 0.5) / ppc, yc, x, y); } };
+  const all = (fn) => { for (let y = 0; y < H; y++) { const yc = (y + 0.5) / ppc; for (let x = 0; x < W; x++) fn(y * W + x, (x + 0.5) / ppc, yc, x, y); } };
   const set = (i, r, g, b) => { const o = i * 3; albedo[o] = r; albedo[o + 1] = g; albedo[o + 2] = b; };
   const mix = (i, r, g, b, k) => { const o = i * 3; albedo[o] += (r - albedo[o]) * k; albedo[o + 1] += (g - albedo[o + 1]) * k; albedo[o + 2] += (b - albedo[o + 2]) * k; };
   const mul = (i, k) => { const o = i * 3; albedo[o] *= k; albedo[o + 1] *= k; albedo[o + 2] *= k; };
   const add = (i, d) => { const o = i * 3; albedo[o] += d; albedo[o + 1] += d; albedo[o + 2] += d; };
-  const toBytes = () => { const out = new Uint8ClampedArray(W * H * 3); for (let k = ROWS.y0 * W * 3, kE = Math.min(H, ROWS.y1) * W * 3; k < kE; k++) out[k] = albedo[k] * 255; return out; };
+  const toBytes = () => { const out = new Uint8ClampedArray(W * H * 3); for (let k = 0; k < out.length; k++) out[k] = albedo[k] * 255; return out; };
   return { W, H, ppc, Wc: W / ppc, Hc: H / ppc, albedo, height, hot, rect, all, set, mix, mul, add, toBytes };
 }
 
