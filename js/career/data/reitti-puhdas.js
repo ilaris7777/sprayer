@@ -256,6 +256,14 @@ registerMissions([
       after: 'Tunneli on puhdas. Hetken.',
     },
     variants: [
+      { when: { done: 'rp-7-k' }, brief: 'Maanantai, varttia vaille kuusi. Harja on sinulla ja kahvi termarissa.', scene: [
+        ['', 'Lakaiset päästä päähän. Seitsemännen lampun alla lakaiset saman kohdan kahdesti. Siinä ei ole yhtään roskaa.'],
+        ['', 'Suulla seisoo joku, joka on tullut liian aikaisin. Hän ojentaa kätensä harjaa kohti.'],
+        ['', 'Harja on mun, kuulet itsesi sanovan.'],
+        ['halla', 'Noin se alkaa.'],
+        ['', 'Halla juo kahvia. Kuppi on tyhjä jo ennen kuin Elvi ehtii kohdalle.'],
+        ['elvi', 'Huomenta, te.'],
+      ] },
       { when: { count: { lakaisu: 5 } }, scene: [
         ['', 'Harja on nojallaan sillä puolella, jolta aloitat. Joku on siirtänyt sen siihen valmiiksi.'],
         ['halla', 'Sä lakaiset oikealta. Mä lakaisen vasemmalta.'],
@@ -439,7 +447,8 @@ registerMissions([
     ...R, ...TUNNELI, id: 'rp-5-5', chapter: 5, type: 'apurina', title: 'Routaraja', giver: 'halla',
     brief: 'Yksi seinä, kaksi puolta. Hallan puoli on jäätä. Sinun puolesi saa olla, mitä se on. Keskellä on kohta, jossa ne koskevat.',
     intro: [
-      ['', 'Kolmantena tiistaina Halla seisoo suulla. Hän ei selitä kahta viikkoa. Hän ojentaa purkin.', KESA],
+      ['', 'Kolmantena tiistaina Halla seisoo suulla. Hän ei selitä kahta viikkoa. Hän ojentaa purkin.', { ...KESA, notDone: 'rp-5-7k' }],
+      ['', 'Portti on kiinni, ja avain on Hallan taskussa. Niitä kahta viikkoa hän ei selitä vieläkään. Hän ojentaa purkin.', { ...KESA, done: 'rp-5-7k' }],
       ['', 'Kaksi otsalamppua, yksi seinä. Valokiilat osuvat toisiinsa keskellä.', EI],
       ['halla', 'Vasen puoli on mun. Sä tiedät sen jo.', { picked: { 'c3-05': 'vierekkain' } }],
       ['halla', 'Satamassa sä maalasit meidän nimellä. Tänään sä kirjoitat omasi.', { picked: { 'c3-05': 'kylla' } }],
@@ -561,7 +570,7 @@ registerMissions([
       ['kiisu', 'Kuuskytkolme nimeä! Mä laskin! Joku itki! Se olin mä!'],
       ['', 'Kymmeneltä portin pitäisi mennä kiinni. Iiro katsoo rannettaan ja sanoo kellonsa pysähtyneen. Se tikittää.', KESA],
       ['', 'Kymmeneltä tunnelin lamput syttyvät kaikki kerralla. Iiro seisoo sähkökaapin vieressä, kaapin ovi auki.', EI],
-      ['iiro', 'Huolto päättyi kolme viikkoa sitten. Kukaan ei ollut kysynyt.', EI],
+      ['iiro', 'Huolto päättyi kolme viikkoa sitten. Kukaan ei ollut painanut nappia.', EI],
     ],
     lose: [['halla', 'Täällä on neljä seinää, jotka tuli valmiiksi. Ja yksi, joka jännitti.'], ['kiisu', 'Uusinta! Kaikilla on vielä paristoja!']],
     requires: { when: jompi('rp-5-7k', 'rp-5-7e'), why: 'Tunnelissa on ensin yksi seinä kesken' },
@@ -614,7 +623,8 @@ registerMissions([
       ['elvi', 'Sitten tuli vihreä. Siinä oli keltaista sisällä ja yksi valkoinen viiva, kuin joku olisi viheltänyt.'],
       ['elvi', 'Sinä aamuna kirjoitin vihkoon yhden sanan: pysähdyin.'],
       ['mirja', 'Portti on tiistaisin auki lakaisun ajan. Olen kirjannut, että lakaisu kestää nykyään neljä tuntia.', KESA],
-      ['', 'Elvi kääntää selkänsä kannakkeelle, jossa ei ole vielä mitään.', EI],
+      ['', 'Elvi kääntää selkänsä kannakkeelle, jossa ei ole vielä mitään.', { ...EI, notDone: 'rp-6-3e' }],
+      ['', 'Elvi kääntää selkänsä näytölle. Se vaihtaa kuvaa silti.', { ...EI, done: 'rp-6-3e' }],
     ],
     win: [
       ['', 'Elvi seisoo seinän edessä hattu kädessä. Kello on jo varttia yli. Hän on myöhässä ensimmäisen kerran kolmeenkymmeneen vuoteen.'],
@@ -935,6 +945,9 @@ registerMissions([
       ['myrsky', 'Aamu on totta. Mä pyydän anteeksi kaikilta, joille mä oon väittänyt muuta.', { done: 'rp-5-6' }],
       ['', 'Portti on nostettu saranoiltaan. Se nojaa seinään, ja joku on jo kysynyt, saako siihen maalata.', KESA],
       ['', 'Koenäytöstä on jäljellä neljä ruuvinreikää. Utu on piirtänyt niille silmät.', EI],
+      ['halla', 'Sun harmaa on tasaisempi kuin kaupungin.', { flag: { maanantaiTapa: 'telaa' } }],
+      ['kiisu', 'Sun vuoden seinä täyttää tänään viikon! Mä toin sille kynttilän!', { flag: { maanantaiTapa: 'jata' } }],
+      ['', 'Sinun vanhalla paikallasi on uuden tekijän ensimmäinen tagi. Siitä puuttuu yksi kirjain. Halla näkee sen eikä sano mitään.', { flag: { maanantaiTapa: 'anna' } }],
       ['halla', 'Sä telaat. Mä lakaisen. Sitten maalataan.'],
       ['halla', 'Mä en sano, mitä sun pitää tehdä. Mä en oo sanonut pitkään aikaan.'],
     ],
