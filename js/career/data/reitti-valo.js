@@ -720,7 +720,7 @@ registerMissions([
   },
   {
     id: 'rv-6-3', chapter: 6, route: V, type: 'apurina', title: 'Neljä yötä', giver: 'halla', district: 'ratavarsi', spot: 'rata-tunneli', optional: true,
-    brief: 'Halla näyttää, miten palomuurin jääkirjaimet on tehty. Se ei sano sanaakaan kampanjasta. Se tekee pohjan ja antaa sulle loput.',
+    brief: 'Halla näyttää, miten palomuurin jääkirjaimet on tehty. Se ei sano sanaakaan kampanjasta. Se vetää viivat ja antaa sulle loput.',
     intro: [
       ['halla', 'Siihen meni neljä yötä. Fade, jää, halkeamat. Huurre viimeisenä, purkkia kallistamalla.'],
       ['halla', 'Satamassa sä sanoit, että sun nimi tai ei mitään. Mä muistan sen.', { flag: { hallaTarjous: 'ei' } }],
@@ -1033,16 +1033,17 @@ registerMissions([
     reward: { money: 0, rep: 15 },
   },
   {
-    id: 'rv-7-2', chapter: 7, route: V, type: 'mentori', title: 'Pilkku sammuttaa valot', giver: 'pilkku', district: 'haarala', spot: 'haarala-paja', optional: true,
+    id: 'rv-7-2', chapter: 7, route: V, type: 'apurina', title: 'Pilkku sammuttaa valot', giver: 'pilkku', district: 'haarala', spot: 'haarala-paja', optional: true,
     brief: 'Pilkku haluaa oppia neonputken. Se sammuttaa ensin kaikki valot, koska joku on kertonut sille, että niin kuuluu tehdä. Tällä kertaa sä opetat.',
     intro: [
       ['pilkku', 'Näytä hitaasti! Ei noin hitaasti! Mä en näe mitään! Ai niin, mä sammutin valot!'],
       ['raami', 'Opettaja maalaa ensin ja selittää vasta sitten. Hyvä opettaja unohtaa selittää.'],
+      ['pilkku', 'Saanko mä tehdä sen valkosen? Sen viimesen? Sen, joka sytyttää sen!'],
     ],
-    win: [['pilkku', 'Se surisee! Kuuletsä? No mä kuulen!'], ['raami', 'Sä näytit sen paremmin kuin mä olisin näyttänyt. Älä kerro, että mä sanoin niin.']],
+    win: [['pilkku', 'Se surisee! Kuuletsä? No mä kuulen!'], ['raami', 'Sä annoit viimeisen vedon sille. Mä en ole ikinä osannut. Älä kerro, että mä sanoin niin.']],
     lose: [['pilkku', 'Miks tuo katkes? Mun mummokin vetää suoremman! Uusiks, mä pidän lamppua!']],
     requires: { missions: ['rv-7-1'] },
-    params: { lesson: 'p4-neonputki', minScore: 68, note: 'Neonputki: tumma pohja, hehku, putki ja viimeisenä valkoinen ydin. Opetin sen Pilkulle ja opin sen itse.', skill: { erikois: 3 } },
+    params: { lesson: 'p4-neonputki', with: 'pilkku', player: [0, 1, 2], minScore: 68, note: 'Neonputki: tumma pohja, hehku, putki ja viimeisenä valkoinen ydin. Opetin sen Pilkulle ja opin sen itse.', skill: { erikois: 3 } },
     reward: { money: 0, rep: 20, rel: { pilkku: 1 } },
   },
   {
