@@ -100,18 +100,18 @@ export function createHub(app, view, actions) {
   function jobLine(id, c) { const m = resolve(MISSION_BY_ID[id], c), e = el('span', 'ura-job'); e.style.setProperty('--lane', laneInfo(laneKey(MISSION_BY_ID[id]), c).color); e.append(el('i', 'ura-dot'), el('span', '', m.title)); return e; }
 
   // ---------- a paper note on the map: the district, or the jobs of one spot ----------
-  function paper(title, kicker, onClose) {
-    sheet.replaceChildren(); const x = el('button', 'ura-dx', '×'); x.type = 'button'; x.title = 'Sulje'; x.setAttribute('aria-label', 'Sulje'); x.onclick = onClose;
+  function paper(title, kicker, onClose, x0 = 999) { // x0: where on the map it belongs, so that the note never lies on its own place
+    sheet.replaceChildren(); sheet.classList.toggle('east', x0 < 540); const x = el('button', 'ura-dx', '×'); x.type = 'button'; x.title = 'Sulje'; x.setAttribute('aria-label', 'Sulje'); x.onclick = onClose;
     sheet.append(x, el('small', 'ura-dk', kicker), el('h3', '', title)); sheet.hidden = false; sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in');
   }
   let pinned = null;
   function pinList(p) {
-    const c = getCareer(); pinned = p; paper(p.title || 'Keikat', `${p.ids.length} keikkaa täällä`, () => { pinned = null; renderSheet(); });
+    const c = getCareer(); pinned = p; paper(p.title || 'Keikat', `${p.ids.length} keikkaa täällä`, () => { pinned = null; renderSheet(); }, DISTRICT_BY_ID[MISSION_BY_ID[p.ids[0]]?.district]?.x);
     const l = el('div', 'ura-dl'); for (const id of p.ids) { const b = el('button', 'ura-djob'); b.type = 'button'; b.append(jobLine(id, c)); b.onclick = () => openMission(id); l.append(b); } sheet.append(l); l.querySelector('button')?.focus({ preventScroll: true });
   }
   function renderSheet() { // the chosen district: its story, its walls and its side story
     const c = getCareer(), d = DISTRICT_BY_ID[list.state.district]; if (!c || !d) { if (!pinned) sheet.hidden = true; return; }
-    pinned = null; paper(d.name, d.chapter === c.d.chapter ? 'Tämän luvun kaupunginosa' : 'Kaupunginosa', () => list.setDistrict(null)); sheet.append(el('p', '', d.blurb));
+    pinned = null; paper(d.name, d.chapter === c.d.chapter ? 'Tämän luvun kaupunginosa' : 'Kaupunginosa', () => list.setDistrict(null), d.x); sheet.append(el('p', '', d.blurb));
     const items = boardFor(c, { district: d.id }), ul = el('div', 'ura-dspots');
     for (const s of d.spots) {
       if (!spotOpen(s, c)) continue;

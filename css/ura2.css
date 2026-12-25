@@ -142,7 +142,8 @@
 .ura-dcard > small { display: block; color: var(--warn); font: 600 13px var(--f-ui); }
 .ura-job { display: flex; align-items: center; gap: 7px; font: 500 14px/1.6 var(--f-ui); }
 .ura-job > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ura-dsheet { position: absolute; left: 18px; bottom: 18px; width: 300px; max-height: calc(100% - 36px); overflow: auto; padding: 14px 16px 12px; z-index: 3; color: #2b2520; background: #fdf8ea; box-shadow: 0 12px 30px #0007, 0 1px 0 #fff inset; border-radius: 2px; scrollbar-width: thin; }
+.ura-dsheet { position: absolute; left: 18px; bottom: 18px; width: 300px; max-height: calc(100% - 36px); overflow: auto; padding: 14px 16px 12px; z-index: 5; color: #2b2520; background: #fdf8ea; box-shadow: 0 12px 30px #0007, 0 1px 0 #fff inset; border-radius: 2px; scrollbar-width: thin; }
+.ura-dsheet.east { left: auto; right: 18px; }
 .ura-dsheet.in { animation: uraSheet .28s var(--ease); }
 .ura-dsheet::before { content: ""; position: absolute; left: 50%; top: -9px; width: 86px; height: 20px; margin-left: -43px; background: linear-gradient(180deg, #efe3bdd9, #dccb98d9); transform: rotate(-2deg); box-shadow: 0 1px 3px #0004; }
 .ura-dk { font: 600 12.5px var(--f-ui); color: #7d6f5c; }

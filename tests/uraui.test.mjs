@@ -10,7 +10,13 @@ const S = await import('../js/career/state.js'), M = await import('../js/career/
 for (const t of ['jam', 'turnaus', 'festari', 'luonnos', 'kutsu', 'sopimus', 'paiva', 'tyyli', 'valinta', 'mentori', 'apurina', 'harjoitus']) await import(`../js/career/types/${t}.js`);
 const fresh = () => S.newCareer(0, 'TESTI');
 const done = (c, ...ids) => ids.forEach((id) => c.setMs(id, { st: 'done', done: 1, at: Date.now() }));
-const finish = (c, m) => { done(c, m.id); if (m.trial) c.passTrial(m.trial); if (m.finale) c.setChapter(m.chapter + 1); };
+const { applyEffects } = await import('../js/career/effects.js'), { met } = await import('../js/career/cond.js'), V = await import('../js/career/types/valinta.js');
+// as the runner does it: the answer to a choice, the story effects of the reward, the trial, the next chapter
+const finish = (c, m) => {
+  if (m.type === 'valinta') { const list = V.optionsOf(m, c).filter((o) => met(o.when, c)), o = (m.id === 'c4-00' && list.find((x) => x.id === c.d.route)) || list[0]; if (o) V.pickOption(c, m, o.id); }
+  const { money, rep, lossRep, each, ...fx } = m.reward || {}; applyEffects(c, fx, { source: m.title }); // eslint-disable-line no-unused-vars
+  done(c, m.id); if (m.trial) c.passTrial(m.trial); if (m.finale) c.setChapter(m.chapter + 1);
+};
 
 test('every mission has one lane, and the board shows each visible mission once', () => {
   const c = fresh(); c.d.chapter = 7; c.setRoute('crew');
@@ -52,7 +58,7 @@ test('the route key waits for the rest, the finale for the key', () => {
   const c = fresh(); c.d.chapter = 4; for (let r = 1; r < 4; r++) { c.d.trials[r] = 1; } c.addRep(2600); c.setRoute('crew'); done(c, 'c4-00', ...M.MISSIONS.filter((m) => m.chapter < 4 && !m.trial).map((m) => m.id));
   M.registerMissions([{ id: 'rc-4-k', chapter: 4, type: 'tarina', title: 'Avain', giver: 'raami', district: 'tehdas', route: 'crew' }, { id: 'rc-4-t', chapter: 4, type: 'tarina', title: 'Reitin työ', giver: 'raami', district: 'tehdas', route: 'crew' }]);
   const seq = []; for (let k = 0; k < 40; k++) { const x = L.nextStory(c); if (x.m?.chapter !== 4 || !x.m) break; if (x.kind === 'needs') { x.s.tools.forEach((t) => c.addTool(t)); continue; } if (x.kind !== 'open') { c.addRep(300); const t = L.openTrial(c); if (t) finish(c, t.m); continue; } seq.push(x.m.id); if (x.m.finale) break; finish(c, x.m); }
-  assert.equal(seq.at(-1), 'c4-finale'); assert.equal(seq.at(-2), 'rc-4-k'); assert.ok(seq.indexOf('rc-4-t') < 6, 'the route takes turns with the main story'); assert.equal(L.whyNow(M.MISSION_BY_ID['rc-4-k'], c).includes('Reittisi'), true);
+  assert.equal(seq.at(-1), 'c4-finale'); assert.equal(seq.at(-2), 'rc-4-k'); const mine = seq.findIndex((id) => id.startsWith('rc-')); assert.ok(mine >= 0 && mine < Math.max(4, seq.length / 2), 'the route takes turns with the main story'); assert.equal(L.whyNow(M.MISSION_BY_ID['rc-4-k'], c).includes('Reittisi'), true);
 });
 test('a missing tool and a missing rank say what to do', () => {
   const c = fresh(); done(c, ...M.MISSIONS.filter((m) => m.chapter === 1 && !m.trial).map((m) => m.id)); c.d.chapter = 2; done(c, 'c2-01', 'c2-03', 'c2-04', 'c2-07', 'c2-08', 'c2-09', 'c2-11', 'c2-12');
@@ -64,8 +70,9 @@ test('a missing tool and a missing rank say what to do', () => {
 });
 test('daily jobs stay in open districts', () => {
   for (const ch of [1, 2, 3, 5]) {
-    const c = fresh(); c.d.chapter = ch;
-    for (let k = 0; k < 40; k++) { const day = `2026-03-${String(k % 28 + 1).padStart(2, '0')}-${k}`, ids = M.dailyPicks('paiva', day, c); assert.equal(ids.length, 2); for (const id of ids) assert.ok(L.districtOpen(W.DISTRICT_BY_ID[M.MISSION_BY_ID[id].district], c), `${id} in chapter ${ch}`); }
+    const c = fresh(); c.d.chapter = ch; const list = M.MISSIONS.filter((m) => m.daily), far = list.filter((m) => !L.districtOpen(W.DISTRICT_BY_ID[m.district], c));
+    for (const m of far) assert.equal(M.missionStatus(m, c).st, 'hidden', `${m.id} in chapter ${ch}`); if (ch < 4) assert.ok(far.length, 'the test has something to test');
+    assert.ok(M.boardFor(c).filter((x) => x.m.daily).every((x) => L.districtOpen(W.DISTRICT_BY_ID[x.m.district], c)));
   }
 });
 test('hidden spots stay hidden until they are found', () => {

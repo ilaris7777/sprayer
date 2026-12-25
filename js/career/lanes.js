@@ -1,6 +1,6 @@
 // What belongs where on the city board, and what comes next. Plain logic without DOM (tests/uraui.test.mjs runs it in Node):
 // the hub, the map, the brief, the result and the notebook all read the same answers from here.
-import { MISSIONS, MISSION_BY_ID, MISSION_TYPES, boardFor, laneOf, isTrunk, missionStatus } from './missions.js';
+import { MISSIONS, MISSION_BY_ID, MISSION_TYPES, boardFor, laneOf, isTrunk, missionStatus, registerStatus } from './missions.js';
 import { DISTRICT_BY_ID, CHAINS, chapterByN } from './world.js';
 import { routeOf, routeKey, chainState } from './story.js';
 import { RANKS, TOOL_BY_ID } from './economy.js';
@@ -29,6 +29,7 @@ export function laneInfo(id, career) {
   return r ? { ...l, name: r.name, color: r.color } : l;
 }
 export const districtOpen = (d, career) => !!d && (d.chapter <= career.d.chapter || career.isUnlocked('districts', d.id));
+registerStatus((m, career) => (m.daily && m.district && !districtOpen(DISTRICT_BY_ID[m.district], career) ? { st: 'hidden', why: 'kaupunginosa on vielä kiinni' } : null)); // a daily job never points to a closed district
 // a hidden spot is on no map and in no list before it is found: { hidden: true } until unlocked, { secret: id } until found, { show: cond }
 export function spotOpen(s, career) {
   if (career.isUnlocked('spots', s.id)) return true;
