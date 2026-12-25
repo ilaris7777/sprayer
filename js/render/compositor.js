@@ -132,11 +132,16 @@ export function chromeEnv(t, e, c) {
   return 0.9 + (v - 0.9) * c;
 }
 export const roughOf = (wall) => (wall.params && wall.params.rough != null ? wall.params.rough : 0.14);
+// half width of the horizon's edge and its contrast: a smooth sheet mirrors, a rough wall only shines
+export function reflParams(wall) {
+  const rough = roughOf(wall);
+  return { e: Math.max(1.5 / (CHROME_CM * wall.ppc), 0.008 + 0.16 * rough * rough), c: Math.max(0.15, 1 - 1.1 * Math.max(0, rough - 0.08)) };
+}
 const REFL = new WeakMap();
 function reflOf(wall, W, H, ppc) {
   let R = REFL.get(wall);
   if (!R || R.W !== W) {
-    const rough = roughOf(wall), e = Math.max(1.5 / (CHROME_CM * ppc), 0.008 + 0.16 * rough * rough), c = Math.max(0.15, 1 - 1.1 * Math.max(0, rough - 0.08));
+    const { e, c } = reflParams(wall);
     const env = new Float32Array(CHROME_N + 1).map((_, k) => chromeEnv(k / CHROME_N, e, c));
     const wave = new Float32Array(W), gx = new Float32Array(W), gy = new Float32Array(H);
     for (let x = 0; x < W; x++) { const xc = x / ppc, u = x / W; wave[x] = 0.18 * Math.sin(xc * 0.06) + 0.03 * Math.sin(xc * 0.17 + 1.3); gx[x] = 1 - 0.55 * u * u; }
@@ -337,7 +342,7 @@ function bareRect(wall, out, W, H, x0, y0, x1, y1) { // the unpainted wall in th
   }
 }
 function isBare(P, mask, W, H, x0, y0, x1, y1, sh) {
-  const a0 = Math.max(0, y0 - 2), a1 = Math.min(H, y1 + 2), b0 = Math.max(0, x0 - 2), b1 = Math.min(W, x1 + 2);
+  const a0 = Math.max(0, y0 - 3), a1 = Math.min(H, y1 + 3), b0 = Math.max(0, x0 - 3), b1 = Math.min(W, x1 + 3); // the shadow of a run reaches 3 px
   for (let y = a0; y < a1; y++) for (let i = y * W + b0, e = y * W + b1; i < e; i++) if (P[i] >>> 24) return false;
   if (sh) for (let y = Math.max(0, y0 - sh); y < y1; y++) for (let i = y * W + Math.max(0, x0 - sh), e = y * W + x1; i < e; i++) if (mask[i]) return false;
   return true;
