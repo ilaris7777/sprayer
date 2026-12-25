@@ -108,7 +108,7 @@ export class View {
     this.wallAll = this.topAll = this.miniDirty = true; // what has to be drawn again
     this.rects = new Int32Array(8 * 4); this.nRects = 0;  // changed parts of the wall layer (device px: x0 y0 x1 y1)
     this.goal = { on: false, s: 1, ox: 0, oy: 0, s0: 0, ox0: 0, oy0: 0, t: 0 }; // where a zoom is gliding to
-    this.moving = false; this.moveT = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)');
+    this.moving = this.lateGuides = false; this.moveT = this.moveT0 = 0; this.still = matchMedia('(prefers-reduced-motion: reduce)');
     this.at = { s: 0, ox: 0, oy: 0, comp: null };        // the zoom the wall layer was drawn with
     this.N = new Float64Array(NW); this.N0 = new Float64Array(NW); this.R = new Array(NR).fill(null); this.R0 = new Array(NR).fill(null);
     this.G = new Array(NG).fill(null); this.G0 = new Array(NG).fill(null);
@@ -298,9 +298,9 @@ export class View {
     this.flush();
     if (v.s !== at.s || v.ox !== at.ox || v.oy !== at.oy || this._comp !== at.comp) {
       at.s = v.s; at.ox = v.ox; at.oy = v.oy; at.comp = this._comp;
-      this.invalidate(); this.miniDirty = true; this.moving = true; this.moveT = now;
+      this.invalidate(); this.miniDirty = true; if (!this.moving) { this.moving = true; this.moveT0 = now; } this.moveT = now;
       const c = app.cursor; if (c.inside) { c.px = (c.sx - v.ox) / v.s; c.py = (c.sy - v.oy) / v.s; } // the wall moved under a still cursor
-    } else if (this.moving && now - this.moveT > 80) { this.moving = false; if (v.s * this.k > 1.5) this.wallAll = true; } // standing still again: the finest scaling
+    } else if (this.moving && now - this.moveT > 80) { this.moving = false; if (v.s * this.k > 1.5 || this.lateGuides) this.wallAll = true; this.lateGuides = false; } // standing still again: the finest scaling
     this.look(now);
     if (this.wallAll || this.nRects || this.topAll) this.stirT = now;
     const beat = !this.beat ? Infinity : now - this.stirT > 4000 ? 2000 : 500; // the safety redraws are rarer when nothing has happened for a while
@@ -462,21 +462,28 @@ export class View {
     // the guides (tint, dashed lines, dots, labels) only change with the phase or the view:
     // draw them once into a screen-sized layer and reuse it every frame
     const img = L.ghost ? L.p.images?.[L.phase] : null, showG = L.guides && !app.demo;
-    const key = [L.phase, !!img, showG, v.s, v.ox, v.oy, this.cv.width, this.cv.height, this.k].join('|');
-    if (img || showG) {
-      let C = this.lcache;
-      if (!C || C.g !== g || C.img !== img || C.key !== key) {
-        if (!C) C = this.lcache = { cv: document.createElement('canvas') };
-        if (C.cv.width !== this.cv.width || C.cv.height !== this.cv.height) { C.cv.width = this.cv.width; C.cv.height = this.cv.height; }
-        const c2 = C.cv.getContext('2d');
-        c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, C.cv.width, C.cv.height); c2.setTransform(this.k, 0, 0, this.k, 0, 0);
-        this.drawLessonGuides(c2, L, g, P, k, img, showG);
-        C.g = g; C.img = img; C.key = key;
-      }
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(C.cv, 0, 0); ctx.restore();
+    if (!img && !showG) return;
+    const C = this.lcache ||= { cv: document.createElement('canvas'), g: null, t: 0 };
+    const same = C.g === g && C.img === img && C.show === showG && C.phase === L.phase && C.k === this.k && C.w === this.cv.width && C.h === this.cv.height;
+    const still = same && C.s === v.s && C.ox === v.ox && C.oy === v.oy;
+    ctx.save();
+    if (same && !still && this.moving && now - Math.max(C.t, this.moveT0) < 160) {
+      // zooming or panning: the layer from a moment ago, moved to the right place. Drawn sharp again a few times a second and when the wall stands still.
+      const q = v.s / C.s; this.lateGuides = true;
+      ctx.setTransform(q, 0, 0, q, (v.ox - C.ox * q) * this.k, (v.oy - C.oy * q) * this.k); ctx.imageSmoothingQuality = 'low'; ctx.drawImage(C.cv, 0, 0);
+      return ctx.restore();
     }
+    if (!still) {
+      if (C.cv.width !== this.cv.width || C.cv.height !== this.cv.height) { C.cv.width = this.cv.width; C.cv.height = this.cv.height; }
+      const c2 = C.cv.getContext('2d');
+      c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, C.cv.width, C.cv.height); c2.setTransform(this.k, 0, 0, this.k, 0, 0);
+      this.drawLessonGuides(c2, L, g, P, k, img, showG);
+      Object.assign(C, { g, img, show: showG, phase: L.phase, k: this.k, w: this.cv.width, h: this.cv.height, s: v.s, ox: v.ox, oy: v.oy, t: now });
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(C.cv, 0, 0); ctx.restore();
   }
   drawLessonGuides(ctx, L, g, P, k, img, showG) {
+    const v = this.app.view;
     ctx.save();
     if (img) {
       const [x, y] = P(g.region.x, g.region.y);
@@ -487,7 +494,21 @@ export class View {
       // region frame
       ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.strokeRect(x, y, g.region.w * k, g.region.h * k);
       if (g.tint) { ctx.imageSmoothingEnabled = true; ctx.drawImage(g.tint, x, y, g.region.w * k, g.region.h * k); }
-      const line = (pts) => { ctx.beginPath(); pts.forEach(([a, b], i) => { const [X, Y] = P(a, b); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.stroke(); };
+      // only the parts on screen: dashes are slow, and close up most of a line is outside. The dashes stay where they are on the wall.
+      const w1 = this.cssW + 20, h1 = this.cssH + 20;
+      const line = (pts) => {
+        let on = false, len = 0, X0 = v.ox + pts[0][0] * k, Y0 = v.oy + pts[0][1] * k;
+        for (let i = 1; i < pts.length; i++) {
+          const X = v.ox + pts[i][0] * k, Y = v.oy + pts[i][1] * k;
+          if (!((X0 < -20 && X < -20) || (Y0 < -20 && Y < -20) || (X0 > w1 && X > w1) || (Y0 > h1 && Y > h1))) {
+            if (!on) { on = true; ctx.lineDashOffset = len; ctx.beginPath(); ctx.moveTo(X0, Y0); }
+            ctx.lineTo(X, Y);
+          } else if (on) { on = false; ctx.stroke(); }
+          len += Math.hypot(X - X0, Y - Y0); X0 = X; Y0 = Y;
+        }
+        if (on) ctx.stroke();
+        ctx.lineDashOffset = 0;
+      };
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (const z of g.zones) {
         ctx.setLineDash([7, 5]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; for (const p of z.polys) line(p);

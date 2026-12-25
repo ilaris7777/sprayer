@@ -50,13 +50,23 @@ await tool('tape'); await at(-250, 150); await p.mouse.down(); await at(200, 158
 await tool('stencil'); await at(200, -80); await fresh('stencil preview'); await p.mouse.down(); await p.mouse.up(); await fresh('stencil placed');
 await ev(() => { const a = window.__app; a.hidden.add(a.masks[0].id); a.rebuildMasks(); }); await fresh('mask hidden');
 await ev(() => { const a = window.__app; a.hidden.clear(); a.rebuildMasks(); }); await fresh('mask shown');
-await key('p'); await wait(150); ok(await ev(() => window.__app.peels.length > 0), 'peel animation runs'); await fresh('peel is gone', 800);
+await key('p'); await wait(60); ok(await ev(() => window.__app.peels.length > 0), 'peel animation runs'); await fresh('peel is gone', 800);
 await key('Shift+P'); await fresh('all peeled', 800);
 await key('Escape'); await fresh('selection dropped');
 // brushes, sticker
 await tool('roller'); await fresh('roller'); await drag(-200, 100, 100, 100); await fresh('rolled', 700); await key('d'); await fresh('dipped'); await tool('brush'); await fresh('brush'); await tool('spray');
 // zoom and pan
 await p.keyboard.down('Control'); await at(50, 20); await p.mouse.wheel(0, -500); await p.keyboard.up('Control'); await fresh('wheel zoom', 700);
+{ // five quick notches: nothing lost, and the wall under the cursor stays there; a stroke started on the way lands first
+  const T = () => ev(() => { const a = window.__app, v = a.view, c = a.cursor; return { s: v.s, x: (c.sx - v.ox) / v.s, y: (c.sy - v.oy) / v.s, on: a.viewer.goal.on }; });
+  await key('Control+1'); await wait(500); await at(140, -60); await wait(50); const a = await T();
+  await ev(() => { const cv = document.querySelector('#view'), r = cv.getBoundingClientRect(), c = window.__app.cursor; for (let i = 0; i < 5; i++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, clientX: r.left + c.sx, clientY: r.top + c.sy, cancelable: true })); });
+  const m = await T(); await wait(600); const z = await T();
+  ok(m.on && !z.on && Math.abs(z.s - a.s * Math.exp(0.9)) < 0.01, 'quick wheel turns add up', `${a.s.toFixed(2)} -> ${z.s.toFixed(3)}`);
+  ok(Math.hypot(z.x - a.x, z.y - a.y) < 1, 'the wall under the cursor stays there', `${Math.hypot(z.x - a.x, z.y - a.y).toFixed(3)} px`);
+  await ev(() => { window.__app.viewer.zoomBy(0.5); }); await p.mouse.down(); const d = await T(); await p.mouse.up(); ok(!d.on && Math.abs(d.s - z.s / 2) < 0.01, 'a stroke starts on a wall that stands still');
+  await p.emulateMedia({ reducedMotion: 'reduce' }); const r = await ev(() => { const V = window.__app.viewer, v = window.__app.view, s = v.s; V.zoomBy(1.5); return v.s / s; }); ok(Math.abs(r - 1.5) < 1e-6, 'no glide when less motion is wanted'); await p.emulateMedia({ reducedMotion: 'no-preference' });
+}
 await ev(() => document.querySelector('#zoomIn').click()); await fresh('zoom button', 700);
 await p.keyboard.down('Space'); await drag(0, 0, -150, 60); await p.keyboard.up('Space'); await fresh('panned');
 await p.mouse.click(cx + 10, cy + 10); await fresh('dot at close range', 900);
