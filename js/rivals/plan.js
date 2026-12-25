@@ -123,7 +123,8 @@ export function planFor(writer, { half, limitS = 600, seed = 1, word, target, wa
   if (!pick) pick = { id: 's-tagi', ...buildStyle('s-tagi', tag) };
   const { B } = pick, rg = B.region;
   const skill = handFor(writer, pick.id, target), shake = 1 - skill, sh2 = shake * shake;
-  const c = sign(writer, { id: pick.id, B, Z: pick.Z, D: pick.D, phases: pick.phases, cans: B.cans.map((k) => ({ ...k })), R, n: [...tag].length });
+  const s0 = Math.min(1, (half.w - 36) / rg.w, (half.h - 20) / rg.h), pad = Math.max(0, Math.min(34, ((half.h - 24) / s0 - rg.h) / 2));
+  const c = sign(writer, { pad, id: pick.id, B, Z: pick.Z, D: pick.D, phases: pick.phases, cans: B.cans.map((k) => ({ ...k })), R, n: [...tag].length });
   // respect at the split line: some writers leave more air on both sides
   const air = c.keepAway || 0, hx = half.x + air, hw = half.w - air * 2;
   const s = Math.min(1, (hw - 16) / rg.w, (half.h - 20) / rg.h);

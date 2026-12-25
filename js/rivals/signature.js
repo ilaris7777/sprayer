@@ -2,7 +2,7 @@
 // before anyone reads the name. planFor calls sign() after building the style and
 // before the hand's noise. A move works in the style's own cm space: it may add
 // strokes and cans, or set a rule for the hand (c.even, c.ruler, c.dripless, c.keepAway, c.still).
-// c: { id, B, Z, D, phases, cans, R } from plan.js; writer.sign names the move.
+// c: { id, B, Z, D, phases, cans, R, pad } from plan.js (pad: free wall above and below the style's region, cm); writer.sign names the move.
 import { Sh, rasterize, hatch, contours } from '../lessons/shapes.js';
 import { COLOR_BY_ID } from '../data/palette.js';
 
@@ -102,13 +102,13 @@ function arrow(c) {
 
 // Kiisu: bubbles float around the letters, a glint in each
 function bubbles(c) {
-  const L = letters(c), W = whole(c), b = boxOf(W), rg = c.B.region, tag = isTag(c), ink = inkOf(c), out = [], got = [];
+  const L = letters(c), W = whole(c), b = boxOf(W), r0 = c.B.region, pad = c.pad || 0, rg = { x: r0.x, y: r0.y - pad, w: r0.w, h: r0.h + pad * 2 }, tag = isTag(c), ink = inkOf(c), out = [], got = [];
   const near = (x, y, r) => { for (let a = 0; a < 16; a++) if (inside(W, x + Math.cos(a / 8 * Math.PI) * r, y + Math.sin(a / 8 * Math.PI) * r)) return true; return inside(W, x, y); };
   const white = tag ? ink : addCan(c, 'g7', 'superskinny'), body = tag ? ink : addCan(c, 'c125', 'nyfat');
   const w = b.x1 - b.x0, h = b.y1 - b.y0, side = c.R() < 0.5 ? 0 : 1; // most of them rise above the name, two by one side
-  for (const [i, r] of [7.5, 6, 5, 4.2, 5.5, 3.6, 3.2].entries()) for (let k = 0; k < 90; k++) {
-    const up = i < 4 || i === 6, x = up ? b.x0 + w * ((i % 4) * 0.25 + c.R() * 0.3) : (side ? b.x1 : b.x0) + (c.R() - 0.5) * 30, y = up ? b.y0 - r - c.R() * 12 + (k > 45 ? h * 0.3 : 0) : b.y0 + c.R() * h * 0.6;
-    if (x - r < rg.x + 1 || x + r > rg.x + rg.w - 1 || y - r < rg.y + 1 || near(x, y, r + 1.6) || !near(x, y, r + 9) || got.some((g) => Math.hypot(g[0] - x, g[1] - y) < g[2] + r + 3)) continue;
+  for (const [i, r] of [11, 8, 9.5, 6, 7, 4.6, 5].entries()) for (let k = 0; k < 90; k++) {
+    const up = i < 4 || i === 6, x = up ? b.x0 + w * ((i % 4) * 0.25 + c.R() * 0.3) : (side ? b.x1 : b.x0) + (c.R() - 0.5) * 30, y = up ? b.y0 - r - 2 - c.R() * (k > 45 ? 8 : 22) : b.y0 + c.R() * h * 0.6;
+    if (x - r < rg.x + 1 || x + r > rg.x + rg.w - 1 || y - r < rg.y + 1 || near(x, y, r + 1.6) || !near(x, y, r + (k > 45 ? 30 : 16)) || got.some((g) => Math.hypot(g[0] - x, g[1] - y) < g[2] + r + 3)) continue;
     got.push([x, y, r]); break;
   }
   for (const [x, y, r] of got) {

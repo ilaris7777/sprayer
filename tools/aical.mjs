@@ -1,7 +1,7 @@
 // AI writer calibration without a browser: plans, paints and judges the fictional writers in Node.
 //   node aical.mjs                    every writer x style at the free-play skill, next to the stored expected score
 //   node aical.mjs vorna,utu 3        some writers, n seeds
-//   node aical.mjs --write            measure again and rewrite js/rivals/expect.js. Do this after a change in the
+//   node aical.mjs [ids] --write      measure again (with ids: only those writers, the curves stay) and rewrite js/rivals/expect.js. Do this after a change in the
 //                                     jury, the paint engine, the lesson models or the plans.
 //   node aical.mjs --career [ids]     every rival of the career's battles, jams and tournaments on the mission's own wall,
 //                                     three seeds: the median must lie in the chapter's band, no seed over 1.2 below it
@@ -67,7 +67,7 @@ function pool(jobs, n, ppc) {
     for (let k = 0; k < Math.min(n, jobs.length); k++) {
       const wk = new Worker(new URL(import.meta.url), { workerData: { ppc, dir: PNG } }); let cur = -1;
       wk.on('message', (r) => {
-        if (!r.ready) { out[cur] = r; if (r.error) console.error(jobs[cur], r.error); if (--left === 0) return wk.terminate().then(() => done(out)); }
+        if (!r.ready) { out[cur] = r; if (r.error) console.error(jobs[cur], r.error); if (left % 100 === 0) console.error(`${left} left`); if (--left === 0) return wk.terminate().then(() => done(out)); }
         if (next < jobs.length) { cur = next++; wk.postMessage(jobs[cur]); } else wk.terminate();
       });
     }
@@ -113,7 +113,7 @@ async function main() {
   } else {
     const list = WRITERS.filter((w) => !ids || ids.includes(w.id)), write = flag('--write');
     const combos = list.flatMap((w) => [...new Set([...w.styles, ...(write ? (w.learns || []).map(([, s]) => s) : [])])].map((style) => ({ id: w.id, style })));
-    const styles = write ? [...new Set([...WRITERS.flatMap((w) => [...w.styles, ...(w.learns || []).map(([, s]) => s)]), ...STYLE_POOL])] : [];
+    const styles = write && !ids ? [...new Set([...WRITERS.flatMap((w) => [...w.styles, ...(w.learns || []).map(([, s]) => s)]), ...STYLE_POOL])] : [];
     const KN = KNOTS, jobs = [
       ...styles.flatMap((style) => KN.flatMap((skill) => Array.from({ length: seeds }, (_, k) => ({ id: 'nappi', plain: true, style, skill, seed: 500 + k * 61 })))),
       ...combos.flatMap((c) => Array.from({ length: seeds }, (_, k) => ({ ...c, seed: 1000 + k * 77 })))];
@@ -128,7 +128,7 @@ async function main() {
     }
     if (write) {
       const file = new URL('../js/rivals/expect.js', import.meta.url), row = (o) => Object.entries(o).map(([k, v]) => `  ${/^\w+$/.test(k) ? k : `'${k}'`}: ${JSON.stringify(v).replace(/"([\w-]+)":/g, "'$1': ").replace(/,/g, ', ').replace(/^\{/, '{ ').replace(/\}$/, ' }')},`).join('\n');
-      if (ids) { const M = await import(file); for (const [k, v] of Object.entries(M.EXP)) exp[k] ||= v; }
+      if (ids) { const M = await import(file); for (const [k, v] of Object.entries(M.EXP)) exp[k] = { ...v, ...exp[k] }; Object.assign(curve, M.CURVE); }
       fs.writeFileSync(file, `// Measured with tools/aical.mjs --write. Do not edit by hand.\n// EXP: expected jury score of each writer's styles at the free-play skill.\n// CURVE: [score at each hand of plan.js KNOTS, then seconds of painting] of a style without a signature move.\nexport const EXP = {\n${row(Object.fromEntries(WRITERS.filter((w) => exp[w.id]).map((w) => [w.id, exp[w.id]])))}\n};\nexport const CURVE = {\n${row(curve)}\n};\n`);
       console.log('wrote js/rivals/expect.js');
     }

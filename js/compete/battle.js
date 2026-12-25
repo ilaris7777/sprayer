@@ -151,6 +151,7 @@ export function createBattle(app, view, actions) {
     const left = b.limitS - Math.max(0, b.t - b.delay);
     $('#btTime').textContent = b.t < b.delay ? `alkaa ${Math.ceil(b.delay - b.t)}` : mmss(left);
     $('#btTime').classList.toggle('hurry', left < 60);
+    if (b.player.done && !b.told) { b.told = true; $('#btStyle').textContent = b.plan.still ? 'Valmis. Seisoo ja katsoo.' : `${b.plan.style}, valmis`; }
     $('#btProg').style.setProperty('--v', `${Math.round(b.player.progress * 100)}%`);
   }
 
