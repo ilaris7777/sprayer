@@ -9,8 +9,15 @@
 // viidesMies 'itselle' | 'seinalle' | 'hiljaa' (rp-6-v), sillankorvaKaveli (rp-6-k), maanantaiTapa 'telaa' | 'jata' | 'anna' (rp-7-v).
 // Counter: lakaisu (rp-4-h, how many times you have swept the tunnel).
 // Branches of the midpoint: rp-5-4k, rp-5-7k, rp-6-3k only with 'kesa'; rp-5-4e, rp-5-7e, rp-6-3e only with 'ei'.
+//
+// Key missions can carry a closing scene, params.loppu: [lines]. It plays line by line when the result of the first pass is closed.
 import { registerMissions } from '../missions.js';
 import { registerNpc } from '../world.js';
+import { onResultView, playScene } from '../ui.js';
+
+onResultView(({ out, m, dialog }) => {
+  if (out.ok && !out.replay && m.params?.loppu) dialog.addEventListener('close', () => playScene(m.params.loppu, m), { once: true });
+});
 
 [
   { id: 'elvi', name: 'Elvi Harju', role: 'Tunnelin vakiokulkija', color: '#c8b6a0', bio: 'Kävelee tunnelin läpi joka aamu kymmenen yli kuusi. Sanoo huomenta seinälle, ei ihmisille.' },
@@ -278,20 +285,26 @@ registerMissions([
       ['halla', 'Kymmenen minuuttia yhdelle seinälle. Niin pitkään ei oo katsonut kukaan.'],
     ],
     win: [
-      ['', 'Perjantaina yhdeksältä suulla seisoo nuori mies, jolla on lomake ja liian ohuet kengät.'],
-      ['iiro', 'Iiro Lampi, valtuutetun avustaja. Hän on estynyt. Hän lähetti minut.'],
-      ['halla', 'Lamppu.'],
-      ['iiro', 'Lampi. Kohta yksi: onko tila viihtyisä?'],
-      ['elvi', 'Mikä tila? Tämä on tunneli.'],
-      ['iiro', 'Palstalla luki: tulkaa katsomaan. Hän kysyi, kuka sen kirjoitti. Hän kysyi sitä kahdesti.', { flag: { lappuVastaus: 'kutsu' } }],
-      ['iiro', 'Lapussa luki, että avoinna tiistaisin. Nyt on perjantai. Onko teillä poikkeusaukiolo?', { flag: { lappuVastaus: 'aika' } }],
-      ['iiro', 'Mielipidepalsta oli tyhjä. Hän ei tiennyt, kumpaan pinoon se kuuluu. Se on nyt hänen pöydällään.', { flag: { lappuVastaus: 'tyhja' } }],
-      ['', 'Iiro jää seinän eteen. Lomakkeessa ei ole kohtaa sille, mitä hän tekee.'],
-      ['elvi', 'Esko ei ole ikinä kävellyt tästä. Kiertää sillan kautta, satoi tai paistoi.'],
+      ['', 'Perjantaina yhdeksältä Halla lakaisee kolmannen kerran. Elvi on tullut katsomaan, vaikka kello on aivan väärä.'],
+      ['elvi', 'Huomenta, juhla-asu.'],
     ],
     lose: [['halla', 'Perjantai on vielä edessä. Telaa ja tee uudestaan.'], ['mirja', 'Siirsin kokousta tunnilla. Sanoin, että maali kuivuu. Se on sentään totta.']],
     requires: { missions: ['rp-4-8', 'rp-4-4'] },
-    params: { wall: 'underpass', seed: 8411, minScore: 6.5, criteria: { sommittelu: 6.0, tekniikka: 6.0 }, theme: 'Koko viikon seinä: oma tagi isona, tausta mukana ja reunat viimeisteltyinä. Sen pitää kestää kymmenen minuutin katse.' },
+    params: { wall: 'underpass', seed: 8411, minScore: 6.5, criteria: { sommittelu: 6.0, tekniikka: 6.0 }, theme: 'Koko viikon seinä: oma tagi isona, tausta mukana ja reunat viimeisteltyinä. Sen pitää kestää kymmenen minuutin katse.',
+      loppu: [
+        ['', 'Suulla seisoo nuori mies, jolla on lomake ja liian ohuet kengät. Valtuutettua ei näy.'],
+        ['iiro', 'Iiro Lampi, valtuutetun avustaja. Hän on estynyt. Hän lähetti minut.'],
+        ['halla', 'Lamppu.'],
+        ['iiro', 'Lampi. Kohta yksi: onko tila viihtyisä?'],
+        ['elvi', 'Mikä tila? Tämä on tunneli.'],
+        ['iiro', 'Palstalla luki: tulkaa katsomaan. Hän kysyi, kuka sen kirjoitti. Hän kysyi sitä kahdesti.', { flag: { lappuVastaus: 'kutsu' } }],
+        ['iiro', 'Lapussa luki, että avoinna tiistaisin. Nyt on perjantai. Onko teillä poikkeusaukiolo?', { flag: { lappuVastaus: 'aika' } }],
+        ['iiro', 'Mielipidepalsta oli tyhjä. Hän ei tiennyt, kumpaan pinoon se kuuluu. Se on yhä hänen pöydällään.', { flag: { lappuVastaus: 'tyhja' } }],
+        ['', 'Iiro jää seinän eteen. Lomakkeessa ei ole kohtaa sille, mitä hän tekee.'],
+        ['elvi', 'Esko ei ole ikinä kävellyt tästä. Kiertää sillan kautta, satoi tai paistoi.'],
+        ['halla', 'Miksi?'],
+        ['elvi', 'Sitä ei ole kukaan kysynyt.'],
+      ] },
     constraints: { timeMin: 24, minColors: 4 },
     skills: { outline: 2, taytto: 2, sommittelu: 1 }, estimateCans: [5, 8], consumes: G,
     reward: { money: 130, rep: 35, rel: { halla: 1, mirja: 1, iiro: 1 }, items: [{ cap: 'skinny', n: 2 }], note: { id: 'rp-silta', title: 'Kiertää sillan kautta', text: 'Sillankorva ei tullut. Elvin mukaan hän ei ole koskaan kävellyt tunnelin läpi. Kukaan ei ole kysynyt, miksi.', npc: 'elvi' } },
@@ -548,15 +561,108 @@ registerMissions([
       ['', 'Kymmeneltä portin pitäisi mennä kiinni. Iiro katsoo rannettaan ja sanoo kellonsa pysähtyneen. Se tikittää.', KESA],
       ['', 'Kymmeneltä tunnelin lamput syttyvät kaikki kerralla. Iiro seisoo sähkökaapin vieressä, kaapin ovi auki.', EI],
       ['iiro', 'Huolto päättyi kolme viikkoa sitten. Kukaan ei ollut kysynyt.', EI],
-      ['', 'Aamulla tunnelin perällä on tagi, jota kukaan ei nähnyt tehtävän. TÄHKÄ. Ilman kruunua.'],
-      ['sillankorva', 'Tunnelin käyttötarkoitus saatetaan valtuuston äänestettäväksi. Illan osallistujamäärä on merkitty tiedoksi.'],
-      ['elvi', 'Äänestää paikasta, jossa ei ole käynyt. Kysyisi joku siltä mieheltä, miksi se kiertää.'],
     ],
     lose: [['halla', 'Täällä on neljä seinää, jotka tuli valmiiksi. Ja yksi, joka jännitti.'], ['kiisu', 'Uusinta! Kaikilla on vielä paristoja!']],
     requires: { when: jompi('rp-5-7k', 'rp-5-7e'), why: 'Tunnelissa on ensin yksi seinä kesken' },
-    params: { wall: 'underpass', seed: 8511, writers: ['halla', 'myrsky', 'kiisu', 'utu'], limitMin: 18, theme: '', place: 3, minScore: 6.5 },
+    params: { wall: 'underpass', seed: 8511, writers: ['halla', 'myrsky', 'kiisu', 'utu'], limitMin: 18, theme: '', place: 3, minScore: 6.5,
+      loppu: [
+        ['', 'Aamulla tunnelissa on hiljaista. Lattialla on yksi hansikas, kolme paristoa ja puolikas pulla.'],
+        ['', 'Tunnelin perällä on tagi, jota kukaan ei nähnyt tehtävän. TÄHKÄ. Ilman kruunua.'],
+        ['kiisu', 'Se kävi täällä! Se kävi täällä, eikä se sanonut mitään!'],
+        ['utu', 'Sanoi.'],
+        ['iiro', 'Minulla on kirje. Pyysin saada tuoda sen itse. Se ei tee siitä parempaa.'],
+        ['sillankorva', 'Tunnelin käyttötarkoitus saatetaan valtuuston äänestettäväksi. Illan osallistujamäärä on merkitty tiedoksi.'],
+        ['elvi', 'Äänestää paikasta, jossa ei ole käynyt.'],
+        ['halla', 'Sitten sen pitää käydä.'],
+      ] },
     skills: { outline: 2, taytto: 2 }, estimateCans: [4, 6], consumes: G,
     reward: { money: 190, rep: 42, lossRep: 8, rel: { kiisu: 1, utu: 1, myrsky: 1 }, note: { id: 'rp-aanestys', title: 'Kuusikymmentäkolme nimeä', text: 'Kaikki tulivat takaisin yhdeksi illaksi. Nyt valtuusto äänestää. Mies, joka esitti asian, ei ole käynyt täällä kertaakaan.', npc: 'halla' } },
     penalty: { money: 45, rep: 12 },
+  },
+]);
+
+// ---------- Chapter 6: Kävely ----------
+registerMissions([
+  {
+    ...R, ...TUNNELI, id: 'rp-6-1', chapter: 6, type: 'tarina', title: 'Vuosirenkaat', giver: 'elvi',
+    brief: 'Kaksikymmentäkolme astetta pakkasta. Elvi seisoo tunnelissa ja pitää kädessään jotain, mitä hän ei suostu panemaan taskuun.',
+    requires: { missions: ['rp-5-k'] },
+    params: {
+      goal: 'Katso, mitä seinästä putosi',
+      scene: [
+        ['', 'Portin avain kääntyy jäisessä lukossa vasta kolmannella yrityksellä.', KESA],
+        ['', 'Lamput palavat taas. Joku on ruuvannut seinään kannakkeen jotain litteää varten.', EI],
+        ['elvi', 'Tämä oli lattialla seitsemännen lampun alla. Onko se fossiili?'],
+        ['', 'Se on kämmenen kokoinen pala seinää. Reunassa on raitoja niin kuin puussa: harmaa, valkoinen, harmaa, ja välissä ohuita värejä.'],
+        ['leena', 'Laskin suurennuslasilla. Neljäkymmentä kerrosta kaupungin maalia. Alimpana on yksi musta viiva, ja se ei ole kaupungin.'],
+        ['', 'Halla ei kysy, mistä kohdasta pala irtosi. Hän katsoo lamppua.'],
+        ['iiro', 'Tulin kertomaan päivän. Valtuusto äänestää kuuden viikon päästä. Asia neljätoista, heti pysäköinnin jälkeen.'],
+        ['iiro', 'He haluavat numeroita. Pahoittelen.'],
+        ['elvi', 'Numeroita minulla on.'],
+      ],
+      after: 'Seinästä putosi pala, jossa on neljäkymmentä kerrosta. Äänestykseen on kuusi viikkoa.',
+    },
+    reward: { money: 0, rep: 14, rel: { leena: 1 }, note: { id: 'rp-pala', title: 'Neljäkymmentä kerrosta', text: 'Seitsemännen lampun alta irtosi pala seinää. Neljäkymmentä kerrosta kaupungin maalia, ja alimpana yksi musta viiva. Halla ei kysynyt mitään.', npc: 'leena' } },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-6-2', chapter: 6, type: 'jury', title: 'Elvin vihreä', giver: 'elvi',
+    brief: 'Elvi käveli tunnelista kokonaisen talven ennen ensimmäistä maalia. Sitten eräänä aamuna seinä oli vihreä. Hän kertoo, miltä se näytti, ja sinä maalaat sen uudestaan.',
+    intro: [
+      ['elvi', 'Ensin täällä juostiin. Avaimet sormien välissä, katse lattiassa. Ei täällä ollut mitään vaarallista. Täällä ei ollut mitään.'],
+      ['elvi', 'Sitten tuli vihreä. Siinä oli keltaista sisällä ja yksi valkoinen viiva, niin kuin joku olisi viheltänyt.'],
+      ['elvi', 'Sinä aamuna kirjoitin vihkoon yhden sanan: pysähdyin.'],
+    ],
+    win: [
+      ['', 'Elvi seisoo seinän edessä hattu kädessä. Kello on yli kymmenen yli, ensimmäisen kerran kolmeenkymmeneen vuoteen.'],
+      ['elvi', 'Huomenta, sinä.'],
+      ['iiro', 'Hänellä on yksitoistatuhatta aamua vihoissaan. Saanko laskea ne toiseen kertaan? Ihan vain omaksi ilokseni.'],
+    ],
+    lose: [['elvi', 'Vihreä se oli, mutta ei noin totinen. Se oli kuin joku olisi päässyt kesken kaiken kesälomalle.']],
+    requires: { missions: ['rp-6-1'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8602, minScore: 7.0, criteria: { vari: 6.6 }, prove: ['fade', 'highlight'], theme: 'Tunnelin ensimmäinen seinä Elvin muistista: vihreää, jonka sisällä on keltaista, ja yksi valkoinen viiva kuin vihellys. Oma tagisi saa olla se vihreä.' },
+    constraints: { timeMin: 28, minColors: 4, requireColors: ['c138', 'c102', 'g7'] },
+    skills: { fade: 2, taytto: 2 }, estimateCans: [6, 8], consumes: G,
+    reward: { money: 150, rep: 42, rel: { elvi: 2, iiro: 1 } }, penalty: { money: 38, rep: 12 },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-6-3k', chapter: 6, type: 'jury', title: 'Ilman yleisöä', giver: 'halla', show: KESA,
+    brief: 'Avain kääntyy, portti narahtaa, ja perässänne se lukitaan taas. Talvitunnelissa on valoa, kaikua ja puhdas seinä, jonka eteen kukaan ei pääse ennen toukokuuta.',
+    intro: [
+      ['halla', 'Täällä on hiljaista. Ei pyöriä. Ei Elviä.'],
+      ['', 'Kello on kymmenen yli. Portin takaa kuuluu: huomenta, lukko.'],
+      ['halla', 'Maalaa niin kuin joku katsoisi.'],
+    ],
+    win: [
+      ['', 'Illalla portin takana seisoo ihmisiä. Ensin kaksi, sitten viisi. Kädet taskussa, nenä kalterien välissä.'],
+      ['iiro', 'Laskin portilta viikon. Kaksisataakuusi pysähtyi, keskimäärin yhdeksitoista sekunniksi. Kahdenkymmenen asteen pakkasessa.'],
+      ['halla', 'Joku siis katsoi.'],
+    ],
+    lose: [['halla', 'Sä maalasit niin kuin kukaan ei katsoisi. Sen kuulee täällä. Täällä kaikuu.']],
+    requires: { missions: ['rp-6-1'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8603, minScore: 7.0, criteria: { tekniikka: 6.8 }, prove: ['outline', 'highlight'], theme: 'Paras seinäsi ei kenellekään: oma piece, jossa jokainen reuna ja valo on viimeistelty, vaikka kukaan ei tule tarkistamaan.' },
+    constraints: { timeMin: 26, minColors: 4 },
+    skills: { outline: 2, viiva: 2 }, estimateCans: [5, 8], consumes: G,
+    reward: { money: 160, rep: 42, rel: { iiro: 1, utu: 1 } }, penalty: { money: 40, rep: 12 },
+  },
+  {
+    ...R, ...TUNNELI, id: 'rp-6-3e', chapter: 6, type: 'jury', title: 'Koenäyttö', giver: 'iiro', show: EI,
+    brief: 'Tunneliin on ruuvattu yksi mainosnäyttö kokeeksi. Se hurisee ja vaihtaa kuvaa kuuden sekunnin välein. Sinun ruutusi on sen vieressä.',
+    intro: [
+      ['iiro', 'Näyttö mittaa, kuinka kauan sitä katsotaan. Minä mittaan seinää. Kukaan ei pyytänyt mittaamaan seinää.'],
+      ['halla', 'Se valaisee hyvin.'],
+      ['kiisu', 'Siinä on sun sponsorin mainos! Ja sun käsi! Mä tunnistan sen peukalon!', { sponsor: true }],
+      ['kiisu', 'Siinä mainostetaan etelänmatkaa! Mä haluan sinne! Tää on ärsyttävää!', { sponsor: false }],
+    ],
+    win: [
+      ['iiro', 'Näyttöä katsottiin keskimäärin sekunti. Seinääsi yksitoista. Mittasin kolmesti, koska en uskonut.'],
+      ['halla', 'Elvi nostaa keskiarvoa.'],
+      ['', 'Yöllä näytössä lukee: Tähän mahtuisi sinun viestisi. Joku on jättänyt sen eteen kiven, johon on maalattu Moi.'],
+    ],
+    lose: [['halla', 'Näyttö voitti. Se liikkuu. Sunkin pitää.'], ['iiro', 'Sekunti ja yksi kymmenys. Pyöristin ylöspäin.']],
+    requires: { missions: ['rp-6-1'], tools: MASKI },
+    params: { wall: 'underpass', seed: 8603, minScore: 7.0, criteria: { flow: 6.8 }, prove: ['outline', 'highlight'], theme: 'Piece, joka voittaa liikkuvan kuvan: kirjaimet kovassa vauhdissa, vahva kontrasti ja yksi kohta, johon silmä jää.' },
+    constraints: { timeMin: 26, minColors: 4 },
+    skills: { outline: 2, kirjain: 2 }, estimateCans: [5, 8], consumes: G,
+    reward: { money: 160, rep: 42, rel: { iiro: 1, utu: 1 } }, penalty: { money: 40, rep: 12 },
   },
 ]);
