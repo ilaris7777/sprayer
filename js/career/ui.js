@@ -310,7 +310,7 @@ export function showResult(out, career, { onClose }) {
   const right = el('div', 'ura-res-r');
   const money = el('div', `ura-stat ${out.money < 0 ? 'neg' : out.money ? '' : 'nil'}`); money.append(el('small', '', 'Raha'), el('b', '', '0 €'));
   const rep = el('div', `ura-stat ${out.rep < 0 ? 'neg' : out.rep ? '' : 'nil'}`); rep.append(el('small', '', 'Maine'), el('b', '', '0'));
-  if (out.money || out.rep || !talk) right.append(money, rep);
+  if (out.money || !talk) right.append(money); if (out.rep || !talk) right.append(rep); // a talk shows only what it changed
   for (const b of out.bonus || []) right.append(el('p', 'ura-bonus', `${b.label}${b.money ? ` ${b.money > 0 ? '+' : ''}${b.money} €` : ''}${b.rep ? ` ${b.rep > 0 ? '+' : ''}${b.rep} mainetta` : ''}`));
   // a new step inside a rank: a small moment of its own; a whole rank gets the ceremony (polish.js)
   const step = got.steps.at(-1);
