@@ -32,7 +32,7 @@ registerMissions([
     ],
     win: [
       ['tero', 'Kolme ihmistä on jo kysynyt, maksaako ilma.'],
-      ['', 'Nappi katsoo ovea pää kallellaan. Sitten se katsoo viimeistä A:ta vielä pidempään.'],
+      ['', 'Nappi katsoo ovea pää kallellaan. Viimeistä A:ta hän katsoo vielä vähän pidempään.'],
       ['nappi', 'Toi viimeinen A kaatuu. Ei sillä, että mua kiinnostaisi.'],
     ],
     lose: [['tero', 'Joku kävi juuri kysymässä, myydäänkö täällä limaa. Kokeillaan vielä kerran.'], ['nappi', 'Mä en sano mitään. Mä vaan hymyilen. Kovaa.']],
@@ -45,7 +45,7 @@ registerMissions([
   },
   {
     id: 'sk-nappi-2', chapter: 2, type: 'valinta', chain: 'nappi', ...S, title: 'Yksi kirjain', giver: 'nappi', district: 'haarala', spot: 'haarala-pyora',
-    brief: 'Tero lähti pankkiin ja jätti Napin vahtimaan pajaa. Sä jäit vahtimaan Nappia. Pajan nurkassa on tyhjä pahvilaatikko, ja sun repussa on musta purkki.',
+    brief: 'Tero lähti pankkiin ja jätti Napin vahtimaan pajaa. Sinä jäit vahtimaan Nappia. Nurkassa on tyhjä pahvilaatikko, ja repussasi on musta purkki.',
     params: {
       goal: 'Saa Nappi maalaamaan yksi kirjain',
       ask: 'Miten saat Napin maalaamaan yhden kirjaimen?',
@@ -53,17 +53,17 @@ registerMissions([
       scene: [
         ['', 'Nappi lakaisee lattiaa, joka on jo puhdas.'],
         ['nappi', 'Mulla on täällä ihan oikea ammatti! Kato! Kaksitoista avainta, ja jokaisessa on numero!'],
-        ['', 'Ne on kiintoavaimia. Yksikään niistä ei avaa ovea.'],
+        ['', 'Ne ovat kiintoavaimia. Yksikään niistä ei avaa ovea.'],
         ['', 'Työpöytää vasten nojaa uuden pyörän laatikko. Kaksi neliötä tyhjää, ruskeaa pahvia.'],
         ['nappi', 'Älä edes ajattele sitä. Mä näen, että sä ajattelet sitä!'],
       ],
       options: [
         { id: 'apu', name: 'Pyydä apua', short: 'APU', color: '#7fd1ff', body: ['Maalaa pahviin N, joka näyttää H:lta, ja kysy, mikä siinä on vikana.'],
-          set: { rel: { nappi: 1 } }, line: 'Nappi maalasi kirjaimen, koska sun oli niin huono.',
-          after: [['nappi', 'Toi on H! Toi on ihan selvä H! Anna tänne se purkki!'], ['', 'Kirjain on pahvissa, ennen kuin se ehtii muistaa lopettaneensa. Sitten se on hiljaa. Melkein minuutin.']] },
+          set: { rel: { nappi: 1 } }, line: 'Nappi maalasi kirjaimen, koska sinun oli niin huono.',
+          after: [['nappi', 'Toi on H! Toi on ihan selvä H! Anna tänne se purkki!'], ['', 'Kirjain on pahvissa, ennen kuin Nappi ehtii muistaa lopettaneensa. Sitten hän on hiljaa. Melkein minuutin.']] },
         { id: 'veto', name: 'Lyö vetoa', short: 'VETO', color: '#ff8a1e', body: ['Huonomman kirjaimen tekijä lakaisee pajan viikon. Nappi ei ole ikinä sanonut vedolle ei.'],
           set: { rel: { nappi: 1 } }, line: 'Nappi voitti vedon. Tai ainakin Tero sanoi niin.',
-          after: [['nappi', 'Viikon? KAKSI viikkoa! Ja pihan!'], ['tero', 'Mä en ymmärrä kirjaimista mitään. Mutta tuo vasemmanpuoleinen on iloisempi.'], ['', 'Vasemmanpuoleinen on Napin. Tero näki ikkunasta, kumpi on kumman, mutta sitä se ei kerro kenellekään.']] },
+          after: [['nappi', 'Viikon? KAKSI viikkoa! Ja pihan!'], ['tero', 'Mä en ymmärrä kirjaimista mitään. Mutta tuo vasemmanpuoleinen on iloisempi.'], ['', 'Vasemmanpuoleinen on Napin. Tero näki ikkunasta, kumpi on kumman, mutta sitä hän ei kerro kenellekään.']] },
         { id: 'purkki', name: 'Jätä purkki pöydälle', short: 'HILJAA', color: '#e2d09e', body: ['Musta purkki laatikon viereen ja kotiin. Ei sanaakaan.'],
           set: { rel: { nappi: 1 } }, line: 'Purkki jäi pöydälle.',
           after: [['', 'Aamulla purkki on täsmälleen samassa paikassa. Laatikossa on yksi N. Sen vieressä on toinen, jonka joku on yrittänyt raaputtaa pois.'], ['tero', 'En mä mitään nähnyt. Mutta valot oli päällä yhteentoista.']] },
@@ -74,8 +74,8 @@ registerMissions([
   },
   {
     id: 'sk-nappi-3', chapter: 2, type: 'luonnos', chain: 'nappi', ...S, title: 'Kuusi ännää', giver: 'nappi', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Yksi kirjain voi olla vahinko. Nappi haluaa tietää, onko se vahinko kuusi kertaa. Pajakoulun pöydällä on kaksi arkkia: sille N, sulle oman nimesi ensimmäinen kirjain, kuusi eri tyyliä kummallekin.',
-    intro: [['nappi', 'Sovitaan, että tämä ei ole maalaamista! Tämä on piirtämistä. Pankkivirkailijatkin piirtää!'], ['raami', 'Pöytä on vapaa ja kynät on terässä. Kahvia on. Jättäkää se rauhaan.']],
+    brief: 'Yksi kirjain voi olla vahinko. Nappi haluaa tietää, onko se vahinko kuusi kertaa. Pajakoulun pöydällä on kaksi arkkia: Napille N, sinulle oman nimesi ensimmäinen kirjain. Kuusi eri tyyliä kummallekin.',
+    intro: [['nappi', 'Sovitaan, että tämä ei ole maalaamista! Tämä on piirtämistä. Pankkivirkailijatkin piirtää!'], ['raami', 'Pöytä on vapaa ja kynät on teroitettu. Kahviakin on. Jättäkää se rauhaan.']],
     win: [
       ['', 'Napin arkilla on kuusi ännää. Viisi niistä on sama kirjain eri hatulla. Kuudes nojaa taaksepäin, niin kuin se nauraisi.'],
       ['nappi', 'Mistä toi yks tuli? Mä en tehnyt tota! Siis tein, mutta en tarkoittanut!'],
@@ -98,7 +98,7 @@ registerMissions([
     win: [
       ['', 'Nappi astuu taakse. Kirjaimia on neljä ja kokoja viisi, ja outline loppuu ennen viimeistä.'],
       ['nappi', 'Tää on kauhea. Tää on huonoin seinä, minkä mä oon ikinä nähnyt! Kato tota P:tä! Se on luovuttanut!'],
-      ['', 'Sitten se nauraa niin, että lokki lähtee. Pullat menee Napin piikkiin. Seinästä se ottaa kuvan.'],
+      ['', 'Sitten hän nauraa niin, että lokki lähtee. Pullat menevät Napin piikkiin. Seinästä hän ottaa kuvan.'],
     ],
     lose: [['nappi', 'Siis sun puoli on huonompi kuin tämä? TÄMÄ?'], ['nappi', 'Uudestaan. Mä en halua olla paras näin.']],
     requires: { missions: ['sk-nappi-3', 'c3-01'] },
@@ -108,13 +108,13 @@ registerMissions([
   },
   {
     id: 'sk-nappi-5', chapter: 3, type: 'apurina', chain: 'nappi', ...S, title: 'Tänään mä määrään', giver: 'nappi', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Nappi on suunnitellut seinän, jossa kaikki on kerrankin kohdallaan. Luonnos ja outline ovat sen. Se tarvitsee jonkun, joka osaa fillata ja olla hiljaa. Tänään apulainen olet sinä.',
+    brief: 'Nappi on suunnitellut seinän, jossa kaikki on kerrankin kohdallaan. Luonnos ja outline ovat hänen omiaan. Hän tarvitsee jonkun, joka osaa fillata ja olla hiljaa. Tänään apulainen olet sinä.',
     intro: [
       ['nappi', 'Mä teen reunat, sä fillaat! Jos sä menet yli, mä huudan! Mä huudan muutenkin, mutta silloin siihen on syy!'],
       ['', 'Luonnos on Teron tilauslomakkeen takana. Siinä on öljyisiä sormenjälkiä ja N, joka nojaa taaksepäin.'],
     ],
     win: [
-      ['', 'Nappi vetää viimeisen valon ja laskee purkin. Se on hiljaa yksitoista sekuntia.'],
+      ['', 'Nappi vetää viimeisen valon ja laskee purkin. Hän on hiljaa yksitoista sekuntia.'],
       ['nappi', 'Onko toi hyvä? Älä sano mitään. Toi on hyvä.'],
       ['raami', 'Kumpi teistä teki outlinen? Mä kysyn vaan, koska mä en löydä siitä mitään sanottavaa.'],
     ],
@@ -125,18 +125,18 @@ registerMissions([
   },
   {
     id: 'sk-nappi-6', chapter: 3, type: 'jury', chain: 'nappi', ...S, title: 'Kaksi ryhmää', giver: 'sanni', district: 'haarala', spot: 'haarala-nuta',
-    brief: 'Nuorisotalon pajapäivä: yksitoista lasta, kaksikymmentä purkkia ja kaksi ohjaajaa. Sä maalaat mallin, ja sun ryhmä seuraa. Nappi saa ne loput, koska kukaan muu ei ehtinyt paikalle.',
+    brief: 'Nuorisotalon pajapäivä: yksitoista lasta, kaksikymmentä purkkia ja kaksi ohjaajaa. Sinä maalaat mallin, ja ryhmäsi seuraa. Nappi saa loput lapset, koska kukaan muu ei ehtinyt paikalle.',
     intro: [
       ['sanni', 'Yksitoista lasta, kaksikymmentä purkkia ja yksi vessa. Kysykää multa illalla, miten meni.'],
       ['nappi', 'Mä en osaa opettaa! Mä en osaa edes itse! Mitä mä niille sanon?'],
       ['sanni', 'Sano vaikka tuo.'],
       ['kajo', 'Mä en nouse tähän aikaan kenenkään muun takia. Ja kuka antoi tuolle pienelle mun termarin?', { crew: 'yovuoro' }],
       ['tilda', 'Mä toin lapsille sävykartan. Ne söi siitä mansikan.', { crew: 'savykartta' }],
-      ['ruusu', 'Yksitoista lasta, kaksikymmentäkaksi kättä, kaksikymmentä hansikasta. Mä otan sen puuttuvan.', { crew: 'betonikukat' }],
+      ['ruusu', 'Yksitoista lasta, kaksikymmentäkaksi kättä, kaksikymmentä hansikasta. Mä käyn autolla.', { crew: 'betonikukat' }],
     ],
     win: [
       ['nappi', 'Mä näytin niille sen kuvan! Siis sen kauhean seinän! Ne löysi siitä neljätoista virhettä! Mä olin laskenut yhdeksän!'],
-      ['', 'Sun ryhmä seisoo suu auki sun seinän edessä. Napin ryhmä on maalissa korviin asti, ja aidassa on kuusi ännää, jotka kaatuu kuuteen suuntaan.'],
+      ['', 'Sinun ryhmäsi seisoo suu auki seinäsi edessä. Napin ryhmä on maalissa korviin asti, ja heidän seinässään on kuusi ännää, jotka kaatuvat kuuteen suuntaan.'],
       ['sanni', 'Sun ryhmä katsoi, kun sä maalasit. Napin ryhmä maalasi.'],
     ],
     lose: [['sanni', 'Kaunis. Mutta yksi lapsi itkee, koska ei löydä siitä jiitä. Mehutauko ja uudestaan.']],
@@ -159,7 +159,7 @@ registerMissions([
       ['aaro', 'Tarroja! Miksi mulla ei ole festivaalilla tarroja?', { route: 'valo' }],
       ['halla', 'Mä tulin vaan katsomaan. ...Kuka näistä antaa ne hevostarrat?', { route: 'puhdas' }],
     ],
-    win: [['', 'Sun ruudussa on yhdeksän tarraa ja yksi puoliksi syöty.'], ['nappi', 'Mä sain kahdeksan! KAHDEKSAN! Ja yksi niistä on hevonen!']],
+    win: [['', 'Ruudussasi on yhdeksän tarraa ja yksi puoliksi syöty.'], ['nappi', 'Mä sain kahdeksan! KAHDEKSAN! Ja yksi niistä on hevonen!']],
     lose: [['sanni', 'Raati haluaa nähdä uuden. Raati haluaa myös jäätelöä.']],
     requires: { missions: ['sk-nappi-6', 'c4-02'] },
     params: { wall: 'buff', seed: 8108, writers: ['nappi', 'sirkka', 'poro'], limitMin: 14, theme: 'HAARALA', place: 2, minScore: 6.5, level: 'rento' },
@@ -168,10 +168,11 @@ registerMissions([
   },
   {
     id: 'sk-nappi-7', chapter: 4, type: 'tilaus', chain: 'nappi', ...S, title: 'Kolmastoista avain', giver: 'raami', client: 'raami', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Raami on raaputtanut Pajakoulun maalikaapin yläpuolelta kolmenkymmenen vuoden tarrat. Tilalle tulee nimi. Ei sun, eikä Raamin.',
+    brief: 'Raami on raaputtanut Pajakoulun maalikaapin yläpuolelta kolmenkymmenen vuoden tarrat. Tilalle tulee nimi. Ei sinun, eikä Raamin.',
     intro: [
       ['raami', 'Kolmekymmentä vuotta mä oon avannut tuon kaapin itse. Selkä on sitä mieltä, että riittää.'],
-      ['raami', 'Se on pajalla neljään. Sen jälkeen se tulee tänne huutamaan jotain. Siihen mennessä seinässä lukee sen nimi.'],
+      ['raami', 'Nappi on pyöräpajalla neljään. Sen jälkeen se tulee tänne huutamaan jotain. Siihen mennessä tuossa lukee sen nimi.'],
+      ['', 'Yksi tarra ei ole lähtenyt irti. Siinä on kaksi kirjainta, mutta Raami seisoo niiden edessä.', { done: 'sk-tagi-2' }],
       ['raami', 'Tee se niin kuin tekisit omasi.'],
     ],
     win: [
@@ -203,8 +204,8 @@ registerMissions([
 registerNpc({ id: 'telamaki', name: 'Eino Telamäki', role: 'Eläkkeellä oleva maanantaimaalari', color: '#a9b0b6', bio: 'Maalasi tunnelin harmaaksi yhdeksäntoista vuotta. Sanoo, että harmaa on vaikein väri, koska sen pitää loppua johonkin.' });
 registerChain({
   id: 'tagi', name: 'Buffaamaton tagi', district: 'ratavarsi', npc: 'mirja', color: '#7fd1ff', order: 20,
-  text: 'Joka maanantai tunneli maalataan harmaaksi. Yhtä pientä tagia lukuun ottamatta.',
-  blurb: 'Joka maanantai tunneli maalataan harmaaksi. Yhtä pientä tagia lukuun ottamatta.',
+  text: 'Joka maanantai koko tunneli maalataan yli. Yhtä pientä tagia lukuun ottamatta.',
+  blurb: 'Joka maanantai koko tunneli maalataan yli. Yhtä pientä tagia lukuun ottamatta.',
   missions: ['sk-tagi-1', 'sk-tagi-2', 'sk-tagi-3', 'sk-tagi-4', 'sk-tagi-5', 'sk-tagi-6', 'sk-tagi-7'],
 });
 registerMissions([
@@ -214,7 +215,7 @@ registerMissions([
     params: {
       goal: 'Kysy Mirjalta, miksi yksi tagi jää aina seinään',
       scene: [
-        ['', 'Kello on seitsemän. Viikon seinät katoaa telan alle yksi kerrallaan, vasemmalta oikealle.'],
+        ['', 'Kello on seitsemän. Viikon seinät katoavat telan alle yksi kerrallaan, vasemmalta oikealle.'],
         ['', 'Sitten tela pysähtyy. Betonissa on tagi, kämmenen kokoinen ja melkein ruskea. Tela kiertää sen siististi ja jatkaa matkaa.'],
         ['mirja', 'Niin. Se jää. Se on jäänyt joka maanantai niin kauan kuin mä oon ollut täällä töissä.'],
         ['mirja', 'Työohjeessa lukee: kierrä. Ei sitä, miksi. Se ohje on tehty kirjoituskoneella.'],
@@ -223,19 +224,19 @@ registerMissions([
         ['mirja', 'Kaupunki tekee seinärekisteriä. Jokaiselle jäljelle tarvitaan omistaja. Mulla on yksi tyhjä rivi, ja se on tuo.'],
         ['mirja', 'Sä käyt täällä muutenkin. Kysele vähän. Mä panin määräpäiväksi ensi kevään.'],
       ],
-      after: 'Mirjan rekisterissä on yksi tyhjä rivi. Nyt se on sun.',
+      after: 'Mirjan rekisterissä on yksi tyhjä rivi. Nyt se on sinun.',
     },
     requires: { missions: ['c2-02'] },
     reward: { money: 0, rep: 8, note: { id: 'sk-tagi-1', title: 'Tyhjä rivi', text: 'Tunnelissa on kämmenen kokoinen tagi, jonka jokainen maanantai kiertää. HH. Kukaan ei tiedä, miksi.', npc: 'mirja' } },
   },
   {
     id: 'sk-tagi-2', chapter: 2, type: 'luonnos', chain: 'tagi', ...S, title: 'Käsiala', giver: 'utu', district: 'ratavarsi', spot: 'rata-tunneli',
-    brief: 'Utu katsoo pientä tagia neljä minuuttia sanomatta mitään. Sitten hän antaa sulle kynän ja pyytää kirjoittamaan oman nimesi kymmenen kertaa.',
+    brief: 'Utu katsoo pientä tagia neljä minuuttia sanomatta mitään. Sitten hän antaa sinulle kynän ja pyytää kirjoittamaan oman nimesi kymmenen kertaa.',
     intro: [['utu', 'Kirjoita sun nimi. Kymmenen kertaa. Sitten mä sanon jotain.'], ['utu', 'Käsi tekee aina yhden asian samalla tavalla. Etsi se.']],
     win: [
       ['utu', 'Sun nimi kaatuu samaan suuntaan. Kymmenen kertaa kymmenestä. Kaikilla se menee niin.'],
       ['utu', 'Tunnelissa ensimmäinen H kaatuu eteen. Toinen kaatuu taakse.'],
-      ['', 'Utu sulkee vihkon ja lähtee. Vasta kotimatkalla sä tajuat, mitä se sanoi. Niitä oli kaksi.'],
+      ['', 'Utu sulkee vihkon ja lähtee. Vasta kotimatkalla tajuat, mitä hän sanoi. Niitä oli kaksi.'],
     ],
     lose: [['utu', 'Liian nopeasti. Sä mietit vielä, miltä se näyttää.'], ['utu', 'Kymmenen lisää.']],
     requires: { missions: ['sk-tagi-1', 'c2-04'], tools: ['blackbook'] },
@@ -289,13 +290,13 @@ registerMissions([
     intro: [
       ['rosti', 'Kaikki muu katoaa maanantaina! Tuo ei! Tajuatko sä? Siinä mun nimi olisi ikuisesti!'],
       ['rosti', 'Siinä on nyt joku vanha töherrys. Se on niin pieni, että mun cap on isompi.'],
-      ['', 'Raami seisoo tunnelin suulla kahvikuppi kädessä. Se ei tule sisään, vaikka sataa.'],
+      ['', 'Raami seisoo tunnelin suulla kahvikuppi kädessä. Hän ei tule sisään, vaikka sataa.'],
       ['raami', 'Toisen työn päälle ei mennä.'],
     ],
     win: [
       ['rosti', 'Okei, okei. Mä maalaan viereen.'],
       ['rosti', '...Kuinka kauas viereen?'],
-      ['', 'Sä käännyt tunnelin suulle, mutta Raami on jo lähtenyt. Kuppi on kaiteella. Se on täynnä.'],
+      ['', 'Käännyt tunnelin suulle, mutta Raami on jo lähtenyt. Kuppi on kaiteella. Se on täynnä.'],
     ],
     lose: [['rosti', 'Voitin! Mä tulen heti, kun sade loppuu!'], ['', 'Sade ei lopu moneen päivään. Ratavarressa sitä pidetään merkkinä.']],
     requires: { missions: ['sk-tagi-4', 'c4-02'] },
@@ -307,13 +308,14 @@ registerMissions([
     id: 'sk-tagi-5', chapter: 4, type: 'tilaus', chain: 'tagi', ...S, title: 'Lue tämä', giver: 'kannas', client: 'kannas', district: 'ratavarsi', spot: 'rata-kaappi',
     brief: 'Asemanseudun vanhasta sähkökaapista on viety virrat jo kauan sitten, ja avain on ollut hukassa vielä kauemmin. Leenan laatikon avain voisi sopia. Kannas haluaa silti, että kaappi maalataan ensin.',
     intro: [
+      ['leena', 'Lainaan avaimen kuittausta vastaan. Se on odottanut lukkoaan kauemmin kuin minä eläkettä.'],
       ['kannas', 'Tämä on ollut lukossa koko sen ajan, kun mä oon ollut täällä. Sitä ennen se oli lukossa mun edeltäjällä.'],
       ['kannas', 'Eino käski katsoa kaappiin. Mä kysyin, mihin kaappiin. Se sanoi, että siihen kaappiin.'],
       ['kannas', 'Mutta maalataan ensin. Tarkastaja tulee kahdelta, ja se tarkastaa vain ulkopuolen.'],
     ],
     win: [
       ['', 'Avain kääntyy. Oven sisäpuolella on muovitasku, ja siinä lukee isoilla kirjaimilla: LUE TÄMÄ. Muovia ei ole koskaan avattu.'],
-      ['kannas', 'Lupa numero yksi, vuodelta yhdeksänkymmentäkuusi. Merkki jää seinään. Sen saa poistaa vain ne kaksi, jotka sen teki. Ja vain yhdessä.'],
+      ['kannas', 'Tunnelin lupa numero yksi, vuodelta yhdeksänkymmentäkuusi. Merkki jää seinään. Sen saa poistaa vain ne kaksi, jotka sen teki. Ja vain yhdessä.'],
       ['kannas', 'Allekirjoituksia on kaksi. Toisen päällä on kahvikupin jälki, ja toinen on piirtänyt nimensä tilalle kalanruodon.'],
     ],
     lose: [['kannas', 'Tarkastaja kysyi, onko tämä rikki. Mä sanoin, että se on taidetta. Se kirjoitti, että rikki.']],
@@ -322,12 +324,12 @@ registerMissions([
     params: { wall: 'kaappi', seed: 8205, minScore: 6.2, criteria: { pinta: 5.8 }, theme: 'Vanha sähkökaappi uuteen asuun: sana RATA tai radan merkkejä, ovi ja sivut samaa kuvaa.', client: { name: 'Ratavarren Asunnot', wants: ['Ovi ja sivut yhtenä kuvana', 'Vähintään kolme väriä', 'Valmis ennen kahta'] } },
     constraints: { timeMin: 22, minColors: 3, maxColors: 6 },
     estimateCans: [3, 5], consumes: G,
-    reward: { money: 100, rep: 28, rel: { kannas: 1 }, note: { id: 'sk-tagi-5', title: 'Lupa numero yksi', text: 'Vuosi 1996. Merkki jää seinään. Sen saavat poistaa vain ne kaksi, jotka sen tekivät, yhdessä. Allekirjoitukset: kahvikupin jälki ja kalanruoto.', npc: 'kannas' } },
+    reward: { money: 100, rep: 28, rel: { kannas: 1 }, note: { id: 'sk-tagi-5', title: 'Lupa numero yksi', text: 'Tunnelin ensimmäinen lupa, vuosi 1996. Merkki jää seinään. Sen saavat poistaa vain ne kaksi, jotka sen tekivät, yhdessä. Allekirjoitukset: kahvikupin jälki ja kalanruoto.', npc: 'kannas' } },
     penalty: { money: 25, rep: 8 },
   },
   {
     id: 'sk-tagi-6', chapter: 5, type: 'valinta', chain: 'tagi', ...S, title: 'Tyhjä rivi', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
-    brief: 'Mirjan seinärekisteri menee painoon perjantaina. Sulla on taskussa kopio luvasta numero yksi, ja Mirjalla on kynä.',
+    brief: 'Mirjan seinärekisteri menee painoon perjantaina. Sinulla on taskussa kopio tunnelin ensimmäisestä luvasta, ja Mirjalla on kynä.',
     params: {
       goal: 'Päätä, mitä rekisteriin kirjoitetaan',
       ask: 'Mitä tyhjälle riville kirjoitetaan?',
@@ -336,8 +338,8 @@ registerMissions([
         ['', 'Mirja lukee luvan kahteen kertaan ja laskee sen pöydälle kuin se olisi märkä.'],
         ['mirja', 'Kaksi ihmistä saisi ottaa sen pois, jos ne tulisi yhdessä. Niillä on ollut siihen kolmekymmentä vuotta.'],
         ['mirja', 'Joko ne on unohtaneet koko paikan, tai sitten ne muistaa sen liian hyvin.'],
-        ['', 'Sä näytit paperia myös Raamille. Raami katsoi kahvitahraa pitkään ja sanoi, että huonoa kahvia. Sitten se kysyi, onko sulla nälkä.', { rel: { raami: 4 } }],
-        ['', 'Raamille sä et ole näyttänyt paperia. Sä meinasit. Sitten sä katsoit tahraa vielä kerran ja panit paperin takaisin taskuun.', { relBelow: { raami: 4 } }],
+        ['', 'Näytit paperia myös Raamille. Hän katsoi kahvitahraa pitkään ja sanoi, että huonoa kahvia. Sitten hän kysyi, onko sulla nälkä.', { rel: { raami: 4 } }],
+        ['', 'Raamille et ole näyttänyt paperia. Meinasit kyllä. Sitten katsoit tahraa vielä kerran ja panit paperin takaisin taskuun.', { relBelow: { raami: 4 } }],
         ['mirja', 'No niin. Omistaja. Mitä mä siihen kirjoitan?'],
       ],
       options: [
@@ -357,7 +359,7 @@ registerMissions([
   },
   {
     id: 'sk-tagi-7', chapter: 5, type: 'jury', chain: 'tagi', ...S, title: 'Kierrä se', giver: 'mirja', district: 'ratavarsi', spot: 'rata-tunneli',
-    brief: 'Mirja antaa sulle koko tunnelin viikoksi. Ehto on vanha ja löytyy luvasta numero yksi: pieni tagi jää seinään. Maalaa iso seinä, joka tekee sille tilaa.',
+    brief: 'Mirja antaa sinulle koko tunnelin viikoksi. Ehto on vanha ja löytyy luvasta numero yksi: pieni tagi jää seinään. Maalaa iso seinä, joka tekee sille tilaa.',
     intro: [
       ['mirja', 'Koko seinä, koko viikko. Kukaan muu ei ole varannut sitä, koska mä unohdin kertoa.'],
       ['halla', 'Tää paperi ei pelasta tunnelia. Mutta nyt mä tiedän, mitä me pelastetaan.', { route: 'puhdas' }],
@@ -366,22 +368,22 @@ registerMissions([
       ['telamaki', 'Mä tulin vaan katsomaan reunaa. Älkää välittäkö musta.'],
     ],
     win: [
-      ['', 'Koko viikon ihmiset pysähtyy tunneliin. Ne katsoo ensin isoa seinää ja sitten sitä pientä.'],
-      ['', 'Perjantaiyönä sataa. Aamulla lattialla on märkiä askelia, yhdet Haaralan suunnasta ja toiset mäeltä. Molemmat loppuu kolmen metrin päähän tagista, kumpikin omalle puolelleen.'],
+      ['', 'Koko viikon ihmiset pysähtyvät tunneliin. He katsovat ensin isoa seinää ja sitten sitä pientä.'],
+      ['', 'Perjantaiyönä sataa. Aamulla lattialla on märkiä askelia, yhdet Haaralan suunnasta ja toiset mäeltä. Molemmat loppuvat kolmen metrin päähän tagista, kumpikin omalle puolelleen.'],
       ['mirja', 'Rekisteri tuli painosta. Joku on vetänyt lyijykynällä viivan sanan tuntematon yli ja kirjoittanut viereen: melkein.', { picked: { 'sk-tagi-6': 'tuntematon' } }],
       ['mirja', 'Muistatko ne kaksi viivaa? Toisen päällä on nyt kahvikupin jälki. Toinen on vielä tyhjä.', { picked: { 'sk-tagi-6': 'kaksi' } }],
       ['mirja', 'Riville ei ole kirjoitettu mitään. Mutta kynä oli aamulla eri paikassa.', { picked: { 'sk-tagi-6': 'tyhja' } }],
-      ['', 'Maanantaina tela on sun kädessä. Uusi poika osoittaa seinää ja kysyy, eikö tuo unohtunut.'],
-      ['', 'Sä sanot saman kuin kaikki ennen sua. Kierrä se.'],
+      ['', 'Maanantaina tela on sinun kädessäsi. Uusi kesätyöläinen osoittaa seinää ja kysyy, eikö tuo unohtunut.'],
+      ['', 'Sanot saman kuin kaikki ennen sinua. Kierrä se.'],
     ],
     lose: [['mirja', 'Iso seinä on komea, mutta se pieni hukkuu siihen. Sulla on vielä koko viikko.'], ['telamaki', 'Anna sille ilmaa. Reuna tarvitsee ilmaa.']],
     requires: { missions: ['sk-tagi-6', 'c5-08'] },
     skills: { sommittelu: 1, outline: 2 },
-    params: { wall: 'underpass', seed: 8207, minScore: 6.9, criteria: { sommittelu: 6.6, muoto: 6.3 }, theme: 'Iso piece omalla nimelläsi. Jätä seinään yksi kämmenen kokoinen rauhallinen paikka, johon mikään viiva ei osu.', prove: ['outline', 'clean'] },
+    params: { wall: 'underpass', seed: 8207, minScore: 6.9, criteria: { sommittelu: 6.6, muoto: 6.3 }, theme: 'Iso piece omalla nimelläsi. Jätä seinään yksi kämmenen kokoinen rauhallinen paikka, johon mikään viiva ei osu.', prove: ['outline'] },
     constraints: { timeMin: 28, minColors: 4 },
     estimateCans: [5, 7], consumes: G,
     reward: { money: 160, rep: 40, rel: { mirja: 2, raami: 1 }, flags: { tagiRatkesi: true },
-      items: [{ label: 'Kopio luvasta numero yksi' }, { cap: 'astrofat', n: 1 }],
+      items: [{ label: 'Nimikoitu maanantaitela' }, { cap: 'astrofat', n: 1 }],
       note: { id: 'sk-tagi', title: 'HH', text: 'Kaksi ihmistä, kaksi kättä ja yksi pulla. Vain ne kaksi saavat pyyhkiä sen pois, ja vain yhdessä. He eivät ole tulleet.', npc: 'mirja' } },
     penalty: { money: 40, rep: 12 },
   },
@@ -402,7 +404,7 @@ registerChain({
 registerMissions([
   {
     id: 'sk-kontti-1', chapter: 3, type: 'valinta', chain: 'kontti', ...S, title: 'Kontti tuli takaisin', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
-    brief: 'Kontti, jonka maalasit merelle, seisoo taas laiturilla. Jonnalla on rahtikirja kädessä ja ilme, jota rahtikirjassa ei ole.',
+    brief: 'Kontti, jonka maalasit merelle, seisoo taas laiturilla. Jonnalla on rahtikirja kädessä ja ilme, jolle rahtikirjassa ei ole saraketta.',
     params: {
       goal: 'Kierrä kontin ympäri ja päätä, mitä vastaat',
       ask: 'Minkä sanan lähetät takaisin?',
@@ -443,7 +445,7 @@ registerMissions([
       ['raami', 'Kun kirjoittaa kauas, kirjoitetaan isosti. Ja vähän.', { crew: false }],
     ],
     win: [
-      ['', 'Torstaina laiva irtoaa laiturista. Sun sana erottuu vielä, kun laivaa ei enää erota.'],
+      ['', 'Torstaina laiva irtoaa laiturista. Sanasi erottuu vielä, kun laivaa ei enää erota.'],
       ['jonna', 'Nyt odotetaan. Mä en ole hyvä siinä. Mä tein siitä listan.'],
     ],
     lose: [['jonna', 'Perämies luki sen ääneen. Se ei ollut sana millään kielellä, ja se mies osaa kuutta. Vielä kerran.']],
@@ -468,7 +470,7 @@ registerMissions([
       ['jonna', 'Kuva yksi: joku vetää teippiä. Kuva kaksi: joku vetää lisää teippiä. Kuva kolme on joko aurinko tai appelsiini. Aloitetaan.'],
     ],
     win: [
-      ['', 'Viides kuva on pelkkä peukalo. Sä luulit sitä virheeksi. Nyt sä tiedät, mitä se tarkoittaa.'],
+      ['', 'Viides kuva on pelkkä peukalo. Luulit sitä virheeksi. Nyt tiedät, mitä se tarkoittaa.'],
       ['jonna', 'Siellä aurinko laskee mereen. Täällä se nousee siitä. Se on koko ajan jommankumman puolella.'],
     ],
     lose: [['jonna', 'Mä katsoin kuvaa kaksi nyt kolmannen kerran. Se irrottaa sen teipin paljon hitaammin.']],
@@ -488,7 +490,7 @@ registerMissions([
       ['halla', 'Joku, joka ei tiedä, kuka sä oot. Ja vastaa silti. ...Maalaa se hyvin.', { route: 'puhdas' }],
     ],
     win: [
-      ['', 'Iltavuoro jää katsomaan konttia. Trukkikuski sammuttaa moottorin, mitä se ei ole tehnyt kertaakaan työaikana.'],
+      ['', 'Iltavuoro jää katsomaan konttia. Trukkikuski sammuttaa moottorin, mitä hän ei ole ennen tehnyt työaikana.'],
       ['jonna', 'Mä kirjoitin lastiksi: ilta, yksi kappale. Toimisto ei kysynyt mitään.'],
     ],
     lose: [['jonna', 'Tuo on enemmän aamu. Kaunis aamu. Mutta siellä pyydettiin iltaa.']],
@@ -550,7 +552,7 @@ registerMissions([
       ['ulappa', 'MAHTUUKO KAKSI NIMEÄ SAMAAN PAIKKAAN?'],
     ],
     win: [
-      ['', 'Siinä, missä sanat menee ristiin, on vihreää. Sitä väriä ei ollut kummassakaan purkissa.'],
+      ['', 'Siinä, missä sanat menevät ristiin, on vihreää. Sitä väriä ei ollut kummassakaan purkissa.'],
       ['jonna', 'Mä luen siitä molemmat, vuorotellen. Se on vähän niin kuin puhelu.'],
     ],
     lose: [['jonna', 'Nyt siitä lukee vain toisen. Sen, joka maalattiin viimeisenä. Niinhän se yleensä menee, mutta ei tässä.']],
@@ -572,7 +574,7 @@ registerMissions([
       ['ulappa', 'SINÄ KYSYIT: MERI? KYLLÄ. SAMA. SINUN PUOLI ON VAIN KAUEMPANA.', word('meri')],
       ['ulappa', 'SINÄ KYSYIT: KOTI? ETSIN SANAN SANAKIRJASTA. SITTEN ETSIN SEN TÄÄLTÄ. LÖYSIN.', word('koti')],
       ['ulappa', 'SINÄ KYSYIT: KAHVI? KEITIN KAKSI KUPPIA. TOINEN ON JO KYLMÄ. SE ON SINUN.', word('kahvi')],
-      ['', 'Kuoressa on myös sanakirjan sivu, varovasti irti revitty. Yksi sana on ympyröity: ulappa, meri, josta ei näy rantaa.'],
+      ['', 'Kuoressa on myös sanakirjan sivu, varovasti irti revitty. Yksi sana on ympyröity. Ulappa: meri, josta ei näy rantaa.'],
       ['ulappa', 'TÄTÄ SIVUA EN TARVITSE ENÄÄ. NYT NÄKYY.'],
     ],
     lose: [['jonna', 'Toinen nimi jäi toisen alle. Mä en lähetä tätä. Mä en edes sano, kumpi jäi. Uudestaan.']],
@@ -582,7 +584,7 @@ registerMissions([
     constraints: { timeMin: 30, minColors: 4 },
     estimateCans: [6, 9], consumes: G,
     reward: { money: 200, rep: 46, rel: { ulappa: 2, jonna: 1 }, flags: { ulappaVastasi: true },
-      items: [{ label: 'Sanakirjan sivu: ulappa' }, { can: 'c130', line: 'gloss', n: 2 }],
+      items: [{ label: 'Kirjekuori' }, { cap: 'calli', n: 2 }], // the brief shows the items, so the page itself stays a surprise
       note: { id: 'sk-kontti', title: 'Sanakirjan sivu', text: 'Ulappa: meri, josta ei näy rantaa. Reunassa lukee sinisellä: nyt näkyy.', npc: 'ulappa' } },
     penalty: { money: 50, rep: 14 },
   },
