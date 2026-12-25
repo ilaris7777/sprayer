@@ -247,10 +247,10 @@ function tiilisauma() {
 // ---------- level 3: a small palette ----------
 function varit() {
   const { box, can, st, Sh, letterZones, fillS, traceS, interS } = K;
-  const region = box(316, 142), set = letters('SOPU', { x: region.x + 10, y: region.y + 8, w: 244, h: 106 }, { t: 0.37, ow: 0.055, gap: 0.01, shadow: [0.1, 0.11] }), { h, x, y } = set, x1 = region.x + 254;
+  const region = box(316, 156), set = letters('SOPU', { x: region.x + 10, y: region.y + 15, w: 244, h: 106 }, { t: 0.37, ow: 0.055, gap: 0.01, shadow: [0.1, 0.11] }), { h, x, y } = set, x1 = region.x + 254;
   const wave = Sh.poly([...curve(Array.from({ length: 13 }, (_, i) => [region.x + i * 22, y + h * 0.58 + (i % 2 ? 5 : -5)])), [x1 + 12, 200], [region.x, 200]]), low = interS(set.fill, wave);
-  const sw = [0, 1, 2, 3].map((i) => ({ x: region.x + region.w - 42, y: region.y + 12 + i * 31, s: 23 })), tile = sw.map((q) => Sh.rect(q.x, q.y, q.s, q.s)), swatches = Sh.union(...tile);
-  const uy = region.y + region.h - 13, under = curve([[region.x + 20, uy + 2], [region.x + 90, uy - 3], [region.x + 170, uy + 1], [x1 - 26, uy - 3]]), dots = [[x1 - 14, uy - 3], [x1 - 4, uy - 4], [x1 + 4, uy - 5]];
+  const sw = [0, 1, 2, 3].map((i) => ({ x: region.x + region.w - 42, y: region.y + 19 + i * 31, s: 23 })), tile = sw.map((q) => Sh.rect(q.x, q.y, q.s, q.s)), swatches = Sh.union(...tile);
+  const uy = region.y + region.h - 20, under = curve([[region.x + 20, uy + 2], [region.x + 90, uy - 3], [region.x + 170, uy + 1], [x1 - 26, uy - 3]]), dots = [[x1 - 14, uy - 3], [x1 - 4, uy - 4], [x1 + 4, uy - 5]];
   const extra = Sh.union(Sh.stroke([under], 5), ...dots.map(([a, b]) => Sh.circle(a, b, 3)));
   return {
     region, wall: 'buff', seed: 21, cans: [can('c133', 'superfat'), can('c135', 'superfat'), can('c136', 'nyfat'), can('c114', 'nyfat')],
@@ -322,7 +322,7 @@ function budjetti() {
 // ---------- level 4: three tones, one light ----------
 function kolmivari() {
   const { box, can, st, Sh, letterZones, fillS, traceS, contours, interS } = K;
-  const region = box(300, 138), set = letters('TRIO', { x: region.x + 12, y: region.y + 9, w: region.w - 26, h: region.h - 20 }, { t: 0.36, ow: 0.05, gap: 0.0, shadow: [0.1, 0.12] }), { fill: S, h, ow } = set, d = h * 0.105;
+  const region = box(300, 150), set = letters('TRIO', { x: region.x + 12, y: region.y + 15, w: region.w - 26, h: region.h - 32 }, { t: 0.36, ow: 0.05, gap: 0.0, shadow: [0.1, 0.12] }), { fill: S, h, ow } = set, d = h * 0.105;
   const dark = Sh.minus(S, Sh.move(S, -d * 0.72, -d)), light = Sh.minus(S, Sh.move(S, d * 0.6, d * 0.85)), mid = Sh.minus(S, Sh.union(Sh.grow(dark, 2.5), Sh.grow(light, 2.5)));
   return {
     region, wall: 'buff', seed: 40, cans: [can('c126', 'superfat'), can('c128', 'soft'), can('c125', 'soft'), can('g0', 'nyfat'), can('g7', 'universal')],
@@ -574,9 +574,9 @@ function luonnoksesta() {
 // ---------- level 4: a throw-up against the clock ----------
 function kello() {
   const { box, can, st, Sh, letterZones, fillS, traceS } = K;
-  const region = box(300, 138), set = letters('NYT', { x: region.x + 10, y: region.y + 8, w: 208, h: region.h - 18 }, { t: 0.36, ow: 0.05, gap: -0.015, shadow: [0.08, 0.09] }), { h } = set;
+  const region = box(300, 150), set = letters('NYT', { x: region.x + 10, y: region.y + 14, w: 208, h: region.h - 30 }, { t: 0.36, ow: 0.05, gap: -0.015, shadow: [0.08, 0.09] }), { h } = set;
   // the clock beside the word: face, bells, feet and hands
-  const cx = region.x + 254, cy = region.y + 72, r = 27, face = Sh.circle(cx, cy, r), bells = Sh.union(Sh.circle(cx - 17, cy - 29, 9), Sh.circle(cx + 17, cy - 29, 9)), feet = [[[cx - 15, cy + 25], [cx - 21, cy + 36]], [[cx + 15, cy + 25], [cx + 21, cy + 36]]], hands = [[[cx, cy], [cx, cy - 18]], [[cx, cy], [cx + 11, cy + 8]]];
+  const cx = region.x + 254, cy = region.y + 78, r = 27, face = Sh.circle(cx, cy, r), bells = Sh.union(Sh.circle(cx - 17, cy - 29, 9), Sh.circle(cx + 17, cy - 29, 9)), feet = [[[cx - 15, cy + 25], [cx - 21, cy + 36]], [[cx + 15, cy + 25], [cx + 21, cy + 36]]], hands = [[[cx, cy], [cx, cy - 18]], [[cx, cy], [cx + 11, cy + 8]]];
   const rim = K.circlePts(cx, cy, r + 1.6), clock = Sh.union(Sh.grow(face, 4), Sh.grow(bells, 3), Sh.stroke(feet, 7)), z = letterZones(set);
   const ring = Sh.union(Sh.stroke([rim], 3.4), Sh.stroke(feet, 4.4), Sh.stroke(hands, 2.6)), limit = (max, w = 2) => ({ type: 'speed', max, w });
   return {
