@@ -356,7 +356,7 @@ export class App {
 
   // ---- simulation tick (fixed dt) ----
   tick(dt, t) {
-    const eng = this.eng; if (!eng) return;
+    const eng = this.eng; if (!eng || this.hold) return; // hold: the wall is being prepared in slices (lessons/runner.js)
     eng.now += dt;
     if (eng.drying) eng.drying.step(this.gpu && this.gpu.on ? 400 : 24); // [kiilto] fresh paint dries: marks a few tiles dirty, nothing when all is dry
     if (this.battle) this.battle.tick(dt);
