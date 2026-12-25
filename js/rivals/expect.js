@@ -2,7 +2,24 @@
 // EXP: expected jury score of each writer's styles at the free-play skill.
 // CURVE: [score at each hand of plan.js KNOTS, then seconds of painting] of a style without a signature move.
 export const EXP = {
-
+  nappi: { 's-tagi': 4.9, 's-hollow': 4.65, 's-throw2l': 6.15, 's-throw': 6.1, 's-block': 6.05 },
+  sirkka: { 's-oneliner': 4.9, 's-hollow': 5.4, 's-tagi': 5.4 },
+  rosti: { 's-fatcap': 3.65, 's-hollow': 4.6, 's-tagi': 4.35, 's-throw2l': 6.25, 's-raw': 4.05 },
+  poro: { 's-kaikuviiva': 5.6, 's-oneliner': 5.3, 's-oldenglish': 4.95 },
+  utu: { 's-throw': 7.2, 's-kuplat': 5.4, 's-silver': 5.95, 's-fade': 7.05, 's-pilvet': 8 },
+  kuura: { 's-kimalle': 7.9, 's-kuplat': 7.15, 's-oldenglish': 5.25 },
+  kiisu: { 's-throw': 7.8, 's-kuplat': 7.4, 's-calli': 4.95, 's-freestyle': 8.15, 's-blockc': 8.4 },
+  vorna: { 's-block': 8, 's-dub': 7.95, 's-3d-persp': 8.5, 's-blockc': 8.65, 's-3d-valo': 8.5 },
+  taiga: { 's-3d-2pp': 7.4, 's-block': 8.3, 's-3d-persp': 8.2 },
+  halla: { 's-fade': 8.4, 's-dub': 7.85, 's-silver': 8.35, 's-3d-persp': 8.75, 's-irtovarjo': 7.95, 's-full': 7.95 },
+  rautio: { 's-bevel': 7.9, 's-bevel-kulunut': 7.85, 's-kuutio': 8.5 },
+  hiisi: { 's-glitch': 8.25, 's-abstrakti': 8.65, 's-kaksoisvalotus': 8.15 },
+  sumu: { 's-pilvet': 7.3, 's-irtovarjo': 8.2, 's-fade': 8.35 },
+  myrsky: { 's-wild': 8.5, 's-wildfull': 8.4, 's-piece': 8.55, 's-full': 7.9, 's-reunavalo': 8.3 },
+  virta: { 's-heijastus': 8.05, 's-iltaraidat': 8.7, 's-sylinteri': 8.15 },
+  loimu: { 's-reunavalo': 8.05, 's-kaksoisvalotus': 8.3, 's-neonputki': 8.65 },
+  tahka: { 's-full': 7.8, 's-piece': 8.95, 's-wildfull': 8.4 },
+  kaamo: { 's-sylinteri': 8.65, 's-hahmo': 8.4, 's-kuutio': 8.45 },
 };
 export const CURVE = {
   's-tagi': [4.77, 4.87, 4.8, 4.8, 4.83, 6.33, 16],
