@@ -8,6 +8,7 @@ function wallLines(eng) {
   const id = eng.wall.id, ppc = eng.ppc;
   if (id === 'brick') return { hy: 7.5, hOff: 7.0, vx: 22.5, brickH: 7.5 }; // joint centres
   if (id === 'shutter') return { hy: 7.6, hOff: 0 };
+  if (eng.wall.params?.snap) return eng.wall.params.snap; // a wall may bring its own lines (kellari, majakka)
   return null;
 }
 
