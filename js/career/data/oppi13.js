@@ -38,7 +38,7 @@ oppi(1, [
     id: 'op-1-2', type: 'jury', title: 'Märkä', giver: 'sanni', district: 'haarala', spot: 'haarala-nuta',
     brief: 'Nuorisotalon penkit on juuri maalattu, ja joku ehti jo istua. Sanni tarvitsee seinään sanan, jonka näkee portilta asti: MÄRKÄ.',
     intro: [
-      ['sanni', 'Penkit maalattiin aamulla. Yhdeksään mennessä niissä oli kaksi housun kuvaa.'],
+      ['sanni', 'Penkit maalattiin aamulla. Yhdeksään mennessä niissä oli kaksi takapuolen jälkeä.'],
       ['sanni', 'Kirjoita seinään MÄRKÄ, isosti. Paperilapun ne luulee roskaksi.'],
       ['raami', 'Muista ne kolme. Ravista, tule lähelle ja se, mikä kahvin alla oli.'],
     ],
@@ -178,7 +178,7 @@ oppi(1, [
   },
   {
     id: 'op-1-10', type: 'luonnos', title: 'Sivu kolme', giver: 'raami', district: 'haarala', spot: 'haarala-paja',
-    brief: 'Raamin vihkon sivulla kolme on sama kirjain kuudella tavalla. Seuraava aukeama on tyhjä, ja se on sun.',
+    brief: 'Raamin vihon sivulla kolme on sama kirjain kuudella tavalla. Seuraava aukeama on tyhjä, ja se on sun.',
     intro: [
       ['', 'Sivulla kolme on kuusi H-kirjainta. Viidennellä on viikset, ja alla lukee: ei näin.'],
       ['raami', 'Vanha juttu. Tee sun oma kirjain. Muuta joka ruudussa vain yhtä asiaa.'],
@@ -195,7 +195,7 @@ oppi(1, [
     intro: [
       ['raami', 'Tähän kirjoitetaan nimi vain kerran. Kukaan ei ole korjannut omaansa, eikä kenenkään päälle ole menty.'],
       ['raami', 'Kirjoita se kahdesti. Ensin hitaasti, sitten niin kuin se lähtee kädestä. Niistä pitää nähdä sama ihminen.'],
-      ['raami', 'Se neljäs ruutu vihkossa. Aloita siitä.', { done: 'op-1-10' }],
+      ['raami', 'Se neljäs ruutu vihossa. Aloita siitä.', { done: 'op-1-10' }],
     ],
     win: [
       ['', 'Raami ottaa listan naulasta ja vetää viivan oman käsialansa yli. Sitten hän ojentaa kynän.'],
@@ -339,10 +339,10 @@ oppi(2, [
     id: 'op-2-8', type: 'mentori', title: 'Viiva ei saa hakea', giver: 'halla', district: 'ratavarsi', spot: 'rata-tunneli',
     brief: 'Halla seisoo tunnelissa purkki kädessä ja katsoo kelloa. Kukaan ei ole sopinut mitään, mutta hän on tullut opettamaan yhden asian.',
     intro: [
-      ['halla', 'Yksi veto. Sitä ei korjata.'],
-      ['halla', 'Jos epäröit, seiso. Jos seisot, älä paina.'],
       ['halla', 'Sä buffasit omasi itse. Siksi mä olen täällä.', { picked: { 'c2-v1': 'buffaa' } }],
-      ['', 'Se on pisin ohje, jonka Halla on antanut kenellekään.', { not: { picked: { 'c2-v1': 'buffaa' } } }],
+      ['halla', 'Mä kuljen tästä joka aamu. Mä en jaksa katsoa tuota reunaa koko viikkoa.', { not: { picked: { 'c2-v1': 'buffaa' } } }],
+      ['halla', 'Yksi veto, ei korjausta. Jos epäröit, seiso. Jos seisot, älä paina.'],
+      ['', 'Se on pisin ohje, jonka Halla on antanut kenellekään.'],
     ],
     win: [['halla', 'Torstaina. Sama aika.'], ['', 'Seinän juureen jäi musta purkki, kolmannes jäljellä. Halla ei ole ikinä ennen unohtanut mitään.']],
     lose: [['halla', 'Viiva haki. Viiva ei saa hakea.']],
@@ -355,7 +355,7 @@ oppi(2, [
     brief: 'Halla maalaa kaksivärisen fillin ja jättää reunan sulle. Hän sanoo sen niin kuin se olisi rangaistus.',
     intro: [
       ['halla', 'Mä teen värit. Sä teet reunan.'],
-      ['raami', 'Se antaa sulle oman fillinsä. Tiedätkö sä, monelleko se on sen ennen antanut?'],
+      ['raami', 'Se antaa sulle oman fillinsä. Tiedätkö sä, kuinka monelle se on ennen antanut?'],
       ['halla', 'Nollalle.'],
     ],
     win: [['halla', 'Pitää.'], ['', 'Halla vetää pipon silmille. Joku muu saattaisi sanoa, että se hymyili.']],
@@ -417,13 +417,13 @@ oppi(2, [
   },
   {
     id: 'op-2-13', type: 'jury', title: 'Yhdestoista', giver: 'utu', district: 'ratavarsi', spot: 'rata-tunneli',
-    brief: 'Utun kurssin viimeinen päivä. Oma tagi tunnelin seinään niin, että jokainen pitkä veto loppuu neulana. Kiisu istuu lattialla vihkon kanssa ja laskee.',
+    brief: 'Utun kurssin viimeinen päivä. Oma tagi tunnelin seinään niin, että jokainen pitkä veto loppuu neulana. Kiisu istuu lattialla vihon kanssa ja laskee.',
     intro: [
       ['utu', 'Sun nimi. Kaikkiin vetoihin häntä.'],
       ['kiisu', 'Kymmenen! Enää yksi! Mä en kestä!'],
     ],
     win: [['utu', 'Kelpaa.'], ['kiisu', 'Yksitoista! Mä voitin!'], ['utu', 'Kaksitoista.']],
-    lose: [['', 'Utu piirtää seinän viereen ilmaan sun viivan. Lopussa hän ei hidasta. Sä hidastit.']],
+    lose: [['', 'Utu piirtää sun viivan ilmaan seinän viereen. Lopussa hän ei hidasta. Sä hidastit.']],
     requires: { missions: ['op-2-12'], tools: ['suojain'] },
     skills: { viiva: 2, kirjain: 1 },
     params: { wall: 'underpass', seed: 2205, minScore: 5.2, prove: ['letters', 'clean'], theme: 'Oma tagisi isosti. Jokainen pitkä veto loppuu terävään kärkeen.' },
@@ -487,7 +487,7 @@ oppi(3, [
     lose: [['jonna', 'Kaikki on yhtä kovaa, eikä silmä tiedä, mistä aloittaa. Juo kuppi ja katso uudestaan.']],
     requires: { missions: ['c3-01'] },
     params: { lesson: 'p3-pilvet', lesson2: 'p1-seina', minScore: 62, note: 'Iso muoto ensin, pieni vasta sitten. Kävele välillä niin kauas, että näet koko seinän kerralla.', skill: { sommittelu: 1 } },
-    reward: { money: 0, rep: 10, items: [{ tool: 'pahvi', n: 1 }] }, penalty: FREE,
+    reward: { money: 0, rep: 10, items: [{ cap: 'nyfat', n: 1 }] }, penalty: FREE,
   },
   {
     id: 'op-3-4', type: 'jury', title: 'Kauas ja lähelle', giver: 'jonna', district: 'satama', spot: 'satama-kontti',
@@ -520,7 +520,7 @@ oppi(3, [
       ['vorna', 'Sä hävisit mulle ensin. Hyvä. Silloin mä tiedän, että sä tulet takaisin.', lostTo('c3-04')],
       ['raami', 'Se mittasi kerran mun kahvin. Kolme milliä vajaa.', { not: lostTo('c3-04') }],
     ],
-    win: [['vorna', 'Neljä. Neljä. Neljä. Kolme ja yhdeksän. Kelpaa.'], ['', 'Vorna kirjoittaa luvut vihkoon. Vihkossa ei ole mitään muuta kuin lukuja.']],
+    win: [['vorna', 'Neljä. Neljä. Neljä. Kolme ja yhdeksän. Kelpaa.'], ['', 'Vorna kirjoittaa luvut vihkoon. Vihossa ei ole mitään muuta kuin lukuja.']],
     lose: [['vorna', 'Tämä varjo menee oikealle. Tuo menee kotiin.']],
     requires: { missions: ['c3-04'] },
     params: { lesson: 'p3-3d-palikka', lesson2: 't-3d', minScore: 65, note: 'Päätä valon suunta ennen ensimmäistä vetoa. Sen jälkeen kaikki kyljet menee samaan suuntaan ja yhtä pitkälle.', skill: { d3: 1 } },
@@ -539,7 +539,7 @@ oppi(3, [
     ],
     lose: [['vorna', 'Kylki vuoti etupinnalle. Kaksi milliä. Mä en nuku tänä yönä.']],
     requires: { missions: ['op-3-5', 'c3-07'] },
-    params: { lesson: 'p3-block-color', with: 'vorna', player: [1, 3, 5], minScore: 66, note: 'Kylki on aina etupintaa tummempi. Silloin silmä uskoo, että kirjain on tehty jostain painavasta.', skill: { d3: 2 } },
+    params: { lesson: 'p3-block-color', with: 'vorna', player: [1, 3, 5], minScore: 66, note: 'Pidä kylki etupintaa tummempana. Silloin silmä uskoo, että kirjain on tehty jostain painavasta.', skill: { d3: 2 } },
     reward: { money: 8, rep: 13, items: [{ can: 'c119', n: 1 }] }, penalty: FREE,
   },
   {
@@ -554,7 +554,7 @@ oppi(3, [
     win: [
       ['', 'Kello kuusi aurinko kiertää hallin nurkalle. Neljän minuutin ajan oikeat varjot ja sun varjot kaatuu samaan suuntaan.'],
       ['vorna', 'Neljä minuuttia.'],
-      ['', 'Vorna laittaa mittanauhan taskuun. Kukaan ei ole ennen nähnyt hänen tekevän niin kesken päivän.'],
+      ['', 'Vorna laittaa mittanauhan taskuun. Kukaan ei ole ennen nähnyt hänen tekevän niin kesken työn.'],
     ],
     lose: [['vorna', 'Yksi nimi, kaksi aurinkoa. Valitse.'], ['raami', 'Tee apuviivat kulmista ensin. Kaikki samaan suuntaan, vasta sitten väriä.']],
     requires: { missions: ['op-3-6'] },
@@ -570,7 +570,7 @@ oppi(3, [
     id: 'op-3-8', type: 'mentori', title: 'Sumu tulee kuudelta', giver: 'sumu', district: 'satama', spot: 'satama-kontti',
     brief: 'Jonna sanoi, että Sumu tulee kuudelta. Se on joko tuomariston harmaatakkinen writer tai sääennuste. Jonnan mukaan yleensä molemmat.',
     intro: [
-      ['', 'Kuudelta nosturin yläpää katoaa. Minuuttia myöhemmin sun vieressä seisoo joku harmaassa takissa.'],
+      ['', 'Kuudelta sumu nielee nosturin yläpään. Minuuttia myöhemmin sun vieressä seisoo joku harmaassa takissa.'],
       ['sumu', 'Katso nosturia. Missä kohdassa se loppuu? Et osaa sanoa. Se on hyvä häivytys.'],
       ['sumu', 'Nuorisotalolla sun reunoissa oli itsevarmuutta. Värit ei vielä puhuneet keskenään.'],
     ],
@@ -601,7 +601,8 @@ oppi(3, [
       ['sumu', 'Puolikas seinää kummallekin. Ensin mä maalaan, sitten mä arvostelen.'],
       ['jonna', 'Voiko tuomari maalata?'],
       ['sumu', 'Voiko kuuluttaja laulaa?'],
-      ['raami', 'Häivytys ensin, reuna viimeisenä. Kiire näkyy aina rajassa.'],
+      ['raami', 'Häivytys ensin, reuna viimeisenä. Ja se sun kolmonen pajan seinältä: älä pysähdy.', { done: 'op-1-2' }],
+      ['raami', 'Häivytys ensin, reuna viimeisenä. Kiire näkyy aina rajassa.', { notDone: 'op-1-2' }],
     ],
     win: [
       ['sumu', 'Mä annoin sulle enemmän pisteitä kuin itselleni. Ne kysyi, onko se sallittua.'],
