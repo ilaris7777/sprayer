@@ -1,6 +1,7 @@
 // Endings of the career, the epilogue and New Game+. The route finales (rc-7-k, rm-7-k, rv-7-k, rp-7-k) give reward: { ending: true },
 // and the first ending whose condition holds (lowest order) is stored for good. See docs/ura2-sopimus.md.
 import { registerEnding } from '../world.js';
+import './loput-jalkeen.js';
 
 registerEnding({ id: 'kerros', order: 1, name: 'Ensimmäinen kerros', secret: true, when: { flag: 'ensimmainenKerros' }, color: '#f5c518', scene: [['', 'Vesitornin sisäseinä muistaa enemmän kuin ulkoseinä.']] });
 registerEnding({ id: 'kaksi', order: 2, name: 'Kaksi kuningasta', when: { rel: { halla: 8 }, flag: 'hallaKutsuttu', noFlag: 'paalleMaalattu' }, color: '#7fd1ff', scene: [['', 'Vesitornissa on kaksi kylkeä, ja nyt molemmissa on nimi.']] });
