@@ -38,6 +38,110 @@
 .taidot-puhe .row.end { flex-wrap: wrap; }
 @keyframes taidotKasva { from { transform: scaleX(0); } }
 
+.taidot-puhe.ok .taidot-mitta i { background: linear-gradient(90deg, #23a565, var(--ok)); }
+.taidot-puhe .taidot-saadut { margin: 14px 0 4px; }
+
+/* ---------- 3. brief and result ---------- */
+.taidot-pisteet { display: inline-flex; gap: 4px; align-items: center; flex: none; }
+.taidot-pisteet i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #ffffff45; }
+.taidot-pisteet i.on { border-color: transparent; background: color-mix(in srgb, var(--ink) 78%, #fff); box-shadow: 0 0 0 1px #0006; }
+.taidot-pisteet i.need { border-color: var(--tape); border-style: dashed; }
+.taidot-rivi { display: flex; align-items: center; gap: 9px; padding: 3px 0; }
+.taidot-rivi b, .taidot-nimi b { font: 700 16px var(--f-ui); }
+.taidot-rivi small { margin-left: auto; font: 600 14px var(--f-ui); color: var(--ok); }
+.taidot-rivi.puuttuu small { color: var(--mute); }
+.taidot-ensin { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+.taidot-ensin small { min-width: 0; color: var(--mute); font-size: 13px; line-height: 1.3; }
+.taidot-ensin .btn { flex: none; }
+.taidot-lupaus { display: grid; gap: 4px; margin: 0; }
+.taidot-nimi { display: flex; align-items: center; gap: 9px; }
+.taidot-nimi small { color: var(--mute); font-size: 13.5px; }
+.taidot-tulos { margin-top: 10px; }
+.taidot-saadut { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.taidot-saadut figure { margin: 0; width: 104px; padding: 8px 4px 7px; border-radius: 2px; background: #efe8d8; color: #24222a; box-shadow: 0 6px 14px #0009; text-align: center; transform: rotate(calc((var(--k) - .5) * 1.4deg)); }
+.taidot-saadut figcaption { font: 700 15px/1.1 var(--f-ui); }
+.taidot-leima { display: inline-block; line-height: 0; }
+.taidot-leima svg { display: block; width: var(--koko, 96px); height: var(--koko, 96px); overflow: visible; stroke: none; font-family: var(--f-ui); font-weight: 800; letter-spacing: .5px; }
+.taidot-leima.isku svg { animation: taidotIsku .34s calc(1s + var(--k, 0) * .16s) cubic-bezier(.3, 0, .3, 1) backwards; }
+.taidot-naytit { margin: 10px 0 0; font-size: 15px; line-height: 1.45; }
+.taidot-naytit span { color: var(--mute); }
+.taidot-naytit b { font-weight: 600; color: #8fe9b6; }
+.taidot-kyna { margin: 5px 0 0; font-size: 14px; line-height: 1.4; font-style: italic; color: #b9b3a6; }
+.taidot-lappu { margin: 12px 0 2px; padding: 7px 13px 9px; background: #efe8d8; color: #24222a; border-radius: 1px; box-shadow: 0 5px 12px #0008; transform: rotate(-.5deg); }
+.taidot-lappu small { font: 700 13px var(--f-ui); color: #a3125f; }
+.taidot-lappu p { margin: 0; font-size: 15px; line-height: 1.4; }
+.taidot-luku { margin-top: 14px; padding: 10px 14px 12px; background: #efe8d8; color: #24222a; border-radius: 1px; box-shadow: 0 6px 16px #0009; }
+.taidot-luku h4 { margin: 0 0 6px; color: #24222a; }
+.taidot-luku ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.taidot-luku li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.taidot-luku li b { font: 700 16px var(--f-ui); }
+.taidot-luku li span:last-child { color: #6b6457; }
+.taidot-luku .muted { margin: 0; color: #6b6457; }
+.taidot-luku .taidot-pisteet i, .taidot-kirja .taidot-pisteet i { border-color: #24222a55; }
+.taidot-luku .taidot-pisteet i.on, .taidot-kirja .taidot-pisteet i.on { border-color: transparent; background: var(--ink); box-shadow: none; }
+@keyframes taidotIsku { 0% { opacity: 0; scale: 1.9; } 70% { opacity: 1; scale: .94; } 100% { scale: 1; } }
+
+/* ---------- 4. the Taidot pages of the notebook ---------- */
+:where(.ura-tabn) { margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--pink); color: #fff; font: 700 13px/1.35 var(--f-ui); font-style: normal; }
+.taidot-kirja { --paperi: #efe8d8; --muste: #24222a; --kyna: #6b6457; --puna: #a3125f; display: grid; grid-template: auto auto / minmax(210px, 264px) minmax(0, 1fr); color: var(--muste); border-radius: 3px; overflow: hidden;
+  background: linear-gradient(90deg, transparent 0, #0000 calc(var(--v, 264px) - 22px), #6b4f2a1f var(--v, 264px), #6b4f2a38 var(--v, 264px), #6b4f2a12 calc(var(--v, 264px) + 14px), transparent calc(var(--v, 264px) + 34px)), repeating-linear-gradient(1deg, #0000 0 3px, #7a62400a 3px 4px), radial-gradient(120% 90% at 50% 40%, #f4eee0, #e9e0cc 92%); box-shadow: 0 10px 26px #000a, inset 0 0 40px #8a6a3a2b; }
+.taidot-v { display: flex; flex-direction: column; padding: 14px 20px 10px 14px; }
+.taidot-v header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 6px 7px; }
+.taidot-kirja h3 { margin: 0; font: 23px/1.1 var(--f-tag); color: var(--muste); letter-spacing: 0; }
+.taidot-v header small { font: 600 14px var(--f-ui); color: var(--kyna); font-variant-numeric: tabular-nums; }
+.taidot-hakemisto { display: flex; align-items: center; gap: 7px; min-height: 31px; padding: 2px 7px; border: 0; border-radius: 2px; background: none; color: var(--muste); font-family: var(--f-ui); text-align: left; cursor: pointer; }
+.taidot-hakemisto b { font: 700 17px/1 var(--f-ui); white-space: nowrap; }
+.taidot-hakemisto small { font-size: 13px; color: var(--kyna); white-space: nowrap; }
+.taidot-hakemisto em { padding: 0 5px 1px; border-radius: 2px; background: var(--puna); color: #fff; font: 700 12px/1.25 var(--f-ui); }
+.taidot-hakemisto.myohemmin b { color: #8b8373; }
+.taidot-hakemisto:hover { background: #24222a12; }
+.taidot-hakemisto.on { background: linear-gradient(100deg, #ffd83d00 1%, #ffd83dcc 5%, #ffd83da8 60%, #ffd83dc2 95%, #ffd83d00 99%); }
+.taidot-kirja button:focus-visible { outline: 2px solid var(--puna); outline-offset: 1px; }
+.taidot-pisteviiva { flex: 1; align-self: flex-end; height: 1px; margin-bottom: 9px; border-bottom: 1.5px dotted #24222a48; }
+.taidot-o { min-width: 0; padding: 16px 20px 12px 26px; }
+.taidot-sivu { display: flex; flex-direction: column; min-height: 100%; }
+.taidot-sivu header { display: flex; justify-content: space-between; gap: 18px; min-height: 84px; }
+.taidot-sivu header h3 { font-size: 29px; color: var(--puna); }
+.taidot-sivu header p { max-width: 380px; margin: 6px 0 0; font-size: 15.5px; line-height: 1.42; }
+.taidot-luonnos { flex: none; width: 134px; margin-top: -4px; color: #3b3844; opacity: .84; transform: rotate(1.6deg); }
+.taidot-luonnos svg { display: block; width: 100%; height: auto; stroke-width: 2; }
+.taidot-luonnos .p { fill: currentColor; stroke: none; }
+.taidot-leimat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 8px; }
+.taidot-leimat figure { margin: 0; text-align: center; color: #857c6b; }
+.taidot-leimat figure.on { color: var(--muste); }
+.taidot-leimat .taidot-leima.on { mix-blend-mode: multiply; }
+.taidot-leimat figcaption { margin-top: 5px; line-height: 1.25; }
+.taidot-leimat figcaption b { display: block; font: 600 15px/1.2 var(--f-ui); text-wrap: balance; }
+.taidot-leimat figure:not(.on) figcaption b { font-weight: 500; font-style: italic; color: var(--kyna); }
+.taidot-leimat figcaption small { font: 500 13.5px var(--f-ui); color: var(--kyna); }
+.taidot-opit { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 4px 0 8px; }
+.taidot-opit blockquote { margin: 0; padding: 7px 12px 8px; background: #fffdf4; box-shadow: 0 2px 7px #4a371c40; transform: rotate(-.6deg); }
+.taidot-opit blockquote + blockquote { transform: rotate(.7deg); }
+.taidot-opit p { margin: 0; font-size: 14.5px; line-height: 1.38; }
+.taidot-opit cite { font: 700 13px var(--f-ui); color: var(--puna); }
+.taidot-askel { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 9px 0 2px; border-top: 1.5px solid #24222a2e; }
+.taidot-kirja h4 { margin: 0; font: 700 15px var(--f-ui); color: var(--muste); text-transform: none; letter-spacing: 0; }
+.taidot-askel p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.4; }
+.taidot-kirja .taidot-kyna { color: var(--kyna); font-size: 13.5px; }
+.taidot-napit { display: grid; gap: 6px; flex: none; max-width: 46%; }
+.taidot-nappi { padding: 8px 14px; border: 1.5px solid var(--muste); border-radius: 4px; background: var(--muste); color: #fbf7ec; font: 700 15.5px/1.15 var(--f-ui); cursor: pointer; transition: background .15s, border-color .15s, transform .12s; }
+.taidot-nappi:hover { background: var(--puna); border-color: var(--puna); color: #fff; }
+.taidot-nappi:active { transform: translateY(1px); }
+.taidot-nappi.kevyt { background: transparent; color: var(--muste); }
+.taidot-nappi.kevyt:hover { background: #24222a14; border-color: var(--muste); }
+.taidot-nappi.pieni { padding: 4px 11px; font-size: 14.5px; }
+.taidot-a { grid-column: 1 / -1; padding: 8px 20px 13px; border-top: 1.5px dashed #24222a33; background: #24222a08; }
+.taidot-kortit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+.taidot-kortti { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; padding: 8px 12px 9px; background: #fff3a6; box-shadow: 0 3px 8px #4a371c45; transform: rotate(-.5deg); }
+.taidot-kortti:nth-child(2) { background: #ffd9e8; transform: rotate(.6deg); } .taidot-kortti:nth-child(3) { background: #d6ecff; transform: rotate(-.3deg); }
+.taidot-kortti b { font: 700 16px/1.15 var(--f-ui); padding-right: 14px; }
+.taidot-kortti small { grid-column: 1; font-size: 13px; line-height: 1.25; color: #5b5548; }
+.taidot-kortti .taidot-nappi { grid-column: 2; grid-row: 1 / 3; margin-right: 12px; }
+.taidot-pois { position: absolute; top: 1px; right: 1px; width: 22px; height: 22px; padding: 0; border: 0; background: none; color: #5b5548; font: 700 16px/1 var(--f-ui); cursor: pointer; }
+.taidot-pois:hover { color: var(--puna); }
+.taidot-tyhja { margin: 3px 0 0; font-size: 14.5px; color: var(--kyna); }
+@media (max-width: 1020px) { .taidot-kortit { grid-template-columns: 1fr; } .taidot-askel { flex-wrap: wrap; } .taidot-napit { max-width: none; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .taidot-vieressa *, .taidot-sanoo, .taidot-mitta i { animation: none !important; transition: none !important; }
+  .taidot-vieressa *, .taidot-sanoo, .taidot-mitta i, .taidot-leima svg { animation: none !important; transition: none !important; }
 }

@@ -117,7 +117,7 @@ export function coach(dlg, who, text) {
 
 // ---------- the talk after a try that did not reach the bar ----------
 // buttons: [{ id, text, main }]. Resolves with the id, or null when the dialog is closed with Esc.
-export function talk(run, { who, kicker = '', title = '', lines = [], total, bar, weak = [], advice = '', buttons }) {
+export function talk(run, { who, kicker = '', title = '', lines = [], total, bar, weak = [], advice = '', extra = null, buttons }) {
   return new Promise((resolve) => {
     const d = dialog('taidot-puhe'); let pick = null;
     const head = el('div', 'taidot-puhe-h'), tx = el('div'), sc = el('div', 'taidot-puhe-n');
@@ -126,7 +126,7 @@ export function talk(run, { who, kicker = '', title = '', lines = [], total, bar
     head.append(face(who, 64), tx, sc);
     const meter = el('div', 'taidot-mitta'), fill = el('i'), mark = el('span'); fill.style.width = `${Math.min(100, total)}%`; mark.style.left = `${bar}%`; meter.append(fill, mark);
     const says = el('div', 'taidot-puhe-l'); for (const t of lines) says.append(el('p', '', t));
-    d.append(head, meter, says);
+    d.append(head, meter, says); if (total >= bar) d.classList.add('ok'); if (extra) d.append(extra);
     if (weak.length) {
       const box = el('div', 'taidot-heikot'); box.append(el('h4', '', 'Tästä pisteet lähti'));
       for (const w of weak) { const r = el('div', 'taidot-heikko'), b = el('span', 'rbar'), f = el('i', w.s > 0.5 ? 'mid' : 'low'); f.style.width = `${Math.max(4, Math.round(w.s * 100))}%`; b.append(f); const n = el('div'); n.append(el('b', '', w.name), el('small', '', w.what.toLowerCase().startsWith(w.title.toLowerCase()) ? w.what : [w.title, w.what].filter(Boolean).join(' · '))); r.append(n, b); box.append(r); }

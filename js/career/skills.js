@@ -6,29 +6,29 @@
 //   2 Harjoittelit    a second lesson of the skill, a drill job (harjoitus) after the first pass, or the same lesson again with 70 or more
 //   3 Näytit seinällä the jury saw it in a passed work on a real wall (verdict.tech, or the criterion), when level 2 was already there
 // lead = what it is, wall = how it shows on a wall, learn = lessons for level 1, drill = lessons for level 2 (both in order; ids that do not
-// exist yet are skipped), tech = technique ids of verdict.tech, crit = jury criterion that proves it when it is WALL_CRIT or more.
+// exist yet are skipped), ch = the first chapter that teaches it, tech = technique ids of verdict.tech, crit = jury criterion that proves it when it is WALL_CRIT or more.
 export const SKILLS = [
-  { id: 'purkki', name: 'Purkinhallinta', lead: 'Etäisyys, vauhti, kulma ja oikea cap. Kaikki muu seisoo tämän päällä.', wall: 'Raati etsii valopisteitä, kallistettuja vetoja, kolmea eri capia tai valumia, jotka on tehty tahallaan.', tech: ['highlight', 'tilt', 'caps3', 'drips'],
+  { id: 'purkki', ch: 1, name: 'Purkinhallinta', lead: 'Etäisyys, vauhti, kulma ja oikea cap. Kaikki muu seisoo tämän päällä.', wall: 'Raati etsii valopisteitä, kallistettuja vetoja, kolmea eri capia tai valumia, jotka on tehty tahallaan.', tech: ['highlight', 'tilt', 'caps3', 'drips'],
     learn: ['p1-etaisyys', 'p1-nopeus', 'p1-ravistus', 'p1-capit'], drill: ['t-pisteet', 't-kallistus', 't-kiilto', 't-valuma', 'p1-kallistus'] },
-  { id: 'viiva', name: 'Viiva', lead: 'Suora, kaari ja pitkä linja yhdellä vedolla. Sama leveys alusta loppuun.', wall: 'Raati etsii siistiä jälkeä, jossa viivan ympärillä ei leiju sumua.', tech: ['clean'],
+  { id: 'viiva', ch: 1, name: 'Viiva', lead: 'Suora, kaari ja pitkä linja yhdellä vedolla. Sama leveys alusta loppuun.', wall: 'Raati etsii siistiä jälkeä, jossa viivan ympärillä ei leiju sumua.', tech: ['clean'],
     learn: ['p1-vaaka', 'p1-pysty', 'p1-kaaret'], drill: ['t-pitka', 't-vaaka', 't-pysty', 't-skaari', 't-flare', 't-pysaytys', 't-kaari-iso', 't-ympyra'] },
-  { id: 'taytto', name: 'Täyttö', lead: 'Peittävä pinta ilman laikkuja ja valumia. Ensin ohut kerros, sitten toinen.', wall: 'Raati etsii kerroksia: ohut pohja ja sen päällä toinen, joka peittää kunnolla.', tech: ['layers'],
+  { id: 'taytto', ch: 1, name: 'Täyttö', lead: 'Peittävä pinta ilman laikkuja ja valumia. Ensin ohut kerros, sitten toinen.', wall: 'Raati etsii kerroksia: ohut pohja ja sen päällä toinen, joka peittää kunnolla.', tech: ['layers'],
     learn: ['p1-tayttö', 'p1-valumat', 'p2-dusting'], drill: ['t-fill', 't-sekoitus', 'p2-throw2', 'p3-needlefill'] },
-  { id: 'fade', name: 'Häivytys', lead: 'Kaksi väriä, joiden välissä ei näy rajaa. Etäisyys tekee sen, ei kiire.', wall: 'Raati etsii pehmeää liukua väristä toiseen.', tech: ['fade'],
+  { id: 'fade', ch: 3, name: 'Häivytys', lead: 'Kaksi väriä, joiden välissä ei näy rajaa. Etäisyys tekee sen, ei kiire.', wall: 'Raati etsii pehmeää liukua väristä toiseen.', tech: ['fade'],
     learn: ['p1-hayvytys', 'p3-fade'], drill: ['t-hayvytys', 't-savy', 'p3-fade', 'p3-sylinteri', 'p4-kolmivari'] },
-  { id: 'outline', name: 'Outline', lead: 'Yksi varma viiva, joka pitää kirjaimen kasassa.', wall: 'Raati etsii tummaa ääriviivaa, joka kulkee fillin reunassa loppuun asti.', tech: ['outline'],
+  { id: 'outline', ch: 2, name: 'Outline', lead: 'Yksi varma viiva, joka pitää kirjaimen kasassa.', wall: 'Raati etsii tummaa ääriviivaa, joka kulkee fillin reunassa loppuun asti.', tech: ['outline'],
     learn: ['p2-hollow', 'p2-hollow-luonnos', 'p2-throwup'], drill: ['t-outline', 't-cutback', 'p2-cutback', 't-tupla', 'p3-rosoinen'] },
-  { id: 'd3', name: '3D ja varjo', lead: 'Kylki tai varjo samaan suuntaan joka kirjaimessa. Silmä uskoo heti.', wall: 'Raati etsii tummempaa kylkeä, joka seuraa kirjaimia yhdeltä puolelta.', tech: ['d3'],
+  { id: 'd3', ch: 3, name: '3D ja varjo', lead: 'Kylki tai varjo samaan suuntaan joka kirjaimessa. Silmä uskoo heti.', wall: 'Raati etsii tummempaa kylkeä, joka seuraa kirjaimia yhdeltä puolelta.', tech: ['d3'],
     learn: ['p3-3d-pudotus', 'p3-3d-palikka'], drill: ['t-3d', 'p3-3d-persp', 'p3-3d-valo', 'p3-irtovarjo'] },
-  { id: 'kirjain', name: 'Kirjaimet', lead: 'Rungot, välit ja sama kallistus. Nimi, jonka tunnistaa kadun toiselta puolelta.', wall: 'Raati etsii kirjaimia, joista saa selvän.', tech: ['letters'],
+  { id: 'kirjain', ch: 1, name: 'Kirjaimet', lead: 'Rungot, välit ja sama kallistus. Nimi, jonka tunnistaa kadun toiselta puolelta.', wall: 'Raati etsii kirjaimia, joista saa selvän.', tech: ['letters'],
     learn: ['p2-tagi', 'p2-anatomia', 'p2-kallistus'], drill: ['t-kirjain', 't-kirjainrytmi', 'p2-aakkoset', 'p2-kuplat', 'p3-block', 'p4-wild'] },
-  { id: 'pinta', name: 'Pinnat', lead: 'Betoni juo, pelti valuttaa, tiilessä on saumat. Seinä kertoo, miten sitä maalataan.', wall: 'Raati etsii työtä, jossa seinän oma muoto on otettu mukaan kuvaan.', tech: ['feature'], crit: 'pinta',
+  { id: 'pinta', ch: 3, name: 'Pinnat', lead: 'Betoni juo, pelti valuttaa, tiilessä on saumat. Seinä kertoo, miten sitä maalataan.', wall: 'Raati etsii työtä, jossa seinän oma muoto on otettu mukaan kuvaan.', tech: ['feature'], crit: 'pinta',
     learn: ['p2-betoni', 'p3-pelti', 'p3-tiili'], drill: ['p3-tiilisauma', 'p4-kaari', 'p4-osat', 'p4-yovalo', 'p4-halkeamat'] },
-  { id: 'valine', name: 'Välineet', lead: 'Teippi, pahvi, sapluuna, tela ja sivellin. Oikea väline säästää tunnin.', wall: 'Raati etsii maskattua reunaa, sapluunaa, telan pohjaa tai siveltimen viivaa.', tech: ['mask', 'stencil', 'roller', 'brush'],
+  { id: 'valine', ch: 1, name: 'Välineet', lead: 'Teippi, pahvi, sapluuna, tela ja sivellin. Oikea väline säästää tunnin.', wall: 'Raati etsii maskattua reunaa, sapluunaa, telan pohjaa tai siveltimen viivaa.', tech: ['mask', 'stencil', 'roller', 'brush'],
     learn: ['p1-teippi', 'p1-pahvi'], drill: ['p5-tela-pohja', 'p5-sivellin', 'p3-sapluuna', 'p3-iltaraidat', 'p5-roller'] },
-  { id: 'erikois', name: 'Erikoismaalit', lead: 'Kromi, neon ja candy. Jokainen vaatii oman pohjansa.', wall: 'Raati etsii kromia, neonia tai candya, joka on saanut oikean pohjan alleen.', tech: ['special', 'chrome', 'neon', 'candy'],
+  { id: 'erikois', ch: 5, name: 'Erikoismaalit', lead: 'Kromi, neon ja candy. Jokainen vaatii oman pohjansa.', wall: 'Raati etsii kromia, neonia tai candya, joka on saanut oikean pohjan alleen.', tech: ['special', 'chrome', 'neon', 'candy'],
     learn: ['p4-kromi', 'p4-neon'], drill: ['p4-candy', 'p4-neonputki', 'p4-kaksoisvalotus'] },
-  { id: 'sommittelu', name: 'Sommittelu', lead: 'Koko, paikka ja tyhjä tila. Se, mikä näkyy ensin ja mikä vasta lähempää.', wall: 'Raadin sommittelupisteet kertoo tämän: 7,5 tai enemmän hyväksytystä työstä.', tech: [], crit: 'sommittelu',
+  { id: 'sommittelu', ch: 4, name: 'Sommittelu', lead: 'Koko, paikka ja tyhjä tila. Se, mikä näkyy ensin ja mikä vasta lähempää.', wall: 'Raadin sommittelupisteet kertoo tämän: 7,5 tai enemmän hyväksytystä työstä.', tech: [], crit: 'sommittelu',
     learn: ['p1-seina', 'p3-piece', 'p3-varit'], drill: ['p4-luonnoksesta', 'p3-fullcolor', 'p4-rullalauta', 'p4-abstrakti'] },
 ];
 export const SKILL_BY_ID = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

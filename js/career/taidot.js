@@ -14,10 +14,12 @@ import { MISSIONS, MISSION_BY_ID, registerCheck, boardFor } from './missions.js'
 import { DISTRICT_BY_ID, SPOT_BY_ID, NPCS } from './world.js';
 import { SKILL_BY_ID, LESSON_PASS, skillsOfLesson, skillsOfPhases, levelFromLessons, techList, techNames, missingTech, verdictOf, wallProof, weakLessons, TECH } from './skills.js';
 import { LESSON_TYPES, hasLesson, lessonOf, titleOf } from './types/oppitunti.js';
+import { initViews } from './taidot-sivut.js';
 
 let app = null, hub = null;
 let cause = null; // where the level that is being raised right now comes from
 let fresh = [];   // levels raised during the running mission: shown on its result
+export const side = { practising: false }; // a drill from the notebook or a brief is open (taidot-sivut.js, practise)
 
 // ---------- state ----------
 const BLANK = { les: {}, st: {}, seen: {}, todo: [], weak: [], ch: {}, sync: 0 };
@@ -121,8 +123,8 @@ registerCheck('prove', {
   check: (v, { res }) => { const miss = missingTech(v, verdictOf(res)); return !miss.length ? null : miss.length === 1 ? TECH[miss[0]].miss : `Raati jäi kaipaamaan: ${techNames(miss)}. ${TECH[miss[0]].miss}`; },
 });
 
-export function init(a, h) {
-  app = a; hub = h;
+export function init(a, h, actions) {
+  app = a; hub = h; initViews(app, hub, actions);
   onCareer(attach);
   app.on((w) => {
     if (!w || typeof w !== 'object') return;
@@ -130,7 +132,7 @@ export function init(a, h) {
     if (!c) return;
     if (w.lessonDone) { // a lesson outside the missions (a free lesson in the studio); the learning missions are recorded from their result
       const t = bookOf(c), free = !hub.runner.active && !w.lessonDone.helper; t.sync = Date.now();
-      if (free) { const up = addLesson(c, w.lessonDone.id, w.lessonDone.total, lessonSource(w.lessonDone.id), { practice: !!t.les[w.lessonDone.id] }); c.save(); if (up.length && !w.handled) tell(c, up); }
+      if (free) { const id = w.lessonDone.id, up = addLesson(c, id, w.lessonDone.total, lessonSource(id, side.practising ? 'harjoitus' : 'vapaa'), { practice: side.practising || !!t.les[id] }); c.save(); if (up.length && !side.practising) tell(c, up); }
     }
     if (w.drillDone) { // a drill job, or a drill on the way of a mentor's lesson
       const m = hub.runner.active?.m, src = m?.type === 'harjoitus' ? sourceOf(m) : lessonSource(w.drillDone.id, 'harjoitus');
