@@ -163,7 +163,7 @@ onWallView((body, career) => {
   for (const w of list) {
     const f = el('figure', `urk-oldwork${w.thumb ? '' : ' nopic'}`); if (w.thumb) { const img = el('img'); img.src = w.thumb; img.alt = w.title; img.loading = 'lazy'; f.append(img); }
     f.append(el('span', 'urk-buffstamp', 'Buffattu maanantaina'));
-    const cap = el('figcaption'); cap.append(el('b', '', w.title), el('small', '', `${pts(w.score)} pistettä · ${spotName(w.spot)} · viikko ${weekAt(w.day)}`)); f.append(cap); row.append(f);
+    const cap = el('figcaption'); cap.append(el('b', '', w.title), el('small', '', `${pts(w.score)} · ${spotName(w.spot)}, vk ${weekAt(w.day)}`)); f.append(cap); row.append(f);
   }
   box.append(row); body.append(box);
 });

@@ -47,3 +47,36 @@ test('the paper: enough items, known conditions, short texts, nothing twice', ()
   for (let i = 0; i < 120; i++) { result(c, list[i % list.length], { ok: i % 6 !== 4, score: 5 + (i % 5) }); const p = K.paperNow(c); if (p?.open && p.n === c.d.clock.n) { papers++; assert.ok(p.items.length >= 1 && p.items.length <= 3); for (const it of p.items) { assert.ok(!/[{}]|undefined|null/.test(it.text + it.head), it.text); seen.push(it.id); } } }
   assert.equal(new Set(seen).size, seen.length); assert.ok(papers >= 20 && papers <= 60, `papers ${papers}`);
 });
+
+const R = await import('../js/career/rivalmem.js'), { RIVALS, RIVAL_IDS } = await import('../js/career/kaupunki/kilpailijat.js'), { TURNS } = await import('../js/career/kaupunki/vuorot.js'), { resolve } = await import('../js/career/text.js');
+const battle = (res, me = 5, them = 6) => ({ ok: res === 'win', score: me, extra: { rival: undefined, res, me, them } });
+const st = (c, id) => M.missionStatus(M.MISSION_BY_ID[id], c).st;
+test('a rival remembers the score, asks for a rematch and gives a present after three wins', () => {
+  const c = fresh({ chapter: 2 }); for (const id of ['c2-01', 'c2-02', 'c2-04', 'c1-09', 'c1-12']) c.setMs(id, { st: 'done', done: 1 });
+  assert.equal(R.recordText(c, 'kiisu'), 'Ette ole vielä kohdanneet'); assert.equal(st(c, 'uu-kiisu'), 'hidden');
+  result(c, 'c2-09', battle('loss')); assert.equal(R.recordText(c, 'kiisu'), 'Kiisu johtaa 1–0'); assert.ok(met({ lostTo: 'kiisu' }, c)); c.setMs('c2-09', { done: 1 });
+  for (let i = 0; i < 3; i++) result(c, 'c1-02'); assert.equal(st(c, 'uu-kiisu'), 'open'); const m = resolve(M.MISSION_BY_ID['uu-kiisu'], c); assert.match(m.brief, /Viimeksi voiton vei Kiisu/); assert.equal(m.params.rival, 'kiisu'); assert.ok(m.reward.money > 20); assert.ok(m.intro.every((l) => l.length >= 2 && l[1]));
+  const cans = c.d.inv.cans.length; let out = null; for (let i = 0; i < 3; i++) out = result(c, 'uu-kiisu', battle('win', 7, 5));
+  assert.equal(R.recordText(c, 'kiisu'), 'Sä johdat 3–1'); assert.equal(out.pal, 'kiisu'); assert.ok(R.isPal(c, 'kiisu')); assert.equal(c.d.inv.cans.length, cans + 1); assert.ok(c.d.notes.some((n) => n.id === 'vinkki-kiisu')); assert.ok(met({ beat: { kiisu: 3 }, rivalPal: 'kiisu' }, c));
+  assert.equal(result(c, 'uu-kiisu', battle('win', 7, 5)).pal, undefined); // once
+});
+test('losing three in a row makes them kind, giving up is not a loss', () => {
+  const c = fresh({ chapter: 3 }); for (let i = 0; i < 3; i++) result(c, 'c3-04', battle('loss')); assert.equal(R.record(c, 'vorna').s, -3); c.setMs('c3-04', { done: 1 }); assert.match(resolve(M.MISSION_BY_ID['uu-vorna'], c).brief, /ystävälliseksi/);
+  result(c, 'c3-04', { ok: false, unfinished: true }); assert.equal(R.record(c, 'vorna').l, 3);
+  result(c, 'c3-01', { extra: { place: 1, rank: [{ who: 'utu', score: 7 }, { who: 'me', score: 6 }, { who: 'kiisu', score: 5 }] } }); assert.equal(R.record(c, 'utu').l, 1); assert.equal(R.record(c, 'kiisu').w, 1);
+});
+test('the weekly turn closes when painted and opens on Monday; a claimed wall comes back with a better score', () => {
+  const c = fresh({ chapter: 3 }); c.addTool('suojain'); for (const id of ['c1-08', 'c2-02', 'c2-09', 'c1-09']) c.setMs(id, { st: 'done', done: 1 });
+  assert.equal(st(c, 'uu-vuoro-tunneli'), 'open'); result(c, 'uu-vuoro-tunneli'); assert.equal(st(c, 'uu-vuoro-tunneli'), 'cooldown'); while (K.cityWeek(c) < 2) result(c, 'c1-02'); assert.equal(st(c, 'uu-vuoro-tunneli'), 'open');
+  K.clockOf(c).claim = { spot: 'rata-tunneli', w: 'kiisu', score: 5.7, from: 7, to: 14 }; const m = resolve(M.MISSION_BY_ID['uu-vuoro-tunneli'], c); assert.equal(m.giver, 'kiisu'); assert.equal(m.params.minScore, 5.7); assert.equal(m.params.wall, 'underpass');
+  const ms = M.MISSION_BY_ID['uu-vuoro-tunneli'], out = { m: { ...ms, id: ms.id, type: 'jury', turnOf: 'rata-tunneli', spot: 'rata-tunneli', params: m.params }, ok: true, res: { score: 6.2 }, use: {}, items: [], fx: [] }; c.d.clock.day++; c.emit('result', out);
+  assert.ok(K.clockOf(c).claim.back); assert.equal(R.claimNow(c), null); assert.equal(R.record(c, 'kiisu').w, 1); assert.equal(st(c, 'uu-vuoro-tunneli'), 'cooldown');
+});
+test('rivals claim a wall now and then and new challengers turn up', () => {
+  let claims = 0, weeks = 0; const met2 = new Set();
+  for (let k = 0; k < 12; k++) { const c = fresh({ chapter: 4, created: 1000 + k * 77 }); for (const id of ['c1-08', 'c1-09', 'c1-12', 'c2-02', 'c2-04', 'c2-09', 'c2-14', 'c3-01', 'c3-04', 'c4-06']) c.setMs(id, { st: 'done', done: 1 }); for (let i = 0; i < 70; i++) { const w = K.cityWeek(c), before = K.clockOf(c).claim; result(c, 'c1-02'); if (K.cityWeek(c) > w) { weeks++; const n = K.clockOf(c).claim; if (n && n !== before) { claims++; assert.ok(TURNS[n.spot] && RIVALS[n.w] && n.score > 4 && n.score < 8); } } R.offers(c).forEach((id) => met2.add(id)); assert.ok(R.offers(c).length <= 2); } }
+  assert.ok(claims / weeks > 0.2 && claims / weeks < 0.6, `${claims}/${weeks}`); assert.ok(met2.size >= 6, [...met2].join());
+});
+test('every rival has all the lines and a mission of their own', () => {
+  for (const id of RIVAL_IDS) { const r = RIVALS[id]; for (const k of ['uusinta', 'revanssi', 'kiltti', 'eka', 'win', 'lose', 'kaveri', 'vuoro', 'vpois', 'vjaa']) assert.ok(r[k]?.length, `${id}.${k}`); assert.ok(r.vinkki && r.gift && r.title); assert.deepEqual(checkCond(r.when), []); for (const s of r.spots) assert.ok(A.KNOWN_SPOTS.includes(s), `${id} ${s}`); assert.ok(M.MISSION_BY_ID[`uu-${id}`]); }
+});

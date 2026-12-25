@@ -32,6 +32,14 @@ export const pts = (v) => String(Math.round((v || 0) * 10)); // scores are shown
 export const at = (table, n) => table[Math.max(0, Math.min(table.length - 1, n))]; // numbers by chapter
 export const cap1 = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
+// ---------- the player's own level: a running mean of every criterion the jury has judged (career.d.streak.crit) ----------
+export const verdictOf = (out) => { const v = out.res?.verdict || out.res?.extra?.verdict; return v?.criteria?.length && !v.refused ? v : null; };
+export function learnCriteria(career, out) { // takes in the latest judged work and returns the weakest criterion lately
+  const s = (career.d.streak ||= { n: 0, best: 0 }), v = verdictOf(out), c = (s.crit ||= {});
+  if (v) for (const x of v.criteria) if (Number.isFinite(x.score)) c[x.id] = Math.round((c[x.id] == null ? x.score : c[x.id] * 0.7 + x.score * 0.3) * 100) / 100;
+  const list = Object.entries(c); return list.length ? list.reduce((a, b) => (b[1] < a[1] ? b : a))[0] : null;
+}
+
 // ---------- places in words: "missä" ----------
 const WHERE = {
   'haarala-nuta': 'nuorisotalon seinällä', 'haarala-paja': 'Pajakoululla', 'haarala-pyora': 'pyöräpajan ovessa',

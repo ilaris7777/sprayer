@@ -3,7 +3,7 @@
 .urk-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ---------- the week, a strip torn from a wall calendar ---------- */
-.urk-strip { --paper: #f4ecd8; --inkp: #2b2520; position: absolute; left: 50%; top: 14px; transform: translateX(-50%) rotate(-.4deg); z-index: 2; display: flex; align-items: stretch; max-width: calc(100% - 150px); height: 62px; color: var(--inkp);
+.urk-strip { --paper: #f4ecd8; --inkp: #2b2520; position: absolute; left: 0; right: 0; top: 14px; width: max-content; margin: 0 auto; transform: rotate(-.4deg); z-index: 2; display: flex; align-items: stretch; max-width: calc(100% - 130px); height: 62px; color: var(--inkp);
   background: linear-gradient(180deg, #fbf5e6, var(--paper)); box-shadow: 0 1px 0 #0002, 0 8px 18px #0005; border-radius: 2px;
   -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; mask: linear-gradient(#000, #000) top / 100% calc(100% - 4px) no-repeat, radial-gradient(circle at 5px 0, #000 4.5px, transparent 5px) bottom left / 10px 5px repeat-x; animation: uraFade .5s; }
 .urk-wk { display: grid; align-content: center; justify-items: center; min-width: 62px; padding: 0 10px 4px; background: #c8322c; color: #fff8ec; }
@@ -53,6 +53,25 @@
 .urk-oldwork.nopic::before { content: ""; display: block; aspect-ratio: 2; background: repeating-linear-gradient(178deg, #b9b7b1 0 11px, #b2b0aa 11px 13px, #bdbbb5 13px 21px); }
 .urk-oldwork figcaption { padding: 6px 2px 0; } .urk-oldwork figcaption b { display: block; font: 700 15px/1.15 var(--f-ui); } .urk-oldwork figcaption small { font: 500 12.5px var(--f-ui); color: #5a4c3b; }
 .urk-buffstamp { position: absolute; left: 50%; top: 26%; transform: translate(-50%, 0) rotate(-9deg); padding: 3px 9px 4px; border: 2.5px solid currentColor; border-radius: 3px; color: #b3261f; background: #f4ecd8c9; font: 700 14px/1.05 var(--f-ui); letter-spacing: .4px; text-transform: uppercase; text-align: center; white-space: nowrap; opacity: .92; }
+
+/* ---------- rivals ---------- */
+.urk-vs { display: flex; gap: 11px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-left: 3px solid #8d8f93; border-radius: 6px; background: #1b1b20; }
+.urk-vs.up { border-left-color: var(--ok); } .urk-vs.down { border-left-color: var(--bad); }
+.urk-vs b { font: 700 18px/1.15 var(--f-ui); } .urk-vs .ura-face b { font: 18px var(--f-tag); }
+.urk-vs p { margin: 4px 0 1px; font-size: 14px; color: #d9d5cc; } .urk-vs small { font: 600 12.5px var(--f-ui); color: var(--mute); }
+.urk-dots { display: flex; gap: 4px; margin: 5px 0 1px; } .urk-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .urk-dots i.l { background: none; box-shadow: inset 0 0 0 2px var(--bad); }
+.urk-vsrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.urk-vschip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border: 1px solid var(--line); border-radius: 16px; background: #1b1b20; font: 600 14px var(--f-ui); }
+.urk-vschip.up { border-color: #3ddc8466; } .urk-vschip.down { border-color: #ff6b6b66; } .urk-vschip .ura-face { box-shadow: none; border-width: 1px; } .urk-vschip .ura-face b { font-size: 11px; }
+.urk-pal { margin-top: 12px; padding: 10px 13px 11px; border: 1px solid #f5c51866; border-radius: 8px; background: linear-gradient(180deg, #f5c51814, #0000 70%); }
+.urk-pal > small { font: 700 12.5px var(--f-ui); color: #f5c518; } .urk-pal > small.muted { color: var(--mute); }
+.urk-tip { margin: 8px 0 7px; padding: 8px 11px; background: #f1eee6; color: #1b1b1f; border-radius: 2px; transform: rotate(-.5deg); font-size: 14.5px; }
+
+/* ---------- small lines of the city on the result ---------- */
+.urk-says { display: grid; gap: 5px; }
+.urk-say { position: relative; margin: 0; padding-left: 15px; font: 600 15px/1.3 var(--f-ui); color: #d9d5cc; }
+.urk-say::before { content: ""; position: absolute; left: 1px; top: .42em; width: 7px; height: 7px; border-radius: 50%; background: var(--tape); }
+.urk-say.rival::before { background: #7fd1ff; } .urk-say.rel::before { background: var(--pink); } .urk-say.best { color: var(--ok); } .urk-say.best::before { background: var(--ok); } .urk-say.set { color: #f5c518; } .urk-say.set::before { background: #f5c518; }
 
 @media (max-width: 1450px) { .urk-strip { height: 58px; } .urk-day { width: 33px; } .urk-cell { padding: 0 10px 4px; max-width: 156px; } .urk-cell b { font-size: 15px; } .urk-paper { width: 292px; } }
 @media (prefers-reduced-motion: reduce) { .urk-paper.in, .urk-strip { animation: none; } .urk-fold { transition: none; } }
