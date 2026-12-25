@@ -6,7 +6,8 @@ import { PaintEngine, StrokeLog, paintNow, wallOf } from '../tools/nodepaint.mjs
 const { WRITERS, WRITER_BY_ID, RANKS7, CHAPTER_BARS, writerAt, targetFor } = await import('../js/rivals/writers.js');
 const { planFor, expectAt, handFor, KNOTS } = await import('../js/rivals/plan.js');
 const { CURVE, EXP } = await import('../js/rivals/expect.js');
-const { careerMatch, rivalFor, jamEdges } = await import('../js/rivals/career.js');
+const { careerMatch, rivalFor, jamEdges, grudgeLine, COUNTER } = await import('../js/rivals/career.js');
+const { RECIPES } = await import('../js/rivals/recipes.js');
 const { SHOUTS } = await import('../js/rivals/shouts.js');
 const { judgeHalf, HALF_R } = await import('../js/compete/battle.js');
 
@@ -40,7 +41,8 @@ test('the hand comes near the target within its reach', () => {
 });
 test('Halla looks at the weakest side', () => {
   const match = { ch: 5, params: {}, career: { d: { rivals: { halla: { weak: 'muoto' } } } } }, r = rivalFor(match, WRITER_BY_ID.halla);
-  assert.ok(r.line && r.want.includes('s-dub')); assert.equal(rivalFor(match, WRITER_BY_ID.vorna).line, undefined);
+  assert.ok(r.want.includes('s-dub')); assert.equal(rivalFor(match, WRITER_BY_ID.vorna).grudge, null);
+  assert.ok(grudgeLine(r.grudge, 's-dub').includes(COUNTER.muoto.does)); assert.equal(grudgeLine(r.grudge, 's-fade'), COUNTER.muoto.saw); // she never promises what the plan does not do
 });
 test('plans stay on their half, Halla leaves ten centimetres at the line', () => {
   for (const w of WRITERS) for (const seed of [1, 2]) {
@@ -63,4 +65,16 @@ test('a style battle asks for the ready letters', () => {
   const full = judgeHalf(eng, H, S, 0, 0, { mode: 'style', template: p.template }), off = judgeHalf(eng, H, S, 0, 0, { mode: 'style', template: { ...p.template, y: p.template.y + 70 } });
   assert.ok(full.parts.muoto.find((x) => x.k === 'template').v >= 85); assert.ok(off.total <= 5 && full.total - off.total >= 2, `${full.total} ${off.total}`);
   assert.equal(planFor({ ...WRITER_BY_ID.nappi, styles: ['s-hollow'] }, { half: H, seed: 1 }).template, null);
+});
+test('tested plans: the writer knows the style, the score is in the band and the plan comes out as tested', () => {
+  let n = 0;
+  for (const [m, o] of Object.entries(RECIPES)) for (const [id, list] of Object.entries(o)) for (const [style, hand, seed, score] of list) {
+    n++; assert.ok(EXP[id]?.[style] > 0 || CURVE[style], `${m} ${id} ${style}`); assert.ok(hand >= 0.15 && hand <= 1 && seed > 0 && score >= 3 && score <= 8.9, `${m} ${id} ${score}`);
+  }
+  assert.ok(n > 50, `${n} plans`);
+  const p = planFor(WRITER_BY_ID.vorna, { half: H, seed: 9, target: 8, recipe: ['s-dub', 0.4, 3131, 6] }); assert.equal(p.styleId, 's-dub'); assert.equal(p.skill, 0.4);
+  assert.deepEqual(p.strokes[5].pts, planFor(WRITER_BY_ID.vorna, { half: H, seed: 1, recipe: ['s-dub', 0.4, 3131, 6] }).strokes[5].pts);
+});
+test('one line is never a single stroke: the jury refuses those as unfinished', () => {
+  for (let seed = 1; seed <= 12; seed++) assert.ok(planFor({ ...WRITER_BY_ID.sirkka, styles: ['s-hollow'] }, { half: H, seed }).strokes.filter((s) => s.pts).length >= 2, `seed ${seed}`);
 });
